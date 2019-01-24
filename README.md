@@ -12,7 +12,7 @@ Create and activate a virtual environment (python version >= 3.6)
 
     $ virtualenv venv -p python3.6
     $ source venv/bin/activate
-    $ pip install -s requirements.txt
+    $ pip install -r requirements.txt
 
 Add to your PATH and run tests
 

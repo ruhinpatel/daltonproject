@@ -2,6 +2,32 @@
 
 The Dalton Project is a platform for quantum chemistry codes
 ...
+## Installation
+
+Download
+
+    $ git clone https://gitlab.com/DaltonPlatform/...
+
+Create and activate a virtual environment (python version >= 3.6)
+
+    $ virtualenv venv -p python3.6
+    $ source venv/bin/activate
+    $ pip install -s requirements.txt
+
+Add to your PATH and run tests
+
+    $ python -m pytest
+    ============================= test session starts ==============================
+    platform linux -- Python 3.6.7, pytest-4.1.1, py-1.7.0, pluggy-0.8.1
+    rootdir: /tmp/dalton-project, inifile:
+    collected 14 items                                                             
+
+    tests/test_dalton_ifc.py .....                                           [ 35%]
+    tests/test_scf.py ..                                                     [ 50%]
+    tests/test_xyz2mol.py .......                                            [100%]
+
+    ========================== 14 passed in 1.84 seconds ===========================
+    
 
 ## Example
 

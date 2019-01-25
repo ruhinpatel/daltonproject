@@ -6,7 +6,7 @@ The Dalton Project is a platform for quantum chemistry codes
 
 Download
 
-    $ git clone https://gitlab.com/DaltonPlatform/...
+    $ git clone https://gitlab.com/DaltonPlatform/platform-demo
 
 Create and activate a virtual environment (python version >= 3.6)
 

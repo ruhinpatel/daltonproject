@@ -1,7 +1,9 @@
 from .dalton_ifc import DaltonIfc
+from .lsdalton_ifc import LSDaltonIfc
 
 programs = {
     'dalton': DaltonIfc,
+    'lsdalton': LSDaltonIfc,
 }
 
 

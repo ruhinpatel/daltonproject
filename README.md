@@ -14,6 +14,10 @@ Create and activate a virtual environment (python version >= 3.6)
     $ source venv/bin/activate
     $ pip install -r requirements.txt
 
+For the above, you may need to first install virtualenv (requires Python 3)
+
+    $ pip3 install virtualenv
+
 Add to your PATH and run tests
 
     $ python -m pytest

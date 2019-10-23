@@ -16,7 +16,8 @@ O   0.0   0.0   0.0
 H   0.0   1.4   1.1
 H   0.0  -1.4   1.1
 """)
-    prg.run_scf('HF/6-31G', 'h2o.xyz')
+    hf = dp.method('HF')
+    prg.run_scf(hf,'6-31G', 'h2o.xyz')
     assert prg.get_energy() == pytest.approx(-75.641525)
 
 
@@ -32,5 +33,6 @@ O   0.0   0.0   0.0
 H   0.0   1.4   1.1
 H   0.0  -1.4   1.1
 """)
-    prg.run_scf('B3LYP/6-31G', 'h2o.xyz')
+    b3lyp = dp.method('b3lyp')
+    prg.run_scf(b3lyp,'6-31G', 'h2o.xyz')
     assert prg.get_energy() == pytest.approx(-76.084048)

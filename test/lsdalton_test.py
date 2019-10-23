@@ -17,7 +17,7 @@ camb3lyp = dp.model("camb3lyp")
 
 lsdalton.run_scf(b3lyp,"6-31g","water.xyz")
 energy = lsdalton.get_energy()
-print("B3LYP/6-31g energy:", energy)
+print(b3lyp.get_method(),"/6-31g energy:", energy)
 
 lsdalton.run_scf(camb3lyp,"6-31g","water.xyz")
 energy2 = lsdalton.get_energy()

@@ -7,14 +7,5 @@ class model():
     def __init__(self,method):
         self.method = method          #The QM method
     
-    def print_method(self):
-        if self.method.lower() == "hf":
-            print('Method: HF')
-        else:
-            print('Method: DFT(',self.method.upper(),')')
-
-if __name__ == '__main__':
-    hf = model('hf')
-    hf.print_method()
-    b3lyp = model('b3lyp')
-    b3lyp.print_method()
+    def get_method(self):
+        return self.method.upper()

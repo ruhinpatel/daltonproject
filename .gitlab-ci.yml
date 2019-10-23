@@ -22,9 +22,9 @@ test-3.6:
     - pip install pytest-cov
     - NUMBA_DISABLE_JIT=1 pytest
       --cov-config .coveragerc
-      --cov-fail-under=50
+      --cov-fail-under=90
       --cov-report term-missing
-      --cov=pyframe
+      --cov=daltonproject
   artifacts:
     paths:
       - .coverage

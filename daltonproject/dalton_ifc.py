@@ -7,9 +7,8 @@ from . import xyz2molecule
 
 class DaltonIfc(Platform):
 
-    def setup_input(self, method, xyz):
-        dal, basis = method.split('/')
-        self.dal = dal.lower()
+    def setup_input(self, model, basis, xyz):
+        self.dal = model.method.lower()
         self.mol = pathlib.Path(xyz).stem
         self.out = f'{self.dal}_{self.mol}'
         self.basis = basis
@@ -35,8 +34,8 @@ class DaltonIfc(Platform):
             with open(f'{self.mol}.mol', 'w') as g:
                 xyz2molecule.main(f, g, basis=self.basis)
 
-    def run_scf(self, method, xyz):
-        self.setup_input(method, xyz)
+    def run_scf(self, model, basis, xyz):
+        self.setup_input(model, basis, xyz)
         subprocess.run(
             ['dalton', self.dal, self.mol],
             stdout=open(f'{self.out}.log', 'w'),

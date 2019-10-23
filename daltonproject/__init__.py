@@ -1,5 +1,6 @@
 from .dalton_ifc import DaltonIfc
 from .lsdalton_ifc import LSDaltonIfc
+from .model import model
 
 programs = {
     'dalton': DaltonIfc,

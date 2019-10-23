@@ -1,11 +1,10 @@
 from unittest.mock import patch
 import pytest
-from daltonproject.dalton_ifc import DaltonIfc
 import daltonproject as dp
 
 
 def test_define_mol_from_xyz():
-    ifc = DaltonIfc()
+    ifc = dp.DaltonIFC()
     ifc.basis = dp.basis('STO-3G')
     ifc.mol = 'h2o'
     with patch('builtins.open') as mock_open:
@@ -15,7 +14,7 @@ def test_define_mol_from_xyz():
 
 
 def test_define_dal_for_hf():
-    ifc = DaltonIfc()
+    ifc = dp.DaltonIFC()
     ifc.dal = 'hf'
     with patch('builtins.open') as mock_open:
         ifc.setup_dal()
@@ -30,7 +29,7 @@ def test_define_dal_for_hf():
     )
 
 def test_define_dal_for_dft():
-    ifc = DaltonIfc()
+    ifc = dp.DaltonIFC()
     ifc.dal = 'b3lyp'
     with patch('builtins.open') as mock_open:
         ifc.setup_dal()
@@ -53,7 +52,7 @@ def test_get_hf_energy():
     ...
     """
 
-    ifc = DaltonIfc()
+    ifc = dp.DaltonIFC()
     ifc.out = ''
     with patch('builtins.open') as mock_open:
         mock_open().read.return_value = sample
@@ -68,9 +67,10 @@ def test_get_dft_energy():
     ...
     """
 
-    ifc = DaltonIfc()
+    ifc = dp.DaltonIFC()
     ifc.out = ''
     with patch('builtins.open') as mock_open:
         mock_open().read.return_value = sample
         e_scf = ifc.get_energy()
     assert e_scf == pytest.approx(-76.0840487)
+

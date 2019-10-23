@@ -4,10 +4,10 @@ import pytest
 import daltonproject as dp
 
 
-@pytest.mark.skipif(shutil.which('dalton') is None, reason="dalton not inpath")
+@pytest.mark.skipif(shutil.which('dalton') is None, reason="dalton not in path")
 def test_hf(tmp_path):
     os.chdir(tmp_path)
-    prg = dp.set_code('dalton')
+    prg = dp.set_program('dalton')
     with open('h2o.xyz', 'w') as xyz:
         xyz.write("""\
 3
@@ -24,7 +24,7 @@ H   0.0  -1.4   1.1
 @pytest.mark.skipif(shutil.which('dalton') is None, reason="dalton not in path")
 def test_dft(tmp_path):
     os.chdir(tmp_path)
-    prg = dp.set_code('dalton')
+    prg = dp.set_program('dalton')
     with open('h2o.xyz', 'w') as xyz:
         xyz.write("""\
 3

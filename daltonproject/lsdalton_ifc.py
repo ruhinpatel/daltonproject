@@ -1,17 +1,17 @@
 import pathlib
 import re
 import subprocess
-from .platform import Platform
+from .program import Program
 from . import xyz2molecule
 
 
-class LSDaltonIfc(Platform):
+class LSDaltonIFC(Program):
 
     def setup_input(self, model, basis, xyz):
-        self.dal   = model.method.lower()
-        self.mol   = pathlib.Path(xyz).stem
+        self.dal = model.method.lower()
+        self.mol = pathlib.Path(xyz).stem
         self.basis = basis
-        self.out   = f'{self.dal}_{self.mol}'
+        self.out = f'{self.dal}_{self.mol}'
         self.setup_dal()
         self.setup_mol(xyz)
 
@@ -36,11 +36,8 @@ class LSDaltonIfc(Platform):
 
     def run_scf(self, model, basis, xyz):
         self.setup_input(model, basis, xyz)
-        subprocess.run(
-            ['lsdalton', self.dal, self.mol],
-            stdout=open(f'{self.out}.log', 'w'),
-            stderr=subprocess.STDOUT,
-        )
+        subprocess.run(['lsdalton', self.dal, self.mol], stdout=open(f'{self.out}.log', 'w'),
+                stderr=subprocess.STDOUT, )
 
     def get_energy(self):
         lines = open(f'{self.out}.out').read()

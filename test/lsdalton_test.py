@@ -15,15 +15,18 @@ dalton = dp.set_code("dalton")
 b3lyp = dp.model("b3lyp")
 camb3lyp = dp.model("camb3lyp")
 
-lsdalton.run_scf(b3lyp,"6-31g","water.xyz")
-energy = lsdalton.get_energy()
-print(b3lyp.get_method(),"/6-31g energy:", energy)
+basis1 = dp.basis("6-31g")
+basis2 = dp.basis("6-31g**")
 
-lsdalton.run_scf(camb3lyp,"6-31g","water.xyz")
+lsdalton.run_scf(b3lyp,basis1,"water.xyz")
+energy = lsdalton.get_energy()
+print(b3lyp.get_method(),"/",basis1.get_basis()," energy:", energy)
+
+lsdalton.run_scf(camb3lyp,basis1,"water.xyz")
 energy2 = lsdalton.get_energy()
 print("CAMB3LYP/6-31g energy:", energy2)
 
-lsdalton.run_scf(camb3lyp,"6-31g**","water.xyz")
+lsdalton.run_scf(camb3lyp,basis2,"water.xyz")
 energy2 = lsdalton.get_energy()
 print("CAMB3LYP/6-31g** energy:", energy2)
 
@@ -32,15 +35,15 @@ print("CAMB3LYP/6-31g** energy:", energy2)
 #print("CAMB3LYP/pcseg-2 energy:", energy2)
 
 
-dalton.run_scf(b3lyp,"6-31g","water.xyz")
+dalton.run_scf(b3lyp,basis1,"water.xyz")
 energy = dalton.get_energy()
 print("Dalton B3LYP/6-31g energy:", energy)
 
-dalton.run_scf(camb3lyp,"6-31g","water.xyz")
+dalton.run_scf(camb3lyp,basis1,"water.xyz")
 energy2 = dalton.get_energy()
 print("Dalton CAMB3LYP/6-31g energy:", energy2)
 
-dalton.run_scf(camb3lyp,"6-31g**","water.xyz")
+dalton.run_scf(camb3lyp,basis2,"water.xyz")
 energy2 = dalton.get_energy()
 print("Dalton CAMB3LYP/6-31g** energy:", energy2)
 

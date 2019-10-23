@@ -1,11 +1,12 @@
 from unittest.mock import patch
 import pytest
 from daltonproject.dalton_ifc import DaltonIfc
+import daltonproject as dp
 
 
 def test_define_mol_from_xyz():
     ifc = DaltonIfc()
-    ifc.basis = 'STO-3G'
+    ifc.basis = dp.basis('STO-3G')
     ifc.mol = 'h2o'
     with patch('builtins.open') as mock_open:
         ifc.setup_mol('h2o.xyz')

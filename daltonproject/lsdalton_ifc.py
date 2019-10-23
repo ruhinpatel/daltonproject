@@ -9,10 +9,10 @@ class LSDaltonIfc(Platform):
 
     def setup_input(self, method, xyz):
         dal, basis = method.split('/')
-        self.dal = dal.lower()
-        self.mol = pathlib.Path(xyz).stem
-        self.out = f'{self.dal}_{self.mol}'
+        self.dal   = dal.lower()
+        self.mol   = pathlib.Path(xyz).stem
         self.basis = basis
+        self.out   = f'{self.dal}_{self.mol}'
         self.setup_dal()
         self.setup_mol(xyz)
 
@@ -45,6 +45,6 @@ class LSDaltonIfc(Platform):
 
     def get_energy(self):
         lines = open(f'{self.out}.out').read()
-        match = re.search(r'\nFinal.*energy: +(.*)\n', lines)
+        match = re.search(r'\n *Final.*energy: +(.*)\n', lines)
         energy = float(match.group(1))
         return energy

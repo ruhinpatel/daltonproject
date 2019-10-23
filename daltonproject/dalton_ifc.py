@@ -1,11 +1,11 @@
 import pathlib
 import re
 import subprocess
-from .platform import Platform
+from .program import Program
 from . import xyz2molecule
 
 
-class DaltonIfc(Platform):
+class DaltonIFC(Program):
 
     def setup_input(self, model, basis, xyz):
         self.dal = model.method.lower()

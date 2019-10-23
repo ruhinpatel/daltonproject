@@ -1,6 +1,4 @@
 import unittest
-import sys
-import os
 
 from daltonproject.xyz2molecule import convert_xyz2mol, extract_element
 

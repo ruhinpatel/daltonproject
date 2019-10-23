@@ -1,7 +1,7 @@
 import abc
 
 
-class Platform(abc.ABC):
+class Program(abc.ABC):
 
     @abc.abstractmethod
     def run_scf(self, *args, **kwargs):

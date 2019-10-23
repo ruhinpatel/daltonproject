@@ -4,13 +4,12 @@ sys.path.append('..')
 import daltonproject as dp
 
 
-
 # Set path to lsdalton and define LSDalton as main code
 os.environ["PATH"] += os.pathsep + "/Users/simensr/Dalton/2019/frame-openrsp" 
 os.environ["PATH"] += os.pathsep + "/Users/simensr/Dalton/dalton_release_2018/build/"
 
-lsdalton = dp.set_code("lsdalton")
-dalton = dp.set_code("dalton")
+lsdalton = dp.set_program("lsdalton")
+dalton = dp.set_program("dalton")
 
 b3lyp = dp.model("b3lyp")
 camb3lyp = dp.model("camb3lyp")

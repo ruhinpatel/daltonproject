@@ -1,15 +1,15 @@
-from .dalton_ifc import DaltonIfc
-from .lsdalton_ifc import LSDaltonIfc
+from .dalton_ifc import DaltonIFC
+from .lsdalton_ifc import LSDaltonIFC
 from .model import model
 from .basis import basis
 
 programs = {
-    'dalton': DaltonIfc,
-    'lsdalton': LSDaltonIfc,
+    'dalton': DaltonIFC,
+    'lsdalton': LSDaltonIFC,
 }
 
 
-def set_code(prg):
+def set_program(prg):
     try:
         return programs[prg]()
     except KeyError:

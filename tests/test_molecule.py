@@ -16,7 +16,7 @@ def test_molecule_init():
     for element in molecule.elements:
         assert isinstance(element, str)
     assert molecule.elements == ref_elements
-    assert molecule.names == ref_elements
+    assert molecule.labels == ref_elements
     assert isinstance(molecule.coordinates, np.ndarray)
     for coordinate in molecule.coordinates:
         assert isinstance(coordinate, np.ndarray)
@@ -24,7 +24,7 @@ def test_molecule_init():
             assert isinstance(value, float)
     for test_coordinate, ref_coordinate in zip(molecule.coordinates, ref_coordinates):
         assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
-    # init molecule with atoms given as a string using "\n" as atom separator and adding atom names
+    # init molecule with atoms given as a string using "\n" as atom separator and adding atom labels
     ref_elements = ['O', 'H', 'H']
     ref_names = ['O1', 'H1', 'H2']
     ref_coordinates = [[1.0, 2.0, 0.5], [0.0, 1.0, 1.0], [-1.0, 0.5, 4.0]]
@@ -36,7 +36,7 @@ def test_molecule_init():
     for element in molecule.elements:
         assert isinstance(element, str)
     assert molecule.elements == ref_elements
-    assert molecule.names == ref_names
+    assert molecule.labels == ref_names
     assert isinstance(molecule.coordinates, np.ndarray)
     for coordinate in molecule.coordinates:
         assert isinstance(coordinate, np.ndarray)
@@ -64,7 +64,7 @@ def test_molecule_init():
     for element in molecule.elements:
         assert isinstance(element, str)
     assert molecule.elements == ref_elements
-    assert molecule.names == ref_names
+    assert molecule.labels == ref_names
     assert isinstance(molecule.coordinates, np.ndarray)
     for coordinate in molecule.coordinates:
         assert isinstance(coordinate, np.ndarray)
@@ -106,7 +106,7 @@ def test_import_xyz():
     for element in molecule.elements:
         assert isinstance(element, str)
     assert molecule.elements == ref_elements
-    assert molecule.names == ref_names
+    assert molecule.labels == ref_names
     assert isinstance(molecule.coordinates, np.ndarray)
     for coordinate in molecule.coordinates:
         assert isinstance(coordinate, np.ndarray)

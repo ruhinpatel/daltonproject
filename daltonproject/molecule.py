@@ -18,7 +18,7 @@ class Molecule:
             raise TypeError('Charge must be an integer')
         self.charge = charge
         self.elements = None
-        self.names = None
+        self.labels = None
         self.coordinates = None
         if atoms is not None and xyz is not None:
             raise SyntaxError('Specify either atoms or xyz file')
@@ -48,7 +48,7 @@ class Molecule:
             else:
                 names.append(atom[0].strip())
         self.elements = elements
-        self.names = names
+        self.labels = names
         self.coordinates = np.array(coordinates)
 
     def import_xyz(self, filename):
@@ -67,7 +67,7 @@ class Molecule:
                 else:
                     names.append(atom[0].strip())
             self.elements = elements
-            self.names = names
+            self.labels = names
             self.coordinates = np.array(coordinates)
 
     def write_molecule_file(self, basis, filename):
@@ -109,13 +109,13 @@ class Molecule:
 
     def process_basis(self, basis):
         """Process basis set input which can be either a string with a single basis set name or a dictionary mapping
-        atom names to basis set"""
+        atom labels to basis set"""
         atom_basis = None
         if type(basis) == str:
             atom_basis = [basis] * self.num_atoms
         elif type(basis) == dict:
             atom_basis = []
-            for name in self.names:
+            for name in self.labels:
                 try:
                     atom_basis.append(basis[name])
                 except KeyError:

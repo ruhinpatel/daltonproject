@@ -1,16 +1,19 @@
 import os
 import sys
 
+#Import the dalton project, by first appending the main DaltonProject directory to the python path
 sys.path.append('..')
 import daltonproject as dp
 
-# Set path to lsdalton and define LSDalton as main code
+# Set path to lsdalton. 
+# ToDo: should be determined at setup. For now replace path to your lsdalton build directory 
+#       if you want to run and test this script
 os.environ["PATH"] += os.pathsep + "/Users/simensr/Dalton/2019/frame-openrsp"
-os.environ["PATH"] += os.pathsep + "/Users/simensr/Dalton/dalton_release_2018/build/"
 
+# Define LSDalton as main code
 lsdalton = dp.set_program("lsdalton")
-dalton = dp.set_program("dalton")
 
+#Loop over DFT functionals and basis sets
 for model in ["b3lyp","camb3lyp"]:
     for basis in ["6-31g","6-31g**"]:
 

@@ -16,13 +16,13 @@ test-3.6:
   stage: test
   image: python:3.6
   script:
+    - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install numpy
     - pip install pytest
     - pip install pytest-cov
-    - NUMBA_DISABLE_JIT=1 pytest
-      --cov-config .coveragerc
-      --cov-fail-under=90
+    - pytest
+      --cov-fail-under=75
       --cov-report term-missing
       --cov=daltonproject
   artifacts:

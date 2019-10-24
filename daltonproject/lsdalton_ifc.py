@@ -32,7 +32,7 @@ class LSDaltonIFC(Program):
     def setup_mol(self, xyz):
         with open(xyz) as f:
             with open(f'{self.mol}.mol', 'w') as g:
-                xyz2molecule.main(f, g, basis=self.basis.get_basis())
+                xyz2molecule.main(f, g, basis=self.basis.basis)
 
     def run_scf(self, model, basis, xyz):
         self.setup_input(model, basis, xyz)

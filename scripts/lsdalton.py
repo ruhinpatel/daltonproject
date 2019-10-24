@@ -11,41 +11,11 @@ os.environ["PATH"] += os.pathsep + "/Users/simensr/Dalton/dalton_release_2018/bu
 lsdalton = dp.set_program("lsdalton")
 dalton = dp.set_program("dalton")
 
-b3lyp = dp.Model("b3lyp")
-camb3lyp = dp.Model("camb3lyp")
+for model in ["b3lyp","camb3lyp"]:
+    for basis in ["6-31g","6-31g**"]:
+        m = dp.Model(model)
+        b = dp.Basis(basis)
 
-basis1 = dp.Basis("6-31g")
-basis2 = dp.Basis("6-31g**")
-
-lsdalton.run_scf(b3lyp, basis1, "water.xyz")
-energy = lsdalton.get_energy()
-print(b3lyp.method(), "/", basis1.basis(), " energy:", energy)
-
-lsdalton.run_scf(camb3lyp, basis1, "water.xyz")
-energy2 = lsdalton.get_energy()
-print("CAMB3LYP/6-31g energy:", energy2)
-
-lsdalton.run_scf(camb3lyp, basis2, "water.xyz")
-energy2 = lsdalton.get_energy()
-print("CAMB3LYP/6-31g** energy:", energy2)
-
-# lsdalton.run_scf("camb3lyp/pcseg-2","water.xyz")
-# energy2 = lsdalton.get_energy()
-# print("CAMB3LYP/pcseg-2 energy:", energy2)
-
-
-dalton.run_scf(b3lyp, basis1, "water.xyz")
-energy = dalton.get_energy()
-print("Dalton B3LYP/6-31g energy:", energy)
-
-dalton.run_scf(camb3lyp, basis1, "water.xyz")
-energy2 = dalton.get_energy()
-print("Dalton CAMB3LYP/6-31g energy:", energy2)
-
-dalton.run_scf(camb3lyp, basis2, "water.xyz")
-energy2 = dalton.get_energy()
-print("Dalton CAMB3LYP/6-31g** energy:", energy2)
-
-# dalton.run_scf("camb3lyp/pcseg-2","water.xyz")
-# energy2 = dalton.get_energy()
-# print("Dalton CAMB3LYP/pcseg-2 energy:", energy2)
+        lsdalton.run_scf(m, b, "water.xyz")
+        energy = lsdalton.get_energy()
+        print(m.method, "/", b.basis, " energy:", energy)

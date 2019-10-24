@@ -14,12 +14,12 @@ dalton = dp.set_program("dalton")
 b3lyp = dp.Model("b3lyp")
 camb3lyp = dp.Model("camb3lyp")
 
-basis1 = dp.basis("6-31g")
-basis2 = dp.basis("6-31g**")
+basis1 = dp.Basis("6-31g")
+basis2 = dp.Basis("6-31g**")
 
 lsdalton.run_scf(b3lyp, basis1, "water.xyz")
 energy = lsdalton.get_energy()
-print(b3lyp.method(), "/", basis1.get_basis(), " energy:", energy)
+print(b3lyp.method(), "/", basis1.basis(), " energy:", energy)
 
 lsdalton.run_scf(camb3lyp, basis1, "water.xyz")
 energy2 = lsdalton.get_energy()

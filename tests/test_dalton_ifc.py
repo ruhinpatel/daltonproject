@@ -5,7 +5,7 @@ import daltonproject as dp
 
 def test_define_mol_from_xyz():
     ifc = dp.DaltonIFC()
-    ifc.basis = dp.basis('STO-3G')
+    ifc.basis = dp.Basis('STO-3G')
     ifc.mol = 'h2o'
     with patch('builtins.open') as mock_open:
         ifc.setup_mol('h2o.xyz')

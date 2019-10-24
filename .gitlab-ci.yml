@@ -23,7 +23,7 @@ test-3.6:
     - pip install pytest
     - pip install pytest-cov
     - pytest
-      --cov-fail-under=75
+      --cov-fail-under=50
       --cov-report term-missing
       --cov=daltonproject
   artifacts:

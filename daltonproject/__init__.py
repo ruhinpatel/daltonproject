@@ -2,15 +2,16 @@ from .dalton_ifc import DaltonIFC
 from .lsdalton_ifc import LSDaltonIFC
 from .model import Model
 from .basis import Basis
+from .molecule import Molecule
 
-programs = {
-    'dalton': DaltonIFC,
-    'lsdalton': LSDaltonIFC,
-}
+__all__ = ['Model', 'Basis', 'Molecule']
+
+programs = {'dalton': DaltonIFC,
+            'lsdalton': LSDaltonIFC}
 
 
-def set_program(prg):
+def set_program(program):
     try:
-        return programs[prg]()
+        return programs[program]()
     except KeyError:
-        print(f"Program {prg} not defined")
+        print(f"Program {program} not defined")

@@ -6,11 +6,11 @@ import daltonproject as dp
 
 def test_model_hf(tmp_path):
     os.chdir(tmp_path)
-    hf = dp.Model("hf")
-    assert hf.method == "HF"
+    hf = dp.QCMethod("hf")
+    assert hf.qc_method == "HF"
 
 
 def test_model_dft(tmp_path):
     os.chdir(tmp_path)
-    b3lyp = dp.Model("b3lyp")
-    assert b3lyp.method == "B3LYP"
+    b3lyp = dp.QCMethod("b3lyp")
+    assert b3lyp.qc_method == "B3LYP"

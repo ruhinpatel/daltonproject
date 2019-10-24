@@ -10,3 +10,4 @@ class Program(abc.ABC):
     @abc.abstractmethod
     def get_energy(self, *args, **kwargs):
         pass
+

@@ -11,15 +11,14 @@ import daltonproject as dp
 os.environ["PATH"] += os.pathsep + "/Users/simensr/Dalton/2019/frame-openrsp"
 
 # Define LSDalton as main code
-lsdalton = dp.set_program("lsdalton")
+lsdalton = dp.qm_program("lsdalton")
 
 #Loop over DFT functionals and basis sets
 for model in ["b3lyp","camb3lyp"]:
     for basis in ["6-31g","6-31g**"]:
-
-        m = dp.Model(model)
+        m = dp.QCMethod(model)
         b = dp.Basis(basis)
 
         lsdalton.run_scf(m, b, "water.xyz")
         energy = lsdalton.get_energy()
-        print(model, "/", basis, " energy:", energy)
+        print(m.qc_method, "/", b.basis, " energy:", energy)

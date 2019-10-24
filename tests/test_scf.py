@@ -16,7 +16,7 @@ O   0.0   0.0   0.0
 H   0.0   1.4   1.1
 H   0.0  -1.4   1.1
 """)
-    hf = dp.method('HF')
+    hf = dp.Model('HF')
     prg.run_scf(hf,'6-31G', 'h2o.xyz')
     assert prg.get_energy() == pytest.approx(-75.641525)
 

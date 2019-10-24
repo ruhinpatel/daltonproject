@@ -14,34 +14,41 @@ class Molecule:
     """Molecule"""
 
     def __init__(self, atoms=None, charge=0, xyz=None):
-        if type(charge) != int:
+        if not isinstance(charge, int):
             raise TypeError('Charge must be an integer')
         self.charge = charge
         self.elements = None
         self.labels = None
         self.coordinates = None
         if atoms is not None and xyz is not None:
-            raise SyntaxError('Specify either atoms or xyz file')
+            raise SyntaxError('Specify either atoms or xyz')
         if xyz is not None:
-            self.import_xyz(xyz)
+            self.xyz(xyz)
         if atoms is not None:
-            self.define_atoms(atoms)
+            self.atoms(atoms)
 
-    def define_atoms(self, atoms):
-        if type(atoms) != str:
-            raise TypeError("Atoms are given as a string using either new lines or ';' to separate atoms")
+    def atoms(self, atoms):
+        if not isinstance(atoms, str):
+            raise TypeError("Atoms are given as a string using either '\\n' or ';' to separate atoms")
         if ";" in atoms:
             lines = atoms.split(";")
         elif "\n" in atoms:
             lines = atoms.split("\n")
+        elif not 4 <= len(atoms.split()) <= 5:
+            raise ValueError(f"Incompatible input: {atoms}")
         else:
-            raise ValueError("Atoms are given as a string using either new lines or ';' as atom separator")
+            # assume it is a single atom
+            lines = [atoms]
+
         elements = []
         names = []
         coordinates = []
         for line in lines:
             atom = line.split()
-            elements.append(atom[0].strip())
+            element = atom[0].strip().title()
+            if element not in ELEMENTS:
+                raise ValueError('Unknown element: {element}')
+            elements.append(element)
             coordinates.append(np.array([float(value) for value in atom[1:4]]))
             if len(atom) == 5:
                 names.append(atom[4].strip())
@@ -51,7 +58,7 @@ class Molecule:
         self.labels = names
         self.coordinates = np.array(coordinates)
 
-    def import_xyz(self, filename):
+    def xyz(self, filename):
         with open(f'{filename}', 'r') as xyz_file:
             num_atoms = int(xyz_file.readline())
             comment = xyz_file.readline()
@@ -111,9 +118,9 @@ class Molecule:
         """Process basis set input which can be either a string with a single basis set name or a dictionary mapping
         atom labels to basis set"""
         atom_basis = None
-        if type(basis) == str:
+        if isinstance(basis, str):
             atom_basis = [basis] * self.num_atoms
-        elif type(basis) == dict:
+        elif isinstance(basis, dict):
             atom_basis = []
             for name in self.labels:
                 try:

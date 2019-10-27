@@ -1,11 +1,11 @@
 import pathlib
 import re
 import subprocess
-from .program import Program
+from .abstract_program import AbstractProgram
 from . import xyz2molecule
 
 
-class LSDaltonIFC(Program):
+class LSDaltonIFC(AbstractProgram):
 
     def setup_input(self, model, basis, xyz):
         self.dal = model.method.lower()

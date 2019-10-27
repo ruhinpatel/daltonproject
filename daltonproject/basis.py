@@ -14,4 +14,3 @@ class Basis:
                 if not isinstance(value, str):
                     raise TypeError(f'Unknown basis type: {type(value)}')
         self.basis = basis
-

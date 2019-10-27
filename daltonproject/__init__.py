@@ -1,18 +1,8 @@
-from .dalton_ifc import DaltonIFC
-from .lsdalton_ifc import LSDaltonIFC
+from .qcprogram import QCProgram
 from .qcmethod import QCMethod
 from .property import Property
 from .basis import Basis
 from .molecule import Molecule
+from .postprocess import PostProcess
 
-__all__ = ['QCMethod', 'Property', 'Basis', 'Molecule']
-
-programs = {'dalton': DaltonIFC, 'lsdalton': LSDaltonIFC}
-
-
-def qm_program(program):
-    try:
-        return programs[program]()
-    except KeyError:
-        print(f"Program {program} not defined")
-
+__all__ = ['QCProgram', 'QCMethod', 'Property', 'Basis', 'Molecule', 'PostProcess']

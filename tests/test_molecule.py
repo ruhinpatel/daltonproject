@@ -153,5 +153,5 @@ def test_molecule_xyz():
 # def test_write_molecule():
 #     molecule_dir = f'{os.path.dirname(__file__)}'
 #     molecule = dp.Molecule(xyz=f'{molecule_dir}/../sample_molecules/ethanol.xyz')
-#     molecule.write_molecule_file(basis='pcseg-2', filename=f'{molecule_dir}/test')
+#     molecule.write_molecule(basis='pcseg-2', filename=f'{molecule_dir}/test')
 

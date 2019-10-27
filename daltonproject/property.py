@@ -1,6 +1,8 @@
 class Property:
-    def __init__(self, energy=False, gradient=False, hessian=True, geometry_optimization=False):
-        self.properties = {}
+    """Define property_settings to be computed"""
+    def __init__(self, energy=False, gradient=False, hessian=False, geometry_optimization=False,
+                 excitation_energy=False):
+        self.property_settings = {}
         if energy:
             self.energy()
         if gradient:
@@ -9,22 +11,24 @@ class Property:
             self.hessian()
         if geometry_optimization:
             self.geometry_optimization()
+        if excitation_energy:
+            self.excitation_energy()
 
     def energy(self):
-        self.properties.update({'energy': True})
+        self.property_settings.update({'energy': True})
 
     def gradient(self, gradient_type='analytic'):
-        self.properties.update({'gradient': gradient_type})
+        self.property_settings.update({'gradient': gradient_type})
 
     def hessian(self, hessian_type='analytic'):
-        self.properties.update({'hessian': hessian_type})
+        self.property_settings.update({'hessian': hessian_type})
 
     def geometry_optimization(self, method='BFGS'):
-        self.properties.update({'geometry_optimization': method})
+        self.property_settings.update({'geometry_optimization': method})
 
     def excitation_energy(self, states=5, triplet=False):
         """Compute excitation energies"""
-        self.properties.update({'excitation_energy': states})
+        self.property_settings.update({'excitation_energy': states})
         if triplet:
-            self.properties.update({'excitation_energy_triplet': triplet})
+            self.property_settings.update({'excitation_energy_triplet': triplet})
 

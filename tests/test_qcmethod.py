@@ -1,13 +1,19 @@
+import pytest
 import daltonproject as dp
 
 
 def test_qcmethod_hf():
-    qc_method = dp.QCMethod("hf")
-    assert isinstance(qc_method.qc_method, dict)
-    assert qc_method.qc_method['qc_method'] == 'HF'
+    hf = dp.QCMethod("hf")
+    assert isinstance(hf.qc_method_settings, dict)
+    assert hf.qc_method_settings['qc_method'] == 'HF'
 
 
 def test_qcmethod_dft():
-    qc_method = dp.QCMethod("b3lyp")
-    assert isinstance(qc_method.qc_method, dict)
-    assert qc_method.qc_method['qc_method'] == 'B3LYP'
+    b3lyp = dp.QCMethod("b3lyp")
+    assert isinstance(b3lyp.qc_method_settings, dict)
+    assert b3lyp.qc_method_settings['qc_method'] == 'B3LYP'
+
+
+def test_qcmethod_exception():
+    with pytest.raises(TypeError):
+        dp.QCMethod(["HF"])

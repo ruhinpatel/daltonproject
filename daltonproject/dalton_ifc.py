@@ -2,7 +2,6 @@ import re
 import uuid
 import subprocess as sp
 import numpy as np
-from .abstract_program import AbstractProgram
 from .qcmethod import QCMethod
 from .basis import Basis
 from .property import Property
@@ -82,9 +81,10 @@ def write_dalton_input(qc_method, properties, filename):
         dal_file.write(dalton_input)
 
 
-class DaltonIFC(AbstractProgram):
+class DaltonIFC:
 
-    def compute(self, qc_method, basis, molecule, properties):
+    @staticmethod
+    def compute(qc_method, basis, molecule, properties):
         if not isinstance(qc_method, QCMethod):
             raise TypeError
         if not isinstance(basis, Basis):

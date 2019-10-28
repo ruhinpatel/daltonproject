@@ -3,7 +3,9 @@ class QCMethod:
     def __init__(self, qc_method, xc_functional=None):
         self.settings = {}
         self.qc_method(qc_method=qc_method)
-        if xc_functional is not None:
+        if xc_functional is not None and qc_method != 'DFT':
+            raise TypeError('Specifying XC functional is only valid together with DFT')
+        if xc_functional is not None and qc_method == 'DFT':
             self.xc_functional(xc_functional)
 
     def qc_method(self, qc_method):

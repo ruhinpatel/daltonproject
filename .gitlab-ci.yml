@@ -3,6 +3,16 @@ stages:
   - quality
   - coverage
 
+test-3.8:
+  stage: test
+  image: python:3.8
+  script:
+    - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
+    - pip install --upgrade pip
+    - pip install numpy
+    - pip install pytest
+    - pytest
+
 test-3.7:
   stage: test
   image: python:3.7
@@ -23,7 +33,7 @@ test-3.6:
     - pip install pytest
     - pip install pytest-cov
     - pytest
-      --cov-fail-under=50
+      --cov-fail-under=25
       --cov-report term-missing
       --cov=daltonproject
   artifacts:

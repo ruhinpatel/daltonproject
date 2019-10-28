@@ -146,3 +146,9 @@ def test_molecule_xyz_exception():
     molecule = dp.Molecule()
     with pytest.raises(FileNotFoundError):
         molecule.xyz('test.xyz')
+
+
+def test_molecule_num_atoms():
+    atoms = "O 1.0 2.0 0.5; H 0.0 1.0 1.0; H -1.0 0.5 4.0"
+    molecule = dp.Molecule(atoms=atoms)
+    assert molecule.num_atoms == 3

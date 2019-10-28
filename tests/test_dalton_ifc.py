@@ -1,76 +1,15 @@
-from unittest.mock import patch
 import pytest
-import daltonproject as dp
+import daltonproject.dalton_ifc as dalton_ifc
 
 
-def test_define_mol_from_xyz():
-    ifc = dp.DaltonIFC()
-    ifc.basis = dp.Basis('STO-3G')
-    ifc.mol = 'h2o'
-    with patch('builtins.open') as mock_open:
-        ifc.setup_mol('h2o.xyz')
-    assert ifc.mol == 'h2o'
-    mock_open.assert_called_with('h2o.mol', 'w')
+def test_get_atom_basis():
+    atom_basis = dalton_ifc.get_atom_basis(basis='STO-3G', num_atoms=3, labels=['O1', 'H1', 'H2'])
+    assert atom_basis == ['STO-3G', 'STO-3G', 'STO-3G']
+    atom_basis = dalton_ifc.get_atom_basis(basis={'H1': 'STO-3G', 'H2': 'STO-3G', 'O1': '6-31G*'}, num_atoms=3,
+                                           labels=['O1', 'H1', 'H2'])
+    assert atom_basis == ['6-31G*', 'STO-3G', 'STO-3G']
 
 
-def test_define_dal_for_hf():
-    ifc = dp.DaltonIFC()
-    ifc.dal = 'hf'
-    with patch('builtins.open') as mock_open:
-        ifc.setup_dal()
-    mock_open.assert_called_with('hf.dal', 'w')
-    mock_open().__enter__().write.assert_called_with('''\
-**DALTON
-.RUN WAVE
-**WAVE FUNCTION
-.HF
-**END OF INPUT
-'''
-    )
-
-def test_define_dal_for_dft():
-    ifc = dp.DaltonIFC()
-    ifc.dal = 'b3lyp'
-    with patch('builtins.open') as mock_open:
-        ifc.setup_dal()
-    mock_open.assert_called_with('b3lyp.dal', 'w')
-    mock_open().__enter__().write.assert_called_with('''\
-**DALTON
-.RUN WAVE
-**WAVE FUNCTION
-.DFT
-B3LYP
-**END OF INPUT
-'''
-    )
-
-
-def test_get_hf_energy():
-    sample = """
-    ...
-@    Final HF energy:             -76.026984187251
-    ...
-    """
-
-    ifc = dp.DaltonIFC()
-    ifc.out = ''
-    with patch('builtins.open') as mock_open:
-        mock_open().read.return_value = sample
-        e_scf = ifc.get_energy()
-    assert e_scf == pytest.approx(-76.0269841)
-
-
-def test_get_dft_energy():
-    sample = """
-    ...
-@    Final DFT energy:            -76.084048671660                 
-    ...
-    """
-
-    ifc = dp.DaltonIFC()
-    ifc.out = ''
-    with patch('builtins.open') as mock_open:
-        mock_open().read.return_value = sample
-        e_scf = ifc.get_energy()
-    assert e_scf == pytest.approx(-76.0840487)
-
+def test_get_atom_basis_exceptions():
+    with pytest.raises(KeyError):
+        dalton_ifc.get_atom_basis(basis={'H1': 'STO-3G', 'H2': 'STO-3G'}, num_atoms=3, labels=['O1', 'H1', 'H2'])

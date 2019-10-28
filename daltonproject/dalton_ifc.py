@@ -1,4 +1,5 @@
 import re
+import uuid
 import subprocess as sp
 import numpy as np
 from .abstract_program import AbstractProgram
@@ -71,7 +72,7 @@ def write_dalton_input(qc_method, properties, filename):
         wave_function += ".HF\n"
     elif qc_method.settings['qc_method'] == "DFT":
         wave_function += ".DFT\n"
-        wave_function += f"{qc_method.settings['xc_functional']}"
+        wave_function += f"{qc_method.settings['xc_functional']}\n"
     dalton_input = '**DALTON INPUT\n'
     dalton_input += '.DIRECT\n'
     dalton_input += run_type
@@ -92,53 +93,60 @@ class DaltonIFC(AbstractProgram):
             raise TypeError
         if not isinstance(molecule, Molecule):
             raise TypeError
-        write_molecule(molecule, basis, 'molecule_basis')
-        write_dalton_input(qc_method, properties, 'method_property')
-        command = ['dalton', '-mol', 'molecule_basis.mol', '-dal', 'method_property.dal', '-o',
-                   'method_property_molecule_basis.out', '-nobackup']
+        filename = f'{uuid.uuid4().hex}'
+        write_molecule(molecule, basis, filename)
+        write_dalton_input(qc_method, properties, filename)
+        command = ['dalton', '-mol', f'{filename}.mol', '-dal', f'{filename}.dal', '-o',
+                   f'{filename}.out']
         result = sp.run(command, capture_output=True)
         try:
             result.check_returncode()
         except sp.CalledProcessError:
             print(result.stderr)
-        return 'method_property_molecule_basis'
+        return f'{filename}'
 
-    def energy(self, output):
+    @staticmethod
+    def energy(output):
         with open(f'{output}.out', 'r') as output_file:
             match = re.search(pattern=r'\n@.*Final.*energy: +(.*)\n', string=output_file.read())
         if match is None:
             raise Exception(f'Energy not found in output: {output}')
         return float(match.group(1))
 
-    def electronic_energy(self, output):
+    @staticmethod
+    def electronic_energy(output):
         with open(f'{output}.out', 'r') as output_file:
             match = re.search(pattern=r'\n@.*Electronic energy: +(.*)\n', string=output_file.read())
         if match is None:
             raise Exception(f'Electronic energy not found in output: {output}')
         return float(match.group(1))
 
-    def nuclear_repulsion_energy(self, output):
+    @staticmethod
+    def nuclear_repulsion_energy(output):
         with open(f'{output}.out', 'r') as output_file:
             match = re.search(pattern=r'\n@.*Nuclear repulsion: +(.*)\n', string=output_file.read())
         if match is None:
             raise Exception(f'Nuclear repulsion energy not found in output: {output}')
         return float(match.group(1))
 
-    def num_electrons(self, output):
+    @staticmethod
+    def num_electrons(output):
         with open(f'{output}.out', 'r') as output_file:
             match = re.search(pattern=r'\n.*Number of electrons : +(.*)\n', string=output_file.read())
         if match is None:
             raise Exception(f'Number of electrons not found in output: {output}')
         return int(match.group(1))
 
-    def num_orbitals(self, output):
+    @staticmethod
+    def num_orbitals(output):
         with open(f'{output}.out', 'r') as output_file:
             match = re.search(pattern=r'\n@.*Total number of orbitals * (\d*) \|', string=output_file.read())
         if match is None:
             raise Exception(f'Number of orbitals not found in output: {output}')
         return int(match.group(1))
 
-    def mo_energies(self, output):
+    @staticmethod
+    def mo_energies(output):
         mo_energies = []
         with open(f'{output}.out', 'r') as output_file:
             for line in output_file:

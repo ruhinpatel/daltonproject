@@ -1,7 +1,7 @@
 from .dalton_ifc import DaltonIFC
 from .lsdalton_ifc import LSDaltonIFC
 
-programs = {'dalton': DaltonIFC}
+programs = {'Dalton': DaltonIFC, 'LSDalton': LSDaltonIFC}
 
 
 def QCProgram(program):

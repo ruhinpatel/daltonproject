@@ -118,22 +118,16 @@ def test_molecule_init_exceptions():
 
 
 def test_molecule_xyz():
-    ref_elements = ['C', 'H', 'H', 'H', 'C', 'H', 'H', 'O', 'H']
-    ref_names = ['C1', 'H1', 'H2', 'H3', 'C2', 'H4', 'H5', 'O', 'H6']
-    ref_coordinates = [[ 9.136479, 11.724970, 51.500927],
-                       [ 9.294462, 12.628635, 50.910741],
-                       [ 8.160480, 11.311733, 51.245960],
-                       [ 9.126987, 11.998458, 52.556137],
-                       [10.230421, 10.715737, 51.222941],
-                       [11.209335, 11.140253, 51.472204],
-                       [10.240910, 10.452121, 50.159449],
-                       [ 9.976946,  9.554726, 52.018512],
-                       [10.663980,  8.903366, 51.853128]]
+    ref_elements = ['O', 'H', 'H']
+    ref_names = ['O', 'H', 'H']
+    ref_coordinates = [[0.000000, 0.000000, 0.000000],
+                       [0.758602, 0.000000, 0.504284],
+                       [0.758602, 0.000000, -0.504284]]
     molecule_dir = f'{os.path.dirname(__file__)}'
     molecule = dp.Molecule()
     assert isinstance(molecule.charge, int)
     assert molecule.charge == 0
-    molecule.xyz(f'{molecule_dir}/../sample_molecules/ethanol.xyz')
+    molecule.xyz(f'{molecule_dir}/../sample_molecules/water.xyz')
     assert isinstance(molecule.elements, list)
     for element in molecule.elements:
         assert isinstance(element, str)
@@ -146,12 +140,9 @@ def test_molecule_xyz():
             assert isinstance(value, float)
     for test_coordinate, ref_coordinate in zip(molecule.coordinates, ref_coordinates):
         assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
+
+
+def test_molecule_xyz_exception():
+    molecule = dp.Molecule()
     with pytest.raises(FileNotFoundError):
         molecule.xyz('test.xyz')
-
-
-# def test_write_molecule():
-#     molecule_dir = f'{os.path.dirname(__file__)}'
-#     molecule = dp.Molecule(xyz=f'{molecule_dir}/../sample_molecules/ethanol.xyz')
-#     molecule.write_molecule(basis='pcseg-2', filename=f'{molecule_dir}/test')
-

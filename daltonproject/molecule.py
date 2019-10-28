@@ -39,9 +39,8 @@ class Molecule:
         else:
             # assume it is a single atom
             lines = [atoms]
-
         elements = []
-        names = []
+        labels = []
         coordinates = []
         for line in lines:
             atom = line.split()
@@ -51,11 +50,11 @@ class Molecule:
             elements.append(element)
             coordinates.append(np.array([float(value) for value in atom[1:4]]))
             if len(atom) == 5:
-                names.append(atom[4].strip())
+                labels.append(atom[4].strip())
             else:
-                names.append(atom[0].strip())
+                labels.append(atom[0].strip())
         self.elements = elements
-        self.labels = names
+        self.labels = labels
         self.coordinates = np.array(coordinates)
 
     def xyz(self, filename):
@@ -63,18 +62,18 @@ class Molecule:
             num_atoms = int(xyz_file.readline())
             comment = xyz_file.readline()
             elements = []
-            names = []
+            labels = []
             coordinates = []
             for line in xyz_file:
                 atom = line.split()
                 elements.append(atom[0].strip())
                 coordinates.append(np.array([float(value) for value in atom[1:4]]))
                 if len(atom) == 5:
-                    names.append(atom[4].strip())
+                    labels.append(atom[4].strip())
                 else:
-                    names.append(atom[0].strip())
+                    labels.append(atom[0].strip())
             self.elements = elements
-            self.labels = names
+            self.labels = labels
             self.coordinates = np.array(coordinates)
 
     @property

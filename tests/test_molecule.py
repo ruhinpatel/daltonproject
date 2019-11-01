@@ -65,6 +65,46 @@ def test_molecule_init_string():
         assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
 
 
+def test_molecule_init_atoms_xyz():
+    ref_elements = ['C', 'H', 'H', 'H', 'C', 'H', 'H', 'O', 'H']
+    ref_names = ['C1', 'H1', 'H2', 'H3', 'C2', 'H4', 'H5', 'O', 'H6']
+    ref_coordinates = [[ 9.136479, 11.724970, 51.500927],
+                       [ 9.294462, 12.628635, 50.910741],
+                       [ 8.160480, 11.311733, 51.245960],
+                       [ 9.126987, 11.998458, 52.556137],
+                       [10.230421, 10.715737, 51.222941],
+                       [11.209335, 11.140253, 51.472204],
+                       [10.240910, 10.452121, 50.159449],
+                       [ 9.976946,  9.554726, 52.018512],
+                       [10.663980,  8.903366, 51.853128]]
+    ethanol="""9
+    Ethanol
+    C     9.136479   11.724970   51.500927 C1
+    H     9.294462   12.628635   50.910741 H1
+    H     8.160480   11.311733   51.245960 H2
+    H     9.126987   11.998458   52.556137 H3
+    C    10.230421   10.715737   51.222941 C2
+    H    11.209335   11.140253   51.472204 H4
+    H    10.240910   10.452121   50.159449 H5
+    O     9.976946    9.554726   52.018512 O
+    H    10.663980    8.903366   51.853128 H6
+    """
+    molecule = dp.Molecule(atoms=ethanol, charge=+4)
+    assert isinstance(molecule.charge, int)
+    assert molecule.charge == 4
+    assert isinstance(molecule.elements, list)
+    for element in molecule.elements:
+        assert isinstance(element, str)
+    assert molecule.elements == ref_elements
+    assert molecule.labels == ref_names
+    assert isinstance(molecule.coordinates, np.ndarray)
+    for coordinate in molecule.coordinates:
+        assert isinstance(coordinate, np.ndarray)
+        for value in coordinate:
+            assert isinstance(value, float)
+    for test_coordinate, ref_coordinate in zip(molecule.coordinates, ref_coordinates):
+        assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
+
 def test_molecule_init_xyz():
     ref_elements = ['C', 'H', 'H', 'H', 'C', 'H', 'H', 'O', 'H']
     ref_names = ['C1', 'H1', 'H2', 'H3', 'C2', 'H4', 'H5', 'O', 'H6']
@@ -93,7 +133,6 @@ def test_molecule_init_xyz():
             assert isinstance(value, float)
     for test_coordinate, ref_coordinate in zip(molecule.coordinates, ref_coordinates):
         assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
-
 
 def test_molecule_init_exceptions():
     with pytest.raises(TypeError):

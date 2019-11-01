@@ -1,6 +1,7 @@
 import re
 import uuid
 import subprocess as sp
+import numpy as np
 from .qcmethod import QCMethod
 from .basis import Basis
 from .property import Property
@@ -58,16 +59,36 @@ def write_molecule(molecule, basis, filename):
 
 
 def write_lsdalton_input(qc_method, properties, filename):
+    # **GENERAL
+    dalton_input = '**GENERAL\n'
+    dalton_input += '.NOGCBASIS\n'
+
+    # **WAVE FUNCTION
     wave_function = "**WAVE FUNCTION\n"
     if qc_method.settings['qc_method'] == "HF":
         wave_function += ".HF\n"
     elif qc_method.settings['qc_method'] == "DFT":
         wave_function += ".DFT\n"
         wave_function += f"{qc_method.settings['xc_functional']}\n"
-    dalton_input = '**GENERAL\n'
-    dalton_input += '.NOGCBASIS\n'
     dalton_input += wave_function
-    dalton_input += '*END OF INPUT\n'
+ 
+    # **REPSONS
+    response = ""
+    if "gradient" in properties.settings.keys():
+        if response == "":
+            response += "**RESPONS\n"
+        response += "*MOLGRA\n"
+    dalton_input += response
+
+    # **OPTIMIZE
+    geometry_optimize = ""
+    if "geometry_optimization" in properties.settings.keys():
+        geometry_optimize = '**OPTIMIZE\n'
+    dalton_input += geometry_optimize
+
+    #*END OF INPUT
+    dalton_input += "*END OF INPUT\n"
+
     with open('{0}.dal'.format(filename), 'w') as dal_file:
         dal_file.write(dalton_input)
 
@@ -89,7 +110,13 @@ class LSDaltonIFC:
         write_lsdalton_input(qc_method, properties, filename)
         command = ['lsdalton', '-mol', f'{filename}.mol', '-dal', f'{filename}.dal', '-o',
                    f'{filename}.out']
+
+        #For geometry optimization, keep also the xyz file of the converged geometry
+        if "geometry_optimization" in properties.settings.keys():
+            command += ['-get','molecule_out.xyz']
+
         result = sp.run(command, capture_output=True)
+
         try:
             result.check_returncode()
         except sp.CalledProcessError:
@@ -99,23 +126,29 @@ class LSDaltonIFC:
     @staticmethod
     def energy(output):
         with open(f'{output}.out', 'r') as output_file:
-            match = re.search(pattern=r'\n.*Final.*energy: +(.*)\n', string=output_file.read())
+            match = re.findall(pattern=r'\n.*Final.*energy: +(.*)\n', string=output_file.read())
         if match is None:
             raise Exception(f'Energy not found in output: {output}')
-        return float(match.group(1))
+        return float(match[-1])
 
     @staticmethod
     def electronic_energy(output):
         with open(f'{output}.out', 'r') as output_file:
-            match = re.search(pattern=r'\n.*Electronic energy: +(.*)\n', string=output_file.read())
+            match = re.findall(pattern=r'\n.*Electronic energy: +(.*)\n', string=output_file.read())
         if match is None:
             raise Exception(f'Electronic energy not found in output: {output}')
-        return float(match.group(1))
+        return float(match[-1])
 
     @staticmethod
     def nuclear_repulsion_energy(output):
         with open(f'{output}.out', 'r') as output_file:
-            match = re.search(pattern=r'\n.*Nuclear repulsion: +(.*)\n', string=output_file.read())
+            match = re.findall(pattern=r'\n.*Nuclear repulsion: +(.*)\n', string=output_file.read())
         if match is None:
             raise Exception(f'Nuclear repulsion energy not found in output: {output}')
-        return float(match.group(1))
+        return float(match[-1])
+
+    @staticmethod
+    def final_geometry(output):
+        with open(f'{output}.molecule_out.xyz', 'r') as output_file:
+            output = output_file.read()
+        return output

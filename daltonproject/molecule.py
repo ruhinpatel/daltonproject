@@ -27,6 +27,7 @@ class Molecule:
         if atoms is not None:
             self.atoms(atoms)
 
+    # Allows both atom-coordinate block or xyz format input
     def atoms(self, atoms):
         if not isinstance(atoms, str):
             raise TypeError("Atoms are given as a string using either '\\n' or ';' to separate atoms")
@@ -39,6 +40,13 @@ class Molecule:
         else:
             # assume it is a single atom
             lines = [atoms]
+
+        # Remove two first lines if the format is xyz, i.e. that the first line contains 
+        # number of atoms (and implicitly that second line is then taken to be a comment line)
+        if len(lines[0].split()) == 1:
+            if int(lines[0]) <= len(lines) - int(2):
+                lines = lines[2:-1]
+        
         elements = []
         labels = []
         coordinates = []
@@ -58,23 +66,9 @@ class Molecule:
         self.coordinates = np.array(coordinates)
 
     def xyz(self, filename):
-        with open(f'{filename}', 'r') as xyz_file:
-            num_atoms = int(xyz_file.readline())
-            comment = xyz_file.readline()
-            elements = []
-            labels = []
-            coordinates = []
-            for line in xyz_file:
-                atom = line.split()
-                elements.append(atom[0].strip())
-                coordinates.append(np.array([float(value) for value in atom[1:4]]))
-                if len(atom) == 5:
-                    labels.append(atom[4].strip())
-                else:
-                    labels.append(atom[0].strip())
-            self.elements = elements
-            self.labels = labels
-            self.coordinates = np.array(coordinates)
+        with open(f'{filename}', 'r') as xyzfile:
+            lines = xyzfile.read()
+        self.atoms(lines)
 
     @property
     def num_atoms(self):

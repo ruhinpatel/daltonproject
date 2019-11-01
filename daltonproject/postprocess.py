@@ -27,3 +27,7 @@ class PostProcess:
     @property
     def mo_energies(self):
         return self.program.mo_energies(self.output)
+
+    @property
+    def final_geometry(self):
+        return final_geometry(self.output)

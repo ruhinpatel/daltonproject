@@ -98,7 +98,7 @@ class DaltonIFC:
         write_dalton_input(qc_method, properties, filename)
         command = ['dalton', '-mol', f'{filename}.mol', '-dal', f'{filename}.dal', '-o',
                    f'{filename}.out']
-        result = sp.run(command, capture_output=True)
+        result = sp.run(command, stdout=sp.PIPE, stderr=sp.PIPE)
         try:
             result.check_returncode()
         except sp.CalledProcessError:

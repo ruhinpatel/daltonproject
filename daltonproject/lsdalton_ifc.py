@@ -115,7 +115,7 @@ class LSDaltonIFC:
         if "geometry_optimization" in properties.settings.keys():
             command += ['-get','molecule_out.xyz']
 
-        result = sp.run(command, capture_output=True)
+        result = sp.run(command, stdout=sp.PIPE, stderr=sp.PIPE)
 
         try:
             result.check_returncode()

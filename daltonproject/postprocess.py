@@ -1,5 +1,4 @@
 class PostProcess:
-
     def __init__(self, program, output):
         self.program = program
         self.output = output

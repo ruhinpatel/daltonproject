@@ -1,8 +1,8 @@
-from .qcprogram import QCProgram
-from .qcmethod import QCMethod
-from .property import Property
 from .basis import Basis
 from .molecule import Molecule
 from .postprocess import PostProcess
+from .property import Property
+from .qcmethod import QCMethod
+from .qcprogram import QCProgram
 
-__all__ = ['QCProgram', 'QCMethod', 'Property', 'Basis', 'Molecule', 'PostProcess']
+__all__ = ["QCProgram", "QCMethod", "Property", "Basis", "Molecule", "PostProcess"]

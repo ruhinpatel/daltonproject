@@ -19,7 +19,7 @@ class Molecule:
         self.charge = charge
         self.elements = None
         self.labels = None
-        self.coordinates = None
+        self._coordinates = None
         if atoms is not None and xyz is not None:
             raise SyntaxError('Specify either atoms or xyz')
         if xyz is not None:
@@ -46,7 +46,7 @@ class Molecule:
         if len(lines[0].split()) == 1:
             if int(lines[0]) <= len(lines) - int(2):
                 lines = lines[2:-1]
-        
+
         elements = []
         labels = []
         coordinates = []
@@ -66,9 +66,22 @@ class Molecule:
         self.coordinates = np.array(coordinates)
 
     def xyz(self, filename):
-        with open(f'{filename}', 'r') as xyzfile:
-            lines = xyzfile.read()
+        with open(f'{filename}', 'r') as xyz_file:
+            lines = xyz_file.read()
         self.atoms(lines)
+
+    @property
+    def coordinates(self):
+        return self._coordinates
+
+    @coordinates.setter
+    def coordinates(self, coordinates):
+        if not len(coordinates) == self.num_atoms:
+            raise Exception("Number of coordinates does not correspond to number of atoms in molecule")
+        if isinstance(coordinates, np.ndarray):
+            self._coordinates = coordinates
+        elif isinstance(coordinates, list):
+            self._coordinates = np.array(coordinates)
 
     @property
     def num_atoms(self):

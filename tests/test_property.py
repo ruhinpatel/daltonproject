@@ -1,3 +1,5 @@
+import pytest
+
 import daltonproject as dp
 
 
@@ -25,14 +27,14 @@ def test_property_energy():
 
 def test_property_gradient():
     properties = dp.Property()
-    properties.gradient(gradient_type='numeric')
+    properties.gradient(method='numeric')
     assert "gradient" in properties.settings
     assert properties.settings['gradient'] == "numeric"
 
 
 def test_property_hessian():
     properties = dp.Property()
-    properties.hessian(hessian_type='numeric')
+    properties.hessian(method='numeric')
     assert "hessian" in properties.settings
     assert properties.settings['hessian'] == "numeric"
 
@@ -50,3 +52,17 @@ def test_property_excitation_energies():
     assert 'excitation_energy' in properties.settings
     assert properties.settings['excitation_energy'] == 2
     assert properties.settings['excitation_energy_triplet']
+
+
+def test_property_exceptions():
+    properties = dp.Property()
+    with pytest.raises(TypeError):
+        properties.gradient(method=['analytic'])
+    with pytest.raises(TypeError):
+        properties.hessian(method=2)
+    with pytest.raises(TypeError):
+        properties.geometry_optimization(method={'BFGS': True})
+    with pytest.raises(TypeError):
+        properties.excitation_energy(states=5.0)
+    with pytest.raises(TypeError):
+        properties.excitation_energy(triplet=1)

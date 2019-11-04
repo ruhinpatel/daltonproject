@@ -17,18 +17,28 @@ class Property:
     def energy(self):
         self.settings.update({'energy': True})
 
-    def gradient(self, gradient_type='analytic'):
-        self.settings.update({'gradient': gradient_type})
+    def gradient(self, method='analytic'):
+        if not isinstance(method, str):
+            raise TypeError("Gradient type must be given as a string")
+        self.settings.update({'gradient': method.lower()})
 
-    def hessian(self, hessian_type='analytic'):
-        self.settings.update({'hessian': hessian_type})
+    def hessian(self, method='analytic'):
+        if not isinstance(method, str):
+            raise TypeError("Hessian type must be given as a string")
+        self.settings.update({'hessian': method.lower()})
 
     def geometry_optimization(self, method='BFGS'):
-        self.settings.update({'geometry_optimization': method})
+        if not isinstance(method, str):
+            raise TypeError("Optimization method must be given as a string")
+        self.settings.update({'geometry_optimization': method.upper()})
 
     def excitation_energy(self, states=5, triplet=False):
         """Compute excitation energies"""
+        if not isinstance(states, int):
+            raise TypeError("Number of states must be given as an integer")
         self.settings.update({'excitation_energy': states})
         if triplet:
+            if not isinstance(triplet, bool):
+                raise TypeError("Triplet can be either True or False")
             self.settings.update({'excitation_energy_triplet': triplet})
 

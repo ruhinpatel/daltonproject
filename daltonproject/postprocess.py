@@ -30,4 +30,4 @@ class PostProcess:
 
     @property
     def final_geometry(self):
-        return final_geometry(self.output)
+        return self.program.final_geometry(self.output)

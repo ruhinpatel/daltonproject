@@ -149,6 +149,12 @@ class LSDaltonIFC:
 
     @staticmethod
     def final_geometry(output):
-        with open(f'{output}.molecule_out.xyz', 'r') as output_file:
-            output = output_file.read()
-        return output
+        with open(f'{output}.molecule_out.xyz', 'r') as xyz_file:
+            xyz_output = xyz_file.read()
+        lines = xyz_output.split("\n")
+        num_atoms = int(lines[0])
+        coordinates = []
+        for line in lines[2:num_atoms+2]:
+            split_line = line.split()
+            coordinates.append([float(value) for value in split_line[1:4]])
+        return np.array(coordinates)

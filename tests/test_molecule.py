@@ -45,7 +45,7 @@ def test_molecule_init_string():
         assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
     # init molecule with atoms given as a string using "\n" as atom separator and adding atom labels
     ref_elements = ['O', 'H', 'H']
-    ref_names = ['O1', 'H1', 'H2']
+    ref_labels = ['O1', 'H1', 'H2']
     ref_coordinates = [[1.0, 2.0, 0.5], [0.0, 1.0, 1.0], [-1.0, 0.5, 4.0]]
     atoms = "O 1.0 2.0 0.5 O1\n H 0.0 1.0 1.0 H1\n H -1.0 0.5 4.0 H2"
     molecule = dp.Molecule(atoms=atoms, charge=-1)
@@ -55,7 +55,7 @@ def test_molecule_init_string():
     for element in molecule.elements:
         assert isinstance(element, str)
     assert molecule.elements == ref_elements
-    assert molecule.labels == ref_names
+    assert molecule.labels == ref_labels
     assert isinstance(molecule.coordinates, np.ndarray)
     for coordinate in molecule.coordinates:
         assert isinstance(coordinate, np.ndarray)
@@ -65,9 +65,9 @@ def test_molecule_init_string():
         assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
 
 
-def test_molecule_init_atoms_xyz():
+def test_molecule_init_xyz_string():
     ref_elements = ['C', 'H', 'H', 'H', 'C', 'H', 'H', 'O', 'H']
-    ref_names = ['C1', 'H1', 'H2', 'H3', 'C2', 'H4', 'H5', 'O', 'H6']
+    ref_labels = ['C1', 'H1', 'H2', 'H3', 'C2', 'H4', 'H5', 'O', 'H6']
     ref_coordinates = [[ 9.136479, 11.724970, 51.500927],
                        [ 9.294462, 12.628635, 50.910741],
                        [ 8.160480, 11.311733, 51.245960],
@@ -77,7 +77,7 @@ def test_molecule_init_atoms_xyz():
                        [10.240910, 10.452121, 50.159449],
                        [ 9.976946,  9.554726, 52.018512],
                        [10.663980,  8.903366, 51.853128]]
-    ethanol="""9
+    ethanol = """9
     Ethanol
     C     9.136479   11.724970   51.500927 C1
     H     9.294462   12.628635   50.910741 H1
@@ -96,7 +96,7 @@ def test_molecule_init_atoms_xyz():
     for element in molecule.elements:
         assert isinstance(element, str)
     assert molecule.elements == ref_elements
-    assert molecule.labels == ref_names
+    assert molecule.labels == ref_labels
     assert isinstance(molecule.coordinates, np.ndarray)
     for coordinate in molecule.coordinates:
         assert isinstance(coordinate, np.ndarray)
@@ -105,9 +105,10 @@ def test_molecule_init_atoms_xyz():
     for test_coordinate, ref_coordinate in zip(molecule.coordinates, ref_coordinates):
         assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
 
-def test_molecule_init_xyz():
+
+def test_molecule_init_xyz_file():
     ref_elements = ['C', 'H', 'H', 'H', 'C', 'H', 'H', 'O', 'H']
-    ref_names = ['C1', 'H1', 'H2', 'H3', 'C2', 'H4', 'H5', 'O', 'H6']
+    ref_labels = ['C1', 'H1', 'H2', 'H3', 'C2', 'H4', 'H5', 'O', 'H6']
     ref_coordinates = [[ 9.136479, 11.724970, 51.500927],
                        [ 9.294462, 12.628635, 50.910741],
                        [ 8.160480, 11.311733, 51.245960],
@@ -125,7 +126,7 @@ def test_molecule_init_xyz():
     for element in molecule.elements:
         assert isinstance(element, str)
     assert molecule.elements == ref_elements
-    assert molecule.labels == ref_names
+    assert molecule.labels == ref_labels
     assert isinstance(molecule.coordinates, np.ndarray)
     for coordinate in molecule.coordinates:
         assert isinstance(coordinate, np.ndarray)
@@ -133,6 +134,7 @@ def test_molecule_init_xyz():
             assert isinstance(value, float)
     for test_coordinate, ref_coordinate in zip(molecule.coordinates, ref_coordinates):
         assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
+
 
 def test_molecule_init_exceptions():
     with pytest.raises(TypeError):
@@ -156,9 +158,9 @@ def test_molecule_init_exceptions():
         dp.Molecule(atoms="O 0.0 0.0 0.0", xyz="test.xyz")
 
 
-def test_molecule_xyz():
+def test_molecule_xyz_file():
     ref_elements = ['O', 'H', 'H']
-    ref_names = ['O', 'H', 'H']
+    ref_labels = ['O', 'H', 'H']
     ref_coordinates = [[0.000000, 0.000000, 0.000000],
                        [0.758602, 0.000000, 0.504284],
                        [0.758602, 0.000000, -0.504284]]
@@ -171,7 +173,7 @@ def test_molecule_xyz():
     for element in molecule.elements:
         assert isinstance(element, str)
     assert molecule.elements == ref_elements
-    assert molecule.labels == ref_names
+    assert molecule.labels == ref_labels
     assert isinstance(molecule.coordinates, np.ndarray)
     for coordinate in molecule.coordinates:
         assert isinstance(coordinate, np.ndarray)
@@ -185,6 +187,41 @@ def test_molecule_xyz_exception():
     molecule = dp.Molecule()
     with pytest.raises(FileNotFoundError):
         molecule.xyz('test.xyz')
+
+
+def test_molecule_coordinates():
+    ref_coordinates = [[0.000000, 0.000000, 0.000000], [0.758602, 0.000000, 0.504284], [0.758602, 0.000000, -0.504284]]
+    molecule_dir = f'{os.path.dirname(__file__)}'
+    molecule = dp.Molecule(xyz=f'{molecule_dir}/../sample_molecules/water.xyz', charge=+4)
+    # test with list of coordinates as input
+    molecule.coordinates = ref_coordinates
+    assert isinstance(molecule.coordinates, np.ndarray)
+    for coordinate in molecule.coordinates:
+        assert isinstance(coordinate, np.ndarray)
+        for value in coordinate:
+            assert isinstance(value, float)
+    for test_coordinate, ref_coordinate in zip(molecule.coordinates, ref_coordinates):
+        assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
+    # test with numpy array of coordinates as input
+    molecule.coordinates = np.array(ref_coordinates)
+    assert isinstance(molecule.coordinates, np.ndarray)
+    for coordinate in molecule.coordinates:
+        assert isinstance(coordinate, np.ndarray)
+        for value in coordinate:
+            assert isinstance(value, float)
+    for test_coordinate, ref_coordinate in zip(molecule.coordinates, ref_coordinates):
+        assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
+
+
+def test_molecule_coordinates_exceptions():
+    wrong_length = [[0.0, 0.0, 0.0],
+                    [0.0, 0.0, 0.0],
+                    [0.0, 0.0, 0.0],
+                    [0.0, 0.0, 0.0]]
+    molecule_dir = f'{os.path.dirname(__file__)}'
+    molecule = dp.Molecule(xyz=f'{molecule_dir}/../sample_molecules/water.xyz', charge=+4)
+    with pytest.raises(Exception):
+        molecule.coordinates = wrong_length
 
 
 def test_molecule_num_atoms():

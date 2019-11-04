@@ -1,31 +1,32 @@
-import numpy as np
 import daltonproject as dp
 
 dalton = dp.QCProgram(program='Dalton')
 lsdalton = dp.QCProgram(program='LSDalton')
 
-qc_methods = [dp.QCMethod('HF'), dp.QCMethod('DFT', 'B3LYP'), dp.QCMethod('DFT', 'CAMB3LYP')]
-basis_sets = [dp.Basis(basis=basis) for basis in ['STO-3G', 'pcseg-0', '4-31G']]
-water = dp.Molecule(xyz='../sample_molecules/water.xyz', charge=0)
+hf = dp.QCMethod('HF')
+dft = dp.QCMethod('DFT', 'B3LYP')
+small_basis = dp.Basis(basis='pcseg-0')
+larger_basis = dp.Basis(basis='pcseg-1')
+largest_basis = dp.Basis(basis='pcseg-2')
+ethanol = dp.Molecule(xyz='../sample_molecules/ethanol.xyz', charge=0)
+geo_opt = dp.Property(geometry_optimization=True)
 energy = dp.Property(energy=True)
 
-# WARNING this will create a lot of input and output files
-dalton_results = []
-lsdalton_results = []
-for qc_method in qc_methods:
-    for basis_set in basis_sets:
-        dalton_results.append(dalton.compute(qc_method, basis_set, water, energy))
-        lsdalton_results.append(lsdalton.compute(qc_method, basis_set, water, energy))
+result = lsdalton.compute(hf, small_basis, ethanol, geo_opt)
+output = dp.PostProcess(lsdalton, result)
+print(output.energy)
+print(output.final_geometry)
 
-dalton_outputs = []
-for result in dalton_results:
-    dalton_outputs.append(dp.PostProcess(dalton, result))
+ethanol.coordinates = output.final_geometry
+result = lsdalton.compute(hf, larger_basis, ethanol, geo_opt)
+output = dp.PostProcess(lsdalton, result)
+print(output.energy)
+print(output.final_geometry)
 
-lsdalton_outputs = []
-for result in lsdalton_results:
-    lsdalton_outputs.append(dp.PostProcess(lsdalton, result))
+ethanol.coordinates = output.final_geometry
+result = dalton.compute(hf, largest_basis, ethanol, energy)
+output = dp.PostProcess(dalton, result)
+print(output.energy)
+print(output.mo_energies)
 
-for dalton_output, lsdalton_output in zip(dalton_outputs, lsdalton_outputs):
-    dalton_energy = dalton_output.energy
-    lsdalton_energy = lsdalton_output.energy
-    print(dalton_energy, lsdalton_energy, f'is equal? {round(dalton_energy, 5) == round(lsdalton_energy, 5)}')
+# energy_result = dalton.compute(dft, basis_set, water, energy)

@@ -30,3 +30,11 @@ class PostProcess:
     @property
     def final_geometry(self):
         return self.program.final_geometry(self.output)
+
+    @property
+    def excitation_energies(self):
+        return self.program.excitation_energies(self.output)
+
+    @property
+    def oscillator_strengths(self):
+        return self.program.oscillator_strengths(self.output)

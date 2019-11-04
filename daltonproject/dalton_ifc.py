@@ -3,7 +3,7 @@ import subprocess as sp
 import uuid
 
 import numpy as np
-
+from collections import defaultdict
 from .basis import Basis
 from .molecule import ELEMENTS, Molecule
 from .property import Property
@@ -61,24 +61,37 @@ def write_molecule(molecule, basis, filename):
 
 
 def write_dalton_input(qc_method, properties, filename):
-    run_type = ""
+    sections = defaultdict(list)
+    run_types = []
     if "energy" in properties.settings.keys():
-        run_type = ".RUN WAVE FUNCTION\n"
+        run_types.append(".RUN WAVE FUNCTION\n")
     if "gradient" in properties.settings.keys():
-        run_type = ".RUN WAVE FUNCTION\n"
+        run_types.append(".RUN WAVE FUNCTION\n")
     if "geometry_optimization" in properties.settings.keys():
-        run_type = ".OPTIMIZE"
-    wave_function = "**WAVE FUNCTION\n"
+        run_types.append(".OPTIMIZE\n")
+    if "excitation_energy" in properties.settings.keys():
+        run_types.append(".RUN PROPERTIES\n")
+        sections["**PROPERTIES"].append(".EXCITA\n")
+        sections["**PROPERTIES"].append("*EXCITA\n")
+        sections["**PROPERTIES"].append(".DIPSTR\n")
+        sections["**PROPERTIES"].append(".NEXCIT\n")
+        sections["**PROPERTIES"].append("{}\n".format(properties.settings["excitation_energy"]))
+        if ("excitation_energy_triplet" in properties.settings) and (properties.settings["excitation_energy_triplet"]):
+            sections["**PROPERTIES"].append(".TRIPLET\n")
     if qc_method.settings["qc_method"] == "HF":
-        wave_function += ".HF\n"
+        sections["**WAVE FUNCTIONS"].append(".HF\n")
     elif qc_method.settings["qc_method"] == "DFT":
-        wave_function += ".DFT\n"
-        wave_function += f"{qc_method.settings['xc_functional']}\n"
+        sections["**WAVE FUNCTIONS"].append(".DFT\n")
+        sections["**WAVE FUNCTIONS"].append(f"{qc_method.settings['xc_functional']}\n")
     dalton_input = "**DALTON INPUT\n"
     dalton_input += ".DIRECT\n"
-    dalton_input += run_type
-    dalton_input += wave_function
-    dalton_input += "**END OF DALTON INPUT"
+    for run_type in run_types:
+        dalton_input += run_type
+    for key, value in sections.items():
+        dalton_input += key + "\n"
+        for item in value:
+            dalton_input += item
+    dalton_input += "**END OF DALTON INPUT\n"
     with open("{0}.dal".format(filename), "w") as dal_file:
         dal_file.write(dalton_input)
 
@@ -158,3 +171,31 @@ class DaltonIFC:
                         temp_energies = output_file.readline()
                         mo_energies.extend([float(value) for value in temp_energies.split()])
         return np.array(mo_energies)
+
+    @staticmethod
+    def excitation_energies(output):
+        excitation_energies = []
+        with open(f"{output}.out", "r") as output_file:
+            for line in output_file:
+                if re.search(pattern=r"Sym.   Mode        Frequency     Oscillator-strength", string=line) is not None:
+                    output_file.readline()
+                    output_file.readline()
+                    excitation = output_file.readline().split()
+                    while excitation != []:
+                        excitation_energies.append(excitation[3])
+                        excitation = output_file.readline().split()
+        return np.array(excitation_energies).astype(np.float64)
+
+    @staticmethod
+    def oscillator_strengths(output):
+        oscillator_strengths = []
+        with open(f"{output}.out", "r") as output_file:
+            for line in output_file:
+                if re.search(pattern=r"Sym.   Mode        Frequency     Oscillator-strength", string=line) is not None:
+                    output_file.readline()
+                    output_file.readline()
+                    excitation = output_file.readline().split()
+                    while excitation != []:
+                        oscillator_strengths.append(excitation[5])
+                        excitation = output_file.readline().split()
+        return np.array(oscillator_strengths).astype(np.float64)

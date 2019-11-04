@@ -1,9 +1,30 @@
 stages:
+  - lint
   - test
   - coverage
 
 include:
   - template: Code-Quality.gitlab-ci.yml
+  
+flake8:
+  stage: lint
+  image: python:3.8
+  script:
+    - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
+    - pip install --upgrade pip
+    - pip install numpy
+    - pip install flake8
+    - flake8 --max-line-length=5000 --ignore=E203,E501,W503 --select=C,E,F,W,B,B950 daltonproject/*.py tests/*.py
+
+black:
+  stage: lint
+  image: python:3.8
+  script:
+    - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
+    - pip install --upgrade pip
+    - pip install numpy
+    - pip install black
+    - black --line-length=5000 --check daltonproject/*.py tests/*.py
 
 test-3.8:
   stage: test

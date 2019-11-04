@@ -2,6 +2,16 @@
 
 The Dalton Project is a platform for quantum chemistry codes
 ...
+
+## For developers
+
+The code linting tools can be setup to work automatically as pre-commits by running the following from the root of the DaltonProject directory:
+
+    $ pip install pre-commit
+    $ pre-commit install
+
+This will ensure that the linting and style of Black and flake8 is ensured with every commit.
+
 ## Installation
 
 Download

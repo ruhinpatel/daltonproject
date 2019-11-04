@@ -29,9 +29,7 @@ The DaltonProject uses continous integration, and code coverage.
 Documentation
 -------------
 
-The documentation is compiled using `sphinx <https://github.com/sphinx-doc/sphinx>`_, and requires the theme package `sphinx rtd theme <https://github.com/readthedocs/sphinx_rtd_theme>`_.
+The documentation is compiled using `sphinx <https://github.com/sphinx-doc/sphinx>`_.
+The documentation is automatically hosted using `Read the Docs <https://readthedocs.org/>`_.
 Note that autodoc is enabled for `Google-Style DocStrings <https://google.github.io/styleguide/pyguide.html>`_.
 
-The documentation can build from the root directory of the DaltonProject by running::
-
-    sphinx-build documentation docs

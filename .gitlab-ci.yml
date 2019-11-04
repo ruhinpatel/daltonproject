@@ -1,7 +1,9 @@
 stages:
   - test
-  - quality
   - coverage
+
+include:
+  - template: Code-Quality.gitlab-ci.yml
 
 test-3.8:
   stage: test
@@ -39,25 +41,6 @@ test-3.6:
   artifacts:
     paths:
       - .coverage
-
-code_quality:
-  stage: quality
-  image: docker:stable
-  retry: 2
-  variables:
-    DOCKER_DRIVER: overlay2
-  allow_failure: true
-  services:
-    - docker:stable-dind
-  script:
-    - export SP_VERSION=$(echo "$CI_SERVER_VERSION" | sed 's/^\([0-9]*\)\.\([0-9]*\).*/\1-\2-stable/')
-    - docker run
-      --env SOURCE_CODE="$PWD"
-      --volume "$PWD":/code
-      --volume /var/run/docker.sock:/var/run/docker.sock
-      "registry.gitlab.com/gitlab-org/security-products/codequality:$SP_VERSION" /code
-  artifacts:
-    paths: [gl-code-quality-report.json]
 
 codecov:
   stage: coverage

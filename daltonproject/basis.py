@@ -1,8 +1,8 @@
 class Basis:
     """Specify the AO basis
     The AO basis set can either be given as:
-      1. a basis set name, indicating the same basis set will be used for all atoms, or
-      2. a dictionary with label and basis set name as key and value, respectively.
+    1. a basis set name, indicating the same basis set will be used for all atoms, or
+    2. a dictionary with label and basis set name as key and value, respectively.
     """
 
     def __init__(self, basis):

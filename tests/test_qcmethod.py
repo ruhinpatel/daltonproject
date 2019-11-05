@@ -1,5 +1,6 @@
-import daltonproject as dp
 import pytest
+
+import daltonproject as dp
 
 
 def test_qcmethod_hf():
@@ -41,9 +42,50 @@ def test_qcmethod_exception():
     with pytest.raises(TypeError):
         test = dp.QCMethod("HF")
         test.scf_threshold("1e-6")
+    with pytest.raises(TypeError):
+        hf = dp.QCMethod(qc_method="HF")
+        hf.xc_functional("B3LYP")
 
 
 def test_qcmethod_scf_threshold():
     test = dp.QCMethod("HF")
     test.scf_threshold(1e-6)
     assert pytest.approx(test.settings["scf_threshold"], 1e-6)
+
+
+def test_qcmethod_range_separation_parameter():
+    with pytest.raises(TypeError):
+        test = dp.QCMethod("HFsrDFT")
+        test.range_separation_parameter("0.4")
+    with pytest.raises(TypeError):
+        test = dp.QCMethod("HF")
+        test.range_separation_parameter(0.4)
+    test = dp.QCMethod("HFsrDFT")
+    test.range_separation_parameter(0.4)
+    assert pytest.approx(test.settings["range_separation_parameter"], 0.4)
+
+
+def test_qcmethod_complete_active_space():
+    with pytest.raises(ValueError):
+        test = dp.QCMethod("CASSCF")
+        test.complete_active_space(6, 2, 1)
+    with pytest.raises(TypeError):
+        test = dp.QCMethod("CASSCF")
+        test.complete_active_space(2, 4, "3")
+    with pytest.raises(TypeError):
+        test = dp.QCMethod("CASSCF")
+        test.complete_active_space(2, "4", 3)
+    with pytest.raises(TypeError):
+        test = dp.QCMethod("CASSCF")
+        test.complete_active_space(2.1, 4, 3)
+    with pytest.raises(ValueError):
+        test = dp.QCMethod("CASSCF")
+        test.complete_active_space(4, [4, 1, 1], [3, 1])
+    with pytest.raises(TypeError):
+        test = dp.QCMethod("HF")
+        test.complete_active_space(2, 4, 3)
+    test = dp.QCMethod("CASSCF")
+    test.complete_active_space(2, 4, 3)
+    assert pytest.approx(test.settings["number_inactive_orbitals"], [3])
+    assert pytest.approx(test.settings["number_cas_orbitals"], [4])
+    assert pytest.approx(test.settings["number_active_electrons"], 2)

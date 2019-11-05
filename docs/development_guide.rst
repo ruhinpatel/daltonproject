@@ -23,7 +23,7 @@ An automatic check for these libraries can be enfored on each local commit by ru
 During a **git commit** if either **Black** or **isort** fails, simply **git add** and **git commit** again.
 Black and isort will automatically reformat the files.
 
-If you manually want to check that the code is compliant with the GitLab-CI runner, you can run the following commands:
+If you manually want to check that the code is compliant with the GitLab-CI runner, you can run the following commands::
 
     $ black --line-length=5000 --check daltonproject/*.py tests/*.py
     $ flake8 --max-line-length=5000 --ignore=E203,E501,W503 --select=C,E,F,W,B,B950 daltonproject/*.py tests/*.py

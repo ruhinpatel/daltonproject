@@ -1,5 +1,6 @@
-import daltonproject as dp
 import numpy as np
+
+import daltonproject as dp
 
 
 def test_tpa():

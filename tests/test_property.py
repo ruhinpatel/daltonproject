@@ -1,5 +1,6 @@
-import daltonproject as dp
 import pytest
+
+import daltonproject as dp
 
 
 def test_property_init():

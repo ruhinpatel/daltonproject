@@ -1,7 +1,9 @@
+[![Documentation Status](https://readthedocs.org/projects/daltonproject/badge/?version=latest)](http://daltonproject.readthedocs.io/en/latest/?badge=latest)
+
 # Dalton Project
 
-The Dalton Project is a platform for quantum chemistry codes
-...
+The Dalton Project is a platform for quantum chemistry programs and libraries that are developed by the Dalton community.
+Documentation can be found on [http://daltonproject.readthedocs.io/en/latest/](http://daltonproject.readthedocs.io/en/latest/)
 
 ## For developers
 

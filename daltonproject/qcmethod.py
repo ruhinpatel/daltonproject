@@ -4,13 +4,17 @@ from typing import List
 class QCMethod:
     """Specify the QC method including all associated settings."""
 
-    def __init__(self, qc_method, xc_functional=None):
+    def __init__(self, qc_method, xc_functional=None, exchange=None, coulomb=None):
         self.settings = {}
         self.qc_method(qc_method=qc_method)
         if xc_functional is not None and qc_method != "DFT":
             raise TypeError("Specifying XC functional is only valid together with DFT.")
         if xc_functional is not None and qc_method == "DFT":
             self.xc_functional(xc_functional)
+        if coulomb is not None:
+            self.coulomb(coulomb)
+        if exchange is not None:
+            self.exchange(exchange)
 
     def qc_method(self, qc_method):
         if not isinstance(qc_method, str):
@@ -26,6 +30,12 @@ class QCMethod:
         if not isinstance(threshold, float):
             raise TypeError("SCF threshold must be given as a float.")
         self.settings.update({"scf_threshold": threshold})
+
+    def coulomb(self, coulomb):
+        self.settings.update({"coulomb": coulomb})
+
+    def exchange(self, exchange):
+        self.settings.update({"exchange": exchange})
 
     def complate_active_space(self, number_inactive_orbitals: List[int], number_cas_orbitals: List[int], number_active_electrons: int) -> None:
         """Complete active space

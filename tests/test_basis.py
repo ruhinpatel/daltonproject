@@ -1,6 +1,5 @@
-import pytest
-
 import daltonproject as dp
+import pytest
 
 
 def test_basis_str():
@@ -15,6 +14,16 @@ def test_basis_dict():
     assert isinstance(basis.basis, dict)
     for key, value in basis.basis.items():
         assert key in basis_dict
+
+
+def test_basis_ri_admm():
+    basis = dp.Basis(basis="6-31G*", ri="df-def2", admm="admm-1")
+    assert isinstance(basis.basis, str)
+    assert isinstance(basis.ri, str)
+    assert isinstance(basis.admm, str)
+    assert basis.basis == "6-31G*"
+    assert basis.ri == "df-def2"
+    assert basis.admm == "admm-1"
 
 
 def test_basis_exception():

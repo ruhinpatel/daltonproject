@@ -1,6 +1,5 @@
-import pytest
-
 import daltonproject.lsdalton_ifc as lsdalton_ifc
+import pytest
 
 
 def test_get_atom_basis():

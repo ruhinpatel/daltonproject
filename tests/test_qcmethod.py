@@ -1,6 +1,5 @@
-import pytest
-
 import daltonproject as dp
+import pytest
 
 
 def test_qcmethod_hf():
@@ -17,6 +16,16 @@ def test_qcmethod_dft():
     test = dp.QCMethod(qc_method="DFT")
     test.xc_functional("B3LYP")
     assert test.settings["qc_method"] == "DFT"
+    assert test.settings["xc_functional"] == "B3LYP"
+
+
+def test_qcmethod_dft_dfJ_admm():
+    test = dp.QCMethod(qc_method="DFT", xc_functional="b3lyp", coulomb="df-J", exchange="ADMM")
+    assert isinstance(test.settings, dict)
+    assert test.settings["qc_method"] == "DFT"
+    assert test.settings["xc_functional"] == "B3LYP"
+    assert test.settings["coulomb"] == "df-J"
+    assert test.settings["exchange"] == "ADMM"
     assert test.settings["xc_functional"] == "B3LYP"
 
 

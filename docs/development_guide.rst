@@ -17,11 +17,18 @@ This is expected to make the code more readable for new users in the long-run.
 Note that no limit is set for line-lenghts, which is normally 79 charachters for flake8.
 An automatic check for these libraries can be enfored on each local commit by running the following two commands in the root of the DaltonProject directory::
 
-    pip install pre-commit
-    pre-commit install
+    $ pip install pre-commit
+    $ pre-commit install
     
 During a **git commit** if either **Black** or **isort** fails, simply **git add** and **git commit** again.
 Black and isort will automatically reformat the files.
+
+If you manually want to check that the code is compliant with the GitLab-CI runner, you can run the following commands:
+
+    $ black --line-length=5000 --check daltonproject/*.py tests/*.py
+    $ flake8 --max-line-length=5000 --ignore=E203,E501,W503 --select=C,E,F,W,B,B950 daltonproject/*.py tests/*.py
+    
+Black will automatically reformat the code if **--check** is **removed** from the command.
 
 Continuous Integration and Code Coverage
 ----------------------------------------

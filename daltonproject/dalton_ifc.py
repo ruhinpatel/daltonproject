@@ -1,9 +1,10 @@
 import re
 import subprocess as sp
 import uuid
+from collections import defaultdict
 
 import numpy as np
-from collections import defaultdict
+
 from .basis import Basis
 from .molecule import ELEMENTS, Molecule
 from .property import Property
@@ -63,6 +64,7 @@ def write_molecule(molecule, basis, filename):
 def write_dalton_input(qc_method, properties, filename):
     sections = defaultdict(list)
     run_types = []
+    print(qc_method.settings)
     if "energy" in properties.settings.keys():
         run_types.append(".RUN WAVE FUNCTION\n")
     if "gradient" in properties.settings.keys():
@@ -83,6 +85,38 @@ def write_dalton_input(qc_method, properties, filename):
     elif qc_method.settings["qc_method"] == "DFT":
         sections["**WAVE FUNCTIONS"].append(".DFT\n")
         sections["**WAVE FUNCTIONS"].append(f"{qc_method.settings['xc_functional']}\n")
+    elif qc_method.settings["qc_method"] == "CASSCF":
+        sections["**WAVE FUNCTIONS"].append(".HF\n")
+        sections["**WAVE FUNCTIONS"].append(".MP2\n")
+        sections["**WAVE FUNCTIONS"].append(".MCSCF\n")
+        sections["**WAVE FUNCTIONS"].append("*CONFIGURATION INPUT\n")
+        sections["**WAVE FUNCTIONS"].append(".INACTIVE\n")
+        sections["**WAVE FUNCTIONS"].append(f"{' '.join(map(str,qc_method.settings['number_inactive_orbitals']))}\n")
+        sections["**WAVE FUNCTIONS"].append(".CAS SPACE\n")
+        sections["**WAVE FUNCTIONS"].append(f"{' '.join(map(str,qc_method.settings['number_cas_orbitals']))}\n")
+        sections["**WAVE FUNCTIONS"].append(".ELECTRONS\n")
+        sections["**WAVE FUNCTIONS"].append(f"{qc_method.settings['number_active_electrons']}\n")
+    elif qc_method.settings["qc_method"] == "HFSRDFT":
+        sections["**WAVE FUNCTIONS"].append(".HFSRDFT\n")
+        sections["**WAVE FUNCTIONS"].append(".SRFUN\n")
+        sections["**WAVE FUNCTIONS"].append(f"{qc_method.settings['xc_functional']}\n")
+    elif qc_method.settings["qc_method"] == "CASSRDFT":
+        sections["**INTEGRALS"].append("*TWOINT\n")
+        sections["**INTEGRALS"].append(".DOSRINTEGRALS\n")
+        sections["**INTEGRALS"].append(".ERF\n")
+        sections["**INTEGRALS"].append(f"{qc_method.settings['range_separation_parameter']}\n")
+        sections["**WAVE FUNCTIONS"].append(".HFSRDFT\n")
+        sections["**WAVE FUNCTIONS"].append(".MP2\n")
+        sections["**WAVE FUNCTIONS"].append(".MCSRDFT\n")
+        sections["**WAVE FUNCTIONS"].append(".SRFUN\n")
+        sections["**WAVE FUNCTIONS"].append(f"{qc_method.settings['xc_functional']}\n")
+        sections["**WAVE FUNCTIONS"].append("*CONFIGURATION INPUT\n")
+        sections["**WAVE FUNCTIONS"].append(".INACTIVE\n")
+        sections["**WAVE FUNCTIONS"].append(f"{' '.join(map(str,qc_method.settings['number_inactive_orbitals']))}\n")
+        sections["**WAVE FUNCTIONS"].append(".CAS SPACE\n")
+        sections["**WAVE FUNCTIONS"].append(f"{' '.join(map(str,qc_method.settings['number_cas_orbitals']))}\n")
+        sections["**WAVE FUNCTIONS"].append(".ELECTRONS\n")
+        sections["**WAVE FUNCTIONS"].append(f"{qc_method.settings['number_active_electrons']}\n")
     dalton_input = "**DALTON INPUT\n"
     dalton_input += ".DIRECT\n"
     for run_type in run_types:

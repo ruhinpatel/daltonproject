@@ -38,13 +38,5 @@ man_pages = [(master_doc, "sphinx-example", "sphinx-example Documentation", [aut
 
 # -- Options for Texinfo output -------------------------------------------
 texinfo_documents = [
-    (
-        master_doc,
-        "sphinx-example",
-        "sphinx-example Documentation",
-        author,
-        "sphinx-example",
-        "One line description of project.",
-        "Miscellaneous",
-    ),
+    (master_doc, "sphinx-example", "sphinx-example Documentation", author, "sphinx-example", "One line description of project.", "Miscellaneous",),
 ]

@@ -19,7 +19,9 @@ An automatic check for these libraries can be enfored on each local commit by ru
 
     pip install pre-commit
     pre-commit install
-
+    
+During a **git commit** if either **Black** or **isort** fails, simply **git add** and **git commit** again.
+Black and isort will automatically reformat the files.
 
 Continuous Integration and Code Coverage
 ----------------------------------------

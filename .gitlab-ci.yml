@@ -34,7 +34,7 @@ test-3.8:
     - pip install --upgrade pip
     - pip install numpy
     - pip install pytest
-    - pytest
+    - pytest -k 'not test_integration'
 
 test-3.7:
   stage: test
@@ -44,7 +44,7 @@ test-3.7:
     - pip install --upgrade pip
     - pip install numpy
     - pip install pytest
-    - pytest
+    - pytest -k 'not test_integration'
 
 test-3.6:
   stage: test
@@ -54,7 +54,13 @@ test-3.6:
     - pip install --upgrade pip
     - pip install numpy
     - pip install pytest
-    - pip install pytest-cov
+    - pytest -k 'not test_integration'
+
+test-coverage:
+  stage: test
+  image: reinholdt/dalton
+  script:
+    - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pytest
       --cov-fail-under=25
       --cov-report term-missing

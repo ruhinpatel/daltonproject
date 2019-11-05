@@ -6,6 +6,7 @@ from collections import defaultdict
 import numpy as np
 
 from .basis import Basis
+from .constants import hartree2eV
 from .molecule import ELEMENTS, Molecule
 from .property import Property
 from .qcmethod import QCMethod
@@ -71,7 +72,7 @@ def write_dalton_input(qc_method, properties, filename):
         run_types.append(".RUN WAVE FUNCTION\n")
     if "geometry_optimization" in properties.settings.keys():
         run_types.append(".OPTIMIZE\n")
-    if "excitation_energy" in properties.settings.keys():
+    if ("excitation_energy" in properties.settings.keys()) and not ("excitation_energy_tpa" in properties.settings.keys()):
         run_types.append(".RUN PROPERTIES\n")
         sections["**PROPERTIES"].append(".EXCITA\n")
         sections["**PROPERTIES"].append("*EXCITA\n")
@@ -80,6 +81,12 @@ def write_dalton_input(qc_method, properties, filename):
         sections["**PROPERTIES"].append("{}\n".format(properties.settings["excitation_energy"]))
         if ("excitation_energy_triplet" in properties.settings) and (properties.settings["excitation_energy_triplet"]):
             sections["**PROPERTIES"].append(".TRIPLET\n")
+    if "two_photon_absorption" in properties.settings.keys():
+        run_types.append(".RUN RESPONSE\n")
+        sections["**RESPONSE"].append("*QUADRATIC\n")
+        sections["**RESPONSE"].append(".TWO-PHOTON\n")
+        sections["**RESPONSE"].append(".ROOTS\n")
+        sections["**RESPONSE"].append("{}\n".format(properties.settings["two_photon_absorption"]))
     if qc_method.settings["qc_method"] == "HF":
         sections["**WAVE FUNCTIONS"].append(".HF\n")
     elif qc_method.settings["qc_method"] == "DFT":
@@ -209,15 +216,47 @@ class DaltonIFC:
     @staticmethod
     def excitation_energies(output):
         excitation_energies = []
+        response = False
+        excita = False
+        tpa = False
+        # find out which type of excitation energy calculation
         with open(f"{output}.out", "r") as output_file:
             for line in output_file:
-                if re.search(pattern=r"Sym.   Mode        Frequency     Oscillator-strength", string=line) is not None:
-                    output_file.readline()
-                    output_file.readline()
-                    excitation = output_file.readline().split()
-                    while excitation != []:
-                        excitation_energies.append(excitation[3])
+                if "Content of the .dal input file" in line:
+                    line = output_file.readline()
+                    while "Content of the .mol file" not in line:
+                        if "RESPONSE" in line:
+                            response = True
+                        if "EXCITA" in line:
+                            excita = True
+                        if "TWO-PHOTON" in line:
+                            tpa = True
+                        line = output_file.readline()
+        if excita:
+            with open(f"{output}.out", "r") as output_file:
+                for line in output_file:
+                    if "Sym.   Mode        Frequency     Oscillator-strength" in line:
+                        output_file.readline()
+                        output_file.readline()
                         excitation = output_file.readline().split()
+                        while excitation != []:
+                            excitation_energies.append(excitation[3])
+                            excitation = output_file.readline().split()
+        elif response and tpa:
+            with open(f"{output}.out", "r") as output_file:
+                # read excitation energies from start of where "RSPCTL MICROITERATIONS" have converged
+                # until all have been printed (at the specification of the quadratic response calculations).
+                for line in output_file:
+                    if "*** RSPCTL MICROITERATIONS CONVERGED" in line:
+                        break
+                for line in output_file:
+                    if "@ Singlet excitation energy" in line:
+                        excitation = float(re.sub("D", "E", line.split()[-1])) * hartree2eV
+                        excitation_energies.append(excitation)
+                    elif "Linear response calculations for quadratic response" in line:
+                        break
+        else:
+            raise NotImplementedError
         return np.array(excitation_energies).astype(np.float64)
 
     @staticmethod
@@ -225,7 +264,7 @@ class DaltonIFC:
         oscillator_strengths = []
         with open(f"{output}.out", "r") as output_file:
             for line in output_file:
-                if re.search(pattern=r"Sym.   Mode        Frequency     Oscillator-strength", string=line) is not None:
+                if "Sym.   Mode        Frequency     Oscillator-strength" in line:
                     output_file.readline()
                     output_file.readline()
                     excitation = output_file.readline().split()
@@ -233,3 +272,35 @@ class DaltonIFC:
                         oscillator_strengths.append(excitation[5])
                         excitation = output_file.readline().split()
         return np.array(oscillator_strengths).astype(np.float64)
+
+    @staticmethod
+    def two_photon_strengths(output):
+        two_photon_strengths = []
+        with open(f"{output}.out", "r") as output_file:
+            for line in output_file:
+                if "Sym  No  Energy  Polarization         Df         Dg          D      sigma       R" in line:
+                    output_file.readline()
+                    excitation = output_file.readline().split()
+                    while len(excitation) > 1:
+                        if "Circular" in excitation:
+                            excitation = output_file.readline().split()
+                            continue
+                        two_photon_strengths.append(excitation[6])
+                        excitation = output_file.readline().split()
+        return np.array(two_photon_strengths).astype(np.float64)
+
+    @staticmethod
+    def two_photon_cross_sections(output):
+        two_photon_strengths = []
+        with open(f"{output}.out", "r") as output_file:
+            for line in output_file:
+                if "Sym  No  Energy  Polarization         Df         Dg          D      sigma       R" in line:
+                    output_file.readline()
+                    excitation = output_file.readline().split()
+                    while len(excitation) > 1:
+                        if "Circular" in excitation:
+                            excitation = output_file.readline().split()
+                            continue
+                        two_photon_strengths.append(excitation[7])
+                        excitation = output_file.readline().split()
+        return np.array(two_photon_strengths).astype(np.float64)

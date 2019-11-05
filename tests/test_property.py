@@ -1,6 +1,5 @@
-import pytest
-
 import daltonproject as dp
+import pytest
 
 
 def test_property_init():
@@ -53,6 +52,13 @@ def test_property_excitation_energies():
     assert properties.settings["excitation_energy_triplet"]
 
 
+def test_property_two_photon_absorption():
+    properties = dp.Property()
+    properties.two_photon_absorption(states=2)
+    assert "two_photon_absorption" in properties.settings
+    assert properties.settings["two_photon_absorption"] == 2
+
+
 def test_property_exceptions():
     properties = dp.Property()
     with pytest.raises(TypeError):
@@ -65,3 +71,19 @@ def test_property_exceptions():
         properties.excitation_energy(states=5.0)
     with pytest.raises(TypeError):
         properties.excitation_energy(triplet=1)
+    with pytest.raises(TypeError):
+        properties.two_photon_absorption(states="5")
+    with pytest.raises(TypeError):
+        properties.two_photon_absorption(states=5.0)
+    with pytest.raises(TypeError):
+        properties.two_photon_absorption(states=None)
+    with pytest.raises(TypeError):
+        properties.two_photon_absorption(states=[5])
+    with pytest.raises(TypeError):
+        properties.two_photon_absorption(states={5: 5})
+    with pytest.raises(TypeError):
+
+        def f():
+            return 5
+
+        properties.two_photon_absorption(states=f)

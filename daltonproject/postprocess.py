@@ -38,3 +38,11 @@ class PostProcess:
     @property
     def oscillator_strengths(self):
         return self.program.oscillator_strengths(self.output)
+
+    @property
+    def two_photon_strengths(self):
+        return self.program.two_photon_strengths(self.output)
+
+    @property
+    def two_photon_cross_sections(self):
+        return self.program.two_photon_cross_sections(self.output)

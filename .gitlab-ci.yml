@@ -58,7 +58,7 @@ test-3.6:
 
 test-coverage:
   stage: test
-  image: reinholdt/dalton
+  image: reinholdt/daltonproject
   script:
     - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pytest

@@ -1,0 +1,15 @@
+import daltonproject as dp
+import daltonproject.spectrum
+import numpy as np
+
+dalton = dp.QCProgram(program="Dalton")
+hf = dp.QCMethod("HF")
+basis = dp.Basis(basis="pcseg-0")
+energy = dp.Property(two_photon_absorption=True)
+water = dp.Molecule(xyz="sample_molecules/water.xyz", charge=0)
+result = dalton.compute(hf, basis, water, energy)
+output = dp.PostProcess(dalton, result)
+
+frequencies = np.linspace(0.0, 10.0, 1000)
+spectrum = dp.spectrum.convolute_tpa(output, frequencies)
+print(spectrum)

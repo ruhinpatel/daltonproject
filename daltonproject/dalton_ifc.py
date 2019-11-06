@@ -65,7 +65,6 @@ def write_molecule(molecule, basis, filename):
 def write_dalton_input(qc_method, properties, filename):
     sections = defaultdict(list)
     run_types = []
-    print(qc_method.settings)
     if "energy" in properties.settings.keys():
         run_types.append(".RUN WAVE FUNCTION\n")
     if "gradient" in properties.settings.keys():

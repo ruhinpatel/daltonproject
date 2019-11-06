@@ -4,7 +4,15 @@ from .lsdalton_ifc import LSDaltonIFC
 programs = {"dalton": DaltonIFC, "lsdalton": LSDaltonIFC}
 
 
-def QCProgram(program):
+def QCProgram(program: str) -> object:
+    """Quantum Chemical Program.
+
+    Args:
+      program: Name of quantum chemical program.
+
+    Returns:
+      A class object associated with the specified quantum chemical program.
+    """
     if not isinstance(program, str):
         raise TypeError("Program must be given as a string")
     if program.lower() not in programs.keys():

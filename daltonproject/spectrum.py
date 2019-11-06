@@ -32,7 +32,7 @@ def gaussian(x: np.ndarray, x0: float, broadening_factor: float) -> np.ndarray:
 
 
 def convolute_tpa(output, frequencies, broadening_function=lorentzian, broadening_factor=0.1):
-    """Convolute two-photon absortion.
+    """Convolute two-photon absorption.
 
     Args:
       output:
@@ -41,6 +41,7 @@ def convolute_tpa(output, frequencies, broadening_function=lorentzian, broadenin
       broadening_factor:
 
     Returns:
+      ??
     """
     result = np.zeros(frequencies.shape[0])
     # eV to au

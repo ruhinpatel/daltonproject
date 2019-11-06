@@ -13,8 +13,8 @@ from .qcmethod import QCMethod
 
 
 def get_atom_basis(basis, num_atoms, labels):
-    """Process basis set input which can be either a string with a single basis set name or a dictionary mapping
-    atom labels to basis set"""
+    """Process basis set input which can be either a string with a single basis set name or a dictionary mapping atom labels to basis set
+    """
     atom_basis = None
     if isinstance(basis, str):
         atom_basis = [basis] * num_atoms
@@ -29,7 +29,8 @@ def get_atom_basis(basis, num_atoms, labels):
 
 
 def write_molecule(molecule, basis, filename):
-    """Write Dalton/LSDalton molecule file"""
+    """Write Dalton/LSDalton molecule file
+    """
     atom_bases = get_atom_basis(basis.basis, molecule.num_atoms, molecule.labels)
     atom_types = 0
     coordinate_groups = []

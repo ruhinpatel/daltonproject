@@ -1,7 +1,18 @@
 class Property:
-    """Define settings to be computed"""
+    """Define properties to be computed.
+    """
 
-    def __init__(self, energy=False, gradient=False, hessian=False, geometry_optimization=False, excitation_energy=False, two_photon_absorption=False):
+    def __init__(self, energy: bool = False, gradient: bool = False, hessian: bool = False, geometry_optimization: bool = False, excitation_energy: bool = False, two_photon_absorption: bool = False) -> None:
+        """Initialize Property class.
+
+        Args:
+          energy: Activate energy calculation.
+          gradient: Activate molecular gradient calculation.
+          hessian: Activate molecular Hessian calculation.
+          geometry_optimization: Activate geometry optimization.
+          excitation_energy: Activate excitation energy calculation.
+          two_photon_absorption: Activate two-photon absorption calculation.
+        """
         self.settings = {}
         if energy:
             self.energy()
@@ -16,26 +27,48 @@ class Property:
         if two_photon_absorption:
             self.two_photon_absorption()
 
-    def energy(self):
+    def energy(self) -> None:
+        """Energy.
+        """
         self.settings.update({"energy": True})
 
     def gradient(self, method="analytic"):
+        """Compute molecular gradient.
+
+        Args:
+          method: Method for computing gradient.
+        """
         if not isinstance(method, str):
             raise TypeError("Gradient type must be given as a string")
         self.settings.update({"gradient": method.lower()})
 
-    def hessian(self, method="analytic"):
+    def hessian(self, method: str = "analytic") -> None:
+        """Compute molecular Hessian.
+
+        Args:
+          method: Method for computing Hessian.
+        """
         if not isinstance(method, str):
             raise TypeError("Hessian type must be given as a string")
         self.settings.update({"hessian": method.lower()})
 
-    def geometry_optimization(self, method="BFGS"):
+    def geometry_optimization(self, method: str = "BFGS") -> None:
+        """Geometry Optimization.
+
+        Args:
+          method: Geometry optimization method.
+        """
         if not isinstance(method, str):
             raise TypeError("Optimization method must be given as a string")
         self.settings.update({"geometry_optimization": method.upper()})
 
-    def excitation_energy(self, states=5, triplet=False):
-        """Compute excitation energies"""
+    def excitation_energy(self, states: int = 5, triplet: bool = False) -> None:
+        """Compute excitation energies
+
+        Args:
+          states: Number of states.
+          triplet: Turns on triplet excitations. Excitations are singlet as default.
+        """
         if not isinstance(states, int):
             raise TypeError("Number of states must be given as an integer")
         if not isinstance(triplet, bool):
@@ -45,8 +78,12 @@ class Property:
         if triplet:
             self.settings.update({"excitation_energy_triplet": triplet})
 
-    def two_photon_absorption(self, states=5):
-        """Compute two-photon absorption strengths"""
+    def two_photon_absorption(self, states: int = 5) -> None:
+        """Compute two-photon absorption strengths
+
+        Args:
+          states: Number of states.
+        """
         if isinstance(states, int):
             self.settings.update({"two_photon_absorption": states})
         else:

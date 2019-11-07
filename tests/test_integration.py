@@ -1,6 +1,5 @@
-import numpy as np
-
 import daltonproject as dp
+import numpy as np
 
 
 def test_tpa():
@@ -26,9 +25,19 @@ def test_lsdalton_geo_dfJ_admm():
     lsdalton = dp.QCProgram(program="LSDalton")
     b3lyp = dp.QCMethod("DFT", "B3LYP")
     basis = dp.Basis(basis="pcseg-0", ri="df-def2", admm="admm-1")
+
+    # Geometry optimization
     geo = dp.Property(geometry_optimization=True)
     water = dp.Molecule(xyz="sample_molecules/water.xyz", charge=0)
     result = lsdalton.compute(b3lyp, basis, water, geo)
     output = dp.PostProcess(lsdalton, result)
     assert np.allclose(-76.143249869196, output.energy)
-    assert np.allclose([[1.00965305e-01, 0.00000000e00, 0.00000000e00], [7.08119347e-01, 0.00000000e00, 7.95315699e-01], [7.08119347e-01, 0.00000000e00, -7.95315699e-01]], output.final_geometry)
+    assert np.allclose([[1.00963577e-01, -0.00000000e00, 6.40000000e-15], [7.08120212e-01, -0.00000000e00, 7.95314526e-01], [7.08120212e-01, -0.00000000e00, -7.95314526e-01]], output.final_geometry)
+    water.coordinates = output.final_geometry
+
+    # Excitation energies
+    exci = dp.Property(excitation_energy=True)
+    ex_res = lsdalton.compute(b3lyp, basis, water, exci)
+    ex_out = dp.PostProcess(lsdalton, ex_res)
+    assert np.allclose([6.93845695, 9.14764001, 9.18248964, 11.51374869, 13.67039309], ex_out.excitation_energies)
+    assert np.allclose([0.00557589, 0.00000000, 0.08327072, 0.08157904, 0.38883407], ex_out.oscillator_strengths)

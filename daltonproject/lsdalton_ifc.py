@@ -5,6 +5,7 @@ import uuid
 import numpy as np
 
 from .basis import Basis
+from .constants import hartree2eV
 from .molecule import ELEMENTS, Molecule
 from .property import Property
 from .qcmethod import QCMethod
@@ -133,16 +134,41 @@ def write_lsdalton_input(qc_method, properties, filename):
 
     # **REPSONS
     response = ""
+    molgra = ""
+    tpa = ""
     if "gradient" in properties.settings.keys():
         if response == "":
             response += "**RESPONS\n"
-        response += "*MOLGRA\n"
-    dalton_input += response
+        molgra += "*MOLGRA\n"
+    if "excitation_energy" in properties.settings.keys():
+        if response == "":
+            response += "**RESPONS\n"
+        response += ".NEXCIT\n"
+        response += f"{properties.settings['excitation_energy']}\n"
+    if "two_photon_absorption" in properties.settings.keys():
+        raise Exception("Two-photon absorption not available for LSDalton")
+    #       Simen: LSDalton took 15-20 times longer for a TPA calculation og LiH in STO-3G basis
+    #              and results seemed wrong compared to Dalton. Perhaps we should
+    #              rather try TPA with OpenRSP
+    #       if response == "":
+    #           response += "**RESPONS\n"
+    #       if "excitation_energy" not in properties.settings.keys():
+    #            response += ".NEXCIT\n"
+    #            response += "5\n"
+    #       tpa += "*TPA\n"
+    #       For LSDalton this additonally requires a list of excited states to consider, eg. NEXCIT=4
+    #       EXSTATES=3, then it should be [1,2,3] for the first 3 states
+    #       tpa += ".EXSTATES\n"
+    #       tpa += "{}\n".format(properties.settings["two_photon_absorption"])
+
+    dalton_input += response + molgra + tpa
 
     # **OPTIMIZE
     geometry_optimize = ""
     if "geometry_optimization" in properties.settings.keys():
         geometry_optimize = "**OPTIMIZE\n"
+        # Turns off HOBIT backtransformation,which fails for linear molecules
+        geometry_optimize += ".NOHOPE\n"
     dalton_input += geometry_optimize
 
     # *END OF INPUT
@@ -215,3 +241,65 @@ class LSDaltonIFC:
             split_line = line.split()
             coordinates.append([float(value) for value in split_line[1:4]])
         return np.array(coordinates)
+
+    @staticmethod
+    def excitation_energies(output):
+        excitation_energies = []
+        with open(f"{output}.out", "r") as output_file:
+            for line in output_file:
+                if "Excitation              Transition Dipole Moments               Oscillator" in line:
+                    output_file.readline()
+                    output_file.readline()
+                    excitation = output_file.readline().split()
+                    while excitation != []:
+                        excit_ev = float(excitation[0]) * hartree2eV
+                        excitation_energies.append(excit_ev)
+                        excitation = output_file.readline().split()
+        return np.array(excitation_energies).astype(np.float64)
+
+    @staticmethod
+    def oscillator_strengths(output):
+        oscillator_strengths = []
+        with open(f"{output}.out", "r") as output_file:
+            for line in output_file:
+                if "Excitation              Transition Dipole Moments               Oscillator" in line:
+                    output_file.readline()
+                    output_file.readline()
+                    excitation = output_file.readline().split()
+                    while excitation != []:
+                        oscillator_strengths.append(excitation[4])
+                        excitation = output_file.readline().split()
+        return np.array(oscillator_strengths).astype(np.float64)
+
+
+#   @staticmethod
+#   def two_photon_strengths(output):
+#       two_photon_strengths = []
+#       with open(f"{output}.out", "r") as output_file:
+#           for line in output_file:
+#               if "Sym  No  Energy  Polarization         Df         Dg          D      sigma       R" in line:
+#                   output_file.readline()
+#                   excitation = output_file.readline().split()
+#                   while len(excitation) > 1:
+#                       if "Circular" in excitation:
+#                           excitation = output_file.readline().split()
+#                           continue
+#                       two_photon_strengths.append(excitation[6])
+#                       excitation = output_file.readline().split()
+#       return np.array(two_photon_strengths).astype(np.float64)
+
+#   @staticmethod
+#   def two_photon_cross_sections(output):
+#       two_photon_strengths = []
+#       with open(f"{output}.out", "r") as output_file:
+#           for line in output_file:
+#               if "Sym  No  Energy  Polarization         Df         Dg          D      sigma       R" in line:
+#                   output_file.readline()
+#                   excitation = output_file.readline().split()
+#                   while len(excitation) > 1:
+#                       if "Circular" in excitation:
+#                           excitation = output_file.readline().split()
+#                           continue
+#                       two_photon_strengths.append(excitation[7])
+#                       excitation = output_file.readline().split()
+#      return np.array(two_photon_strengths).astype(np.float64)

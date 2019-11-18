@@ -1,9 +1,8 @@
 import os
 
+import daltonproject as dp
 import numpy as np
 import pytest
-
-import daltonproject as dp
 
 
 def test_molecule_init_string():
@@ -83,6 +82,24 @@ def test_molecule_init_xyz_string():
     O     9.976946    9.554726   52.018512 O
     H    10.663980    8.903366   51.853128 H6
     """
+    molecule = dp.Molecule(atoms=ethanol, charge=+4)
+    assert isinstance(molecule.charge, int)
+    assert molecule.charge == 4
+    assert isinstance(molecule.elements, list)
+    for element in molecule.elements:
+        assert isinstance(element, str)
+    assert molecule.elements == ref_elements
+    assert molecule.labels == ref_labels
+    assert isinstance(molecule.coordinates, np.ndarray)
+    for coordinate in molecule.coordinates:
+        assert isinstance(coordinate, np.ndarray)
+        for value in coordinate:
+            assert isinstance(value, float)
+    for test_coordinate, ref_coordinate in zip(molecule.coordinates, ref_coordinates):
+        assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
+
+    ethanol = ethanol + "\n extra lines \n"
+
     molecule = dp.Molecule(atoms=ethanol, charge=+4)
     assert isinstance(molecule.charge, int)
     assert molecule.charge == 4

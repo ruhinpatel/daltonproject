@@ -51,8 +51,8 @@ class Molecule:
         # Remove two first lines if the format is xyz, i.e. that the first line contains
         # number of atoms (and implicitly that second line is then taken to be a comment line)
         if len(lines[0].split()) == 1:
-            if int(lines[0]) <= len(lines) - int(2):
-                lines = lines[2:-1]
+            num_atoms = int(lines[0])
+            lines = lines[2 : 2 + num_atoms]
 
         elements = []
         labels = []

@@ -1,8 +1,11 @@
+from typing import Dict, Union
+
+
 class Basis:
     """Specify the AO basis.
     """
 
-    def __init__(self, basis, ri=None, admm=None):
+    def __init__(self, basis: Union[Dict[str, str], str], ri=None, admm=None) -> None:
         """Initialize Basis class.
 
         Args:
@@ -20,11 +23,11 @@ class Basis:
         if admm is not None:
             self.admm = self.validate_basis(admm)
 
-    def validate_basis(self, basis):
+    def validate_basis(self, basis: Union[Dict[str, str], str]) -> Union[Dict[str, str], str]:
         """Validate basis set.
 
         Args:
-         basis: Basis object (str or dict)
+          basis: Basis object (str or dict)
 
         Returns:
           Basis object (str or dict)

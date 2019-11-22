@@ -63,6 +63,9 @@ def test_qcmethod_range_separation_parameter():
     test = dp.QCMethod("HFsrDFT")
     test.range_separation_parameter(0.4)
     assert pytest.approx(test.settings["range_separation_parameter"], 0.4)
+    test = dp.QCMethod("HFsrDFT")
+    test.range_separation_parameter(1)
+    assert pytest.approx(test.settings["range_separation_parameter"], 1.0)
 
 
 def test_qcmethod_complete_active_space():

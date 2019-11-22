@@ -18,3 +18,4 @@ DaltonProject
    property.rst
    qcmethod.rst
    qcprogram.rst
+   spectrum.rst

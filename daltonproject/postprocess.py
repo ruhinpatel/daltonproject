@@ -1,5 +1,14 @@
 class PostProcess:
-    def __init__(self, program, output):
+    """Class for handling post-processing of results produced by the given program.
+    """
+
+    def __init__(self, program: object, output: str) -> None:
+        """Initialize PostProcess class.
+
+        Args:
+          program: Program class-object.
+          output: Name of output files without extension.
+        """
         self.program = program
         self.output = output
 

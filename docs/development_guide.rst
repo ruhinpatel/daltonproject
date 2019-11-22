@@ -40,5 +40,12 @@ Documentation
 
 The documentation is compiled using `sphinx <https://github.com/sphinx-doc/sphinx>`_.
 The documentation is automatically hosted using `Read the Docs <https://readthedocs.org/>`_.
-Note that autodoc is enabled for `Google-Style DocStrings <https://google.github.io/styleguide/pyguide.html>`_.
+Note that **autodoc** is enabled for `Google-Style DocStrings <https://google.github.io/styleguide/pyguide.html>`_.
+
+The documentation can be generated locally by running the following command::
+
+    $ sphinx-build docs local_docs
+    
+This requires `sphinx rtd theme <https://github.com/readthedocs/sphinx_rtd_theme>`_.
+This theme is available through *pip* and *conda*.
 

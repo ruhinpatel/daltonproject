@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Union
 
 import numpy as np
 
@@ -75,7 +75,7 @@ class QCMethod:
         """
         self.settings.update({"exchange": exchange})
 
-    def complete_active_space(self, number_active_electrons: int, number_cas_orbitals: List[int], number_inactive_orbitals: List[int]) -> None:
+    def complete_active_space(self, number_active_electrons: int, number_cas_orbitals: Union[List[int], int], number_inactive_orbitals: Union[List[int], int]) -> None:
         """Complete active space
 
         Args:

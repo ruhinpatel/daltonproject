@@ -1,3 +1,4 @@
+import warnings
 from typing import TextIO
 
 import numpy as np
@@ -48,12 +49,6 @@ class Molecule:
             # assume it is a single atom
             lines = [atoms]
 
-        # Remove two first lines if the format is xyz, i.e. that the first line contains
-        # number of atoms (and implicitly that second line is then taken to be a comment line)
-        if len(lines[0].split()) == 1:
-            num_atoms = int(lines[0])
-            lines = lines[2 : 2 + num_atoms]
-
         elements = []
         labels = []
         coordinates = []
@@ -61,7 +56,7 @@ class Molecule:
             atom = line.split()
             element = atom[0].strip().title()
             if element not in ELEMENTS:
-                raise ValueError("Unknown element: {element}.")
+                raise ValueError(f"Unknown element: {element}.")
             elements.append(element)
             coordinates.append(np.array([float(value) for value in atom[1:4]]))
             if len(atom) == 5:
@@ -79,8 +74,35 @@ class Molecule:
           filename: xyz-file containing atoms and coordinates.
         """
         with open(f"{filename}", "r") as xyz_file:
-            lines = xyz_file.read()
-        self.atoms(lines)
+            lines = xyz_file.read().split("\n")
+        try:
+            number_atoms = int(lines[0])
+        except ValueError:
+            raise TypeError("First line in xyz-file cannot be converted to an integer.")
+        # Remove trailing empty lines
+        while lines[-1].strip() == "":
+            del lines[-1]
+        if len(lines[2:]) > number_atoms:
+            warnings.warn(f"Only {number_atoms} atoms were declared but xyz file apparently contains {len(lines[2:])} lines. Only {number_atoms} will be read.")
+        if len(lines[2:]) < number_atoms:
+            raise ValueError(f"{number_atoms} atoms were declared, but file only contains {len(lines[2:])} lines.")
+        atom_lines = ""
+        # Skip the declaration and comment line.
+        for line in lines[2 : number_atoms + 2]:
+            coordinate_line = line.split()
+            # We allow lines to be longer than 4 and 5 values in case the user adds comments etc.
+            if len(coordinate_line) < 4:
+                raise ValueError(f"Wrong number of values in line:\n{line}")
+            if coordinate_line[0].strip().title() not in ELEMENTS:
+                raise ValueError(f"Unknown element in line:\n{line}.")
+            try:
+                [float(value) for value in coordinate_line[1:4]]
+            except ValueError:
+                raise TypeError(f"Cannot read coordinates from line:\n{line}")
+            # Add five values in case there are atom labels but remove the rest (if present)
+            atom_lines += " ".join(coordinate_line[0:5]) + "\n"
+        # Only send in the lines with the atom information.
+        self.atoms(atom_lines[:-1])
 
     @property
     def coordinates(self):

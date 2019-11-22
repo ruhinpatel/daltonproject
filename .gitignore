@@ -1,3 +1,4 @@
 *.pyc
 *venv*
 .pytest_cache
+local_docs

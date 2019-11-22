@@ -24,7 +24,7 @@ def get_atom_basis(basis, num_atoms, labels):
             try:
                 atom_basis.append(basis[name])
             except KeyError:
-                raise KeyError(f"No basis for {name} was provided")
+                raise KeyError(f"No basis for {name} was provided.")
     return atom_basis
 
 
@@ -244,7 +244,7 @@ class DaltonIFC:
                             excitation = output_file.readline().split()
         elif response and tpa:
             with open(f"{output}.out", "r") as output_file:
-                # read excitation energies from start of where "RSPCTL MICROITERATIONS" have converged
+                # Read excitation energies from start of where "RSPCTL MICROITERATIONS" have converged,
                 # until all have been printed (at the specification of the quadratic response calculations).
                 for line in output_file:
                     if "*** RSPCTL MICROITERATIONS CONVERGED" in line:

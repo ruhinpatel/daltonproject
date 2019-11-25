@@ -63,7 +63,16 @@ def write_molecule(molecule, basis, filename):
         mol_file.write(molecule_input)
 
 
-def write_dalton_input(qc_method, properties, filename):
+def dalton_input(qc_method: object, properties: object) -> str:
+    """Function for generating Dalton input as a string.
+
+    Args:
+      qc_method: Class object for QC method.
+      properties: Class object for properties.
+
+    Returns:
+      String of Dalton input.
+    """
     sections = defaultdict(list)
     run_types = []
     if "energy" in properties.settings.keys():
@@ -133,8 +142,20 @@ def write_dalton_input(qc_method, properties, filename):
         for item in value:
             dalton_input += item
     dalton_input += "**END OF DALTON INPUT\n"
+    return dalton_input
+
+
+def write_dalton_input(qc_method: object, properties: object, filename: str) -> None:
+    """Function for writing Dalton input to file.
+    The string for the file is generated in dalton_input, this is to ease testing of correct Dalton input generation.
+
+    Args:
+      qc_method: Class object for QC method.
+      properties: Class object for properties.
+      filename: Name of Dalton input file without file extension.
+    """
     with open("{0}.dal".format(filename), "w") as dal_file:
-        dal_file.write(dalton_input)
+        dal_file.write(dalton_input(qc_method, properties))
 
 
 class DaltonIFC:

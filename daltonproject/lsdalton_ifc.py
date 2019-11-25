@@ -87,7 +87,16 @@ def write_molecule(molecule, basis, filename):
         mol_file.write(molecule_input)
 
 
-def write_lsdalton_input(qc_method, properties, filename):
+def lsdalton_input(qc_method: object, properties: object) -> str:
+    """Function for generating LSDalton input as a string.
+
+    Args:
+      qc_method: Class object for QC method.
+      properties: Class object for properties.
+
+    Returns:
+      String of LSDalton input.
+    """
     # **GENERAL
     dalton_input = "**GENERAL\n"
     dalton_input += ".NOGCBASIS\n"
@@ -156,7 +165,7 @@ def write_lsdalton_input(qc_method, properties, filename):
     #            response += ".NEXCIT\n"
     #            response += "5\n"
     #       tpa += "*TPA\n"
-    #       For LSDalton this additonally requires a list of excited states to consider, eg. NEXCIT=4
+    #       For LSDalton this additionally requires a list of excited states to consider, eg. NEXCIT=4
     #       EXSTATES=3, then it should be [1,2,3] for the first 3 states
     #       tpa += ".EXSTATES\n"
     #       tpa += "{}\n".format(properties.settings["two_photon_absorption"])
@@ -173,9 +182,20 @@ def write_lsdalton_input(qc_method, properties, filename):
 
     # *END OF INPUT
     dalton_input += "*END OF INPUT\n"
+    return dalton_input
 
+
+def write_lsdalton_input(qc_method: object, properties: object, filename: str) -> None:
+    """Function for writing LSDalton input to file.
+    The string for the file is generated in lsdalton_input, this is to ease testing of correct Dalton input generation.
+
+    Args:
+      qc_method: Class object for QC method.
+      properties: Class object for properties.
+      filename: Name of LSDalton input file without file extension.
+    """
     with open("{0}.dal".format(filename), "w") as dal_file:
-        dal_file.write(dalton_input)
+        dal_file.write(lsdalton_input(qc_method, properties))
 
 
 class LSDaltonIFC:

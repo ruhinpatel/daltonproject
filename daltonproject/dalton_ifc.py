@@ -1,7 +1,10 @@
+import hashlib
+import os
 import re
 import subprocess as sp
-import uuid
+import warnings
 from collections import defaultdict
+from typing import Dict, List, Union
 
 import numpy as np
 
@@ -12,8 +15,16 @@ from .property import Property
 from .qcmethod import QCMethod
 
 
-def get_atom_basis(basis, num_atoms, labels):
-    """Process basis set input which can be either a string with a single basis set name or a dictionary mapping atom labels to basis set
+def get_atom_basis(basis: Union[str, Dict[str, str]], num_atoms: int, labels: List[str]) -> List[str]:
+    """Process basis set input.
+
+    Args:
+      basis: Basis set.
+      num_atoms: Number of atoms.
+      labels: Atom labels.
+
+    Returns:
+      The basis set for every atom.
     """
     atom_basis = None
     if isinstance(basis, str):
@@ -28,8 +39,12 @@ def get_atom_basis(basis, num_atoms, labels):
     return atom_basis
 
 
-def write_molecule(molecule, basis, filename):
-    """Write Dalton/LSDalton molecule file
+def molecule_input(molecule: object, basis: object) -> str:
+    """Generate Dalton mol file input as a string.
+
+    Args:
+      molecule: Molecule object.
+      basis: Basis object.
     """
     atom_bases = get_atom_basis(basis.basis, molecule.num_atoms, molecule.labels)
     atom_types = 0
@@ -59,8 +74,20 @@ def write_molecule(molecule, basis, filename):
         molecule_input += f"Charge={ELEMENTS.index(element):.1f} Atoms={len(coordinate_group)} Basis={basis}\n"
         for coordinate in coordinate_group:
             molecule_input += f"{element:2} {coordinate[0]:12.6f} {coordinate[1]:12.6f} {coordinate[2]:12.6f}\n"
-    with open("{0}.mol".format(filename), "w") as mol_file:
-        mol_file.write(molecule_input)
+    return molecule_input
+
+
+def write_molecule_input(molecule: object, basis: object, filename: str) -> None:
+    """Write Dalton molecule input to file.
+    The string for the file is generated in molecule_input, this is to ease testing of correct Dalton input generation.
+
+    Args:
+      molecule: Molecule object.
+      basis: Basis object.
+      filename: Name of Dalton molecule file without file extension.
+    """
+    with open(f"{filename}.mol", "w") as mol_file:
+        mol_file.write(molecule_input(molecule, basis))
 
 
 def dalton_input(qc_method: object, properties: object) -> str:
@@ -154,13 +181,24 @@ def write_dalton_input(qc_method: object, properties: object, filename: str) -> 
       properties: Class object for properties.
       filename: Name of Dalton input file without file extension.
     """
-    with open("{0}.dal".format(filename), "w") as dal_file:
+    with open(f"{filename}.dal", "w") as dal_file:
         dal_file.write(dalton_input(qc_method, properties))
 
 
 class DaltonIFC:
     @staticmethod
-    def compute(qc_method, basis, molecule, properties):
+    def compute(qc_method: object, basis: object, molecule: object, properties: object, force_rerun: bool = False) -> str:
+        """Run calculation with specified options.
+
+        Args:
+          qc_method: QCMethod object.
+          basis: Basis object.
+          properties: Property object.
+          force_rerun: Force the program to rerun the calculation even if the output files already exist.
+
+        Returns:
+          Output filename without extension.
+        """
         if not isinstance(qc_method, QCMethod):
             raise TypeError
         if not isinstance(basis, Basis):
@@ -169,15 +207,26 @@ class DaltonIFC:
             raise TypeError
         if not isinstance(molecule, Molecule):
             raise TypeError
-        filename = f"{uuid.uuid4().hex}"
-        write_molecule(molecule, basis, filename)
-        write_dalton_input(qc_method, properties, filename)
-        command = ["dalton", "-mol", f"{filename}.mol", "-dal", f"{filename}.dal", "-o", f"{filename}.out"]
-        result = sp.run(command, stdout=sp.PIPE, stderr=sp.PIPE)
-        try:
-            result.check_returncode()
-        except sp.CalledProcessError:
-            print(result.stderr)
+        # Make the filename as a hash, based on the content of the input files.
+        dal_input = dalton_input(qc_method, properties)
+        mol_input = molecule_input(molecule, basis)
+        string_to_hash = dal_input + mol_input
+        hash_object = hashlib.sha1(string_to_hash.encode())
+        filename = hash_object.hexdigest()
+        file_exist = False
+        if os.path.exists(f"{filename}.out") and os.path.exists(f"{filename}.tar.gz"):
+            warnings.warn(f"Files {filename}.out and {filename}.tar.gz already exist. Not running the calculation again but will instead reuse old output files.")
+            file_exist = True
+        # Write the input files.
+        if not file_exist or force_rerun:
+            write_molecule_input(molecule, basis, filename)
+            write_dalton_input(qc_method, properties, filename)
+            command = ["dalton", "-mol", f"{filename}.mol", "-dal", f"{filename}.dal", "-o", f"{filename}.out"]
+            result = sp.run(command, stdout=sp.PIPE, stderr=sp.PIPE)
+            try:
+                result.check_returncode()
+            except sp.CalledProcessError:
+                print(result.stderr)
         return f"{filename}"
 
     @staticmethod

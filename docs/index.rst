@@ -13,6 +13,7 @@ DaltonProject
    basis.rst
    dalton_ifc.rst
    lsdalton_ifc.rst
+   mol_reader.rst
    molecule.rst
    postprocess.rst
    property.rst

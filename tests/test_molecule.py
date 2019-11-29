@@ -140,7 +140,7 @@ def test_molecule_xyz_file():
     molecule = dp.Molecule()
     assert isinstance(molecule.charge, int)
     assert molecule.charge == 0
-    molecule.xyz(f"{molecule_dir}/../sample_molecules/water.xyz")
+    molecule.xyz_reader(f"{molecule_dir}/../sample_molecules/water.xyz")
     assert isinstance(molecule.elements, list)
     for element in molecule.elements:
         assert isinstance(element, str)
@@ -158,7 +158,7 @@ def test_molecule_xyz_file():
 def test_molecule_xyz_exception():
     molecule = dp.Molecule()
     with pytest.raises(FileNotFoundError):
-        molecule.xyz("test.xyz")
+        molecule.xyz_reader("test.xyz")
 
 
 def test_molecule_coordinates():

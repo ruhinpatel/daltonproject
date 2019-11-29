@@ -1,5 +1,4 @@
 import warnings
-from typing import TextIO
 
 import numpy as np
 
@@ -9,13 +8,13 @@ ELEMENTS = ("X", "H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne", "Na", "Mg
 class Molecule:
     """Molecule"""
 
-    def __init__(self, atoms: str = None, charge: int = 0, xyz: TextIO = None) -> None:
+    def __init__(self, atoms: str = None, charge: int = 0, xyz: str = None) -> None:
         """Initialize Molecule class.
 
         Args:
           atoms: Atoms specified with elements and coordinates (and optionally labels).
           charge: Total charge of molecule.
-          xyz: xyz-file containing atoms and coordinates (and optionally labels in a 5th column).
+          xyz: Path to xyz file containing atoms and coordinates (and optionally labels in a 5th column).
         """
         if not isinstance(charge, int):
             raise TypeError("Charge must be an integer.")
@@ -26,11 +25,10 @@ class Molecule:
         if atoms is not None and xyz is not None:
             raise SyntaxError("Specify either atoms or xyz.")
         if xyz is not None:
-            self.xyz(xyz)
+            self.xyz_reader(xyz)
         if atoms is not None:
             self.atoms(atoms)
 
-    # Allows both atom-coordinate block or xyz format input
     def atoms(self, atoms: str) -> None:
         """Specify atoms.
 
@@ -46,7 +44,7 @@ class Molecule:
         elif not 4 <= len(atoms.split()) <= 5:
             raise ValueError(f"Incompatible input: {atoms}")
         else:
-            # assume it is a single atom
+            # Assume it is a single atom.
             lines = [atoms]
 
         elements = []
@@ -67,19 +65,19 @@ class Molecule:
         self.labels = labels
         self.coordinates = np.array(coordinates)
 
-    def xyz(self, filename: TextIO) -> None:
-        """Specify xyz-file.
+    def xyz_reader(self, filename: str) -> None:
+        """Read xyz file.
 
         Args:
-          filename: xyz-file containing atoms and coordinates.
+          filename: Name of xyz file containing atoms and coordinates.
         """
         with open(f"{filename}", "r") as xyz_file:
             lines = xyz_file.read().split("\n")
         try:
             number_atoms = int(lines[0])
         except ValueError:
-            raise TypeError("First line in xyz-file cannot be converted to an integer.")
-        # Remove trailing empty lines
+            raise TypeError("First line in xyz file cannot be converted to an integer.")
+        # Remove trailing empty lines.
         while lines[-1].strip() == "":
             del lines[-1]
         if len(lines[2:]) > number_atoms:
@@ -99,9 +97,9 @@ class Molecule:
                 [float(value) for value in coordinate_line[1:4]]
             except ValueError:
                 raise TypeError(f"Cannot read coordinates from line:\n{line}")
-            # Add five values in case there are atom labels but remove the rest (if present)
+            # Add five values in case there are atom labels but remove the rest (if present).
             atom_lines += " ".join(coordinate_line[0:5]) + "\n"
-        # Only send in the lines with the atom information.
+        # The -1 is to remove the trailing "\n".
         self.atoms(atom_lines[:-1])
 
     @property

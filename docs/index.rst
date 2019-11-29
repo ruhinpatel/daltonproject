@@ -4,6 +4,7 @@ DaltonProject
 .. toctree::
    :maxdepth: 2
    
+   installation.rst
    development_guide.rst
 
 .. toctree::

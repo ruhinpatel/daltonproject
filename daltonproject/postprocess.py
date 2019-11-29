@@ -1,12 +1,15 @@
+from .qcprogram import QCProgram
+
+
 class PostProcess:
     """Class for handling post-processing of results produced by the given program.
     """
 
-    def __init__(self, program: object, output: str) -> None:
+    def __init__(self, program: QCProgram, output: str) -> None:
         """Initialize PostProcess class.
 
         Args:
-          program: Program class-object.
+          program: QCProgram object.
           output: Name of output files without extension.
         """
         self.program = program

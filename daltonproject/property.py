@@ -32,7 +32,7 @@ class Property:
         """
         self.settings.update({"energy": True})
 
-    def gradient(self, method="analytic"):
+    def gradient(self, method: str = "analytic") -> None:
         """Compute molecular gradient.
 
         Args:

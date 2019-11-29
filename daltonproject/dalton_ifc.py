@@ -39,7 +39,7 @@ def get_atom_basis(basis: Union[str, Dict[str, str]], num_atoms: int, labels: Li
     return atom_basis
 
 
-def molecule_input(molecule: object, basis: object) -> str:
+def molecule_input(molecule: Molecule, basis: Basis) -> str:
     """Generate Dalton mol file input as a string.
 
     Args:
@@ -77,7 +77,7 @@ def molecule_input(molecule: object, basis: object) -> str:
     return molecule_input
 
 
-def write_molecule_input(molecule: object, basis: object, filename: str) -> None:
+def write_molecule_input(molecule: Molecule, basis: Basis, filename: str) -> None:
     """Write Dalton molecule input to file.
     The string for the file is generated in molecule_input, this is to ease testing of correct Dalton input generation.
 
@@ -90,7 +90,7 @@ def write_molecule_input(molecule: object, basis: object, filename: str) -> None
         mol_file.write(molecule_input(molecule, basis))
 
 
-def dalton_input(qc_method: object, properties: object) -> str:
+def dalton_input(qc_method: QCMethod, properties: Property) -> str:
     """Function for generating Dalton input as a string.
 
     Args:
@@ -172,7 +172,7 @@ def dalton_input(qc_method: object, properties: object) -> str:
     return dalton_input
 
 
-def write_dalton_input(qc_method: object, properties: object, filename: str) -> None:
+def write_dalton_input(qc_method: QCMethod, properties: Property, filename: str) -> None:
     """Function for writing Dalton input to file.
     The string for the file is generated in dalton_input, this is to ease testing of correct Dalton input generation.
 
@@ -187,7 +187,7 @@ def write_dalton_input(qc_method: object, properties: object, filename: str) -> 
 
 class DaltonIFC:
     @staticmethod
-    def compute(qc_method: object, basis: object, molecule: object, properties: object, force_rerun: bool = False) -> str:
+    def compute(qc_method: QCMethod, basis: Basis, molecule: Molecule, properties: Property, force_rerun: bool = False) -> str:
         """Run calculation with specified options.
 
         Args:
@@ -215,7 +215,6 @@ class DaltonIFC:
         filename = hash_object.hexdigest()
         file_exist = False
         if os.path.exists(f"{filename}.out") and os.path.exists(f"{filename}.tar.gz"):
-            warnings.warn(f"Files {filename}.out and {filename}.tar.gz already exist. Not running the calculation again but will instead reuse old output files.")
             file_exist = True
         # Write the input files.
         if not file_exist or force_rerun:
@@ -227,6 +226,8 @@ class DaltonIFC:
                 result.check_returncode()
             except sp.CalledProcessError:
                 print(result.stderr)
+        else:
+            warnings.warn(f"Files {filename}.out and {filename}.tar.gz already exist. Not running the calculation again but will instead reuse old output files.")
         return f"{filename}"
 
     @staticmethod

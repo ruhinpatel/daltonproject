@@ -136,11 +136,10 @@ def test_molecule_xyz_file():
     ref_elements = ["O", "H", "H"]
     ref_labels = ["O", "H", "H"]
     ref_coordinates = [[0.000000, 0.000000, 0.000000], [0.758602, 0.000000, 0.504284], [0.758602, 0.000000, -0.504284]]
-    molecule_dir = f"{os.path.dirname(__file__)}"
     molecule = dp.Molecule()
     assert isinstance(molecule.charge, int)
     assert molecule.charge == 0
-    molecule.xyz_reader(f"{molecule_dir}/../sample_molecules/water.xyz")
+    molecule.xyz_reader(os.path.join(os.path.dirname(__file__), "data/water.xyz"))
     assert isinstance(molecule.elements, list)
     for element in molecule.elements:
         assert isinstance(element, str)
@@ -163,8 +162,7 @@ def test_molecule_xyz_exception():
 
 def test_molecule_coordinates():
     ref_coordinates = [[0.000000, 0.000000, 0.000000], [0.758602, 0.000000, 0.504284], [0.758602, 0.000000, -0.504284]]
-    molecule_dir = f"{os.path.dirname(__file__)}"
-    molecule = dp.Molecule(xyz=f"{molecule_dir}/../sample_molecules/water.xyz", charge=+4)
+    molecule = dp.Molecule(xyz=os.path.join(os.path.dirname(__file__), "data/water.xyz"), charge=+4)
     # Test with list of coordinates as input.
     molecule.coordinates = ref_coordinates
     assert isinstance(molecule.coordinates, np.ndarray)
@@ -187,8 +185,7 @@ def test_molecule_coordinates():
 
 def test_molecule_coordinates_exceptions():
     wrong_length = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
-    molecule_dir = f"{os.path.dirname(__file__)}"
-    molecule = dp.Molecule(xyz=f"{molecule_dir}/../sample_molecules/water.xyz", charge=+4)
+    molecule = dp.Molecule(xyz=os.path.join(os.path.dirname(__file__), "data/water.xyz"), charge=+4)
     with pytest.raises(Exception):
         molecule.coordinates = wrong_length
 

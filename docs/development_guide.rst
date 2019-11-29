@@ -19,7 +19,7 @@ An automatic check for these libraries can be enforced on each local commit by r
 
     $ pip install pre-commit
     $ pre-commit install
-    
+
 During a **git commit** if either **Black** or **isort** fails, simply **git add** and **git commit** again.
 Black and isort will automatically reformat the files.
 
@@ -27,13 +27,13 @@ If you manually want to check that the code is compliant with the GitLab-CI runn
 
     $ black --line-length=5000 --check daltonproject/*.py tests/*.py scripts/*.py
     $ flake8 --max-line-length=5000 --ignore=E203,E501,W503 --select=C,E,F,W,B,B950 daltonproject/*.py tests/*.py scripts/*.py
-    
+
 Black will automatically reformat the code if **--check** is **removed** from the command.
 
 Continuous Integration and Code Coverage
 ----------------------------------------
 
-The DaltonProject uses continous integration, and code coverage.
+The DaltonProject uses continuous integration and code coverage.
 
 Documentation
 -------------
@@ -45,7 +45,9 @@ Note that **autodoc** is enabled for `Google-Style DocStrings <https://google.gi
 The documentation can be generated locally by running the following command::
 
     $ sphinx-build docs local_docs
-    
-This requires `sphinx rtd theme <https://github.com/readthedocs/sphinx_rtd_theme>`_.
-This theme is available through *pip* and *conda*.
 
+This requires `sphinx rtd theme <https://github.com/readthedocs/sphinx_rtd_theme>`_.
+This theme is available through **pip** and **conda**::
+
+    $ conda install -c anaconda sphinx_rtd_theme 
+    $ pip install sphinx_rtd_theme 

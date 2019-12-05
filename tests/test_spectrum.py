@@ -3,8 +3,8 @@ from daltonproject import spectrum
 
 
 def test_normalization():
-    freq = np.linspace(0.0, 10.0, 10000)
-    gaussian = spectrum.gaussian(freq, 5.0, 1.2)
+    freq = np.linspace(0.0, 10.0, 20000)
+    gaussian = spectrum.gaussian(freq, 5.0, 0.6)
     assert np.allclose(np.trapz(gaussian, freq), 1.0)
 
 

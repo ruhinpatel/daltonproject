@@ -28,7 +28,7 @@ def gaussian(x: np.ndarray, x0: float, broadening_factor: float) -> np.ndarray:
     Returns:
       A Gaussian.
     """
-    return np.sqrt(np.log(2)) / (broadening_factor * np.sqrt(np.pi)) * np.exp(-np.log(2) * ((x - x0) / broadening_factor) ** 2)
+    return np.exp(-0.5 * ((x - x0) / broadening_factor) ** 2) / (broadening_factor * np.sqrt(2 * np.pi))
 
 
 def convolute_tpa(output, frequencies, broadening_function=lorentzian, broadening_factor=0.1):

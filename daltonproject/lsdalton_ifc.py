@@ -228,7 +228,7 @@ def write_lsdalton_input(qc_method: QCMethod, properties: Property, filename: st
 
 class LSDaltonIFC:
     @staticmethod
-    def compute(qc_method: QCMethod, basis: Basis, molecule: Molecule, properties: Property, force_rerun: bool = False) -> str:
+    def compute(qc_method: QCMethod, basis: Basis, molecule: Molecule, properties: Property, force_rerun: bool = False, filename: str = None) -> str:
         """Run calculation with specified options.
 
         Args:
@@ -237,6 +237,7 @@ class LSDaltonIFC:
           properties: Property object.
           molecule: Molecule object.
           force_rerun: Force the program to rerun the calculation even if the output files already exist.
+          filename: User specified filename. If not specified a name will be generated as a hash of the input files.
 
         Returns:
           Output filename without extension.
@@ -250,11 +251,12 @@ class LSDaltonIFC:
         if not isinstance(molecule, Molecule):
             raise TypeError
         # Make the filename as a hash, based on the content of the input files.
-        dal_input = lsdalton_input(qc_method, properties)
-        mol_input = molecule_input(molecule, basis)
-        string_to_hash = dal_input + mol_input
-        hash_object = hashlib.sha1(string_to_hash.encode())
-        filename = hash_object.hexdigest()
+        if filename is None:
+            dal_input = lsdalton_input(qc_method, properties)
+            mol_input = molecule_input(molecule, basis)
+            string_to_hash = dal_input + mol_input
+            hash_object = hashlib.sha1(string_to_hash.encode())
+            filename = hash_object.hexdigest()
         file_exist = False
         if os.path.exists(f"{filename}.out") and os.path.exists(f"{filename}.tar.gz"):
             file_exist = True

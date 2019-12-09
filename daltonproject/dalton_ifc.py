@@ -100,75 +100,84 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
     Returns:
       String of Dalton input.
     """
-    sections = defaultdict(list)
-    run_types = []
-    if "energy" in properties.settings.keys():
-        run_types.append(".RUN WAVE FUNCTION\n")
-    if "gradient" in properties.settings.keys():
-        run_types.append(".RUN WAVE FUNCTION\n")
-    if "geometry_optimization" in properties.settings.keys():
-        run_types.append(".OPTIMIZE\n")
-    if ("excitation_energy" in properties.settings.keys()) and not ("excitation_energy_tpa" in properties.settings.keys()):
-        run_types.append(".RUN PROPERTIES\n")
-        sections["**PROPERTIES"].append(".EXCITA\n")
-        sections["**PROPERTIES"].append("*EXCITA\n")
-        sections["**PROPERTIES"].append(".DIPSTR\n")
-        sections["**PROPERTIES"].append(".NEXCIT\n")
-        sections["**PROPERTIES"].append("{}\n".format(properties.settings["excitation_energy"]))
+
+    def input_tree():
+        """
+        Create a recursive defaultdict structure.
+        When accessing an unbound value, a nested dictionary is created,
+        with the final value initialized to an empty defaultdict(input_tree).
+        """
+        return defaultdict(input_tree)
+
+    sections = input_tree()
+
+    sections["**DALTON INPUT"][".DIRECT"]
+    if "energy" in properties.settings:
+        sections["**DALTON INPUT"][".RUN WAVE FUNCTION"]
+    if "gradient" in properties.settings:
+        sections["**DALTON INPUT"][".RUN WAVE FUNCTION"]
+    if "geometry_optimization" in properties.settings:
+        sections["**DALTON INPUT"][".OPTIMIZE"]
+    if ("excitation_energy" in properties.settings) and not ("excitation_energy_tpa" in properties.settings):
+        sections["**DALTON INPUT"][".RUN PROPERTIES"]
+        sections["**PROPERTIES"][".EXCITA"]
+        sections["**PROPERTIES"]["*EXCITA"][".DIPSTR"]
+        sections["**PROPERTIES"]["*EXCITA"][".NEXCIT"] = f"{properties.settings['excitation_energy']}"
         if ("excitation_energy_triplet" in properties.settings) and (properties.settings["excitation_energy_triplet"]):
-            sections["**PROPERTIES"].append(".TRIPLET\n")
-    if "two_photon_absorption" in properties.settings.keys():
-        run_types.append(".RUN RESPONSE\n")
-        sections["**RESPONSE"].append("*QUADRATIC\n")
-        sections["**RESPONSE"].append(".TWO-PHOTON\n")
-        sections["**RESPONSE"].append(".ROOTS\n")
-        sections["**RESPONSE"].append("{}\n".format(properties.settings["two_photon_absorption"]))
+            sections["**PROPERTIES"]["*EXCITA"][".TRIPLET"]
+    if "two_photon_absorption" in properties.settings:
+        sections["**DALTON INPUT"][".RUN RESPONSE"]
+        sections["**RESPONSE"]["*QUADRATIC"][".TWO-PHOTON"]
+        sections["**RESPONSE"]["*QUADRATIC"][".ROOTS"] = f"{properties.settings['two_photon_absorption']}"
     if qc_method.settings["qc_method"] == "HF":
-        sections["**WAVE FUNCTIONS"].append(".HF\n")
+        sections["**WAVE FUNCTIONS"][".HF"]
     elif qc_method.settings["qc_method"] == "DFT":
-        sections["**WAVE FUNCTIONS"].append(".DFT\n")
-        sections["**WAVE FUNCTIONS"].append(f"{qc_method.settings['xc_functional']}\n")
-    elif qc_method.settings["qc_method"] == "CASSCF":
-        sections["**WAVE FUNCTIONS"].append(".HF\n")
-        sections["**WAVE FUNCTIONS"].append(".MP2\n")
-        sections["**WAVE FUNCTIONS"].append(".MCSCF\n")
-        sections["**WAVE FUNCTIONS"].append("*CONFIGURATION INPUT\n")
-        sections["**WAVE FUNCTIONS"].append(".INACTIVE\n")
-        sections["**WAVE FUNCTIONS"].append(f"{' '.join(map(str,qc_method.settings['number_inactive_orbitals']))}\n")
-        sections["**WAVE FUNCTIONS"].append(".CAS SPACE\n")
-        sections["**WAVE FUNCTIONS"].append(f"{' '.join(map(str,qc_method.settings['number_cas_orbitals']))}\n")
-        sections["**WAVE FUNCTIONS"].append(".ELECTRONS\n")
-        sections["**WAVE FUNCTIONS"].append(f"{qc_method.settings['number_active_electrons']}\n")
-    elif qc_method.settings["qc_method"] == "HFSRDFT":
-        sections["**WAVE FUNCTIONS"].append(".HFSRDFT\n")
-        sections["**WAVE FUNCTIONS"].append(".SRFUN\n")
-        sections["**WAVE FUNCTIONS"].append(f"{qc_method.settings['xc_functional']}\n")
-    elif qc_method.settings["qc_method"] == "CASSRDFT":
-        sections["**INTEGRALS"].append("*TWOINT\n")
-        sections["**INTEGRALS"].append(".DOSRINTEGRALS\n")
-        sections["**INTEGRALS"].append(".ERF\n")
-        sections["**INTEGRALS"].append(f"{qc_method.settings['range_separation_parameter']}\n")
-        sections["**WAVE FUNCTIONS"].append(".HFSRDFT\n")
-        sections["**WAVE FUNCTIONS"].append(".MP2\n")
-        sections["**WAVE FUNCTIONS"].append(".MCSRDFT\n")
-        sections["**WAVE FUNCTIONS"].append(".SRFUN\n")
-        sections["**WAVE FUNCTIONS"].append(f"{qc_method.settings['xc_functional']}\n")
-        sections["**WAVE FUNCTIONS"].append("*CONFIGURATION INPUT\n")
-        sections["**WAVE FUNCTIONS"].append(".INACTIVE\n")
-        sections["**WAVE FUNCTIONS"].append(f"{' '.join(map(str,qc_method.settings['number_inactive_orbitals']))}\n")
-        sections["**WAVE FUNCTIONS"].append(".CAS SPACE\n")
-        sections["**WAVE FUNCTIONS"].append(f"{' '.join(map(str,qc_method.settings['number_cas_orbitals']))}\n")
-        sections["**WAVE FUNCTIONS"].append(".ELECTRONS\n")
-        sections["**WAVE FUNCTIONS"].append(f"{qc_method.settings['number_active_electrons']}\n")
-    dalton_input = "**DALTON INPUT\n"
-    dalton_input += ".DIRECT\n"
-    for run_type in run_types:
-        dalton_input += run_type
-    for key, value in sections.items():
-        dalton_input += key + "\n"
-        for item in value:
-            dalton_input += item
-    dalton_input += "**END OF DALTON INPUT\n"
+        sections["**WAVE FUNCTIONS"][".DFT"] = f"{qc_method.settings['xc_functional']}"
+    #    elif qc_method.settings["qc_method"] == "CASSCF":
+    #        sections["**WAVE FUNCTIONS"][".HF"]
+    #        sections["**WAVE FUNCTIONS"][".MP2"]
+    #        sections["**WAVE FUNCTIONS"][".MCSCF"]
+    #        sections["**WAVE FUNCTIONS"]["*CONFIGURATION INPUT"][".INACTIVE"] = f"{' '.join(map(str, qc_method.settings['number_inactive_orbitals']))}"
+    #        sections["**WAVE FUNCTIONS"]["*CONFIGURATION INPUT"][".CAS SPACE"] = f"{' '.join(map(str, qc_method.settings['number_cas_orbitals']))}"
+    #        sections["**WAVE FUNCTIONS"]["*CONFIGURATION INPUT"][".ELECTRONS"] = f"{qc_method.settings['number_active_electrons']}"
+    #    elif qc_method.settings["qc_method"] == "HFSRDFT":
+    #        sections["**WAVE FUNCTIONS"][".HFSRDFT"]
+    #        sections["**WAVE FUNCTIONS"][".SRFUN"] = f"{qc_method.settings['xc_functional']}"
+    #    elif qc_method.settings["qc_method"] == "CASSRDFT":
+    #        sections["**INTEGRALS"]["*TWOINT"][".DOSRINTEGRALS"]
+    #        sections["**INTEGRALS"]["*TWOINT"][".ERF"] = f"{qc_method.settings['range_separation_parameter']}"
+    #        sections["**WAVE FUNCTIONS"][".HFSRDFT"]
+    #        sections["**WAVE FUNCTIONS"][".MP2"]
+    #        sections["**WAVE FUNCTIONS"][".MCSRDFT"]
+    #        sections["**WAVE FUNCTIONS"][".SRFUN"] = f"{qc_method.settings['xc_functional']}"
+    #        sections["**WAVE FUNCTIONS"]["*CONFIGURATION INPUT"][".INACTIVE"] = f"{' '.join(map(str, qc_method.settings['number_inactive_orbitals']))}"
+    #        sections["**WAVE FUNCTIONS"]["*CONFIGURATION INPUT"][".CAS SPACE"] = f"{' '.join(map(str, qc_method.settings['number_cas_orbitals']))}"
+    #        sections["**WAVE FUNCTIONS"]["*CONFIGURATION INPUT"][".ELECTRONS"] = f"{qc_method.settings['number_active_electrons']}"
+    sections["**END OF DALTON INPUT"]
+
+    def parse_input_tree(section_tree: defaultdict, input_string: str = "") -> str:
+        """
+        Parse section tree and convert to Dalton input string
+        Args:
+            section_tree: A nested dict of dicts, which contains the activated dalton sections, subsections, keywords and values
+            input_string: The string which becomes the final dalton input
+
+        Returns:
+          String of Dalton input.
+        """
+        # we need to make sure that ".OPTION" always comes before "*OPTION"
+        # for example, someone could work first on *EXCITA, then decide to activate .ALPHA,
+        # which could end up in the wrong place
+        # sort keys such that "." comes before "*", otherwise leave them be.
+        for key, value in sorted(section_tree.items(), key=lambda item: item[0][0], reverse=True):
+            input_string += key + "\n"
+            if type(value) == defaultdict:
+                input_string = parse_input_tree(value, input_string)
+            else:
+                input_string += value + "\n"
+        return input_string
+
+    dalton_input = parse_input_tree(sections)
     return dalton_input
 
 

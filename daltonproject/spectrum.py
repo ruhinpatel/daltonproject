@@ -57,7 +57,7 @@ def convolute_opa(output: PostProcess, frequencies: np.ndarray, broadening_funct
     # 219474.63 is to convert the broadening factor from the normalization of the Gaussian,
     # from eV to cm^-1, to match the unit of 1.3062974e8.
     # np.sqrt(np.pi) is a correction to 1.3062974e8, because the Gaussian have been normalized.
-    prefactor = 1.3062974e8 / (219474.63) * np.sqrt(np.pi)
+    prefactor = 1.3062974e8 / 219474.63 * np.sqrt(np.pi)
 
     for excitation_energy, oscillator_strength in zip(excitation_energies, output.oscillator_strengths):
         result += prefactor * oscillator_strength * broadening_function(frequencies, excitation_energy, broadening_factor)

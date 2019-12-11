@@ -7,12 +7,12 @@ from .qcmethod import QCMethod
 from .qcprogram import QCProgram
 
 __all__ = [
-    "QCProgram",
-    "QCMethod",
-    "Property",
-    "Basis",
-    "Molecule",
-    "PostProcess",
-    "spectrum",
-    "mol_reader",
+    'QCProgram',
+    'QCMethod',
+    'Property',
+    'Basis',
+    'Molecule',
+    'PostProcess',
+    'spectrum',
+    'mol_reader',
 ]

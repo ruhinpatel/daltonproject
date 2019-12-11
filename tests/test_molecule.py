@@ -1,15 +1,16 @@
 import os
 
-import daltonproject as dp
 import numpy as np
 import pytest
+
+import daltonproject as dp
 
 
 def test_molecule_init_string():
     # Init molecule with atoms given as a string using ";" as atom separator.
-    ref_elements = ["O", "H", "H"]
+    ref_elements = ['O', 'H', 'H']
     ref_coordinates = [[1.0, 2.0, 0.5], [0.0, 1.0, 1.0], [-1.0, 0.5, 4.0]]
-    atoms = "O 1.0 2.0 0.5; H 0.0 1.0 1.0; H -1.0 0.5 4.0"
+    atoms = 'O 1.0 2.0 0.5; H 0.0 1.0 1.0; H -1.0 0.5 4.0'
     molecule = dp.Molecule(atoms=atoms)
     assert isinstance(molecule.charge, int)
     assert molecule.charge == 0
@@ -26,9 +27,9 @@ def test_molecule_init_string():
     for test_coordinate, ref_coordinate in zip(molecule.coordinates, ref_coordinates):
         assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
     # Init molecule with a single atom.
-    ref_elements = ["O"]
+    ref_elements = ['O']
     ref_coordinates = [[1.0, 2.0, 0.5]]
-    atom = "O 1.0 2.0 0.5"
+    atom = 'O 1.0 2.0 0.5'
     molecule = dp.Molecule(atoms=atom)
     assert isinstance(molecule.charge, int)
     assert molecule.charge == 0
@@ -45,10 +46,10 @@ def test_molecule_init_string():
     for test_coordinate, ref_coordinate in zip(molecule.coordinates, ref_coordinates):
         assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
     # Init molecule with atoms given as a string using "\n" as atom separator and adding atom labels.
-    ref_elements = ["O", "H", "H"]
-    ref_labels = ["O1", "H1", "H2"]
+    ref_elements = ['O', 'H', 'H']
+    ref_labels = ['O1', 'H1', 'H2']
     ref_coordinates = [[1.0, 2.0, 0.5], [0.0, 1.0, 1.0], [-1.0, 0.5, 4.0]]
-    atoms = "O 1.0 2.0 0.5 O1\n H 0.0 1.0 1.0 H1\n H -1.0 0.5 4.0 H2"
+    atoms = 'O 1.0 2.0 0.5 O1\n H 0.0 1.0 1.0 H1\n H -1.0 0.5 4.0 H2'
     molecule = dp.Molecule(atoms=atoms, charge=-1)
     assert isinstance(molecule.charge, int)
     assert molecule.charge == -1
@@ -67,8 +68,8 @@ def test_molecule_init_string():
 
 
 def test_molecule_init_xyz_string():
-    ref_elements = ["C", "H", "H", "H", "C", "H", "H", "O", "H"]
-    ref_labels = ["C1", "H1", "H2", "H3", "C2", "H4", "H5", "O", "H6"]
+    ref_elements = ['C', 'H', 'H', 'H', 'C', 'H', 'H', 'O', 'H']
+    ref_labels = ['C1', 'H1', 'H2', 'H3', 'C2', 'H4', 'H5', 'O', 'H6']
     ref_coordinates = [
         [9.136479, 11.724970, 51.500927],
         [9.294462, 12.628635, 50.910741],
@@ -80,7 +81,7 @@ def test_molecule_init_xyz_string():
         [9.976946, 9.554726, 52.018512],
         [10.663980, 8.903366, 51.853128],
     ]
-    ethanol = os.path.join(os.path.dirname(__file__), "data/ethanol.xyz")
+    ethanol = os.path.join(os.path.dirname(__file__), 'data/ethanol.xyz')
     molecule = dp.Molecule(xyz=ethanol, charge=+4)
     assert isinstance(molecule.charge, int)
     assert molecule.charge == 4
@@ -99,8 +100,8 @@ def test_molecule_init_xyz_string():
 
 
 def test_molecule_init_xyz_file():
-    ref_elements = ["C", "H", "H", "H", "C", "H", "H", "O", "H"]
-    ref_labels = ["C1", "H1", "H2", "H3", "C2", "H4", "H5", "O", "H6"]
+    ref_elements = ['C', 'H', 'H', 'H', 'C', 'H', 'H', 'O', 'H']
+    ref_labels = ['C1', 'H1', 'H2', 'H3', 'C2', 'H4', 'H5', 'O', 'H6']
     ref_coordinates = [
         [9.136479, 11.724970, 51.500927],
         [9.294462, 12.628635, 50.910741],
@@ -112,7 +113,7 @@ def test_molecule_init_xyz_file():
         [9.976946, 9.554726, 52.018512],
         [10.663980, 8.903366, 51.853128],
     ]
-    molecule = dp.Molecule(xyz=os.path.join(os.path.dirname(__file__), "data/ethanol.xyz"), charge=+4)
+    molecule = dp.Molecule(xyz=os.path.join(os.path.dirname(__file__), 'data/ethanol.xyz'), charge=+4)
     assert isinstance(molecule.charge, int)
     assert molecule.charge == 4
     assert isinstance(molecule.elements, list)
@@ -133,27 +134,27 @@ def test_molecule_init_exceptions():
     with pytest.raises(TypeError):
         dp.Molecule(charge=0.0)
     with pytest.raises(ValueError):
-        atoms = "O 1.0 2.0 0.5 O1: H 0.0 1.0 1.0 H1: H -1.0 0.5 4.0 H2"
+        atoms = 'O 1.0 2.0 0.5 O1: H 0.0 1.0 1.0 H1: H -1.0 0.5 4.0 H2'
         dp.Molecule(atoms=atoms)
     with pytest.raises(ValueError):
-        atoms = "O 1.0 2.0"
+        atoms = 'O 1.0 2.0'
         dp.Molecule(atoms=atoms)
     with pytest.raises(ValueError):
-        atoms = "O 1.0 2.0 0.5 O1 O2"
+        atoms = 'O 1.0 2.0 0.5 O1 O2'
         dp.Molecule(atoms=atoms)
     with pytest.raises(ValueError):
-        atoms = "O 1.0 2.0 0.5; Xy 0.0 0.0 0.0"
+        atoms = 'O 1.0 2.0 0.5; Xy 0.0 0.0 0.0'
         dp.Molecule(atoms=atoms)
     with pytest.raises(TypeError):
-        atoms = ["O 1.0 2.0 0.5 O1: H 0.0 1.0 1.0 H1: H -1.0 0.5 4.0 H2"]
+        atoms = ['O 1.0 2.0 0.5 O1: H 0.0 1.0 1.0 H1: H -1.0 0.5 4.0 H2']
         dp.Molecule(atoms=atoms)
     with pytest.raises(SyntaxError):
-        dp.Molecule(atoms="O 0.0 0.0 0.0", xyz="test.xyz")
+        dp.Molecule(atoms='O 0.0 0.0 0.0', xyz='test.xyz')
 
 
 def test_molecule_xyz_file():
-    ref_elements = ["O", "H", "H"]
-    ref_labels = ["O", "H", "H"]
+    ref_elements = ['O', 'H', 'H']
+    ref_labels = ['O', 'H', 'H']
     ref_coordinates = [
         [0.000000, 0.000000, 0.000000],
         [0.758602, 0.000000, 0.504284],
@@ -162,7 +163,7 @@ def test_molecule_xyz_file():
     molecule = dp.Molecule()
     assert isinstance(molecule.charge, int)
     assert molecule.charge == 0
-    molecule.xyz_reader(os.path.join(os.path.dirname(__file__), "data/water.xyz"))
+    molecule.xyz_reader(os.path.join(os.path.dirname(__file__), 'data/water.xyz'))
     assert isinstance(molecule.elements, list)
     for element in molecule.elements:
         assert isinstance(element, str)
@@ -180,7 +181,7 @@ def test_molecule_xyz_file():
 def test_molecule_xyz_exception():
     molecule = dp.Molecule()
     with pytest.raises(FileNotFoundError):
-        molecule.xyz_reader("test.xyz")
+        molecule.xyz_reader('test.xyz')
 
 
 def test_molecule_coordinates():
@@ -189,7 +190,7 @@ def test_molecule_coordinates():
         [0.758602, 0.000000, 0.504284],
         [0.758602, 0.000000, -0.504284],
     ]
-    molecule = dp.Molecule(xyz=os.path.join(os.path.dirname(__file__), "data/water.xyz"), charge=+4)
+    molecule = dp.Molecule(xyz=os.path.join(os.path.dirname(__file__), 'data/water.xyz'), charge=+4)
     # Test with list of coordinates as input.
     molecule.coordinates = ref_coordinates
     assert isinstance(molecule.coordinates, np.ndarray)
@@ -212,13 +213,13 @@ def test_molecule_coordinates():
 
 def test_molecule_coordinates_exceptions():
     wrong_length = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
-    molecule = dp.Molecule(xyz=os.path.join(os.path.dirname(__file__), "data/water.xyz"), charge=+4)
+    molecule = dp.Molecule(xyz=os.path.join(os.path.dirname(__file__), 'data/water.xyz'), charge=+4)
     with pytest.raises(Exception):
         molecule.coordinates = wrong_length
 
 
 def test_molecule_num_atoms():
-    atoms = "O 1.0 2.0 0.5; H 0.0 1.0 1.0; H -1.0 0.5 4.0"
+    atoms = 'O 1.0 2.0 0.5; H 0.0 1.0 1.0; H -1.0 0.5 4.0'
     molecule = dp.Molecule(atoms=atoms)
     assert molecule.num_atoms == 3
 
@@ -226,7 +227,7 @@ def test_molecule_num_atoms():
 def test_xyz_input_newlines():
     """Tests that an xyz-file can loaded when it got trailing newlines.
     """
-    molecule_file = os.path.join(os.path.dirname(__file__), "data/Be_newlines.xyz")
+    molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_newlines.xyz')
     molecule = dp.Molecule(xyz=molecule_file)
     assert abs(molecule.coordinates[0, 0]) < 10**-12
     assert abs(molecule.coordinates[0, 1]) < 10**-12
@@ -236,7 +237,7 @@ def test_xyz_input_newlines():
 def test_xyz_input_no_newline():
     """Tests that an xyz-file can loaded when no newline in the end.
     """
-    molecule_file = os.path.join(os.path.dirname(__file__), "data/Be_no_newline.xyz")
+    molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_no_newline.xyz')
     molecule = dp.Molecule(xyz=molecule_file)
     assert abs(molecule.coordinates[0, 0]) < 10**-12
     assert abs(molecule.coordinates[0, 1]) < 10**-12
@@ -247,26 +248,26 @@ def test_broken_xyz_files():
     """Tests that broken xyz-files get the right errors.
     """
     with pytest.raises(TypeError):
-        molecule_file = os.path.join(os.path.dirname(__file__), "data/Be_brokenfile.xyz")
+        molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile.xyz')
         dp.Molecule(xyz=molecule_file)
     with pytest.warns(UserWarning):
-        molecule_file = os.path.join(os.path.dirname(__file__), "data/Be_brokenfile2.xyz")
+        molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile2.xyz')
         dp.Molecule(xyz=molecule_file)
     with pytest.raises(ValueError):
-        molecule_file = os.path.join(os.path.dirname(__file__), "data/Be_brokenfile3.xyz")
+        molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile3.xyz')
         dp.Molecule(xyz=molecule_file)
     with pytest.raises(ValueError):
-        molecule_file = os.path.join(os.path.dirname(__file__), "data/Be_brokenfile4.xyz")
+        molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile4.xyz')
         dp.Molecule(xyz=molecule_file)
     with pytest.raises(ValueError):
-        molecule_file = os.path.join(os.path.dirname(__file__), "data/Be_brokenfile5.xyz")
+        molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile5.xyz')
         dp.Molecule(xyz=molecule_file)
     with pytest.raises(TypeError):
-        molecule_file = os.path.join(os.path.dirname(__file__), "data/Be_brokenfile6.xyz")
+        molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile6.xyz')
         dp.Molecule(xyz=molecule_file)
     with pytest.raises(TypeError):
-        molecule_file = os.path.join(os.path.dirname(__file__), "data/Be_brokenfile7.xyz")
+        molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile7.xyz')
         dp.Molecule(xyz=molecule_file)
     with pytest.raises(TypeError):
-        molecule_file = os.path.join(os.path.dirname(__file__), "data/Be_brokenfile8.xyz")
+        molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile8.xyz')
         dp.Molecule(xyz=molecule_file)

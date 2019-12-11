@@ -1,7 +1,8 @@
 import os
 
-import daltonproject as dp
 import numpy as np
+
+import daltonproject as dp
 
 
 def test_atombasis():
@@ -12,15 +13,15 @@ def test_atombasis():
         [1.7314309298043, -1.7314309298043, 1.7314309298043],
         [-1.7314309298043, -1.7314309298043, -1.7314309298043],
     ])
-    ref_basis_set = {"Mn": "aug-cc-pVTZ-J", "O": "aug-cc-pVTZ-J"}
+    ref_basis_set = {'Mn': 'aug-cc-pVTZ-J', 'O': 'aug-cc-pVTZ-J'}
     ref_charge = -1
-    molecule, basis = dp.mol_reader(os.path.join(os.path.dirname(__file__), "data/MnO4.mol"))
+    molecule, basis = dp.mol_reader(os.path.join(os.path.dirname(__file__), 'data/MnO4.mol'))
     assert np.all(abs(ref_coordinates - molecule.coordinates)) < 10**-12
     assert ref_charge == molecule.charge
     assert len(ref_basis_set) == len(basis.basis)
     for key in ref_basis_set:
         assert ref_basis_set[key] == basis.basis[key]
-    molecule, basis = dp.mol_reader(os.path.join(os.path.dirname(__file__), "data/MnO4_generator.mol"))
+    molecule, basis = dp.mol_reader(os.path.join(os.path.dirname(__file__), 'data/MnO4_generator.mol'))
     assert np.all(abs(ref_coordinates - molecule.coordinates)) < 10**-12
     assert ref_charge == molecule.charge
     assert len(ref_basis_set) == len(basis.basis)
@@ -35,13 +36,13 @@ def test_basis():
         [0.0, 1.76355276, -2.23208171],
         [0.0, -1.76355276, -2.23208171],
     ])
-    ref_basis_set = "aug-cc-pVTZ"
+    ref_basis_set = 'aug-cc-pVTZ'
     ref_charge = 0
-    molecule, basis = dp.mol_reader(os.path.join(os.path.dirname(__file__), "data/Formaldehyde.mol"))
+    molecule, basis = dp.mol_reader(os.path.join(os.path.dirname(__file__), 'data/Formaldehyde.mol'))
     assert np.all(abs(ref_coordinates - molecule.coordinates)) < 10**-12
     assert ref_charge == molecule.charge
     assert ref_basis_set == basis.basis
-    molecule, basis = dp.mol_reader(os.path.join(os.path.dirname(__file__), "data/Formaldehyde_generator.mol"))
+    molecule, basis = dp.mol_reader(os.path.join(os.path.dirname(__file__), 'data/Formaldehyde_generator.mol'))
     assert np.all(abs(ref_coordinates - molecule.coordinates)) < 10**-12
     assert ref_charge == molecule.charge
     assert ref_basis_set == basis.basis

@@ -1,12 +1,13 @@
-import daltonproject as dp
-import daltonproject.spectrum
 import numpy as np
 
-dalton = dp.QCProgram(program="Dalton")
-hf = dp.QCMethod("HF")
-basis = dp.Basis(basis="pcseg-0")
+import daltonproject as dp
+import daltonproject.spectrum
+
+dalton = dp.QCProgram(program='Dalton')
+hf = dp.QCMethod('HF')
+basis = dp.Basis(basis='pcseg-0')
 energy = dp.Property(two_photon_absorption=True)
-water = dp.Molecule(xyz="data/water.xyz", charge=0)
+water = dp.Molecule(xyz='data/water.xyz', charge=0)
 result = dalton.compute(hf, basis, water, energy, force_rerun=True)
 output = dp.PostProcess(dalton, result)
 

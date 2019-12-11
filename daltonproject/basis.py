@@ -32,11 +32,11 @@ class Basis:
           Basis object (str or dict)
         """
         if not isinstance(basis, str) and not isinstance(basis, dict):
-            raise TypeError(f"Unsupported basis set type: {type(basis)}")
+            raise TypeError(f'Unsupported basis set type: {type(basis)}')
         if isinstance(basis, dict):
             for key, value in basis.items():
                 if not isinstance(key, str):
-                    raise TypeError(f"Invalid atom label type: {type(key)}")
+                    raise TypeError(f'Invalid atom label type: {type(key)}')
                 if not isinstance(value, str):
-                    raise TypeError(f"Unknown basis type: {type(value)}")
+                    raise TypeError(f'Unknown basis type: {type(value)}')
         return basis

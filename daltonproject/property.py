@@ -37,37 +37,37 @@ class Property:
     def energy(self) -> None:
         """Energy.
         """
-        self.settings.update({"energy": True})
+        self.settings.update({'energy': True})
 
-    def gradient(self, method: str = "analytic") -> None:
+    def gradient(self, method: str = 'analytic') -> None:
         """Compute molecular gradient.
 
         Args:
           method: Method for computing gradient.
         """
         if not isinstance(method, str):
-            raise TypeError("Gradient type must be given as a string")
-        self.settings.update({"gradient": method.lower()})
+            raise TypeError('Gradient type must be given as a string')
+        self.settings.update({'gradient': method.lower()})
 
-    def hessian(self, method: str = "analytic") -> None:
+    def hessian(self, method: str = 'analytic') -> None:
         """Compute molecular Hessian.
 
         Args:
           method: Method for computing Hessian.
         """
         if not isinstance(method, str):
-            raise TypeError("Hessian type must be given as a string")
-        self.settings.update({"hessian": method.lower()})
+            raise TypeError('Hessian type must be given as a string')
+        self.settings.update({'hessian': method.lower()})
 
-    def geometry_optimization(self, method: str = "BFGS") -> None:
+    def geometry_optimization(self, method: str = 'BFGS') -> None:
         """Geometry Optimization.
 
         Args:
           method: Geometry optimization method.
         """
         if not isinstance(method, str):
-            raise TypeError("Optimization method must be given as a string")
-        self.settings.update({"geometry_optimization": method.upper()})
+            raise TypeError('Optimization method must be given as a string')
+        self.settings.update({'geometry_optimization': method.upper()})
 
     def excitation_energy(self, states: int = 5, triplet: bool = False) -> None:
         """Compute excitation energies
@@ -77,13 +77,13 @@ class Property:
           triplet: Turns on triplet excitations. Excitations are singlet as default.
         """
         if not isinstance(states, int):
-            raise TypeError("Number of states must be given as an integer")
+            raise TypeError('Number of states must be given as an integer')
         if not isinstance(triplet, bool):
-            raise TypeError("Triplet can be either True or False")
+            raise TypeError('Triplet can be either True or False')
 
-        self.settings.update({"excitation_energy": states})
+        self.settings.update({'excitation_energy': states})
         if triplet:
-            self.settings.update({"excitation_energy_triplet": triplet})
+            self.settings.update({'excitation_energy_triplet': triplet})
 
     def two_photon_absorption(self, states: int = 5) -> None:
         """Compute two-photon absorption strengths
@@ -92,6 +92,6 @@ class Property:
           states: Number of states.
         """
         if isinstance(states, int):
-            self.settings.update({"two_photon_absorption": states})
+            self.settings.update({'two_photon_absorption': states})
         else:
-            raise TypeError("Number of states must be given as an integer")
+            raise TypeError('Number of states must be given as an integer')

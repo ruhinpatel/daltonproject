@@ -1,6 +1,5 @@
-import pytest
-
 import daltonproject as dp
+import pytest
 
 
 def test_basis_str():

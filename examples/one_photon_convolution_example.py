@@ -1,8 +1,7 @@
-import matplotlib.pyplot as plt
-import numpy as np
-
 import daltonproject as dp
 import daltonproject.spectrum
+import matplotlib.pyplot as plt
+import numpy as np
 
 dalton = dp.QCProgram(program="Dalton")
 hf = dp.QCMethod("HF")

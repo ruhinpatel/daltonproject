@@ -3,14 +3,14 @@ DaltonProject
 
 .. toctree::
    :maxdepth: 2
-   
+
    installation.rst
    development_guide.rst
 
 .. toctree::
-   :maxdepth: 2 
+   :maxdepth: 2
    :caption: Code AutoDoc
-   
+
    basis.rst
    dalton_ifc.rst
    lsdalton_ifc.rst

@@ -1,8 +1,15 @@
 class Property:
     """Define properties to be computed.
     """
-
-    def __init__(self, energy: bool = False, gradient: bool = False, hessian: bool = False, geometry_optimization: bool = False, excitation_energy: bool = False, two_photon_absorption: bool = False) -> None:
+    def __init__(
+            self,
+            energy: bool = False,
+            gradient: bool = False,
+            hessian: bool = False,
+            geometry_optimization: bool = False,
+            excitation_energy: bool = False,
+            two_photon_absorption: bool = False,
+    ) -> None:
         """Initialize Property class.
 
         Args:

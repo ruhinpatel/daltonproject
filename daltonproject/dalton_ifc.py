@@ -100,7 +100,6 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
     Returns:
       String of Dalton input.
     """
-
     def input_tree():
         """
         Create a recursive defaultdict structure.
@@ -123,7 +122,8 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections["**PROPERTIES"][".EXCITA"]
         sections["**PROPERTIES"]["*EXCITA"][".DIPSTR"]
         sections["**PROPERTIES"]["*EXCITA"][".NEXCIT"] = f"{properties.settings['excitation_energy']}"
-        if ("excitation_energy_triplet" in properties.settings) and (properties.settings["excitation_energy_triplet"]):
+        if ("excitation_energy_triplet" in properties.settings) and (
+                properties.settings["excitation_energy_triplet"]):
             sections["**PROPERTIES"]["*EXCITA"][".TRIPLET"]
     if "two_photon_absorption" in properties.settings:
         sections["**DALTON INPUT"][".RUN RESPONSE"]
@@ -196,7 +196,14 @@ def write_dalton_input(qc_method: QCMethod, properties: Property, filename: str)
 
 class DaltonIFC:
     @staticmethod
-    def compute(qc_method: QCMethod, basis: Basis, molecule: Molecule, properties: Property, force_rerun: bool = False, filename: str = None) -> str:
+    def compute(
+            qc_method: QCMethod,
+            basis: Basis,
+            molecule: Molecule,
+            properties: Property,
+            force_rerun: bool = False,
+            filename: str = None,
+    ) -> str:
         """Run calculation with specified options.
 
         Args:
@@ -231,14 +238,24 @@ class DaltonIFC:
         if not file_exist or force_rerun:
             write_molecule_input(molecule, basis, filename)
             write_dalton_input(qc_method, properties, filename)
-            command = ["dalton", "-mol", f"{filename}.mol", "-dal", f"{filename}.dal", "-o", f"{filename}.out"]
+            command = [
+                "dalton",
+                "-mol",
+                f"{filename}.mol",
+                "-dal",
+                f"{filename}.dal",
+                "-o",
+                f"{filename}.out",
+            ]
             result = sp.run(command, stdout=sp.PIPE, stderr=sp.PIPE)
             try:
                 result.check_returncode()
             except sp.CalledProcessError:
                 print(result.stderr)
         else:
-            warnings.warn(f"Files {filename}.out and {filename}.tar.gz already exist. Not running the calculation again but will instead reuse old output files.")
+            warnings.warn(
+                f"Files {filename}.out and {filename}.tar.gz already exist. Not running the calculation again but will instead reuse old output files."
+            )
         return f"{filename}"
 
     @staticmethod
@@ -360,7 +377,7 @@ class DaltonIFC:
         two_photon_strengths = []
         with open(f"{output}.out", "r") as output_file:
             for line in output_file:
-                if "Sym  No  Energy  Polarization         Df         Dg          D      sigma       R" in line:
+                if ("Sym  No  Energy  Polarization         Df         Dg          D      sigma       R" in line):
                     output_file.readline()
                     excitation = output_file.readline().split()
                     while len(excitation) > 1:
@@ -376,7 +393,7 @@ class DaltonIFC:
         two_photon_strengths = []
         with open(f"{output}.out", "r") as output_file:
             for line in output_file:
-                if "Sym  No  Energy  Polarization         Df         Dg          D      sigma       R" in line:
+                if ("Sym  No  Energy  Polarization         Df         Dg          D      sigma       R" in line):
                     output_file.readline()
                     excitation = output_file.readline().split()
                     while len(excitation) > 1:

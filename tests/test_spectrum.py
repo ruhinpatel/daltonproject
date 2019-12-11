@@ -1,5 +1,4 @@
 import numpy as np
-
 from daltonproject import spectrum
 
 
@@ -20,7 +19,15 @@ def test_tpa_convolution():
     two_photon_cross_sections = np.array([0.07456077, 0.29702821, 0.77662478, 1.88744448, 2.99770944])
     output = mockoutput(excitation_energies, two_photon_strengths)
 
-    assert np.allclose(spectrum.convolute_tpa(output, frequencies=excitation_energies / 2.0, broadening_function=spectrum.lorentzian, broadening_factor=0.1), two_photon_cross_sections)
+    assert np.allclose(
+        spectrum.convolute_tpa(
+            output,
+            frequencies=excitation_energies / 2.0,
+            broadening_function=spectrum.lorentzian,
+            broadening_factor=0.1,
+        ),
+        two_photon_cross_sections,
+    )
 
 
 def test_opa_convolution():

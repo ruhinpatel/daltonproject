@@ -3,7 +3,7 @@ Installation
 DaltonProject can be acquired by downloading the latest build from GitLab::
 
     $ git clone https://gitlab.com/DaltonProject/daltonproject.git
-    
+
 All required Python packages can be installed using **pip**::
 
     $ pip install -r requirements.txt
@@ -11,10 +11,10 @@ All required Python packages can be installed using **pip**::
 For DaltonProject to work it just needs to be added to **PYTHONPATH**::
 
     $ export PYTHONPATH=$PYTHONPATH:{path_to_daltonporject_folder}
-    
+
 An example of this could be::
 
-    $ export PYTHONPATH=$PYTHONPATH:/home/smith/daltonproject/ 
+    $ export PYTHONPATH=$PYTHONPATH:/home/smith/daltonproject/
 
 DaltonProject will in general expect the programs executables to be in **PATH**.
 The path to the executables can be added to **PATH** by doing the following command::

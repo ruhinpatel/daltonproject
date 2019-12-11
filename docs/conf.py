@@ -31,12 +31,26 @@ html_theme_path = ["_themes"]
 
 # -- Options for LaTeX output ---------------------------------------------
 latex_elements = {"preamble": r"\pdfimageresolution=144"}
-latex_documents = [(master_doc, "sphinx-example.tex", "sphinx-example Documentation", "Firstname Lastname", "manual")]
+latex_documents = [(
+    master_doc,
+    "sphinx-example.tex",
+    "sphinx-example Documentation",
+    "Firstname Lastname",
+    "manual",
+)]
 
 # -- Options for manual page output ---------------------------------------
 man_pages = [(master_doc, "sphinx-example", "sphinx-example Documentation", [author], 1)]
 
 # -- Options for Texinfo output -------------------------------------------
 texinfo_documents = [
-    (master_doc, "sphinx-example", "sphinx-example Documentation", author, "sphinx-example", "One line description of project.", "Miscellaneous",),
+    (
+        master_doc,
+        "sphinx-example",
+        "sphinx-example Documentation",
+        author,
+        "sphinx-example",
+        "One line description of project.",
+        "Miscellaneous",
+    ),
 ]

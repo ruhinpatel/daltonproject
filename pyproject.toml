@@ -1,8 +1,0 @@
-[tool.black]
-line-length = 5000
-target-version = ['py37']
-include = '\.pyi?$'
-exclude = '''
-/(
-    \.git
-)/

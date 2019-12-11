@@ -1,8 +1,7 @@
 import os
 
-import numpy as np
-
 import daltonproject as dp
+import numpy as np
 
 
 def test_tpa():
@@ -39,7 +38,14 @@ def test_lsdalton_geo_dfJ_admm():
     result = lsdalton.compute(b3lyp, basis, water, geo)
     output = dp.PostProcess(lsdalton, result)
     assert np.allclose(-76.143249869196, output.energy)
-    assert np.allclose([[1.00963577e-01, -0.00000000e00, 6.40000000e-15], [7.08120212e-01, -0.00000000e00, 7.95314526e-01], [7.08120212e-01, -0.00000000e00, -7.95314526e-01]], output.final_geometry)
+    assert np.allclose(
+        [
+            [1.00963577e-01, -0.00000000e00, 6.40000000e-15],
+            [7.08120212e-01, -0.00000000e00, 7.95314526e-01],
+            [7.08120212e-01, -0.00000000e00, -7.95314526e-01],
+        ],
+        output.final_geometry,
+    )
     water.coordinates = output.final_geometry
     os.remove(f"{result}.out")
     os.remove(f"{result}.tar.gz")

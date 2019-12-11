@@ -5,7 +5,6 @@ import numpy as np
 
 class QCMethod:
     """Specify the QC method including all associated settings."""
-
     def __init__(self, qc_method: str, xc_functional: str = None, exchange: str = None, coulomb: str = None) -> None:
         """Initializer of QCMethod class.
 
@@ -75,7 +74,12 @@ class QCMethod:
         """
         self.settings.update({"exchange": exchange})
 
-    def complete_active_space(self, number_active_electrons: int, number_cas_orbitals: Union[List[int], int], number_inactive_orbitals: Union[List[int], int]) -> None:
+    def complete_active_space(
+            self,
+            number_active_electrons: int,
+            number_cas_orbitals: Union[List[int], int],
+            number_inactive_orbitals: Union[List[int], int],
+    ) -> None:
         """Complete active space
 
         Args:
@@ -119,6 +123,10 @@ class QCMethod:
             mu = float(mu)
         if not isinstance(mu, float):
             raise TypeError("mu (the range separation parameter) must be given as a float.")
-        if self.settings["qc_method"] not in ["DFT", "HFSRDFT", "CASSRDFT"]:  # CAM-B3LYP is considered DFT?
+        if self.settings["qc_method"] not in [
+                "DFT",
+                "HFSRDFT",
+                "CASSRDFT",
+        ]:  # CAM-B3LYP is considered DFT?
             raise TypeError("Specifying range separation parameter is only valid for range separated methods.")
         self.settings.update({"range_separation_parameter": mu})

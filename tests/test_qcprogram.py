@@ -1,6 +1,5 @@
-import pytest
-
 import daltonproject as dp
+import pytest
 from daltonproject.dalton_ifc import DaltonIFC
 from daltonproject.lsdalton_ifc import LSDaltonIFC
 

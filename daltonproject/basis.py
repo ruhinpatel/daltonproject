@@ -4,7 +4,6 @@ from typing import Dict, Union
 class Basis:
     """Specify the AO basis.
     """
-
     def __init__(self, basis: Union[Dict[str, str], str], ri=None, admm=None) -> None:
         """Initialize Basis class.
 

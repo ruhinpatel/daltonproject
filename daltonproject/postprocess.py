@@ -4,7 +4,6 @@ from .qcprogram import QCProgram
 class PostProcess:
     """Class for handling post-processing of results produced by the given program.
     """
-
     def __init__(self, program: QCProgram, output: str) -> None:
         """Initialize PostProcess class.
 

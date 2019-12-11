@@ -4,7 +4,7 @@ aug-cc-pVTZ
 
 Atomtypes=3.0 Angstrom
 Atoms=1 Charge=6
-  C   0.00000000     0.00000000    -1.13698349 
+  C   0.00000000     0.00000000    -1.13698349
 Atoms=1 Charge=8.0
   O   0.00000000     0.00000000     1.13429162
 Atoms=2.0 Charge=1

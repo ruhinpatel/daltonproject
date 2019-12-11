@@ -1,10 +1,15 @@
-import pytest
-
 import daltonproject as dp
+import pytest
 
 
 def test_property_init():
-    properties = dp.Property(energy=True, gradient=True, hessian=True, geometry_optimization=True, excitation_energy=True)
+    properties = dp.Property(
+        energy=True,
+        gradient=True,
+        hessian=True,
+        geometry_optimization=True,
+        excitation_energy=True,
+    )
     assert "energy" in properties.settings
     assert properties.settings["energy"]
     assert "gradient" in properties.settings

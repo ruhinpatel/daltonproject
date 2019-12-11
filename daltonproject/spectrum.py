@@ -17,7 +17,7 @@ def lorentzian(x: np.ndarray, x0: float, broadening_factor: float) -> np.ndarray
     Returns:
       A Lorentzian.
     """
-    return broadening_factor / (np.pi * (broadening_factor ** 2 + (x - x0) ** 2))
+    return broadening_factor / (np.pi * (broadening_factor**2 + (x - x0)**2))
 
 
 def gaussian(x: np.ndarray, x0: float, broadening_factor: float) -> np.ndarray:
@@ -31,10 +31,15 @@ def gaussian(x: np.ndarray, x0: float, broadening_factor: float) -> np.ndarray:
     Returns:
       A Gaussian.
     """
-    return np.exp(-0.5 * ((x - x0) / broadening_factor) ** 2) / (broadening_factor * np.sqrt(2 * np.pi))
+    return np.exp(-0.5 * ((x - x0) / broadening_factor)**2) / (broadening_factor * np.sqrt(2 * np.pi))
 
 
-def convolute_opa(output: PostProcess, frequencies: np.ndarray, broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = gaussian, broadening_factor: float = 0.4) -> np.ndarray:
+def convolute_opa(
+        output: PostProcess,
+        frequencies: np.ndarray,
+        broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = gaussian,
+        broadening_factor: float = 0.4,
+) -> np.ndarray:
     """Convolute one-photon absorption.
     The convolution is made following the guide on https://gaussian.com/uvvisplot/
 
@@ -60,11 +65,17 @@ def convolute_opa(output: PostProcess, frequencies: np.ndarray, broadening_funct
     prefactor = 1.3062974e8 / 219474.63 * np.sqrt(np.pi)
 
     for excitation_energy, oscillator_strength in zip(excitation_energies, output.oscillator_strengths):
-        result += prefactor * oscillator_strength * broadening_function(frequencies, excitation_energy, broadening_factor)
+        result += (prefactor * oscillator_strength *
+                   broadening_function(frequencies, excitation_energy, broadening_factor))
     return result
 
 
-def convolute_tpa(output: PostProcess, frequencies: np.ndarray, broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = lorentzian, broadening_factor: float = 0.1) -> np.ndarray:
+def convolute_tpa(
+        output: PostProcess,
+        frequencies: np.ndarray,
+        broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = lorentzian,
+        broadening_factor: float = 0.1,
+) -> np.ndarray:
     """Convolute two-photon absorption.
 
     Args:
@@ -82,8 +93,9 @@ def convolute_tpa(output: PostProcess, frequencies: np.ndarray, broadening_funct
     excitation_energies = output.excitation_energies / hartree2eV
     broadening_factor = broadening_factor / hartree2eV
 
-    prefactor = 8 * (np.pi ** 3) * au2gm / (const_c_light ** 2)
+    prefactor = 8 * (np.pi**3) * au2gm / (const_c_light**2)
 
     for excitation_energy, two_photon_strength in zip(excitation_energies, output.two_photon_strengths):
-        result += two_photon_strength * prefactor * broadening_function(2 * frequencies, excitation_energy, broadening_factor) * frequencies ** 2
+        result += (two_photon_strength * prefactor *
+                   broadening_function(2 * frequencies, excitation_energy, broadening_factor) * frequencies**2)
     return result

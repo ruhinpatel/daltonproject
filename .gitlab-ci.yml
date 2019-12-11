@@ -5,26 +5,16 @@ stages:
 
 include:
   - template: Code-Quality.gitlab-ci.yml
-  
-flake8:
-  stage: lint
-  image: python:3.8
-  script:
-    - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
-    - pip install --upgrade pip
-    - pip install -r requirements.txt
-    - pip install flake8
-    - flake8 --max-line-length=5000 --ignore=E203,E501,W503 --select=C,E,F,W,B,B950 daltonproject/*.py tests/*.py examples/*.py
 
-black:
+precommit:
   stage: lint
   image: python:3.8
   script:
     - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    - pip install black
-    - black --line-length=5000 --check daltonproject/*.py tests/*.py examples/*.py
+    - pip install -r requirements-dev.txt
+    - pre-commit run --all-files
 
 test-3.8:
   stage: test
@@ -33,6 +23,7 @@ test-3.8:
     - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
+    - pip install -r requirements-dev.txt
     - pytest -k 'not test_integration'
 
 test-3.7:
@@ -42,6 +33,7 @@ test-3.7:
     - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
+    - pip install -r requirements-dev.txt
     - pytest -k 'not test_integration'
 
 test-3.6:
@@ -51,6 +43,7 @@ test-3.6:
     - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
+    - pip install -r requirements-dev.txt
     - pytest -k 'not test_integration'
 
 test-coverage:

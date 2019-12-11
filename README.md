@@ -28,7 +28,7 @@ Create and activate a virtual environment (python version >= 3.6)
 
 For the above, you may need to first install virtualenv (requires Python 3)
 
-    $ pip3 install virtualenv
+    $ pip install virtualenv
 
 Add to your PATH and run tests
 
@@ -36,14 +36,14 @@ Add to your PATH and run tests
     ============================= test session starts ==============================
     platform linux -- Python 3.6.7, pytest-4.1.1, py-1.7.0, pluggy-0.8.1
     rootdir: /tmp/dalton-project, inifile:
-    collected 14 items                                                             
+    collected 14 items
 
     tests/test_dalton_ifc.py .....                                           [ 35%]
     tests/test_scf.py ..                                                     [ 50%]
     tests/test_xyz2mol.py .......                                            [100%]
 
     ========================== 14 passed in 1.84 seconds ===========================
-    
+
 
 ## Example
 

@@ -115,31 +115,38 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                 found_coordinates = [coordinate.tolist()]
                 next_coordinate = np.array([X1 * coordinate[0], Y1 * coordinate[1], Z1 * coordinate[2]])
                 # The if statement is to ensure that the generator wont place an atom on top of another atom.
-                if np.all(np.sum((found_coordinates - next_coordinate) ** 2, axis=1) ** 2 > 10 ** -3):
+                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 10**-3):
                     atom_lines += f"{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};"
                     found_coordinates.append(next_coordinate.tolist())
                 next_coordinate = np.array([X2 * coordinate[0], Y2 * coordinate[1], Z2 * coordinate[2]])
-                if np.all(np.sum((found_coordinates - next_coordinate) ** 2, axis=1) ** 2 > 10 ** -3):
+                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 10**-3):
                     atom_lines += f"{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};"
                     found_coordinates.append(next_coordinate.tolist())
                 next_coordinate = np.array([X3 * coordinate[0], Y3 * coordinate[1], Z3 * coordinate[2]])
-                if np.all(np.sum((found_coordinates - next_coordinate) ** 2, axis=1) ** 2 > 10 ** -3):
+                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 10**-3):
                     atom_lines += f"{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};"
                     found_coordinates.append(next_coordinate.tolist())
-                next_coordinate = np.array([X1 * X2 * coordinate[0], Y1 * Y2 * coordinate[1], Z1 * Z2 * coordinate[2]])
-                if np.all(np.sum((found_coordinates - next_coordinate) ** 2, axis=1) ** 2 > 10 ** -3):
+                next_coordinate = np.array(
+                    [X1 * X2 * coordinate[0], Y1 * Y2 * coordinate[1], Z1 * Z2 * coordinate[2]])
+                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 10**-3):
                     atom_lines += f"{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};"
                     found_coordinates.append(next_coordinate.tolist())
-                next_coordinate = np.array([X1 * X3 * coordinate[0], Y1 * Y3 * coordinate[1], Z1 * Z3 * coordinate[2]])
-                if np.all(np.sum((found_coordinates - next_coordinate) ** 2, axis=1) ** 2 > 10 ** -3):
+                next_coordinate = np.array(
+                    [X1 * X3 * coordinate[0], Y1 * Y3 * coordinate[1], Z1 * Z3 * coordinate[2]])
+                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 10**-3):
                     atom_lines += f"{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};"
                     found_coordinates.append(next_coordinate.tolist())
-                next_coordinate = np.array([X2 * X3 * coordinate[0], Y2 * Y3 * coordinate[1], Z2 * Z3 * coordinate[2]])
-                if np.all(np.sum((found_coordinates - next_coordinate) ** 2, axis=1) ** 2 > 10 ** -3):
+                next_coordinate = np.array(
+                    [X2 * X3 * coordinate[0], Y2 * Y3 * coordinate[1], Z2 * Z3 * coordinate[2]])
+                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 10**-3):
                     atom_lines += f"{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};"
                     found_coordinates.append(next_coordinate.tolist())
-                next_coordinate = np.array([X1 * X2 * X3 * coordinate[0], Y1 * Y2 * Y3 * coordinate[1], Z1 * Z2 * Z3 * coordinate[2]])
-                if np.all(np.sum((found_coordinates - next_coordinate) ** 2, axis=1) ** 2 > 10 ** -3):
+                next_coordinate = np.array([
+                    X1 * X2 * X3 * coordinate[0],
+                    Y1 * Y2 * Y3 * coordinate[1],
+                    Z1 * Z2 * Z3 * coordinate[2],
+                ])
+                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 10**-3):
                     atom_lines += f"{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};"
                     found_coordinates.append(next_coordinate.tolist())
     # The -1 is to remove the trailing ";".

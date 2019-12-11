@@ -6,29 +6,29 @@ Here is a brief outline for the development goal in terms of code, readability, 
 Code Style
 ----------
 
-The code style of commits to the master branch is enforced using
+The code style is enforced using `pre-commit <https://pre-commit.com/>` hooks that are run in the GitLab CI pipeline.
+It will check and format Python source files using the following code-style checkers and formatters::
 
-- `Black <https://github.com/psf/black>`_
-- `flake8 <https://github.com/PyCQA/flake8>`_
+- `Flake8 <https://github.com/PyCQA/flake8>`_
+- `YAPF <https://github.com/google/yapf>`_
 - `isort <https://github.com/timothycrosley/isort>`_
 
-These styling libraries are to help the code-base look uniform. 
-This is expected to make the code more readable for new users in the long-run. 
-Note that no limit is set for line-lengths, which is usually 79 characters for flake8. 
-An automatic check for these libraries can be enforced on each local commit by running the following two commands in the root of the DaltonProject directory::
+In addition, it will check and fix other file types for trailing whitespace and more.
+These code-style checkers and formatters are used to make the code-base look uniform and check that it is PEP8 compliant.
+Note that the line-length limit is set to 99 characters even though PEP8 recommends 79.
+
+The pre-commit hooks are set up locally by running the following two commands in the root of the DaltonProject directory::
 
     $ pip install pre-commit
     $ pre-commit install
 
-During a **git commit** if either **Black** or **isort** fails, simply **git add** and **git commit** again.
-Black and isort will automatically reformat the files.
+During a **git commit**, if any pre-commit hook fails, mostly you will simply need to **git add** the affected files and **git commit** again, because most tools will automatically reformat the files.
+Staged files can also be checked before committing by running::
 
-If you manually want to check that the code is compliant with the GitLab-CI runner, you can run the following commands::
+    $ pre-commit run
 
-    $ black --line-length=5000 --check daltonproject/*.py tests/*.py scripts/*.py
-    $ flake8 --max-line-length=5000 --ignore=E203,E501,W503 --select=C,E,F,W,B,B950 daltonproject/*.py tests/*.py scripts/*.py
-
-Black will automatically reformat the code if **--check** is **removed** from the command.
+Again, if a step fails the tools will in most cases also reformat the files that caused the failure.
+You will therefore need to stage those files again (**git add**) and they are then ready to **git commit**.
 
 Continuous Integration and Code Coverage
 ----------------------------------------
@@ -47,7 +47,10 @@ The documentation can be generated locally by running the following command::
     $ sphinx-build docs local_docs
 
 This requires `sphinx rtd theme <https://github.com/readthedocs/sphinx_rtd_theme>`_.
-This theme is available through **pip** and **conda**::
+This theme is available through **pip**::
 
-    $ conda install -c anaconda sphinx_rtd_theme 
-    $ pip install sphinx_rtd_theme 
+    $ pip install sphinx_rtd_theme
+
+and **conda**::
+
+    $ conda install -c anaconda sphinx_rtd_theme

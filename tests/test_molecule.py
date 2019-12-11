@@ -1,9 +1,8 @@
 import os
 
+import daltonproject as dp
 import numpy as np
 import pytest
-
-import daltonproject as dp
 
 
 def test_molecule_init_string():
@@ -70,7 +69,17 @@ def test_molecule_init_string():
 def test_molecule_init_xyz_string():
     ref_elements = ["C", "H", "H", "H", "C", "H", "H", "O", "H"]
     ref_labels = ["C1", "H1", "H2", "H3", "C2", "H4", "H5", "O", "H6"]
-    ref_coordinates = [[9.136479, 11.724970, 51.500927], [9.294462, 12.628635, 50.910741], [8.160480, 11.311733, 51.245960], [9.126987, 11.998458, 52.556137], [10.230421, 10.715737, 51.222941], [11.209335, 11.140253, 51.472204], [10.240910, 10.452121, 50.159449], [9.976946, 9.554726, 52.018512], [10.663980, 8.903366, 51.853128]]
+    ref_coordinates = [
+        [9.136479, 11.724970, 51.500927],
+        [9.294462, 12.628635, 50.910741],
+        [8.160480, 11.311733, 51.245960],
+        [9.126987, 11.998458, 52.556137],
+        [10.230421, 10.715737, 51.222941],
+        [11.209335, 11.140253, 51.472204],
+        [10.240910, 10.452121, 50.159449],
+        [9.976946, 9.554726, 52.018512],
+        [10.663980, 8.903366, 51.853128],
+    ]
     ethanol = os.path.join(os.path.dirname(__file__), "data/ethanol.xyz")
     molecule = dp.Molecule(xyz=ethanol, charge=+4)
     assert isinstance(molecule.charge, int)
@@ -92,7 +101,17 @@ def test_molecule_init_xyz_string():
 def test_molecule_init_xyz_file():
     ref_elements = ["C", "H", "H", "H", "C", "H", "H", "O", "H"]
     ref_labels = ["C1", "H1", "H2", "H3", "C2", "H4", "H5", "O", "H6"]
-    ref_coordinates = [[9.136479, 11.724970, 51.500927], [9.294462, 12.628635, 50.910741], [8.160480, 11.311733, 51.245960], [9.126987, 11.998458, 52.556137], [10.230421, 10.715737, 51.222941], [11.209335, 11.140253, 51.472204], [10.240910, 10.452121, 50.159449], [9.976946, 9.554726, 52.018512], [10.663980, 8.903366, 51.853128]]
+    ref_coordinates = [
+        [9.136479, 11.724970, 51.500927],
+        [9.294462, 12.628635, 50.910741],
+        [8.160480, 11.311733, 51.245960],
+        [9.126987, 11.998458, 52.556137],
+        [10.230421, 10.715737, 51.222941],
+        [11.209335, 11.140253, 51.472204],
+        [10.240910, 10.452121, 50.159449],
+        [9.976946, 9.554726, 52.018512],
+        [10.663980, 8.903366, 51.853128],
+    ]
     molecule = dp.Molecule(xyz=os.path.join(os.path.dirname(__file__), "data/ethanol.xyz"), charge=+4)
     assert isinstance(molecule.charge, int)
     assert molecule.charge == 4
@@ -135,7 +154,11 @@ def test_molecule_init_exceptions():
 def test_molecule_xyz_file():
     ref_elements = ["O", "H", "H"]
     ref_labels = ["O", "H", "H"]
-    ref_coordinates = [[0.000000, 0.000000, 0.000000], [0.758602, 0.000000, 0.504284], [0.758602, 0.000000, -0.504284]]
+    ref_coordinates = [
+        [0.000000, 0.000000, 0.000000],
+        [0.758602, 0.000000, 0.504284],
+        [0.758602, 0.000000, -0.504284],
+    ]
     molecule = dp.Molecule()
     assert isinstance(molecule.charge, int)
     assert molecule.charge == 0
@@ -161,7 +184,11 @@ def test_molecule_xyz_exception():
 
 
 def test_molecule_coordinates():
-    ref_coordinates = [[0.000000, 0.000000, 0.000000], [0.758602, 0.000000, 0.504284], [0.758602, 0.000000, -0.504284]]
+    ref_coordinates = [
+        [0.000000, 0.000000, 0.000000],
+        [0.758602, 0.000000, 0.504284],
+        [0.758602, 0.000000, -0.504284],
+    ]
     molecule = dp.Molecule(xyz=os.path.join(os.path.dirname(__file__), "data/water.xyz"), charge=+4)
     # Test with list of coordinates as input.
     molecule.coordinates = ref_coordinates
@@ -201,9 +228,9 @@ def test_xyz_input_newlines():
     """
     molecule_file = os.path.join(os.path.dirname(__file__), "data/Be_newlines.xyz")
     molecule = dp.Molecule(xyz=molecule_file)
-    assert abs(molecule.coordinates[0, 0]) < 10 ** -12
-    assert abs(molecule.coordinates[0, 1]) < 10 ** -12
-    assert abs(molecule.coordinates[0, 2]) < 10 ** -12
+    assert abs(molecule.coordinates[0, 0]) < 10**-12
+    assert abs(molecule.coordinates[0, 1]) < 10**-12
+    assert abs(molecule.coordinates[0, 2]) < 10**-12
 
 
 def test_xyz_input_no_newline():
@@ -211,9 +238,9 @@ def test_xyz_input_no_newline():
     """
     molecule_file = os.path.join(os.path.dirname(__file__), "data/Be_no_newline.xyz")
     molecule = dp.Molecule(xyz=molecule_file)
-    assert abs(molecule.coordinates[0, 0]) < 10 ** -12
-    assert abs(molecule.coordinates[0, 1]) < 10 ** -12
-    assert abs(molecule.coordinates[0, 2]) < 10 ** -12
+    assert abs(molecule.coordinates[0, 0]) < 10**-12
+    assert abs(molecule.coordinates[0, 1]) < 10**-12
+    assert abs(molecule.coordinates[0, 2]) < 10**-12
 
 
 def test_broken_xyz_files():

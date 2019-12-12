@@ -21,9 +21,9 @@ source_suffix = ['.rst', '.md']
 master_doc = 'index'
 
 # General information about the project.
-project = 'DaltonProject'
-copyright = '2019, DaltonProject'
-author = 'DaltonProject'
+project = 'Dalton Project'
+copyright = '2019 Dalton Project developers'
+author = 'Dalton Project developers'
 
 # -- Options for HTML output ----------------------------------------------
 html_theme = 'sphinx_rtd_theme'

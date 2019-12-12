@@ -1,5 +1,5 @@
-DaltonProject
-=============
+Dalton Project
+==============
 
 .. toctree::
    :maxdepth: 2

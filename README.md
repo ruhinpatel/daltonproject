@@ -7,7 +7,7 @@ Documentation can be found on [http://daltonproject.readthedocs.io/en/latest/](h
 
 ## For developers
 
-The code linting tools can be setup to work automatically as pre-commits by running the following from the root of the DaltonProject directory:
+The code linting tools can be setup to work automatically as pre-commits by running the following from the root of the Dalton Project directory:
 
     $ pip install pre-commit
     $ pre-commit install

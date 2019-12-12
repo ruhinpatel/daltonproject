@@ -7,7 +7,7 @@ Code Style
 ----------
 
 The code style is enforced using `pre-commit <https://pre-commit.com/>` hooks that are run in the GitLab CI pipeline.
-It will check and format Python source files using the following code-style checkers and formatters::
+It will check and format Python source files using the following code-style checkers and formatters
 
 - `Flake8 <https://github.com/PyCQA/flake8>`_
 - `YAPF <https://github.com/google/yapf>`_
@@ -17,7 +17,7 @@ In addition, it will check and fix other file types for trailing whitespace and 
 These code-style checkers and formatters are used to make the code-base look uniform and check that it is PEP8 compliant.
 Note that the line-length limit is set to 99 characters even though PEP8 recommends 79.
 
-The pre-commit hooks are set up locally by running the following two commands in the root of the DaltonProject directory::
+The pre-commit hooks are set up locally by running the following two commands in the root of the Dalton Project directory::
 
     $ pip install pre-commit
     $ pre-commit install
@@ -33,7 +33,7 @@ You will therefore need to stage those files again (**git add**) and they are th
 Continuous Integration and Code Coverage
 ----------------------------------------
 
-The DaltonProject uses continuous integration and code coverage.
+The Dalton Project uses continuous integration and code coverage.
 
 Documentation
 -------------

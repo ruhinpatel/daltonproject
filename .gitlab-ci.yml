@@ -55,6 +55,7 @@ test-coverage:
       --cov-fail-under=25
       --cov-report term-missing
       --cov=daltonproject
+      --doctest-glob '*.md'
   artifacts:
     paths:
       - .coverage

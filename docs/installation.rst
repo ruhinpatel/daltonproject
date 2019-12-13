@@ -8,7 +8,12 @@ All required Python packages can be installed using **pip**::
 
     $ pip install -r requirements.txt
 
-For Dalton Project to work it just needs to be added to **PYTHONPATH**::
+
+To install Dalton Project::
+
+    $ python setup.py install
+
+Alternatively, add it to **PYTHONPATH**::
 
     $ export PYTHONPATH=$PYTHONPATH:{path_to_daltonporject_folder}
 

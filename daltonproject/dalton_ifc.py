@@ -129,6 +129,13 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**DALTON INPUT']['.RUN RESPONSE']
         sections['**RESPONSE']['*QUADRATIC']['.TWO-PHOTON']
         sections['**RESPONSE']['*QUADRATIC']['.ROOTS'] = f"{properties.settings['two_photon_absorption']}"
+    if 'hyperfine_coupling' in properties.settings:
+        atoms = properties.settings['hyperfine_coupling']
+        sections['**DALTON INPUT']['.RUN RESPONSE']
+        sections['**INTEGRALS']['.FC']
+        sections['**RESPONSE']['.TRPFLG']
+        sections['**RESPONSE']['*ESR']['.ATOMS'] = f"{len(atoms)}\n{' '.join(str(i) for i in atoms)}"
+        sections['**RESPONSE']['*ESR']['.FCCALC']
     if qc_method.settings['qc_method'] == 'HF':
         sections['**WAVE FUNCTIONS']['.HF']
     elif qc_method.settings['qc_method'] == 'DFT':
@@ -403,3 +410,15 @@ class DaltonIFC:
                         two_photon_strengths.append(excitation[7])
                         excitation = output_file.readline().split()
         return np.array(two_photon_strengths).astype(np.float64)
+
+    @staticmethod
+    def hyperfine_coupling(output):
+        hfc = {}
+        pattern = r'TRIPLET.* LAGRANGIAN:\s+(-?[\d.]+) AVERAGE:\s+(-?[\d.]+) TOTAL:\s+(-?[\d.]+)'
+        with open(f'{output}.out') as f:
+            content = f.read()
+            matches = re.findall(pattern, content)
+        hfc['polarization'] = [float(m[0]) for m in matches]
+        hfc['direct'] = [float(m[1]) for m in matches]
+        hfc['total'] = [float(m[2]) for m in matches]
+        return hfc

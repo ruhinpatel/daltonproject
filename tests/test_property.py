@@ -66,6 +66,12 @@ def test_property_two_photon_absorption():
     assert properties.settings['two_photon_absorption'] == 2
 
 
+def test_hyperfine_coupling():
+    properties = dp.Property()
+    properties.hyperfine_coupling(atoms=[1])
+    assert 'hyperfine_coupling' in properties.settings
+
+
 def test_property_exceptions():
     properties = dp.Property()
     with pytest.raises(TypeError):

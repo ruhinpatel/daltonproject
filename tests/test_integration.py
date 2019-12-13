@@ -1,6 +1,7 @@
 import os
 
 import numpy as np
+import pytest
 
 import daltonproject as dp
 
@@ -59,3 +60,21 @@ def test_lsdalton_geo_dfJ_admm():
     assert np.allclose([0.00557589, 0.00000000, 0.08327072, 0.08157904, 0.38883407], ex_out.oscillator_strengths)
     os.remove(f'{ex_res}.out')
     os.remove(f'{ex_res}.tar.gz')
+
+
+def test_hfc():
+    dalton = dp.QCProgram(program='Dalton')
+    dft = dp.QCMethod('DFT', 'BP86')
+    mol = dp.Molecule(atoms="""\
+Ti    0.000000  0.000000   0.000000
+F     1.756834  0.000000   0.000000
+F    -0.878417  1.521463   0.000000
+F    -0.878417 -1.521463   0.000000""")
+    basis = dp.Basis(basis='STO-3G')
+    prop = dp.Property(energy=True, hfc_atoms=[1, 2])
+    result = dalton.compute(dft, basis, mol, prop)
+    output = dp.PostProcess(dalton, result)
+    assert output.energy == pytest.approx(-1136.250771376731)
+    assert np.allclose(output.hyperfine_coupling['total'], [15.337085, 0.312577])
+    assert np.allclose(output.hyperfine_coupling['direct'], [14.941623, 0.318802])
+    assert np.allclose(output.hyperfine_coupling['polarization'], [0.395462, -0.006226])

@@ -1,3 +1,6 @@
+from typing import List
+
+
 class Property:
     """Define properties to be computed.
     """
@@ -9,6 +12,7 @@ class Property:
             geometry_optimization: bool = False,
             excitation_energy: bool = False,
             two_photon_absorption: bool = False,
+            hfc_atoms: List[int] = [],
     ) -> None:
         """Initialize Property class.
 
@@ -19,6 +23,7 @@ class Property:
           geometry_optimization: Activate geometry optimization.
           excitation_energy: Activate excitation energy calculation.
           two_photon_absorption: Activate two-photon absorption calculation.
+          hyperfine_coupling: Activate hyperfine coupling calculation.
         """
         self.settings = {}
         if energy:
@@ -33,6 +38,8 @@ class Property:
             self.excitation_energy()
         if two_photon_absorption:
             self.two_photon_absorption()
+        if hfc_atoms:
+            self.hyperfine_coupling(hfc_atoms)
 
     def energy(self) -> None:
         """Energy.
@@ -95,3 +102,12 @@ class Property:
             self.settings.update({'two_photon_absorption': states})
         else:
             raise TypeError('Number of states must be given as an integer')
+
+    def hyperfine_coupling(self, atoms: List[int]) -> None:
+        """Compute hyperfine coupling constants.
+
+        Args:
+          atoms: List of atoms by index.
+        """
+
+        self.settings.update({'hyperfine_coupling': atoms})

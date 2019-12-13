@@ -57,3 +57,7 @@ class PostProcess:
     @property
     def two_photon_cross_sections(self):
         return self.program.two_photon_cross_sections(self.output)
+
+    @property
+    def hyperfine_coupling(self):
+        return self.program.hyperfine_coupling(self.output)

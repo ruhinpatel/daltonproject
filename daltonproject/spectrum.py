@@ -31,7 +31,8 @@ def gaussian(x: np.ndarray, x0: float, broadening_factor: float) -> np.ndarray:
     Returns:
       A Gaussian.
     """
-    return np.exp(-0.5 * ((x - x0) / broadening_factor)**2) / (broadening_factor * np.sqrt(2 * np.pi))
+    normalize_factor = np.sqrt((4 * np.log(2) / broadening_factor**2) / np.pi)
+    return normalize_factor * np.exp(-4 * np.log(2) * ((x - x0) / broadening_factor)**2)
 
 
 def convolute_opa(
@@ -41,7 +42,8 @@ def convolute_opa(
         broadening_factor: float = 0.4,
 ) -> np.ndarray:
     """Convolute one-photon absorption.
-    The convolution is made following the guide on https://gaussian.com/uvvisplot/
+    The convolution is based on the documentation from GaussSum:
+    http://gausssum.sourceforge.net/DocBook/index.html
 
     Args:
       output: PostProcess class containing excitation energies and oscillator strengths.
@@ -57,12 +59,10 @@ def convolute_opa(
     frequencies = frequencies / hartree2eV
     excitation_energies = output.excitation_energies / hartree2eV
 
-    # 1.3062974e8 is a magic number, how the units work out is witchcraft.
-    # See https://gaussian.com/uvvisplot/ for origin of the number.
-    # 219474.63 is to convert the broadening factor from the normalization of the Gaussian,
-    # from eV to cm^-1, to match the unit of 1.3062974e8.
-    # np.sqrt(np.pi) is a correction to 1.3062974e8, because the Gaussian have been normalized.
-    prefactor = 1.3062974e8 / 219474.63 * np.sqrt(np.pi)
+    # 2.315351214e8 is derived from simplifying the constants:
+    # N_A * e**2 / ( 4 * m_e * c**2 * eps_0 * ln(10) ) into units of L / ( mol * cm**-2 )
+    # 219474.63 is to convert the broadening factor to cm**-1
+    prefactor = 2.315351214e8 / 219474.63
 
     for excitation_energy, oscillator_strength in zip(excitation_energies, output.oscillator_strengths):
         result += (prefactor * oscillator_strength *

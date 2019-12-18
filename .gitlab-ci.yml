@@ -51,14 +51,17 @@ test-coverage:
   image: reinholdt/daltonproject
   script:
     - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+    - pip install -r requirements-dev.txt
     - pytest
-      --cov-fail-under=25
-      --cov-report term-missing
+      --doctest-glob='*.md'
+      --doctest-glob='*.rst'
+      --cov-report=xml
       --cov=daltonproject
-      --doctest-glob '*.md'
   artifacts:
     paths:
-      - .coverage
+      - coverage.xml
 
 codecov:
   stage: coverage
@@ -67,4 +70,4 @@ codecov:
   allow_failure: true
   script:
     - pip install coverage
-    - bash <(curl -s https://codecov.io/bash) -t 13ba2f9f-4bb8-448a-9bdb-d49916ea192c -Z
+    - bash <(curl -s https://codecov.io/bash) -t 13ba2f9f-4bb8-448a-9bdb-d49916ea192c -Z -f coverage.xml

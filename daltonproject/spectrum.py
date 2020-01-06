@@ -3,7 +3,6 @@ from typing import Callable
 import numpy as np
 
 from .constants import au2gm, const_c_light, hartree2eV
-from .postprocess import PostProcess
 
 
 def lorentzian(x: np.ndarray, x0: float, broadening_factor: float) -> np.ndarray:
@@ -26,27 +25,31 @@ def gaussian(x: np.ndarray, x0: float, broadening_factor: float) -> np.ndarray:
     Args:
       x: Where to evaluate the Gaussian.
       x0: Center of Gaussian.
-      broadening_factor: Width of Gaussian.
+      broadening_factor: Half width at half maximum.
 
     Returns:
       A Gaussian.
     """
-    normalize_factor = np.sqrt((4 * np.log(2) / broadening_factor**2) / np.pi)
-    return normalize_factor * np.exp(-4 * np.log(2) * ((x - x0) / broadening_factor)**2)
+    normalize_factor = np.sqrt((np.log(2) / broadening_factor**2) / np.pi)
+    return normalize_factor * np.exp(-np.log(2) * ((x - x0) / broadening_factor)**2)
 
 
-def convolute_opa(
-        output: PostProcess,
+def convolute_one_photon_absorption(
+        excitation_energies: np.ndarray,
+        oscillator_strengths: np.ndarray,
         frequencies: np.ndarray,
         broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = gaussian,
         broadening_factor: float = 0.4,
 ) -> np.ndarray:
     """Convolute one-photon absorption.
-    The convolution is based on the documentation from GaussSum:
-    http://gausssum.sourceforge.net/DocBook/index.html
+    The convolution is based on the equations of:
+    A. Rizzo, S. Coriani, and K. Ruud, in Computational Strategies for Spectroscopy.
+    From Small Molecules to Nano Systems,
+    edited by V. Barone (John Wiley and Sons, 2012) Chap. 2, pp. 77–135
 
     Args:
-      output: PostProcess class containing excitation energies and oscillator strengths.
+      excitation_energies: Excitation energies.
+      oscillator_strengths: Oscillator strengths.
       frequencies: Frequency windows for the spectrum given in eV.
       broadening_function: Broadening function.
       broadening_factor: Broadening factor given in eV.
@@ -57,21 +60,23 @@ def convolute_opa(
     result = np.zeros(frequencies.shape[0])
     broadening_factor = broadening_factor / hartree2eV
     frequencies = frequencies / hartree2eV
-    excitation_energies = output.excitation_energies / hartree2eV
+    excitation_energies = excitation_energies / hartree2eV
 
-    # 2.315351214e8 is derived from simplifying the constants:
-    # N_A * e**2 / ( 4 * m_e * c**2 * eps_0 * ln(10) ) into units of L / ( mol * cm**-2 )
-    # 219474.63 is to convert the broadening factor to cm**-1
-    prefactor = 2.315351214e8 / 219474.63
+    # 4.361314937e19 is derived from simplifying the constants:
+    # e**2 * pi * N_A / ( 2 * ln(10) * epsilon_0 * m_e * c ) into units of L / ( mol * cm * s )
+    # 2 * pi * 6.57968e15 is to convert the broadening factor from au to s**-1 (angular frequency).
+    # Combining the two numbers above gives 6628.460563431657 / ( 2 * pi ).
+    prefactor = 6628.460563431657 / (2 * np.pi)
 
-    for excitation_energy, oscillator_strength in zip(excitation_energies, output.oscillator_strengths):
-        result += (prefactor * oscillator_strength *
+    for excitation_energy, oscillator_strength in zip(excitation_energies, oscillator_strengths):
+        result += (prefactor * oscillator_strength * frequencies / excitation_energy *
                    broadening_function(frequencies, excitation_energy, broadening_factor))
     return result
 
 
-def convolute_tpa(
-        output: PostProcess,
+def convolute_two_photon_absorption(
+        excitation_energies: np.ndarray,
+        two_photon_strengths: np.ndarray,
         frequencies: np.ndarray,
         broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = lorentzian,
         broadening_factor: float = 0.1,
@@ -79,7 +84,8 @@ def convolute_tpa(
     """Convolute two-photon absorption.
 
     Args:
-      output: PostProcess class containing excitation energies and two photon strengths.
+      excitation_energies: Excitation energies.
+      two_photon_strengths: Two-photon oscillator strengths.
       frequencies: Frequency windows for the spectrum given in eV.
       broadening_function: Broadening function.
       broadening_factor: Broadening factor given in eV.
@@ -90,12 +96,12 @@ def convolute_tpa(
     result = np.zeros(frequencies.shape[0])
     # eV to au.
     frequencies = frequencies / hartree2eV
-    excitation_energies = output.excitation_energies / hartree2eV
+    excitation_energies = excitation_energies / hartree2eV
     broadening_factor = broadening_factor / hartree2eV
 
     prefactor = 8 * (np.pi**3) * au2gm / (const_c_light**2)
 
-    for excitation_energy, two_photon_strength in zip(excitation_energies, output.two_photon_strengths):
-        result += (two_photon_strength * prefactor *
-                   broadening_function(2 * frequencies, excitation_energy, broadening_factor) * frequencies**2)
+    for excitation_energy, two_photon_strength in zip(excitation_energies, two_photon_strengths):
+        result += (prefactor * two_photon_strength * frequencies**2 *
+                   broadening_function(2 * frequencies, excitation_energy, broadening_factor))
     return result

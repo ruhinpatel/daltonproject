@@ -12,5 +12,5 @@ result = dalton.compute(hf, basis, water, energy, force_rerun=True)
 output = dp.PostProcess(dalton, result)
 
 frequencies = np.linspace(0.0, 10.0, 1000)
-spectrum = dp.spectrum.convolute_tpa(output, frequencies)
+spectrum = output.convolute_tpa(output, frequencies)
 print(spectrum)

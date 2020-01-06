@@ -345,7 +345,7 @@ class DaltonIFC:
                         output_file.readline()
                         output_file.readline()
                         excitation = output_file.readline().split()
-                        while excitation != []:
+                        while '@' in excitation:
                             excitation_energies.append(excitation[3])
                             excitation = output_file.readline().split()
         elif response and tpa:
@@ -374,7 +374,7 @@ class DaltonIFC:
                     output_file.readline()
                     output_file.readline()
                     excitation = output_file.readline().split()
-                    while excitation != []:
+                    while '@' in excitation:
                         oscillator_strengths.append(excitation[5])
                         excitation = output_file.readline().split()
         return np.array(oscillator_strengths).astype(np.float64)

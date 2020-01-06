@@ -13,7 +13,7 @@ result = dalton.compute(hf, basis, water, energy)
 output = dp.PostProcess(dalton, result)
 
 frequencies = np.linspace(6.0, 20.0, 1000)
-spectrum = dp.spectrum.convolute_opa(output, frequencies)
+spectrum = output.convolute_opa(output, frequencies)
 
 plt.plot(frequencies, spectrum)
 plt.show()

@@ -184,21 +184,21 @@ class Molecule:
         with open(f'{filename}', 'r') as xyz_file:
             lines = xyz_file.read().split('\n')
         try:
-            number_atoms = int(lines[0])
+            num_atoms = int(lines[0])
         except ValueError:
             raise TypeError('First line in xyz file cannot be converted to an integer.')
         # Remove trailing empty lines.
         while lines[-1].strip() == '':
             del lines[-1]
-        if len(lines[2:]) > number_atoms:
+        if len(lines[2:]) > num_atoms:
             warnings.warn(
-                f'Only {number_atoms} atoms were declared but xyz file apparently contains {len(lines[2:])} lines. Only {number_atoms} will be read.'
+                f'Only {num_atoms} atoms were declared but xyz file apparently contains {len(lines[2:])} lines. Only {num_atoms} will be read.'
             )
-        if len(lines[2:]) < number_atoms:
-            raise ValueError(f'{number_atoms} atoms were declared, but file only contains {len(lines[2:])} lines.')
+        if len(lines[2:]) < num_atoms:
+            raise ValueError(f'{num_atoms} atoms were declared, but file only contains {len(lines[2:])} lines.')
         atom_lines = ''
         # Skip the declaration and comment line.
-        for line in lines[2:number_atoms + 2]:
+        for line in lines[2:num_atoms + 2]:
             coordinate_line = line.split()
             # We allow lines to be longer than 4 and 5 values in case the user adds comments etc.
             if len(coordinate_line) < 4:

@@ -35,6 +35,6 @@ def test_no_rerun():
         molecule = dp.Molecule(xyz=os.path.join(os.path.dirname(__file__), 'data/He.xyz'), charge=0)
         result = lsdalton.compute(dp.QCMethod('HF'), dp.Basis(basis='3-21G'), molecule, dp.Property(energy=True))
     output = dp.PostProcess(lsdalton, result)
-    assert abs(output.energy - (-2.855160477243)) < 10**-11
+    assert abs(output.energy - (-2.855160477243)) < 1e-11
     os.remove('39f5b17878b109b89c7d247cf36a3d5948abe9d0.out')
     os.remove('39f5b17878b109b89c7d247cf36a3d5948abe9d0.tar.gz')

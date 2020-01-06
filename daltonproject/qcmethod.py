@@ -1,4 +1,4 @@
-from typing import List, Union
+from typing import Dict, List, Union
 
 import numpy as np
 
@@ -43,7 +43,7 @@ class QCMethod:
         """
         if not isinstance(xc_functional, str):
             raise TypeError('XC functional must be given as a string.')
-        if self.settings['qc_method'] not in ['DFT', 'HFSRDFT', 'CASSRDFT']:
+        if self.settings['qc_method'] not in ['DFT', 'HFSRDFT', 'MP2SRDFT', 'CASSRDFT']:
             raise TypeError('Specifying XC functional is only valid together with DFT methods.')
         self.settings.update({'xc_functional': xc_functional.upper()})
 
@@ -76,41 +76,41 @@ class QCMethod:
 
     def complete_active_space(
             self,
-            number_active_electrons: int,
-            number_cas_orbitals: Union[List[int], int],
-            number_inactive_orbitals: Union[List[int], int],
+            num_active_electrons: int,
+            num_cas_orbitals: Union[List[int], int],
+            num_inactive_orbitals: Union[List[int], int],
     ) -> None:
         """Complete active space
 
         Args:
-          number_active_electrons: Number of active electrons.
-                                   // Maybe this should be infered just from the number_inactive_orbitals?
-          number_cas_orbitals: List of number of orbitals in the complete active space.
-          number_inactive_orbitals: List of number of inactive (double occipied) orbitals.
+          num_active_electrons: Number of active electrons.
+                                   // Maybe this should be infered just from the num_inactive_orbitals?
+          num_cas_orbitals: List of number of orbitals in the complete active space.
+          num_inactive_orbitals: List of number of inactive (double occipied) orbitals.
         """
-        if not isinstance(number_active_electrons, int):
-            raise TypeError('number_active_electrons must be given as an integer.')
-        if isinstance(number_inactive_orbitals, int):
+        if not isinstance(num_active_electrons, int):
+            raise TypeError('num_active_electrons must be given as an integer.')
+        if isinstance(num_inactive_orbitals, int):
             # In case of NoSymmetry the function can take in the number of inactive orbitals as an integer.
-            number_inactive_orbitals = [number_inactive_orbitals]
-        if isinstance(number_cas_orbitals, int):
+            num_inactive_orbitals = [num_inactive_orbitals]
+        if isinstance(num_cas_orbitals, int):
             # In case of NoSymmetry the function can take in the number of cas orbitals as an integer.
-            number_cas_orbitals = [number_cas_orbitals]
-        for number_orbitals in number_inactive_orbitals:
-            if not isinstance(number_orbitals, int):
-                raise TypeError('number_inactive_orbitals must only be integers.')
-        for number_orbitals in number_cas_orbitals:
-            if not isinstance(number_orbitals, int):
-                raise TypeError('number_cas_orbitals must only be integers.')
-        if len(number_inactive_orbitals) != len(number_cas_orbitals):
-            raise ValueError('Dimension of number_inactive_orbitals and number_cas_orbitals must be the same.')
-        if number_active_electrons > np.sum(number_cas_orbitals) * 2:
+            num_cas_orbitals = [num_cas_orbitals]
+        for num_orbitals in num_inactive_orbitals:
+            if not isinstance(num_orbitals, int):
+                raise TypeError('num_inactive_orbitals must only be integers.')
+        for num_orbitals in num_cas_orbitals:
+            if not isinstance(num_orbitals, int):
+                raise TypeError('num_cas_orbitals must only be integers.')
+        if len(num_inactive_orbitals) != len(num_cas_orbitals):
+            raise ValueError('Dimension of num_inactive_orbitals and num_cas_orbitals must be the same.')
+        if num_active_electrons > np.sum(num_cas_orbitals) * 2:
             raise ValueError('Too many active electrons for the number of CAS orbitals.')
         if self.settings['qc_method'] not in ['CASSCF', 'HFSRDFT', 'CASSRDFT']:  #
             raise TypeError('Specifying CAS is only valid for range multi-configurational methods.')
-        self.settings.update({'number_inactive_orbitals': number_inactive_orbitals})
-        self.settings.update({'number_cas_orbitals': number_cas_orbitals})
-        self.settings.update({'number_active_electrons': number_active_electrons})
+        self.settings.update({'num_inactive_orbitals': num_inactive_orbitals})
+        self.settings.update({'num_cas_orbitals': num_cas_orbitals})
+        self.settings.update({'num_active_electrons': num_active_electrons})
 
     def range_separation_parameter(self, mu: float) -> None:
         """Method for setting the value of the range separation parameter.
@@ -126,7 +126,18 @@ class QCMethod:
         if self.settings['qc_method'] not in [
                 'DFT',
                 'HFSRDFT',
+                'MP2SRDFT',
                 'CASSRDFT',
-        ]:  # CAM-B3LYP is considered DFT?
+        ]:
             raise TypeError('Specifying range separation parameter is only valid for range separated methods.')
         self.settings.update({'range_separation_parameter': mu})
+
+    def input_orbital_coefficients(self, orbitals: Union[np.ndarray, Dict[int, np.ndarray]]) -> None:
+        """Method for specified start orbitals.
+
+        Args:
+          orbitals: Orbital coefficients.
+        """
+        if not isinstance(orbitals, np.ndarray) and not isinstance(orbitals, dict):
+            raise TypeError('Orbitals must be an array or multiple arrays in a dictionary.')
+        self.settings.update({'orbitals': orbitals})

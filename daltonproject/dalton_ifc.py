@@ -2,9 +2,10 @@ import hashlib
 import os
 import re
 import subprocess as sp
+import tarfile
 import warnings
 from collections import defaultdict
-from typing import Dict, List, Union
+from typing import Dict, List, Tuple, Union
 
 import numpy as np
 
@@ -110,6 +111,9 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
 
     sections = input_tree()
 
+    if 'orbitals' in qc_method.settings:
+        punched_orbitals, deleted_orbitals = punch_orbitals(qc_method.settings['orbitals'])
+        sections['**MOLORB'] = punched_orbitals
     sections['**DALTON INPUT']['.DIRECT']
     if 'energy' in properties.settings:
         sections['**DALTON INPUT']['.RUN WAVE FUNCTION']
@@ -117,13 +121,12 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**DALTON INPUT']['.RUN WAVE FUNCTION']
     if 'geometry_optimization' in properties.settings:
         sections['**DALTON INPUT']['.OPTIMIZE']
-    if ('excitation_energy' in properties.settings) and not ('excitation_energy_tpa' in properties.settings):
+    if 'excitation_energy' in properties.settings and 'excitation_energy_tpa' not in properties.settings:
         sections['**DALTON INPUT']['.RUN PROPERTIES']
         sections['**PROPERTIES']['.EXCITA']
         sections['**PROPERTIES']['*EXCITA']['.DIPSTR']
         sections['**PROPERTIES']['*EXCITA']['.NEXCIT'] = f"{properties.settings['excitation_energy']}"
-        if ('excitation_energy_triplet' in properties.settings) and (
-                properties.settings['excitation_energy_triplet']):
+        if 'excitation_energy_triplet' in properties.settings and properties.settings['excitation_energy_triplet']:
             sections['**PROPERTIES']['*EXCITA']['.TRIPLET']
     if 'two_photon_absorption' in properties.settings:
         sections['**DALTON INPUT']['.RUN RESPONSE']
@@ -140,26 +143,51 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**WAVE FUNCTIONS']['.HF']
     elif qc_method.settings['qc_method'] == 'DFT':
         sections['**WAVE FUNCTIONS']['.DFT'] = f"{qc_method.settings['xc_functional']}"
-    #    elif qc_method.settings["qc_method"] == "CASSCF":
-    #        sections["**WAVE FUNCTIONS"][".HF"]
-    #        sections["**WAVE FUNCTIONS"][".MP2"]
-    #        sections["**WAVE FUNCTIONS"][".MCSCF"]
-    #        sections["**WAVE FUNCTIONS"]["*CONFIGURATION INPUT"][".INACTIVE"] = f"{' '.join(map(str, qc_method.settings['number_inactive_orbitals']))}"
-    #        sections["**WAVE FUNCTIONS"]["*CONFIGURATION INPUT"][".CAS SPACE"] = f"{' '.join(map(str, qc_method.settings['number_cas_orbitals']))}"
-    #        sections["**WAVE FUNCTIONS"]["*CONFIGURATION INPUT"][".ELECTRONS"] = f"{qc_method.settings['number_active_electrons']}"
-    #    elif qc_method.settings["qc_method"] == "HFSRDFT":
-    #        sections["**WAVE FUNCTIONS"][".HFSRDFT"]
-    #        sections["**WAVE FUNCTIONS"][".SRFUN"] = f"{qc_method.settings['xc_functional']}"
-    #    elif qc_method.settings["qc_method"] == "CASSRDFT":
-    #        sections["**INTEGRALS"]["*TWOINT"][".DOSRINTEGRALS"]
-    #        sections["**INTEGRALS"]["*TWOINT"][".ERF"] = f"{qc_method.settings['range_separation_parameter']}"
-    #        sections["**WAVE FUNCTIONS"][".HFSRDFT"]
-    #        sections["**WAVE FUNCTIONS"][".MP2"]
-    #        sections["**WAVE FUNCTIONS"][".MCSRDFT"]
-    #        sections["**WAVE FUNCTIONS"][".SRFUN"] = f"{qc_method.settings['xc_functional']}"
-    #        sections["**WAVE FUNCTIONS"]["*CONFIGURATION INPUT"][".INACTIVE"] = f"{' '.join(map(str, qc_method.settings['number_inactive_orbitals']))}"
-    #        sections["**WAVE FUNCTIONS"]["*CONFIGURATION INPUT"][".CAS SPACE"] = f"{' '.join(map(str, qc_method.settings['number_cas_orbitals']))}"
-    #        sections["**WAVE FUNCTIONS"]["*CONFIGURATION INPUT"][".ELECTRONS"] = f"{qc_method.settings['number_active_electrons']}"
+    elif qc_method.settings['qc_method'] == 'MP2':
+        sections['**WAVE FUNCTIONS']['.HF']
+        sections['**WAVE FUNCTIONS']['.MP2']
+    elif qc_method.settings['qc_method'] == 'CASSCF':
+        if 'orbitals' not in qc_method.settings:
+            raise AttributeError('No orbitals were supplied for the CAS calculation.')
+        sections['**WAVE FUNCTIONS']['.MCSCF']
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT'][
+            '.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT'][
+            '.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT'][
+            '.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"
+    elif qc_method.settings['qc_method'] == 'HFSRDFT':
+        sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
+        sections['**INTEGRALS']['*TWOINT']['.ERF'] = f"{qc_method.settings['range_separation_parameter']}"
+        sections['**WAVE FUNCTIONS']['.HFSRDFT']
+        sections['**WAVE FUNCTIONS']['.SRFUN'] = f"{qc_method.settings['xc_functional']}"
+    elif qc_method.settings['qc_method'] == 'MP2SRDFT':
+        sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
+        sections['**INTEGRALS']['*TWOINT']['.ERF'] = f"{qc_method.settings['range_separation_parameter']}"
+        sections['**WAVE FUNCTIONS']['.HFSRDFT']
+        sections['**WAVE FUNCTIONS']['.MP2']
+        sections['**WAVE FUNCTIONS']['.SRFUN'] = f"{qc_method.settings['xc_functional']}"
+    elif qc_method.settings['qc_method'] == 'CASSRDFT':
+        if 'orbitals' not in qc_method.settings:
+            raise AttributeError('No orbitals were supplied for the CAS calculation.')
+        sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
+        sections['**INTEGRALS']['*TWOINT']['.ERF'] = f"{qc_method.settings['range_separation_parameter']}"
+        sections['**WAVE FUNCTIONS']['.MCSRDFT']
+        sections['**WAVE FUNCTIONS']['.SRFUN'] = f"{qc_method.settings['xc_functional']}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT'][
+            '.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT'][
+            '.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT'][
+            '.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"
+    if 'orbitals' in qc_method.settings:
+        punched_orbitals, deleted_orbitals = punch_orbitals(qc_method.settings['orbitals'])
+        sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.MOSTART'] = 'FORM18'
+        if np.sum(deleted_orbitals) != 0:
+            sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.DELETE'] = f"{' '.join(map(str, deleted_orbitals))}"
+        sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.PUNCHINORBITALS']
+    # Makes sure the orbital coefficients gets printed to the tar.gz
+    sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.PUNCHOUTORBITALS']
     sections['**END OF DALTON INPUT']
 
     def parse_input_tree(section_tree: defaultdict, input_string: str = '') -> str:
@@ -188,8 +216,54 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
     return dalton_input
 
 
+def punch_orbitals(orbitals: Union[np.ndarray, Dict[int, np.ndarray]]) -> Tuple[str, List[int]]:
+    """Write orbitals to the Dalton input file.
+
+    Args:
+      orbitals: Orbital coefficients to be included in the input file.
+
+    Returns:
+      Orbital coefficients formatted for the dal file, and string that tells if any orbitals are deleted.
+    """
+    if not isinstance(orbitals, dict):
+        orbitals = {1: orbitals}
+    orbitals_string = ''
+    # delete_string has one element per symmetry.
+    deleted_orbitals = [0] * len(orbitals)
+    for symmetry, symmetry_orbitals in orbitals.items():
+        if len(symmetry_orbitals) == 0:
+            # Skip symmetries with zero orbitals.
+            continue
+        for i, symmetry_orbital in enumerate(np.transpose(symmetry_orbitals)):
+            # Note transpose of coefficients because of the ordering of the orbitals in the dal file.
+            if np.sum(np.abs(symmetry_orbital)) == 0:
+                # An orbital is deleted if all the coefficients are zero.
+                deleted_orbitals[symmetry - 1] += 1
+            if i != 0:
+                orbitals_string += '\n'
+            for j, coefficient in enumerate(symmetry_orbital):
+                if j != 0 and j % 4 == 0:
+                    orbitals_string += '\n'
+                if np.max(np.abs(symmetry_orbital)) < 100:
+                    orbitals_string += f'{coefficient:18.14f}'
+                elif np.max(np.abs(symmetry_orbital)) < 1000:
+                    orbitals_string += f'{coefficient:18.13f}'
+                elif np.max(np.abs(symmetry_orbital)) < 10000:
+                    orbitals_string += f'{coefficient:18.12f}'
+                elif np.max(np.abs(symmetry_orbital)) < 100000:
+                    orbitals_string += f'{coefficient:18.11f}'
+                elif np.max(np.abs(symmetry_orbital)) < 1000000:
+                    orbitals_string += f'{coefficient:18.10f}'
+                else:
+                    raise ValueError('Orbital coefficient to large, orbitals from dal file will be broken.')
+        orbitals_string += '\n'
+    # Remove last newline.
+    orbitals_string = orbitals_string[:-1]
+    return orbitals_string, deleted_orbitals
+
+
 def write_dalton_input(qc_method: QCMethod, properties: Property, filename: str) -> None:
-    """Function for writing Dalton input to file.
+    """Write Dalton input to file.
     The string for the file is generated in dalton_input, this is to ease testing of correct Dalton input generation.
 
     Args:
@@ -236,7 +310,7 @@ class DaltonIFC:
             dal_input = dalton_input(qc_method, properties)
             mol_input = molecule_input(molecule, basis)
             string_to_hash = dal_input + mol_input
-            hash_object = hashlib.sha1(string_to_hash.encode())
+            hash_object = hashlib.sha1(string_to_hash.encode('utf-8'))
             filename = hash_object.hexdigest()
         file_exist = False
         if os.path.exists(f'{filename}.out') and os.path.exists(f'{filename}.tar.gz'):
@@ -299,11 +373,35 @@ class DaltonIFC:
 
     @staticmethod
     def num_orbitals(output):
+        found_num_orbitals = False
         with open(f'{output}.out', 'r') as output_file:
-            match = re.search(pattern=r'\n@.*Total number of orbitals * (\d*) \|', string=output_file.read())
-        if match is None:
+            for line in output_file:
+                if 'Total number of orbitals' in line:
+                    num_orbitals = [int(i) for i in line.split('|')[1].split()]
+                    found_num_orbitals = True
+                    break
+        if not found_num_orbitals:
             raise Exception(f'Number of orbitals not found in output: {output}')
-        return int(match.group(1))
+        if len(num_orbitals) == 1:
+            # If there is only one symmetry, the number of orbitals will be returned as an integer.
+            num_orbitals = num_orbitals[0]
+        return num_orbitals
+
+    @staticmethod
+    def num_basis_functions(output):
+        found_num_basis_functions = False
+        with open(f'{output}.out', 'r') as output_file:
+            for line in output_file:
+                if 'Number of basis functions' in line:
+                    num_basis_functions = [int(i) for i in line.split('|')[1].split()]
+                    found_num_basis_functions = True
+                    break
+        if not found_num_basis_functions:
+            raise Exception(f'Number of basis functions not found in output: {output}')
+        if len(num_basis_functions) == 1:
+            # If there is only one symmetry, the number of basis functions will be returned as an integer.
+            num_basis_functions = num_basis_functions[0]
+        return num_basis_functions
 
     @staticmethod
     def mo_energies(output):
@@ -410,6 +508,87 @@ class DaltonIFC:
                         two_photon_strengths.append(excitation[7])
                         excitation = output_file.readline().split()
         return np.array(two_photon_strengths).astype(np.float64)
+
+    @staticmethod
+    def orbital_coefficients(post_process, output):
+        """Reads orbital coefficients from Dalton archive (.tar.gz).
+        This assumes that .PUNCHOUTORBITALS is used in the Dalton input file.
+        """
+        num_bf = post_process.num_basis_functions
+        if isinstance(num_bf, int):
+            # Have to be a list to work, even if the list only got one element.
+            num_bf = [num_bf]
+        tar = tarfile.open(f'{output}.tar.gz', 'r:gz')
+        for member in tar.getmembers():
+            if 'MOPUN' in member.name:
+                f = tar.extractfile(member)
+                content = f.read().decode('utf-8')
+        mo_coefficients = {}
+        for i, orbitals in enumerate(num_bf, 1):
+            mo_coefficients[i] = np.zeros(orbitals * orbitals)
+        idx = 0
+        current_symmetry = 1
+        for line in content.split('\n'):
+            if 'MOLORB' in line:
+                continue
+            if line == '':
+                continue
+            # Find the next symmetry with more than zero basis functions.
+            for i in range(current_symmetry, len(num_bf) + 1):
+                if num_bf[current_symmetry - 1] != 0:
+                    break
+                current_symmetry += 1
+            # MOPUN is fixed format, therefore the numbers can be found by taking steps of 18.
+            for i in range(0, len(line) - 17, 18):
+                mo_coefficients[current_symmetry][idx] = float(line[i:i + 18])
+                idx += 1
+            # If number of basis functions in a symmetry have been found number of basis functions times,
+            # then it is time to move to next symmetry.
+            if num_bf[current_symmetry - 1]**2 == idx:
+                idx = 0
+                current_symmetry += 1
+        for i, orbitals in enumerate(num_bf, 1):
+            # MOPUN is ordered as basis_functions x orbitals, often orbitals x basis_functions is expected.
+            mo_coefficients[i] = mo_coefficients[i].reshape((orbitals, orbitals)).T
+        if len(num_bf) == 1:
+            # If only one symmetry, return an array instead of a dict.
+            mo_coefficients = mo_coefficients[1]
+        return mo_coefficients
+
+    @staticmethod
+    def natural_occupations(output):
+        with open(f'{output}.out', 'r') as f:
+            output_file = f.readlines()
+        # ------------------------
+        # Find number symmetries.
+        # ------------------------
+        for line in output_file:
+            if '@    Total number of symmetries' in line:
+                num_symmetries = int(line.split()[5])
+                break
+        natural_occupations_dict = {}
+        for i in range(1, num_symmetries + 1):
+            natural_occupations_dict[i] = []
+        # --------------------------
+        # Find natural occupations.
+        # --------------------------
+        current_symmetry = 0
+        for line in output_file:
+            if 'Time used for MP2 natural orbitals' in line:
+                break
+            elif 'GETNO: the orbital coefficients are transformed to natural orbitals.' in line:
+                break
+            elif 'No occupied orbitals' in line:
+                continue
+            elif 'Natural orbital occupation numbers, symmetry' in line:
+                # For MP2 output files.
+                current_symmetry = int(line.split()[5])
+            elif 'Total occupation in this symmetry is' in line:
+                # For RASCI output files.
+                current_symmetry = int(line.split()[1])
+            elif current_symmetry > 0 and 'Sum' not in line:
+                _ = [natural_occupations_dict[current_symmetry].append(float(x)) for x in line.split()]
+        return natural_occupations_dict
 
     @staticmethod
     def hyperfine_coupling(output):

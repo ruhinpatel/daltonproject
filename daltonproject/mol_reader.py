@@ -36,9 +36,9 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
         Charge = 0
     if 'Generators' in line_list:
         with_generator = True
-        number_generators = int(float(line_list[line_list.index('Generators') + 1]))
+        num_generators = int(float(line_list[line_list.index('Generators') + 1]))
         X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3 = 1, 1, 1, 1, 1, 1, 1, 1, 1
-        if number_generators >= 1:
+        if num_generators >= 1:
             generator_1 = line_list[line_list.index('Generators') + 2]
             if 'X' in generator_1:
                 X1 = -1
@@ -46,7 +46,7 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                 Y1 = -1
             if 'Z' in generator_1:
                 Z1 = -1
-        if number_generators >= 2:
+        if num_generators >= 2:
             generator_2 = line_list[line_list.index('Generators') + 3]
             if 'X' in generator_2:
                 X2 = -1
@@ -54,7 +54,7 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                 Y2 = -1
             if 'Z' in generator_2:
                 Z2 = -1
-        if number_generators >= 3:
+        if num_generators >= 3:
             generator_3 = line_list[line_list.index('Generators') + 4]
             if 'X' in generator_3:
                 X3 = -1
@@ -66,7 +66,7 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
     # Read coordinates and labels (and basis set if ATOMBASIS).
     # ----------------------------------------------------------
     atom_counter = 0
-    number_atoms = 0
+    num_atoms = 0
     current_basis = ''
     atom_lines = ''
     if with_ATOMBASIS:
@@ -84,8 +84,8 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                     current_basis = line_list[line_list.index('Basis') + 1]
                 # Reset atom_counter.
                 atom_counter = 0
-                number_atoms = int(float(line_list[line_list.index('Atoms') + 1]))
-            elif atom_counter < number_atoms:
+                num_atoms = int(float(line_list[line_list.index('Atoms') + 1]))
+            elif atom_counter < num_atoms:
                 atom_counter += 1
                 coordinate = np.array([float(line.split()[1]), float(line.split()[2]), float(line.split()[3])])
                 label = line.split()[0]
@@ -104,8 +104,8 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                     current_basis = line_list[line_list.index('Basis') + 1]
                 # Reset atom_counter.
                 atom_counter = 0
-                number_atoms = int(float(line_list[line_list.index('Atoms') + 1]))
-            elif atom_counter < number_atoms:
+                num_atoms = int(float(line_list[line_list.index('Atoms') + 1]))
+            elif atom_counter < num_atoms:
                 atom_counter += 1
                 coordinate = np.array([float(line.split()[1]), float(line.split()[2]), float(line.split()[3])])
                 label = line.split()[0]
@@ -115,30 +115,30 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                 found_coordinates = [coordinate.tolist()]
                 next_coordinate = np.array([X1 * coordinate[0], Y1 * coordinate[1], Z1 * coordinate[2]])
                 # The if statement is to ensure that the generator wont place an atom on top of another atom.
-                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 10**-3):
+                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
                     atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};'
                     found_coordinates.append(next_coordinate.tolist())
                 next_coordinate = np.array([X2 * coordinate[0], Y2 * coordinate[1], Z2 * coordinate[2]])
-                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 10**-3):
+                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
                     atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};'
                     found_coordinates.append(next_coordinate.tolist())
                 next_coordinate = np.array([X3 * coordinate[0], Y3 * coordinate[1], Z3 * coordinate[2]])
-                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 10**-3):
+                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
                     atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};'
                     found_coordinates.append(next_coordinate.tolist())
                 next_coordinate = np.array(
                     [X1 * X2 * coordinate[0], Y1 * Y2 * coordinate[1], Z1 * Z2 * coordinate[2]])
-                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 10**-3):
+                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
                     atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};'
                     found_coordinates.append(next_coordinate.tolist())
                 next_coordinate = np.array(
                     [X1 * X3 * coordinate[0], Y1 * Y3 * coordinate[1], Z1 * Z3 * coordinate[2]])
-                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 10**-3):
+                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
                     atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};'
                     found_coordinates.append(next_coordinate.tolist())
                 next_coordinate = np.array(
                     [X2 * X3 * coordinate[0], Y2 * Y3 * coordinate[1], Z2 * Z3 * coordinate[2]])
-                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 10**-3):
+                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
                     atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};'
                     found_coordinates.append(next_coordinate.tolist())
                 next_coordinate = np.array([
@@ -146,7 +146,7 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                     Y1 * Y2 * Y3 * coordinate[1],
                     Z1 * Z2 * Z3 * coordinate[2],
                 ])
-                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 10**-3):
+                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
                     atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};'
                     found_coordinates.append(next_coordinate.tolist())
     # The -1 is to remove the trailing ";".

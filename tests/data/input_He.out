@@ -1,0 +1,27 @@
+
+   Content of the .dal input file
+ ----------------------------------
+
+**DALTON INPUT
+.RUN WAVE FUNCTIONS
+**WAVE FUNCTIONS
+.HF
+*ORBITAL INPUT
+.PUNCHOUTORBITALS
+**END OF DALTON INPUT
+
+
+   Content of the .mol file
+ ----------------------------
+
+ATOMBASIS
+
+
+Atomtypes=1 Charge=0
+Charge=2 Atoms=1 Basis=cc-pVDZ
+He 0 0 0
+
+
+
+@    Total number of orbitals            5 |    2    1    1    0    1    0    0    0
+@    Number of basis functions           5 |    2    1    1    0    1    0    0    0

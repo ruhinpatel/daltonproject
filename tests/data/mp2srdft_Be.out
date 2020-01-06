@@ -1,0 +1,42 @@
+
+   Content of the .dal input file
+ ----------------------------------
+
+**DALTON INPUT
+.DIRECT
+.RUN WAVE FUNCTION
+**INTEGRALS
+*TWOINT
+.DOSRINTEGRALS
+.ERF
+1.0
+**WAVE FUNCTIONS
+.HFSRDFT
+.MP2
+.SRFUN
+SRXPBEGWS SRCPBEGWS
+*ORBITAL INPUT
+.PUNCHOUTORBITALS
+**END OF DALTON INPUT
+
+
+   Content of the .mol file
+ ----------------------------
+
+ATOMBASIS
+
+
+AtomTypes=1 Charge=0 NoSymmetry
+Charge=4.0 Atoms=1 Basis=3-21G
+Be     0.000000     0.000000     0.000000
+
+@    Total number of symmetries                 1 (point group: C1 )
+@    Number of basis functions           9 |    9
+
+ Natural orbital occupation numbers, symmetry 1 (irrep A  )
+ Sum =     4.00000000; RHF =     4.00000000; Difference =     0.00000000
+
+         1.99993808     1.96483986     0.01121348     0.01121348     0.01121348
+         0.00112190     0.00015325     0.00015325     0.00015325
+
+ Time used for MP2 natural orbitals :       0.094 CPU seconds,       0.112 wall seconds.

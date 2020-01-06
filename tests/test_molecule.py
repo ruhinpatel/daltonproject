@@ -229,9 +229,9 @@ def test_xyz_input_newlines():
     """
     molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_newlines.xyz')
     molecule = dp.Molecule(xyz=molecule_file)
-    assert abs(molecule.coordinates[0, 0]) < 10**-12
-    assert abs(molecule.coordinates[0, 1]) < 10**-12
-    assert abs(molecule.coordinates[0, 2]) < 10**-12
+    assert abs(molecule.coordinates[0, 0]) < 1e-12
+    assert abs(molecule.coordinates[0, 1]) < 1e-12
+    assert abs(molecule.coordinates[0, 2]) < 1e-12
 
 
 def test_xyz_input_no_newline():
@@ -239,9 +239,9 @@ def test_xyz_input_no_newline():
     """
     molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_no_newline.xyz')
     molecule = dp.Molecule(xyz=molecule_file)
-    assert abs(molecule.coordinates[0, 0]) < 10**-12
-    assert abs(molecule.coordinates[0, 1]) < 10**-12
-    assert abs(molecule.coordinates[0, 2]) < 10**-12
+    assert abs(molecule.coordinates[0, 0]) < 1e-12
+    assert abs(molecule.coordinates[0, 1]) < 1e-12
+    assert abs(molecule.coordinates[0, 2]) < 1e-12
 
 
 def test_broken_xyz_files():

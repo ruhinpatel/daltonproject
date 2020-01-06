@@ -198,7 +198,7 @@ def lsdalton_input(qc_method: object, properties: object) -> str:
     #       For LSDalton this additionally requires a list of excited states to consider, eg. NEXCIT=4
     #       EXSTATES=3, then it should be [1,2,3] for the first 3 states
     #       tpa += ".EXSTATES\n"
-    #       tpa += "{}\n".format(properties.settings["two_photon_absorption"])
+    #       tpa += f"{properties.settings['two_photon_absorption']}\n"
 
     dalton_input += response + molgra + tpa
 
@@ -224,7 +224,7 @@ def write_lsdalton_input(qc_method: QCMethod, properties: Property, filename: st
       properties: Class object for properties.
       filename: Name of LSDalton input file without file extension.
     """
-    with open('{0}.dal'.format(filename), 'w') as dal_file:
+    with open(f'{filename}.dal', 'w') as dal_file:
         dal_file.write(lsdalton_input(qc_method, properties))
 
 
@@ -264,7 +264,7 @@ class LSDaltonIFC:
             dal_input = lsdalton_input(qc_method, properties)
             mol_input = molecule_input(molecule, basis)
             string_to_hash = dal_input + mol_input
-            hash_object = hashlib.sha1(string_to_hash.encode())
+            hash_object = hashlib.sha1(string_to_hash.encode('utf-8'))
             filename = hash_object.hexdigest()
         file_exist = False
         if os.path.exists(f'{filename}.out') and os.path.exists(f'{filename}.tar.gz'):

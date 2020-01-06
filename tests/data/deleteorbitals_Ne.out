@@ -1,0 +1,66 @@
+
+   Content of the .dal input file
+ ----------------------------------
+
+**DALTON INPUT
+.RUN WAVE FUNCTIONS
+**WAVE FUNCTIONS
+.HF
+.MP2
+*ORBITAL INPUT
+.PUNCHOUTORBITALS
+.AO DELETE
+0.3
+**END OF DALTON INPUT
+
+
+   Content of the .mol file
+ ----------------------------
+
+ATOMBASIS
+
+
+AtomTypes=1 Charge=0
+Charge=10 Atoms=1 Basis=cc-pVDZ
+Ne 0 0 0
+
+
+@    Total number of symmetries                 8 (point group: D2h)
+@    Number of basis functions          14 |    5    2    2    1    2    1    1    0
+
+ Natural orbital occupation numbers, symmetry 1 (irrep Ag )
+ Sum =     4.00229010; RHF =     4.00000000; Difference =     0.00229010
+
+         1.99999999     1.99951582     0.00138715     0.00138715
+
+ Natural orbital occupation numbers, symmetry 2 (irrep B3u)
+ Sum =     1.99784949; RHF =     2.00000000; Difference =    -0.00215051
+
+         1.99784949
+
+ Natural orbital occupation numbers, symmetry 3 (irrep B2u)
+ Sum =     1.99784949; RHF =     2.00000000; Difference =    -0.00215051
+
+         1.99784949
+
+ Natural orbital occupation numbers, symmetry 4 (irrep B1g)
+ Sum =     0.00138715; RHF =     0.00000000; Difference =     0.00138715
+
+         0.00138715
+
+ Natural orbital occupation numbers, symmetry 5 (irrep B1u)
+ Sum =     1.99784949; RHF =     2.00000000; Difference =    -0.00215051
+
+         1.99784949
+
+ Natural orbital occupation numbers, symmetry 6 (irrep B2g)
+ Sum =     0.00138715; RHF =     0.00000000; Difference =     0.00138715
+
+         0.00138715
+
+ Natural orbital occupation numbers, symmetry 7 (irrep B3g)
+ Sum =     0.00138715; RHF =     0.00000000; Difference =     0.00138715
+
+         0.00138715
+
+ Time used for MP2 natural orbitals :       0.016 CPU seconds,       0.024 wall seconds.

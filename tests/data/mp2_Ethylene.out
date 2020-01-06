@@ -1,0 +1,82 @@
+
+   Content of the .dal input file
+ ----------------------------------
+
+**DALTON INPUT
+.RUN WAVE FUNCTIONS
+*MOLBAS
+.SYMTHR
+ 0.05
+**WAVE FUNCTIONS
+.HF
+.MP2
+**END OF DALTON INPUT
+
+
+   Content of the .mol file
+ ----------------------------
+
+ATOMBASIS
+
+
+Atomtypes=2 Charge=0
+Charge=6 Atoms=2 Basis=cc-pVDZ
+C      0.6579     -0.0045      0.0639
+C     -0.6579      0.0045     -0.0639
+Charge=1 Atoms=4 Basis=cc-pVDZ
+H      1.1610      0.0661      1.0238
+H      1.3352     -0.0830     -0.7815
+H     -1.3355      0.0830      0.7812
+H     -1.1608     -0.0661     -1.0239
+
+
+
+@    Total number of symmetries                 8 (point group: D2h)
+
+ Natural orbital occupation numbers, symmetry 1 (irrep Ag )
+ Sum =     5.99539732; RHF =     6.00000000; Difference =    -0.00460268
+
+         1.99949318     1.99128908     1.98136547     0.00833211     0.00739972
+         0.00557044     0.00101313     0.00050111     0.00022632     0.00015146
+         0.00005530
+
+ Natural orbital occupation numbers, symmetry 2 (irrep B3u)
+ Sum =     2.00106142; RHF =     2.00000000; Difference =     0.00106142
+
+         1.98478433     0.01039849     0.00445014     0.00074500     0.00035296
+         0.00027994     0.00005055
+
+ Natural orbital occupation numbers, symmetry 3 (irrep B2u)
+ Sum =     1.98425600; RHF =     2.00000000; Difference =    -0.01574400
+
+         1.97410682     0.00697446     0.00254216     0.00063256
+
+ Natural orbital occupation numbers, symmetry 4 (irrep B1g)
+ Sum =     0.00735634; RHF =     0.00000000; Difference =     0.00735634
+
+         0.00672113     0.00063520
+
+ Natural orbital occupation numbers, symmetry 5 (irrep B1u)
+ Sum =     4.00166913; RHF =     4.00000000; Difference =     0.00166913
+
+         1.99940057     1.98541599     0.00705801     0.00565216     0.00253281
+         0.00083290     0.00035875     0.00020037     0.00011800     0.00005942
+         0.00004015
+
+ Natural orbital occupation numbers, symmetry 6 (irrep B2g)
+ Sum =     1.99026618; RHF =     2.00000000; Difference =    -0.00973382
+
+         1.97934852     0.00830560     0.00138964     0.00084175     0.00022774
+         0.00014936     0.00000357
+
+ Natural orbital occupation numbers, symmetry 7 (irrep B3g)
+ Sum =     0.01678236; RHF =     0.00000000; Difference =     0.01678236
+
+         0.01520124     0.00117998     0.00033290     0.00006825
+
+ Natural orbital occupation numbers, symmetry 8 (irrep Au )
+ Sum =     0.00321126; RHF =     0.00000000; Difference =     0.00321126
+
+         0.00310969     0.00010157
+
+ Time used for MP2 natural orbitals :       0.031 CPU seconds,       0.187 wall seconds.

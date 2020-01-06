@@ -16,6 +16,7 @@ Dalton Project
    lsdalton_ifc.rst
    mol_reader.rst
    molecule.rst
+   natural_occupation_analyser.rst
    postprocess.rst
    property.rst
    qcmethod.rst

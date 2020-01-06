@@ -1,0 +1,31 @@
+
+   Content of the .dal input file
+ ----------------------------------
+
+**DALTON INPUT
+.RUN WAVE FUNCTIONS
+**WAVE FUNCTIONS
+.HF
+.MP2
+**END OF DALTON INPUT
+
+
+   Content of the .mol file
+ ----------------------------
+
+ATOMBASIS
+
+
+Atomtypes=1 Charge=0 NoSymmetry
+Charge=2 Atoms=1 Basis=cc-pVDZ
+He 0 0 0
+
+
+@    Total number of symmetries                 1 (point group: C1 )
+
+ Natural orbital occupation numbers, symmetry 1 (irrep A  )
+ Sum =     2.00000000; RHF =     2.00000000; Difference =     0.00000000
+
+         1.99090161     0.00484282     0.00141853     0.00141853     0.00141853
+
+ Time used for MP2 natural orbitals :       0.000 CPU seconds,       0.038 wall seconds.

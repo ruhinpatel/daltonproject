@@ -1,7 +1,8 @@
-from typing import Callable, Union
+from typing import Callable, List, Tuple, Union
 
 import numpy as np
 
+from .natural_occupation_analyser import NaturalOccupationAnalyser
 from .qcprogram import QCProgram
 from .spectrum import convolute_one_photon_absorption, convolute_two_photon_absorption, gaussian, lorentzian
 
@@ -18,6 +19,7 @@ class PostProcess:
         """
         self.program = program
         self.output = output
+        self._nat_occ_analyser = None
 
     @property
     def energy(self):
@@ -38,6 +40,10 @@ class PostProcess:
     @property
     def num_orbitals(self):
         return self.program.num_orbitals(self.output)
+
+    @property
+    def num_basis_functions(self):
+        return self.program.num_basis_functions(self.output)
 
     @property
     def mo_energies(self):
@@ -62,6 +68,67 @@ class PostProcess:
     @property
     def two_photon_cross_sections(self):
         return self.program.two_photon_cross_sections(self.output)
+
+    @property
+    def orbital_coefficients(self):
+        return self.program.orbital_coefficients(self, self.output)
+
+    @property
+    def natural_occupations(self):
+        return self.program.natural_occupations(self.output)
+
+    def trim_natural_occupations(self, strong_threshold: float = 1.995, weak_threshold: float = 0.002) -> str:
+        """Print relevant natural occupations in a nice format.
+
+        Args:
+          strong_threshold: Strongly occupied natural orbitals with occupations above this threshold will not be printed.
+          weak_threshold: Weakly occupied natural orbitals with occupations below this threshold will not be printed.
+
+        Returns
+          String to be printed or saved to file.
+        """
+        if self._nat_occ_analyser is None:
+            self._nat_occ_analyser = NaturalOccupationAnalyser(self.natural_occupations)
+        self._nat_occ_analyser.strong_threshold = strong_threshold
+        self._nat_occ_analyser.weak_threshold = weak_threshold
+        return self._nat_occ_analyser.trimmed_natural_occ()
+
+    def scan_occupations(self,
+                         max_orbitals: int = 14,
+                         strong_threshold: float = 1.995,
+                         weak_threshold: float = 0.002) -> str:
+        """Determine thresholds for picking active space.
+        Will not print orbitals outside the bounds of "strong_threshold" and "weak_threshold".
+
+        Args:
+          max_orbitals: Maximum number of strongly occupied and weakly occupied orbitals to print.
+          strong_threshold: Strongly occupied natural orbitals with occupations above this threshold will not be printed.
+          weak_threshold: Weakly occupied natural orbitals with occupations below this threshold will not be printed.
+
+        Returns
+          String to be printed or saved to file.
+        """
+        if self._nat_occ_analyser is None:
+            self._nat_occ_analyser = NaturalOccupationAnalyser(self.natural_occupations)
+        self._nat_occ_analyser.strong_threshold = strong_threshold
+        self._nat_occ_analyser.weak_threshold = weak_threshold
+        return self._nat_occ_analyser.scan_occupations()
+
+    def pick_cas_by_thresholds(
+            self, max_strong_occupation: float,
+            min_weak_occupation: float) -> Union[Tuple[int, List[int], List[int]], Tuple[int, int, int]]:
+        """Get parameters needed for a CAS calculation based on simple thresholds.
+
+        Args:
+          max_strong_occupation: Maximum occupation number of strongly occupied natural orbitals to be included in CAS.
+          min_weak_occupation: Minimum occupation number of weakly occupied natural orbitals to be included in CAS.
+
+        Returns:
+          Number active electrons, CAS, number inactive orbitals.
+        """
+        if self._nat_occ_analyser is None:
+            self._nat_occ_analyser = NaturalOccupationAnalyser(self.natural_occupations)
+        return self._nat_occ_analyser.pick_cas_by_thresholds(max_strong_occupation, min_weak_occupation)
 
     @property
     def hyperfine_coupling(self):

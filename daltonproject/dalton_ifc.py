@@ -10,10 +10,11 @@ from typing import Dict, List, Tuple, Union
 import numpy as np
 
 from .basis import Basis
-from .constants import hartree2eV
-from .molecule import ELEMENTS, Molecule
+from .constants import ELEMENTS, atom2charge, hartree2eV
+from .molecule import Molecule
 from .property import Property
 from .qcmethod import QCMethod
+from .symmetry import SUPERGROUPS
 
 
 def get_atom_basis(basis: Union[str, Dict[str, str]], num_atoms: int, labels: List[str]) -> List[str]:
@@ -41,13 +42,30 @@ def get_atom_basis(basis: Union[str, Dict[str, str]], num_atoms: int, labels: Li
 
 
 def molecule_input(molecule: Molecule, basis: Basis) -> str:
-    """Generate Dalton mol file input as a string.
+    """Generate Dalton molecule file input as a string.
 
     Args:
       molecule: Molecule object.
       basis: Basis object.
     """
     atom_bases = get_atom_basis(basis.basis, molecule.num_atoms, molecule.labels)
+    if molecule.point_group in SUPERGROUPS['C1']:
+        molecule_input = molecule_input_nosymmetry(molecule, atom_bases)
+    else:
+        molecule_input = molecule_input_symmetry(molecule, atom_bases)
+    return molecule_input
+
+
+def molecule_input_nosymmetry(molecule: object, atom_bases: List[str]) -> str:
+    """Generate Dalton molecule input without using molecular symmetry.
+
+    Args:
+      molecule: Molecule class object.
+      atom_bases: Basis sets used for the different atoms.
+
+    Returns:
+      String that contains Dalton molecule input.
+    """
     atom_types = 0
     coordinate_groups = []
     coordinate_group = []
@@ -75,6 +93,118 @@ def molecule_input(molecule: Molecule, basis: Basis) -> str:
         molecule_input += f'Charge={ELEMENTS.index(element):.1f} Atoms={len(coordinate_group)} Basis={basis}\n'
         for coordinate in coordinate_group:
             molecule_input += f'{element:2} {coordinate[0]:12.6f} {coordinate[1]:12.6f} {coordinate[2]:12.6f}\n'
+    return molecule_input
+
+
+def molecule_input_symmetry(molecule: object, atom_bases: List[str]) -> str:
+    """Generate Dalton molecule input using molecular symmetry.
+
+    Args:
+      molecule: Molecule class object.
+      atom_bases: Basis sets used for the different atoms.
+
+    Returns:
+      String that contains Dalton molecule input.
+    """
+    if molecule.point_group in SUPERGROUPS['Cs']:
+        XYZ1, XYZ2, XYZ3 = np.array([1, 1, -1]), np.array([1, 1, 1]), np.array([1, 1, 1])
+        generator = 'Generators=1 Z'
+    elif molecule.point_group in SUPERGROUPS['C3v']:
+        XYZ1, XYZ2, XYZ3 = np.array([-1, 1, 1]), np.array([1, 1, 1]), np.array([1, 1, 1])
+        generator = 'Generators=1 X'
+    elif molecule.point_group in SUPERGROUPS['C2']:
+        XYZ1, XYZ2, XYZ3 = np.array([-1, -1, 1]), np.array([1, 1, 1]), np.array([1, 1, 1])
+        generator = 'Generators=1 XY'
+    elif molecule.point_group in SUPERGROUPS['D3']:
+        XYZ1, XYZ2, XYZ3 = np.array([1, -1, -1]), np.array([1, 1, 1]), np.array([1, 1, 1])
+        generator = 'Generators=1 YZ'
+    elif molecule.point_group in SUPERGROUPS['Ci']:
+        generator = 'Generators=1 XYZ'
+        XYZ1, XYZ2, XYZ3 = np.array([-1, -1, -1]), np.array([1, 1, 1]), np.array([1, 1, 1])
+    elif molecule.point_group in SUPERGROUPS['C2v']:
+        XYZ1, XYZ2, XYZ3 = np.array([-1, 1, 1]), np.array([1, -1, 1]), np.array([1, 1, 1])
+        generator = 'Generators=2 X Y'
+    elif molecule.point_group in SUPERGROUPS['D3h']:
+        XYZ1, XYZ2, XYZ3 = np.array([1, 1, -1]), np.array([1, -1, 1]), np.array([1, 1, 1])
+        generator = 'Generators=2 Z Y'
+    elif molecule.point_group in SUPERGROUPS['C2h']:
+        XYZ1, XYZ2, XYZ3 = np.array([1, 1, -1]), np.array([-1, -1, 1]), np.array([1, 1, 1])
+        generator = 'Generators=2 Z XY'
+    elif molecule.point_group in SUPERGROUPS['D3d']:
+        XYZ1, XYZ2, XYZ3 = np.array([-1, 1, 1]), np.array([1, -1, -1]), np.array([1, 1, 1])
+        generator = 'Generators=2 X YZ'
+    elif molecule.point_group in SUPERGROUPS['D2']:
+        XYZ1, XYZ2, XYZ3 = np.array([-1, 1, -1]), np.array([1, -1, -1]), np.array([1, 1, 1])
+        generator = 'Generators=2 XZ YZ'
+    elif molecule.point_group in SUPERGROUPS['D2h']:
+        XYZ1, XYZ2, XYZ3 = np.array([-1, 1, 1]), np.array([1, -1, 1]), np.array([1, 1, -1])
+        generator = 'Generators=3 X Y Z'
+    # It is required for the molecule to be oriented correctly in order to make a Dalton generator input.
+    molecule.coordinates = molecule.symmetry.rotate_molecule_pseudo_convention()
+    temp_xyz = molecule.coordinates.tolist()
+    temp_elements = molecule.elements
+    temp_basis = atom_bases
+    unique_atoms = []
+    for _ in range(0, len(temp_xyz)):
+        coords = temp_xyz[0]
+        unique_atoms.append([temp_elements[0], temp_xyz[0], temp_basis[0]])
+        for i in range(len(temp_xyz) - 1, -1, -1):
+            if np.all(np.abs(coords[:] - np.array(temp_xyz)[i, :]) < molecule.symmetry_threshold):
+                temp_xyz.pop(i)
+                temp_elements.pop(i)
+                temp_basis.pop(i)
+            elif np.all(np.abs(XYZ1 * coords[:] - np.array(temp_xyz)[i, :]) < molecule.symmetry_threshold):
+                temp_xyz.pop(i)
+                temp_elements.pop(i)
+                temp_basis.pop(i)
+            elif np.all(np.abs(XYZ2 * coords[:] - np.array(temp_xyz)[i, :]) < molecule.symmetry_threshold):
+                temp_xyz.pop(i)
+                temp_elements.pop(i)
+                temp_basis.pop(i)
+            elif np.all(np.abs(XYZ1 * XYZ2 * coords[:] - np.array(temp_xyz)[i, :]) < molecule.symmetry_threshold):
+                temp_xyz.pop(i)
+                temp_elements.pop(i)
+                temp_basis.pop(i)
+            elif np.all(np.abs(XYZ3 * coords[:] - np.array(temp_xyz)[i, :]) < molecule.symmetry_threshold):
+                temp_xyz.pop(i)
+                temp_elements.pop(i)
+                temp_basis.pop(i)
+            elif np.all(np.abs(XYZ1 * XYZ3 * coords[:] - np.array(temp_xyz)[i, :]) < molecule.symmetry_threshold):
+                temp_xyz.pop(i)
+                temp_elements.pop(i)
+                temp_basis.pop(i)
+            elif np.all(np.abs(XYZ2 * XYZ3 * coords[:] - np.array(temp_xyz)[i, :]) < molecule.symmetry_threshold):
+                temp_xyz.pop(i)
+                temp_elements.pop(i)
+                temp_basis.pop(i)
+            elif np.all(
+                    np.abs(XYZ1 * XYZ2 * XYZ3 * coords[:] - np.array(temp_xyz)[i, :]) < molecule.symmetry_threshold):
+                temp_xyz.pop(i)
+                temp_elements.pop(i)
+                temp_basis.pop(i)
+        if len(temp_xyz) == 0:
+            break
+    unique_atoms.sort()
+    atoms_dict = {}
+    for atom in unique_atoms:
+        # atom[2] is the basis set
+        if atom[0] + '#@£' + atom[2] in atoms_dict:
+            atoms_dict[atom[0] + '#@£' + atom[2]] += 1
+        else:
+            atoms_dict[atom[0] + '#@£' + atom[2]] = 1
+    molecule_input = 'ATOMBASIS\n'
+    molecule_input += 'Generated by Dalton Project\n'
+    molecule_input += '\n'
+    molecule_input += f'Atomtypes={len(atoms_dict)} Charge={molecule.charge} {generator}\n'
+    for key in atoms_dict:
+        molecule_input += f"Charge={atom2charge[key.split('#@£')[0]]} Atoms={atoms_dict[key]} Basis={key.split('#@£')[1]}\n"
+        for atom in unique_atoms:
+            if atom[0] == key.split('#@£')[0]:
+                # Just some nice formatting
+                if len(atom[0].split('#@£')[0]) == 2:
+                    molecule_input += f'{atom[0]} {atom[1][0]: 12.8f} {atom[1][1]: 12.8f} {atom[1][2]: 12.8f}\n'
+                else:
+                    molecule_input += f'{atom[0]}  {atom[1][0]: 12.8f} {atom[1][1]: 12.8f} {atom[1][2]: 12.8f}\n'
     return molecule_input
 
 
@@ -125,13 +255,17 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**DALTON INPUT']['.RUN PROPERTIES']
         sections['**PROPERTIES']['.EXCITA']
         sections['**PROPERTIES']['*EXCITA']['.DIPSTR']
-        sections['**PROPERTIES']['*EXCITA']['.NEXCIT'] = f"{properties.settings['excitation_energy']}"
+        sections['**PROPERTIES']['*EXCITA'][
+            '.NEXCIT'] = f"{' '.join(map(str, properties.settings['excitation_energy']))}"
         if 'excitation_energy_triplet' in properties.settings and properties.settings['excitation_energy_triplet']:
             sections['**PROPERTIES']['*EXCITA']['.TRIPLET']
     if 'two_photon_absorption' in properties.settings:
         sections['**DALTON INPUT']['.RUN RESPONSE']
         sections['**RESPONSE']['*QUADRATIC']['.TWO-PHOTON']
-        sections['**RESPONSE']['*QUADRATIC']['.ROOTS'] = f"{properties.settings['two_photon_absorption']}"
+        sections['**RESPONSE']['*QUADRATIC'][
+            '.ROOTS'] = f"{' '.join(map(str, properties.settings['two_photon_absorption']))}"
+        sections['**RESPONSE']['*QUADRATIC'][
+            '.ROOTS'] = f"{' '.join(map(str, properties.settings['two_photon_absorption']))}"
     if 'hyperfine_coupling' in properties.settings:
         atoms = properties.settings['hyperfine_coupling']
         sections['**DALTON INPUT']['.RUN RESPONSE']

@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Union
 
 
 class Property:
@@ -76,32 +76,36 @@ class Property:
             raise TypeError('Optimization method must be given as a string')
         self.settings.update({'geometry_optimization': method.upper()})
 
-    def excitation_energy(self, states: int = 5, triplet: bool = False) -> None:
+    def excitation_energy(self, states: Union[int, List[int]] = 5, triplet: bool = False) -> None:
         """Compute excitation energies
 
         Args:
           states: Number of states.
           triplet: Turns on triplet excitations. Excitations are singlet as default.
         """
-        if not isinstance(states, int):
-            raise TypeError('Number of states must be given as an integer')
+        if isinstance(states, int):
+            states = [states]
+        if not isinstance(states, list):
+            raise TypeError('Number of states must be given as an integer'
+                            'or list of integers if molecular symmetry is used')
         if not isinstance(triplet, bool):
             raise TypeError('Triplet can be either True or False')
-
         self.settings.update({'excitation_energy': states})
         if triplet:
             self.settings.update({'excitation_energy_triplet': triplet})
 
-    def two_photon_absorption(self, states: int = 5) -> None:
+    def two_photon_absorption(self, states: Union[int, List[int]] = 5) -> None:
         """Compute two-photon absorption strengths
 
         Args:
           states: Number of states.
         """
         if isinstance(states, int):
-            self.settings.update({'two_photon_absorption': states})
-        else:
-            raise TypeError('Number of states must be given as an integer')
+            states = [states]
+        if not isinstance(states, list):
+            raise TypeError('Number of states must be given as an integer '
+                            'or list of integers if molecular symmetry is used')
+        self.settings.update({'two_photon_absorption': states})
 
     def hyperfine_coupling(self, atoms: List[int]) -> None:
         """Compute hyperfine coupling constants.

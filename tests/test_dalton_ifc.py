@@ -56,7 +56,7 @@ def test_get_orbital_coefficients():
     assert np.all(abs(reference[5] - coeff[5])) < 1e-7
 
 
-def test_get_number_orbitals():
+def test_get_num_orbitals():
     dalton = dp.QCProgram(program='Dalton')
     output = dp.PostProcess(dalton, os.path.join(os.path.dirname(__file__), 'data/input_He_nosym'))
     orbitals = output.num_orbitals
@@ -68,7 +68,7 @@ def test_get_number_orbitals():
     assert orbitals == orbitals_reference
 
 
-def test_get_number_basis_functions():
+def test_get_num_basis_functions():
     dalton = dp.QCProgram(program='Dalton')
     output = dp.PostProcess(dalton, os.path.join(os.path.dirname(__file__), 'data/input_He_nosym'))
     bf = output.num_basis_functions
@@ -216,6 +216,36 @@ def test_casscf_deleted_orbitals():
     casscf.complete_active_space(electrons, cas, inactive)
     casscf.input_orbital_coefficients(mp2_output.orbital_coefficients)
     input_file = dp.dalton_ifc.dalton_input(casscf, dp.Property(energy=True))
+    assert input_file == reference
+
+
+def test_one_photon_excitation_input():
+    with open(os.path.join(os.path.dirname(__file__), 'data/singlet_excitation.dal'), 'r') as file:
+        reference = file.read()
+    prop = dp.Property()
+    prop.excitation_energy(states=[1, 2, 3, 4])
+    input_file = dp.dalton_ifc.dalton_input(dp.QCMethod('HF'), prop)
+    assert input_file == reference
+    with open(os.path.join(os.path.dirname(__file__), 'data/triplet_excitation_nosym.dal'), 'r') as file:
+        reference = file.read()
+    prop = dp.Property()
+    prop.excitation_energy(states=5, triplet=True)
+    input_file = dp.dalton_ifc.dalton_input(dp.QCMethod('HF'), prop)
+    assert input_file == reference
+
+
+def test_two_photon_excitation_input():
+    with open(os.path.join(os.path.dirname(__file__), 'data/2pa.dal'), 'r') as file:
+        reference = file.read()
+    prop = dp.Property()
+    prop.two_photon_absorption(states=[1, 2, 3, 4])
+    input_file = dp.dalton_ifc.dalton_input(dp.QCMethod('HF'), prop)
+    assert input_file == reference
+    with open(os.path.join(os.path.dirname(__file__), 'data/2pa_nosym.dal'), 'r') as file:
+        reference = file.read()
+    prop = dp.Property()
+    prop.two_photon_absorption(states=5)
+    input_file = dp.dalton_ifc.dalton_input(dp.QCMethod('HF'), prop)
     assert input_file == reference
 
 

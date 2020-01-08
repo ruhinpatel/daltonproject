@@ -20,7 +20,7 @@ def test_property_init():
     assert 'geometry_optimization' in properties.settings
     assert properties.settings['geometry_optimization'] == 'BFGS'
     assert 'excitation_energy' in properties.settings
-    assert properties.settings['excitation_energy'] == 5
+    assert properties.settings['excitation_energy'] == [5]
 
 
 def test_property_energy():
@@ -55,15 +55,19 @@ def test_property_excitation_energies():
     properties = dp.Property()
     properties.excitation_energy(states=2, triplet=True)
     assert 'excitation_energy' in properties.settings
-    assert properties.settings['excitation_energy'] == 2
+    assert properties.settings['excitation_energy'] == [2]
     assert properties.settings['excitation_energy_triplet']
+    properties.excitation_energy(states=[1, 2])
+    assert properties.settings['excitation_energy'] == [1, 2]
 
 
 def test_property_two_photon_absorption():
     properties = dp.Property()
     properties.two_photon_absorption(states=2)
     assert 'two_photon_absorption' in properties.settings
-    assert properties.settings['two_photon_absorption'] == 2
+    assert properties.settings['two_photon_absorption'] == [2]
+    properties.two_photon_absorption(states=[1, 2])
+    assert properties.settings['two_photon_absorption'] == [1, 2]
 
 
 def test_hyperfine_coupling():
@@ -90,8 +94,6 @@ def test_property_exceptions():
         properties.two_photon_absorption(states=5.0)
     with pytest.raises(TypeError):
         properties.two_photon_absorption(states=None)
-    with pytest.raises(TypeError):
-        properties.two_photon_absorption(states=[5])
     with pytest.raises(TypeError):
         properties.two_photon_absorption(states={5: 5})
     with pytest.raises(TypeError):

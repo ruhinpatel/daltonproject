@@ -19,6 +19,7 @@ Dalton Project
    natural_occupation_analyser.rst
    postprocess.rst
    property.rst
+   symmetry.rst
    qcmethod.rst
    qcprogram.rst
    spectrum.rst

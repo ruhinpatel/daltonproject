@@ -183,7 +183,10 @@ def lsdalton_input(qc_method: object, properties: object) -> str:
         if response == '':
             response += '**RESPONS\n'
         response += '.NEXCIT\n'
-        response += f"{properties.settings['excitation_energy']}\n"
+        if len(properties.settings['excitation_energy']) == 1:
+            response += f"{' '.join(map(str, properties.settings['excitation_energy']))}\n"
+        else:
+            raise ValueError('LSDalton does not support molecular symmetry. Number of states must be an integer.')
     if 'two_photon_absorption' in properties.settings.keys():
         raise Exception('Two-photon absorption not available for LSDalton')
     #       Simen: LSDalton took 15-20 times longer for a TPA calculation og LiH in STO-3G basis

@@ -2,123 +2,14 @@ import warnings
 
 import numpy as np
 
-ELEMENTS = (
-    'X',
-    'H',
-    'He',
-    'Li',
-    'Be',
-    'B',
-    'C',
-    'N',
-    'O',
-    'F',
-    'Ne',
-    'Na',
-    'Mg',
-    'Al',
-    'Si',
-    'P',
-    'S',
-    'Cl',
-    'Ar',
-    'K',
-    'Ca',
-    'Sc',
-    'Ti',
-    'V',
-    'Cr',
-    'Mn',
-    'Fe',
-    'Co',
-    'Ni',
-    'Cu',
-    'Zn',
-    'Ga',
-    'Ge',
-    'As',
-    'Se',
-    'Br',
-    'Kr',
-    'Rb',
-    'Sr',
-    'Y',
-    'Zr',
-    'Nb',
-    'Mo',
-    'Tc',
-    'Ru',
-    'Rh',
-    'Pd',
-    'Ag',
-    'Cd',
-    'In',
-    'Sn',
-    'Sb',
-    'Te',
-    'I',
-    'Xe',
-    'Cs',
-    'Ba',
-    'La',
-    'Ce',
-    'Pr',
-    'Nd',
-    'Pm',
-    'Sm',
-    'Eu',
-    'Gd',
-    'Tb',
-    'Dy',
-    'Ho',
-    'Er',
-    'Tm',
-    'Yb',
-    'Lu',
-    'Hf',
-    'Ta',
-    'W',
-    'Re',
-    'Os',
-    'Ir',
-    'Pt',
-    'Au',
-    'Hg',
-    'Tl',
-    'Pb',
-    'Bi',
-    'Po',
-    'At',
-    'Rn',
-    'Fr',
-    'Ra',
-    'Ac',
-    'Th',
-    'Pa',
-    'U',
-    'Np',
-    'Pu',
-    'Am',
-    'Cm',
-    'Bk',
-    'Cf',
-    'Es',
-    'Fm',
-    'Md',
-    'No',
-    'Lr',
-    'Rf',
-    'Db',
-    'Sg',
-    'Bh',
-    'Hs',
-    'Mt',
-)
+from .constants import ELEMENTS
+from .symmetry import SymmetryAnalysis
 
 
 class Molecule:
-    """Molecule"""
-    def __init__(self, atoms: str = None, charge: int = 0, xyz: str = None) -> None:
+    """Molecule class.
+    """
+    def __init__(self, atoms: str = None, charge: int = 0, xyz: str = None, symmetry: bool = False) -> None:
         """Initialize Molecule class.
 
         Args:
@@ -132,12 +23,16 @@ class Molecule:
         self.elements = None
         self.labels = None
         self._coordinates = None
+        self.symmetry_threshold = 1e-3
+        self.point_group = 'C1'
         if atoms is not None and xyz is not None:
             raise SyntaxError('Specify either atoms or xyz.')
         if xyz is not None:
             self.xyz_reader(xyz)
         if atoms is not None:
             self.atoms(atoms)
+        if symmetry:
+            self.analyse_symmetry()
 
     def atoms(self, atoms: str) -> None:
         """Specify atoms.
@@ -230,3 +125,12 @@ class Molecule:
     @property
     def num_atoms(self):
         return len(self.elements)
+
+    def analyse_symmetry(self) -> None:
+        """Analyse the molecular symmetry. Note that this translates the molecules center of mass to the origin.
+        """
+        self.symmetry = SymmetryAnalysis(self.elements,
+                                         self.coordinates,
+                                         symmetry_threshold=self.symmetry_threshold,
+                                         labels=self.labels)
+        self.coordinates, self.point_group = self.symmetry.find_symmetry()

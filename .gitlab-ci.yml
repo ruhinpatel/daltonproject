@@ -57,6 +57,7 @@ test-coverage:
     - pytest
       --doctest-glob='*.md'
       --doctest-glob='*.rst'
+      --cov-report=term
       --cov-report=xml
       --cov=daltonproject
   artifacts:

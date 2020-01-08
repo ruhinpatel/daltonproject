@@ -16,7 +16,7 @@ def test_qcprogram_lsdalton():
 
 
 def test_qcprogram_exceptions():
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='Program must be given as a string'):
         dp.QCProgram(['Dalton'])
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match='Program Dirac is not supported'):
         dp.QCProgram('Dirac')

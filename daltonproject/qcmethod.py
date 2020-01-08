@@ -122,7 +122,7 @@ class QCMethod:
         if isinstance(mu, int):
             mu = float(mu)
         if not isinstance(mu, float):
-            raise TypeError('mu (the range separation parameter) must be given as a float.')
+            raise TypeError('mu, the range separation parameter, must be given as a float.')
         if self.settings['qc_method'] not in [
                 'DFT',
                 'HFSRDFT',

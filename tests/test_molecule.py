@@ -131,24 +131,24 @@ def test_molecule_init_xyz_file():
 
 
 def test_molecule_init_exceptions():
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='Charge must be an integer.'):
         dp.Molecule(charge=0.0)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match='Incompatible input: O 1.0 2.0 0.5 O1: H 0.0 1.0 1.0 H1: H -1.0 0.5 4.0 H2'):
         atoms = 'O 1.0 2.0 0.5 O1: H 0.0 1.0 1.0 H1: H -1.0 0.5 4.0 H2'
         dp.Molecule(atoms=atoms)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match='Incompatible input: O 1.0 2.0'):
         atoms = 'O 1.0 2.0'
         dp.Molecule(atoms=atoms)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match='Incompatible input: O 1.0 2.0 0.5 O1 O2'):
         atoms = 'O 1.0 2.0 0.5 O1 O2'
         dp.Molecule(atoms=atoms)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match='Unknown element: Xy.'):
         atoms = 'O 1.0 2.0 0.5; Xy 0.0 0.0 0.0'
         dp.Molecule(atoms=atoms)
-    with pytest.raises(TypeError):
-        atoms = ['O 1.0 2.0 0.5 O1: H 0.0 1.0 1.0 H1: H -1.0 0.5 4.0 H2']
+    with pytest.raises(TypeError, match='Atoms are given as a string using either'):
+        atoms = ['O 1.0 2.0 0.5 O1; H 0.0 1.0 1.0 H1; H -1.0 0.5 4.0 H2']
         dp.Molecule(atoms=atoms)
-    with pytest.raises(SyntaxError):
+    with pytest.raises(SyntaxError, match='Specify either atoms or xyz.'):
         dp.Molecule(atoms='O 0.0 0.0 0.0', xyz='test.xyz')
 
 
@@ -214,7 +214,7 @@ def test_molecule_coordinates():
 def test_molecule_coordinates_exceptions():
     wrong_length = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
     molecule = dp.Molecule(xyz=os.path.join(os.path.dirname(__file__), 'data/water.xyz'), charge=+4)
-    with pytest.raises(Exception):
+    with pytest.raises(Exception, match='Number of coordinates does not correspond to number of atoms in molecule.'):
         molecule.coordinates = wrong_length
 
 
@@ -247,27 +247,29 @@ def test_xyz_input_no_newline():
 def test_broken_xyz_files():
     """Tests that broken xyz-files get the right errors.
     """
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='First line in xyz file cannot be converted to an integer'):
         molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile.xyz')
         dp.Molecule(xyz=molecule_file)
-    with pytest.warns(UserWarning):
+    with pytest.warns(
+            UserWarning,
+            match='Only 1 atoms were declared but xyz file apparently contains 2 lines. Only 1 will be read.'):
         molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile2.xyz')
         dp.Molecule(xyz=molecule_file)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match='2 atoms were declared, but file only contains 1 lines.'):
         molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile3.xyz')
         dp.Molecule(xyz=molecule_file)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match='Unknown element in line:\neB 0 0 0.'):
         molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile4.xyz')
         dp.Molecule(xyz=molecule_file)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match='Wrong number of values in line:\nBe 0 0'):
         molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile5.xyz')
         dp.Molecule(xyz=molecule_file)
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='Cannot read coordinates from line:\nBe 0 0 a'):
         molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile6.xyz')
         dp.Molecule(xyz=molecule_file)
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='Cannot read coordinates from line:\nBe 0 a 0'):
         molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile7.xyz')
         dp.Molecule(xyz=molecule_file)
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='Cannot read coordinates from line:\nBe a 0 0'):
         molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile8.xyz')
         dp.Molecule(xyz=molecule_file)

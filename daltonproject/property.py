@@ -86,7 +86,7 @@ class Property:
         if isinstance(states, int):
             states = [states]
         if not isinstance(states, list):
-            raise TypeError('Number of states must be given as an integer'
+            raise TypeError('Number of states must be given as an integer '
                             'or list of integers if molecular symmetry is used')
         if not isinstance(triplet, bool):
             raise TypeError('Triplet can be either True or False')

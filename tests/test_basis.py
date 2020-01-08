@@ -28,9 +28,9 @@ def test_basis_ri_admm():
 
 
 def test_basis_exception():
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match=f'Unsupported basis set type: {list}'):
         dp.Basis(basis=['pcseg-2', 'pcseg-1'])
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match=f'Unknown basis type: {list}'):
         dp.Basis(basis={'X': []})
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match=f'Invalid atom label type: {int}'):
         dp.Basis(basis={1: 'pcseg-1'})

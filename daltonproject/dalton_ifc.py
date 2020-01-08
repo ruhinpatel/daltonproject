@@ -595,6 +595,8 @@ class DaltonIFC:
                         break
         else:
             raise NotImplementedError
+        if excitation_energies == []:
+            raise Exception(f'Could not find excitation energies in output: {output}')
         return np.array(excitation_energies).astype(np.float64)
 
     @staticmethod
@@ -609,6 +611,8 @@ class DaltonIFC:
                     while '@' in excitation:
                         oscillator_strengths.append(excitation[5])
                         excitation = output_file.readline().split()
+        if oscillator_strengths == []:
+            raise Exception(f'Could not find oscillator strengths in output: {output}')
         return np.array(oscillator_strengths).astype(np.float64)
 
     @staticmethod
@@ -625,6 +629,8 @@ class DaltonIFC:
                             continue
                         two_photon_strengths.append(excitation[6])
                         excitation = output_file.readline().split()
+        if two_photon_strengths == []:
+            raise Exception(f'Could not find two-photon strengths in output: {output}')
         return np.array(two_photon_strengths).astype(np.float64)
 
     @staticmethod
@@ -641,6 +647,8 @@ class DaltonIFC:
                             continue
                         two_photon_strengths.append(excitation[7])
                         excitation = output_file.readline().split()
+        if two_photon_strengths == []:
+            raise Exception(f'Could not find two-photon cross-sections in output: {output}')
         return np.array(two_photon_strengths).astype(np.float64)
 
     @staticmethod
@@ -722,6 +730,11 @@ class DaltonIFC:
                 current_symmetry = int(line.split()[1])
             elif current_symmetry > 0 and 'Sum' not in line:
                 _ = [natural_occupations_dict[current_symmetry].append(float(x)) for x in line.split()]
+        for key in natural_occupations_dict:
+            if natural_occupations_dict[key] != []:
+                break
+        else:
+            raise Exception(f'Could not find natural occupations in output: {output}')
         return natural_occupations_dict
 
     @staticmethod
@@ -731,6 +744,8 @@ class DaltonIFC:
         with open(f'{output}.out') as f:
             content = f.read()
             matches = re.findall(pattern, content)
+        if matches == []:
+            raise Exception(f'Hyperfine couplings not found in output: {output}')
         hfc['polarization'] = [float(m[0]) for m in matches]
         hfc['direct'] = [float(m[1]) for m in matches]
         hfc['total'] = [float(m[2]) for m in matches]

@@ -78,25 +78,37 @@ def test_hyperfine_coupling():
 
 def test_property_exceptions():
     properties = dp.Property()
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='Gradient type must be given as a string'):
         properties.gradient(method=['analytic'])
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='Hessian type must be given as a string'):
         properties.hessian(method=2)
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='Optimization method must be given as a string'):
         properties.geometry_optimization(method={'BFGS': True})
-    with pytest.raises(TypeError):
+    with pytest.raises(
+            TypeError,
+            match='Number of states must be given as an integer or list of integers if molecular symmetry is used'):
         properties.excitation_energy(states=5.0)
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='Triplet can be either True or False'):
         properties.excitation_energy(triplet=1)
-    with pytest.raises(TypeError):
+    with pytest.raises(
+            TypeError,
+            match='Number of states must be given as an integer or list of integers if molecular symmetry is used'):
         properties.two_photon_absorption(states='5')
-    with pytest.raises(TypeError):
+    with pytest.raises(
+            TypeError,
+            match='Number of states must be given as an integer or list of integers if molecular symmetry is used'):
         properties.two_photon_absorption(states=5.0)
-    with pytest.raises(TypeError):
+    with pytest.raises(
+            TypeError,
+            match='Number of states must be given as an integer or list of integers if molecular symmetry is used'):
         properties.two_photon_absorption(states=None)
-    with pytest.raises(TypeError):
+    with pytest.raises(
+            TypeError,
+            match='Number of states must be given as an integer or list of integers if molecular symmetry is used'):
         properties.two_photon_absorption(states={5: 5})
-    with pytest.raises(TypeError):
+    with pytest.raises(
+            TypeError,
+            match='Number of states must be given as an integer or list of integers if molecular symmetry is used'):
 
         def f():
             return 5

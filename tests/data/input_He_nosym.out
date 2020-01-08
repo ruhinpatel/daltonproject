@@ -22,6 +22,10 @@ Charge=2 Atoms=1 Basis=cc-pVDZ
 He 0 0 0
 
 
-
 @    Total number of orbitals            5 |    5
 @    Number of basis functions           5 |    5
+
+ Number of electrons :    2
+
+@    Nuclear repulsion:             0.000000000000
+@    Electronic energy:            -2.855160477243

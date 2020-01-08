@@ -31,18 +31,18 @@ def test_qcmethod_dft_dfJ_admm():
 
 
 def test_qcmethod_exception():
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='QC method must be given as a string.'):
         dp.QCMethod(['HF'])
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='XC functional must be given as a string.'):
         dp.QCMethod(qc_method='DFT', xc_functional=['B3LYP'])
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='Specifying XC functional is only valid together with DFT methods.'):
         dp.QCMethod(qc_method='HF', xc_functional='B3LYP')
     with pytest.raises(TypeError):
         dp.QCMethod()
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='SCF threshold must be given as a float.'):
         test = dp.QCMethod('HF')
         test.scf_threshold('1e-6')
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='Specifying XC functional is only valid together with DFT methods.'):
         hf = dp.QCMethod(qc_method='HF')
         hf.xc_functional('B3LYP')
 
@@ -54,10 +54,11 @@ def test_qcmethod_scf_threshold():
 
 
 def test_qcmethod_range_separation_parameter():
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='mu, the range separation parameter, must be given as a float.'):
         test = dp.QCMethod('HFsrDFT')
         test.range_separation_parameter('0.4')
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError,
+                       match='Specifying range separation parameter is only valid for range separated methods.'):
         test = dp.QCMethod('HF')
         test.range_separation_parameter(0.4)
     test = dp.QCMethod('HFsrDFT')
@@ -69,22 +70,22 @@ def test_qcmethod_range_separation_parameter():
 
 
 def test_qcmethod_complete_active_space():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match='Too many active electrons for the number of CAS orbitals.'):
         test = dp.QCMethod('CASSCF')
         test.complete_active_space(6, 2, 1)
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='num_inactive_orbitals must only be integers.'):
         test = dp.QCMethod('CASSCF')
         test.complete_active_space(2, 4, '3')
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='num_cas_orbitals must only be integers.'):
         test = dp.QCMethod('CASSCF')
         test.complete_active_space(2, '4', 3)
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='num_active_electrons must be given as an integer.'):
         test = dp.QCMethod('CASSCF')
         test.complete_active_space(2.1, 4, 3)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match='Dimension of num_inactive_orbitals and num_cas_orbitals must be the same.'):
         test = dp.QCMethod('CASSCF')
         test.complete_active_space(4, [4, 1, 1], [3, 1])
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='Specifying CAS is only valid for range multi-configurational methods.'):
         test = dp.QCMethod('HF')
         test.complete_active_space(2, 4, 3)
     test = dp.QCMethod('CASSCF')
@@ -92,3 +93,9 @@ def test_qcmethod_complete_active_space():
     assert pytest.approx(test.settings['num_inactive_orbitals'], [3])
     assert pytest.approx(test.settings['num_cas_orbitals'], [4])
     assert pytest.approx(test.settings['num_active_electrons'], 2)
+
+
+def test_input_orbital_coefficients_exceptions():
+    casscf = dp.QCMethod('CASSCF')
+    with pytest.raises(TypeError, match='Orbitals must be an array or multiple arrays in a dictionary.'):
+        casscf.input_orbital_coefficients(1.0)

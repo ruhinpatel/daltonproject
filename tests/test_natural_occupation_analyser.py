@@ -39,7 +39,9 @@ def test_NaturalOccupationAnalyser_exceptions():
     nat_picker = NaturalOccupationAnalyser([2.0, 0.0], strong_threshold=2.0, weak_threshold=0.0)
     assert nat_picker.strong_threshold == 2.0
     assert nat_picker.weak_threshold == 0.0
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='strong_threshold must be given as a float.'):
         nat_picker = NaturalOccupationAnalyser([2.0, 0.0], strong_threshold='2')
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match='weak_threshold must be given as a float.'):
         nat_picker = NaturalOccupationAnalyser([2.0, 0.0], weak_threshold='0')
+    with pytest.raises(TypeError, match='natural_occupations must either be a list or a dict.'):
+        nat_picker = NaturalOccupationAnalyser((2.0, 0.0))

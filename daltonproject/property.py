@@ -4,16 +4,16 @@ from typing import List, Union
 class Property:
     """Define properties to be computed.
     """
-    def __init__(
-            self,
-            energy: bool = False,
-            gradient: bool = False,
-            hessian: bool = False,
-            geometry_optimization: bool = False,
-            excitation_energy: bool = False,
-            two_photon_absorption: bool = False,
-            hfc_atoms: List[int] = [],
-    ) -> None:
+    def __init__(self,
+                 energy: bool = False,
+                 gradient: bool = False,
+                 hessian: bool = False,
+                 geometry_optimization: bool = False,
+                 excitation_energy: bool = False,
+                 two_photon_absorption: bool = False,
+                 hfc_atoms: List[int] = [],
+                 dipole_gradient: bool = False,
+                 polarizability_gradient: bool = False) -> None:
         """Initialize Property class.
 
         Args:
@@ -24,6 +24,8 @@ class Property:
           excitation_energy: Activate excitation energy calculation.
           two_photon_absorption: Activate two-photon absorption calculation.
           hyperfine_coupling: Activate hyperfine coupling calculation.
+          dipole_gradient: Activate dipole gradient calculation.
+          polarizability_gradient: Activate polarizability gradient calculation
         """
         self.settings = {}
         if energy:
@@ -40,6 +42,10 @@ class Property:
             self.two_photon_absorption()
         if hfc_atoms:
             self.hyperfine_coupling(hfc_atoms)
+        if dipole_gradient:
+            self.dipole_gradient()
+        if polarizability_gradient:
+            self.polarizability_gradient()
 
     def energy(self) -> None:
         """Energy.
@@ -113,5 +119,23 @@ class Property:
         Args:
           atoms: List of atoms by index.
         """
-
         self.settings.update({'hyperfine_coupling': atoms})
+
+    def dipole_gradient(self) -> None:
+        """Compute dipole gradient
+        """
+        self.settings.update({'dipole_gradient': True})
+
+    def polarizability_gradient(self, frequencies: Union[float, List[float]] = 0.0) -> None:
+        """Compute polarizability gradient
+
+        Args:
+          frequencies: Incident energy (Eh).
+        """
+        self.settings.update({'polarizability_gradient': True})
+        if isinstance(frequencies, float):
+            frequencies = [frequencies]
+        if not isinstance(frequencies, list):
+            raise TypeError(
+                'Frequencies must be given as a float of a list of floats if default values is not desired.')
+        self.settings.update({'polarizability_gradient_frequencies': frequencies})

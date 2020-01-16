@@ -41,3 +41,33 @@ def test_no_rerun():
     assert abs(output.energy - (-2.855160477243)) < 1e-11
     os.remove(f'{filename}.out')
     os.remove(f'{filename}.tar.gz')
+
+
+def test_lsdalton_input():
+    """Testing what will be written to the dal file
+    """
+    hf = dp.QCMethod('HF')
+    prop = dp.Property(dipole_gradient=True)
+
+    ref_lsdalton_input = ('**GENERAL\n' + '.NOGCBASIS\n' + '.TIME\n' + '**WAVE FUNCTION\n' + '.HF\n' + '*DENSOPT\n' +
+                          '.VanLenthe\n' + '**INTEGRALS\n' + '.NOFAMILY\n' + '**OPENRSP\n' + '*RESPONSE FUNCTION\n' +
+                          '$PROPERTY\n' + '.PERTURBATION\n' + '2\n' + 'GEO\n' + 'GEO\n' + '.KN-RULE\n' + '0\n' +
+                          '$PROPERTY\n' + '.PERTURBATION\n' + '2\n' + 'GEO\n' + 'EL\n' + '.KN-RULE\n' + '0\n' +
+                          '*END OF INPUT\n')
+
+    lsdalton_input = dp.lsdalton_ifc.lsdalton_input(hf, prop)
+
+    assert ref_lsdalton_input == lsdalton_input
+    prop = dp.Property()
+    prop.polarizability_gradient(frequencies=[0.0, 0.1])
+
+    ref_lsdalton_input = ('**GENERAL\n' + '.NOGCBASIS\n' + '.TIME\n' + '**WAVE FUNCTION\n' + '.HF\n' + '*DENSOPT\n' +
+                          '.VanLenthe\n' + '**INTEGRALS\n' + '.NOFAMILY\n' + '**OPENRSP\n' + '*RESPONSE FUNCTION\n' +
+                          '$PROPERTY\n' + '.PERTURBATION\n' + '2\n' + 'GEO\n' + 'GEO\n' + '.KN-RULE\n' + '0\n' +
+                          '$PROPERTY\n' + '.PERTURBATION\n' + '3\n' + 'GEO\n' + 'EL\n' + 'EL\n' + '.FREQUENCY\n' +
+                          '2\n' + '0.0\n' + '0.1\n' + '.KN-RULE\n' + '0\n'
+                          '*END OF INPUT\n')
+
+    lsdalton_input = dp.lsdalton_ifc.lsdalton_input(hf, prop)
+
+    assert ref_lsdalton_input == lsdalton_input

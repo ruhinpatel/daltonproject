@@ -76,6 +76,22 @@ def test_hyperfine_coupling():
     assert 'hyperfine_coupling' in properties.settings
 
 
+def test_dipole_gradient():
+    properties = dp.Property()
+    properties.dipole_gradient()
+    assert 'dipole_gradient' in properties.settings
+    assert properties.settings['dipole_gradient']
+
+
+def test_polarizability_gradient():
+    properties = dp.Property(polarizability_gradient=True)
+    assert 'polarizability_gradient' in properties.settings
+    assert properties.settings['polarizability_gradient_frequencies'] == [0.0]
+    properties.polarizability_gradient(frequencies=[0.0, 0.1])
+    assert properties.settings['polarizability_gradient']
+    assert properties.settings['polarizability_gradient_frequencies'] == [0.0, 0.1]
+
+
 def test_property_exceptions():
     properties = dp.Property()
     with pytest.raises(TypeError, match='Gradient type must be given as a string'):
@@ -114,3 +130,7 @@ def test_property_exceptions():
             return 5
 
         properties.two_photon_absorption(states=f)
+    with pytest.raises(
+            TypeError,
+            match='Frequencies must be given as a float of a list of floats if default values is not desired.'):
+        properties.polarizability_gradient(frequencies=1)

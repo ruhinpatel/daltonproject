@@ -169,9 +169,21 @@ def lsdalton_input(qc_method: object, properties: object) -> str:
             if integrals == '':
                 integrals += '**INTEGRALS\n'
             integrals += '.ADMM\n'
+
+    dipgrad = False
+    polgrad = False
+    if 'dipole_gradient' in properties.settings.keys():
+        dipgrad = True
+    if 'polarizability_gradient' in properties.settings.keys():
+        polgrad = True
+
+    if dipgrad or polgrad:
+        if integrals == '':
+            integrals += '**INTEGRALS\n'
+        integrals += '.NOFAMILY\n'
     dalton_input += integrals
 
-    # **REPSONS
+    # **RESPONS
     response = ''
     molgra = ''
     tpa = ''
@@ -213,8 +225,53 @@ def lsdalton_input(qc_method: object, properties: object) -> str:
         geometry_optimize += '.NOHOPE\n'
     dalton_input += geometry_optimize
 
+    # **OPENRSP
+    openrsp = ''
+    hessian = ''
+    dipgrad_str = ''
+    polarizabilitygrad_str = ''
+
+    if dipgrad or polgrad:
+        if openrsp == '':
+            openrsp += '**OPENRSP\n'
+            openrsp += '*RESPONSE FUNCTION\n'
+        if hessian == '':
+            hessian += '$PROPERTY\n'
+            hessian += '.PERTURBATION\n'
+            hessian += '2\n'
+            hessian += 'GEO\n'
+            hessian += 'GEO\n'
+            hessian += '.KN-RULE\n'
+            hessian += '0\n'
+    if dipgrad:
+        dipgrad_str += '$PROPERTY\n'
+        dipgrad_str += '.PERTURBATION\n'
+        dipgrad_str += '2\n'
+        dipgrad_str += 'GEO\n'
+        dipgrad_str += 'EL\n'
+        dipgrad_str += '.KN-RULE\n'
+        dipgrad_str += '0\n'
+    if polgrad:
+        polarizability_gradient_frequencies = properties.settings['polarizability_gradient_frequencies']
+
+        polarizabilitygrad_str += '$PROPERTY\n'
+        polarizabilitygrad_str += '.PERTURBATION\n'
+        polarizabilitygrad_str += '3\n'
+        polarizabilitygrad_str += 'GEO\n'
+        polarizabilitygrad_str += 'EL\n'
+        polarizabilitygrad_str += 'EL\n'
+        polarizabilitygrad_str += '.FREQUENCY\n'
+        polarizabilitygrad_str += str(len(polarizability_gradient_frequencies)) + '\n'
+        for i in range(len(polarizability_gradient_frequencies)):
+            polarizabilitygrad_str += str(polarizability_gradient_frequencies[i]) + '\n'
+        polarizabilitygrad_str += '.KN-RULE\n'
+        polarizabilitygrad_str += '0\n'
+
+    dalton_input += openrsp + hessian + dipgrad_str + polarizabilitygrad_str
+
     # *END OF INPUT
     dalton_input += '*END OF INPUT\n'
+
     return dalton_input
 
 
@@ -285,9 +342,23 @@ class LSDaltonIFC:
                 '-o',
                 f'{filename}.out',
             ]
-            # For geometry optimization, keep also the xyz file of the converged geometry
+            # For geometry optimization, keep also the xyz file of the converged geometry.  Similarly
+            # for OpenRSP file, keep the tensor file.
+            geoopt = False
+            openrsp = False
             if 'geometry_optimization' in properties.settings.keys():
-                command += ['-get', 'molecule_out.xyz']
+                geoopt = True
+            if ('dipole_gradient' in properties.settings.keys()) or (
+                    'polarizability_gradient' in properties.settings.keys()):
+                openrsp = True
+            if geoopt or openrsp:
+                get_files = []
+                if geoopt:
+                    get_files.append('molecule_out.xyz')
+                if openrsp:
+                    get_files.append('rsp_tensor')
+
+                command += ['-get', ' '.join(get_files)]
             result = sp.run(command, stdout=sp.PIPE, stderr=sp.PIPE)
             try:
                 result.check_returncode()

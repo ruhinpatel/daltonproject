@@ -1,5 +1,3 @@
-import os
-
 import numpy as np
 import pytest
 
@@ -67,7 +65,7 @@ def test_molecule_init_string():
         assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
 
 
-def test_molecule_init_xyz_string():
+def test_molecule_init_xyz_string(shared_datadir):
     ref_elements = ['C', 'H', 'H', 'H', 'C', 'H', 'H', 'O', 'H']
     ref_labels = ['C1', 'H1', 'H2', 'H3', 'C2', 'H4', 'H5', 'O', 'H6']
     ref_coordinates = [
@@ -81,7 +79,7 @@ def test_molecule_init_xyz_string():
         [9.976946, 9.554726, 52.018512],
         [10.663980, 8.903366, 51.853128],
     ]
-    ethanol = os.path.join(os.path.dirname(__file__), 'data/ethanol.xyz')
+    ethanol = shared_datadir / 'ethanol.xyz'
     molecule = dp.Molecule(xyz=ethanol, charge=+4)
     assert isinstance(molecule.charge, int)
     assert molecule.charge == 4
@@ -99,7 +97,7 @@ def test_molecule_init_xyz_string():
         assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
 
 
-def test_molecule_init_xyz_file():
+def test_molecule_init_xyz_file(shared_datadir):
     ref_elements = ['C', 'H', 'H', 'H', 'C', 'H', 'H', 'O', 'H']
     ref_labels = ['C1', 'H1', 'H2', 'H3', 'C2', 'H4', 'H5', 'O', 'H6']
     ref_coordinates = [
@@ -113,7 +111,7 @@ def test_molecule_init_xyz_file():
         [9.976946, 9.554726, 52.018512],
         [10.663980, 8.903366, 51.853128],
     ]
-    molecule = dp.Molecule(xyz=os.path.join(os.path.dirname(__file__), 'data/ethanol.xyz'), charge=+4)
+    molecule = dp.Molecule(xyz=(shared_datadir / 'ethanol.xyz'), charge=+4)
     assert isinstance(molecule.charge, int)
     assert molecule.charge == 4
     assert isinstance(molecule.elements, list)
@@ -152,7 +150,7 @@ def test_molecule_init_exceptions():
         dp.Molecule(atoms='O 0.0 0.0 0.0', xyz='test.xyz')
 
 
-def test_molecule_xyz_file():
+def test_molecule_xyz_file(shared_datadir):
     ref_elements = ['O', 'H', 'H']
     ref_labels = ['O', 'H', 'H']
     ref_coordinates = [
@@ -163,7 +161,7 @@ def test_molecule_xyz_file():
     molecule = dp.Molecule()
     assert isinstance(molecule.charge, int)
     assert molecule.charge == 0
-    molecule.xyz_reader(os.path.join(os.path.dirname(__file__), 'data/water.xyz'))
+    molecule.xyz_reader(shared_datadir / 'water.xyz')
     assert isinstance(molecule.elements, list)
     for element in molecule.elements:
         assert isinstance(element, str)
@@ -184,13 +182,13 @@ def test_molecule_xyz_exception():
         molecule.xyz_reader('test.xyz')
 
 
-def test_molecule_coordinates():
+def test_molecule_coordinates(shared_datadir):
     ref_coordinates = [
         [0.000000, 0.000000, 0.000000],
         [0.758602, 0.000000, 0.504284],
         [0.758602, 0.000000, -0.504284],
     ]
-    molecule = dp.Molecule(xyz=os.path.join(os.path.dirname(__file__), 'data/water.xyz'), charge=+4)
+    molecule = dp.Molecule(xyz=(shared_datadir / 'water.xyz'), charge=+4)
     # Test with list of coordinates as input.
     molecule.coordinates = ref_coordinates
     assert isinstance(molecule.coordinates, np.ndarray)
@@ -211,9 +209,9 @@ def test_molecule_coordinates():
         assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
 
 
-def test_molecule_coordinates_exceptions():
+def test_molecule_coordinates_exceptions(shared_datadir):
     wrong_length = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
-    molecule = dp.Molecule(xyz=os.path.join(os.path.dirname(__file__), 'data/water.xyz'), charge=+4)
+    molecule = dp.Molecule(xyz=(shared_datadir / 'water.xyz'), charge=+4)
     with pytest.raises(Exception, match='Number of coordinates does not correspond to number of atoms in molecule.'):
         molecule.coordinates = wrong_length
 
@@ -224,52 +222,52 @@ def test_molecule_num_atoms():
     assert molecule.num_atoms == 3
 
 
-def test_xyz_input_newlines():
+def test_xyz_input_newlines(shared_datadir):
     """Tests that an xyz-file can loaded when it got trailing newlines.
     """
-    molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_newlines.xyz')
+    molecule_file = (shared_datadir / 'Be_newlines.xyz')
     molecule = dp.Molecule(xyz=molecule_file)
     assert abs(molecule.coordinates[0, 0]) < 1e-12
     assert abs(molecule.coordinates[0, 1]) < 1e-12
     assert abs(molecule.coordinates[0, 2]) < 1e-12
 
 
-def test_xyz_input_no_newline():
+def test_xyz_input_no_newline(shared_datadir):
     """Tests that an xyz-file can loaded when no newline in the end.
     """
-    molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_no_newline.xyz')
+    molecule_file = (shared_datadir / 'Be_no_newline.xyz')
     molecule = dp.Molecule(xyz=molecule_file)
     assert abs(molecule.coordinates[0, 0]) < 1e-12
     assert abs(molecule.coordinates[0, 1]) < 1e-12
     assert abs(molecule.coordinates[0, 2]) < 1e-12
 
 
-def test_broken_xyz_files():
+def test_broken_xyz_files(shared_datadir):
     """Tests that broken xyz-files get the right errors.
     """
     with pytest.raises(TypeError, match='First line in xyz file cannot be converted to an integer'):
-        molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile.xyz')
+        molecule_file = shared_datadir / 'Be_brokenfile.xyz'
         dp.Molecule(xyz=molecule_file)
     with pytest.warns(
             UserWarning,
             match='Only 1 atoms were declared but xyz file apparently contains 2 lines. Only 1 will be read.'):
-        molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile2.xyz')
+        molecule_file = shared_datadir / 'Be_brokenfile2.xyz'
         dp.Molecule(xyz=molecule_file)
     with pytest.raises(ValueError, match='2 atoms were declared, but file only contains 1 lines.'):
-        molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile3.xyz')
+        molecule_file = shared_datadir / 'Be_brokenfile3.xyz'
         dp.Molecule(xyz=molecule_file)
     with pytest.raises(ValueError, match='Unknown element in line:\neB 0 0 0.'):
-        molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile4.xyz')
+        molecule_file = shared_datadir / 'Be_brokenfile4.xyz'
         dp.Molecule(xyz=molecule_file)
     with pytest.raises(ValueError, match='Wrong number of values in line:\nBe 0 0'):
-        molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile5.xyz')
+        molecule_file = shared_datadir / 'Be_brokenfile5.xyz'
         dp.Molecule(xyz=molecule_file)
     with pytest.raises(TypeError, match='Cannot read coordinates from line:\nBe 0 0 a'):
-        molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile6.xyz')
+        molecule_file = shared_datadir / 'Be_brokenfile6.xyz'
         dp.Molecule(xyz=molecule_file)
     with pytest.raises(TypeError, match='Cannot read coordinates from line:\nBe 0 a 0'):
-        molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile7.xyz')
+        molecule_file = shared_datadir / 'Be_brokenfile7.xyz'
         dp.Molecule(xyz=molecule_file)
     with pytest.raises(TypeError, match='Cannot read coordinates from line:\nBe a 0 0'):
-        molecule_file = os.path.join(os.path.dirname(__file__), 'data/Be_brokenfile8.xyz')
+        molecule_file = shared_datadir / 'Be_brokenfile8.xyz'
         dp.Molecule(xyz=molecule_file)

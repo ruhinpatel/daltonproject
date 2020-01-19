@@ -6,12 +6,12 @@ import pytest
 import daltonproject as dp
 
 
-def test_tpa():
+def test_tpa(shared_datadir):
     dalton = dp.QCProgram(program='Dalton')
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='pcseg-0')
     energy = dp.Property(energy=True, two_photon_absorption=True)
-    water = dp.Molecule(xyz=os.path.join(os.path.dirname(__file__), 'data/water.xyz'), charge=0)
+    water = dp.Molecule(xyz=(shared_datadir / 'water.xyz'), charge=0)
     result_1 = dalton.compute(hf, basis, water, energy)
     output = dp.PostProcess(dalton, result_1)
     assert np.allclose(-75.702096519278, output.energy)
@@ -29,14 +29,14 @@ def test_tpa():
     os.remove(f'{result_2}.tar.gz')
 
 
-def test_lsdalton_geo_dfJ_admm():
+def test_lsdalton_geo_dfJ_admm(shared_datadir):
     lsdalton = dp.QCProgram(program='LSDalton')
     b3lyp = dp.QCMethod('DFT', 'B3LYP')
     basis = dp.Basis(basis='pcseg-0', ri='df-def2', admm='admm-1')
 
     # Geometry optimization
     geo = dp.Property(geometry_optimization=True)
-    water = dp.Molecule(xyz=os.path.join(os.path.dirname(__file__), 'data/water.xyz'), charge=0)
+    water = dp.Molecule(xyz=(shared_datadir / 'water.xyz'), charge=0)
     result = lsdalton.compute(b3lyp, basis, water, geo)
     output = dp.PostProcess(lsdalton, result)
     assert np.allclose(-76.143249869196, output.energy)

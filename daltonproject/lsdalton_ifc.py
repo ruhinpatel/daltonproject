@@ -117,7 +117,7 @@ def write_molecule_input(molecule: Molecule, basis: Basis, filename: str) -> Non
         mol_file.write(molecule_input(molecule, basis))
 
 
-def lsdalton_input(qc_method: object, properties: object) -> str:
+def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
     """Function for generating LSDalton input as a string.
 
     Args:

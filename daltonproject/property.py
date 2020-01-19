@@ -1,4 +1,4 @@
-from typing import List, Union
+from typing import Any, Dict, List, Union
 
 
 class Property:
@@ -27,7 +27,7 @@ class Property:
           dipole_gradient: Activate dipole gradient calculation.
           polarizability_gradient: Activate polarizability gradient calculation
         """
-        self.settings = {}
+        self.settings: Dict[str, Any] = {}
         if energy:
             self.energy()
         if gradient:

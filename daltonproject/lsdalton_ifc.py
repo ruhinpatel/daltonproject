@@ -6,10 +6,10 @@ import warnings
 from typing import Dict, List, Union
 
 import numpy as np
+from qcelemental import constants, periodictable
 
 from .basis import Basis
-from .constants import hartree2eV
-from .molecule import ELEMENTS, Molecule
+from .molecule import Molecule
 from .property import Property
 from .qcmethod import QCMethod
 
@@ -93,7 +93,7 @@ def molecule_input(molecule: Molecule, basis: Basis) -> str:
     for atom_basis, ri_basis, admm_basis, element, coordinate_group in zip(basis_group, ri_basis_group,
                                                                            admm_basis_group, element_group,
                                                                            coordinate_groups):
-        molecule_input += f'Charge={ELEMENTS.index(element):.1f} Atoms={len(coordinate_group)} Basis={atom_basis}'
+        molecule_input += f'Charge={periodictable.to_atomic_number(element):.1f} Atoms={len(coordinate_group)} Basis={atom_basis}'
         if ri:
             molecule_input += f' Aux={ri_basis}'
         if admm:
@@ -416,7 +416,7 @@ class LSDaltonIFC:
                     output_file.readline()
                     excitation = output_file.readline().split()
                     while excitation != []:
-                        excit_ev = float(excitation[0]) * hartree2eV
+                        excit_ev = float(excitation[0]) * constants.hartree2ev
                         excitation_energies.append(excit_ev)
                         excitation = output_file.readline().split()
         return np.array(excitation_energies).astype(np.float64)

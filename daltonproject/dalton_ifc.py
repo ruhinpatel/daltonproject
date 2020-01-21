@@ -8,9 +8,9 @@ from collections import defaultdict
 from typing import Dict, List, Tuple, Union
 
 import numpy as np
+from qcelemental import constants, periodictable
 
 from .basis import Basis
-from .constants import ELEMENTS, atom2charge, hartree2eV
 from .molecule import Molecule
 from .property import Property
 from .qcmethod import QCMethod
@@ -89,7 +89,7 @@ def molecule_input_nosymmetry(molecule: Molecule, atom_bases: List[str]) -> str:
     molecule_input += '\n'
     molecule_input += f'AtomTypes={atom_types} Charge={molecule.charge} NoSymmetry Angstrom\n'
     for basis, element, coordinate_group in zip(basis_group, element_group, coordinate_groups):
-        molecule_input += f'Charge={ELEMENTS.index(element):.1f} Atoms={len(coordinate_group)} Basis={basis}\n'
+        molecule_input += f'Charge={periodictable.to_atomic_number(element):.1f} Atoms={len(coordinate_group)} Basis={basis}\n'
         for coordinate in coordinate_group:
             molecule_input += f'{element:2} {coordinate[0]:12.6f} {coordinate[1]:12.6f} {coordinate[2]:12.6f}\n'
     return molecule_input
@@ -196,7 +196,7 @@ def molecule_input_symmetry(molecule: Molecule, atom_bases: List[str]) -> str:
     molecule_input += '\n'
     molecule_input += f'Atomtypes={len(atoms_dict)} Charge={molecule.charge} {generator}\n'
     for key in atoms_dict:
-        molecule_input += f"Charge={atom2charge[key.split('#@£')[0]]} Atoms={atoms_dict[key]} Basis={key.split('#@£')[1]}\n"
+        molecule_input += f"Charge={periodictable.to_atomic_number(key.split('#@£')[0])} Atoms={atoms_dict[key]} Basis={key.split('#@£')[1]}\n"
         for atom in unique_atoms:
             if atom[0] == key.split('#@£')[0]:
                 # Just some nice formatting
@@ -588,7 +588,7 @@ class DaltonIFC:
                         break
                 for line in output_file:
                     if '@ Singlet excitation energy' in line:
-                        excitation = float(re.sub('D', 'E', line.split()[-1])) * hartree2eV
+                        excitation = float(re.sub('D', 'E', line.split()[-1])) * constants.hartree2ev
                         excitation_energies.append(excitation)
                     elif 'Linear response calculations for quadratic response' in line:
                         break

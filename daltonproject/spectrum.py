@@ -1,8 +1,7 @@
 from typing import Callable
 
 import numpy as np
-
-from .constants import au2gm, const_c_light, hartree2eV
+from qcelemental import constants
 
 
 def lorentzian(x: np.ndarray, x0: float, broadening_factor: float) -> np.ndarray:
@@ -58,9 +57,9 @@ def convolute_one_photon_absorption(
       Absorptivity in units of L / ( mol * cm ).
     """
     result = np.zeros(frequencies.shape[0])
-    broadening_factor = broadening_factor / hartree2eV
-    frequencies = frequencies / hartree2eV
-    excitation_energies = excitation_energies / hartree2eV
+    broadening_factor = broadening_factor / constants.hartree2ev
+    frequencies = frequencies / constants.hartree2ev
+    excitation_energies = excitation_energies / constants.hartree2ev
 
     # 4.361314937e19 is derived from simplifying the constants:
     # e**2 * pi * N_A / ( 2 * ln(10) * epsilon_0 * m_e * c ) into units of L / ( mol * cm * s )
@@ -95,11 +94,11 @@ def convolute_two_photon_absorption(
     """
     result = np.zeros(frequencies.shape[0])
     # eV to au.
-    frequencies = frequencies / hartree2eV
-    excitation_energies = excitation_energies / hartree2eV
-    broadening_factor = broadening_factor / hartree2eV
-
-    prefactor = 8 * (np.pi**3) * au2gm / (const_c_light**2)
+    frequencies = frequencies / constants.hartree2ev
+    excitation_energies = excitation_energies / constants.hartree2ev
+    broadening_factor = broadening_factor / constants.hartree2ev
+    au2gm = constants.h / (2 * np.pi) / constants.hartree2J * constants.bohr2cm**4 * 1e50
+    prefactor = 8 * (np.pi**3) * au2gm / (constants.c_au**2)
 
     for excitation_energy, two_photon_strength in zip(excitation_energies, two_photon_strengths):
         result += (prefactor * two_photon_strength * frequencies**2 *

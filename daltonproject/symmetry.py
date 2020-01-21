@@ -2,8 +2,7 @@ import copy
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
-
-from .constants import atom2mass
+from qcelemental import periodictable
 
 SUPERGROUPS = {
     'Cs': ['Cs', 'C3h', 'C5h', 'C7h', 'C9h', 'C11h', 'C13h', 'C15h', 'C17h', 'C19h'],
@@ -52,7 +51,7 @@ class SymmetryAnalysis:
         self.symmetry_threshold = symmetry_threshold
         self.max_rotation_order = 20
         self.same_axis_threshold = 1e-3
-        self.mass = np.array([atom2mass[element] for element in elements])
+        self.mass = np.array([periodictable.to_mass(element) for element in elements])
         if labels is not None:
             self.labels = labels
         else:

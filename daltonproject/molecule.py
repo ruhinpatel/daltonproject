@@ -2,8 +2,8 @@ import warnings
 from typing import List
 
 import numpy as np
+from qcelemental import periodictable
 
-from .constants import ELEMENTS
 from .symmetry import SymmetryAnalysis
 
 
@@ -59,7 +59,7 @@ class Molecule:
         for line in lines:
             atom = line.split()
             element = atom[0].strip().title()
-            if element not in ELEMENTS:
+            if element not in periodictable.E:
                 raise ValueError(f'Unknown element: {element}.')
             elements.append(element)
             coordinates.append(np.array([float(value) for value in atom[1:4]]))
@@ -99,7 +99,7 @@ class Molecule:
             # We allow lines to be longer than 4 and 5 values in case the user adds comments etc.
             if len(coordinate_line) < 4:
                 raise ValueError(f'Wrong number of values in line:\n{line}')
-            if coordinate_line[0].strip().title() not in ELEMENTS:
+            if coordinate_line[0].strip().title() not in periodictable.E:
                 raise ValueError(f'Unknown element in line:\n{line}.')
             try:
                 [float(value) for value in coordinate_line[1:4]]

@@ -1,9 +1,9 @@
 from typing import Dict, Tuple
 
 import numpy as np
+from qcelemental import periodictable
 
 from .basis import Basis
-from .constants import charge2atom
 from .molecule import Molecule
 
 
@@ -78,7 +78,7 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
             if 'Atoms' in line:
                 line_list = line.replace(' ', '=').split('=')
                 # Find which element it is.
-                current_element = charge2atom[int(float(line_list[line_list.index('Charge') + 1]))]
+                current_element = periodictable.to_symbol(int(float(line_list[line_list.index('Charge') + 1])))
                 if with_atombasis:
                     # Determine basis set for coming labels.
                     current_basis = line_list[line_list.index('Basis') + 1]
@@ -98,7 +98,7 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
             if 'Atoms' in line:
                 line_list = line.replace(' ', '=').split('=')
                 # Find which element it is.
-                current_element = charge2atom[int(float(line_list[line_list.index('Charge') + 1]))]
+                current_element = periodictable.to_symbol(int(float(line_list[line_list.index('Charge') + 1])))
                 if with_atombasis:
                     # Determine basis set for coming labels.
                     current_basis = line_list[line_list.index('Basis') + 1]

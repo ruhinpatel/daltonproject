@@ -1,5 +1,5 @@
 import copy
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
@@ -32,16 +32,16 @@ class SymmetryAnalysis:
     Attributes:
       symmetry_threshold (float): Threshold for determination of symmetry.
                                   Default is 1e-3.
-      max_rotations (int): Max order of rotation to be checked for.
-                           Default is 20.
+      max_rotations (int): Maximum order of rotation to be checked for.
+                           Default and maximum value is 20.
       xyz (np.ndarray): Cartesian coordinates of molecule.
-      symmetry_elements (dict[str, List[float]]): Symmetry elements of molecule.
+      symmetry_elements (Dict[str, np.ndarray]): Symmetry elements of molecule.
     """
     def __init__(self,
                  elements: List[str],
-                 xyz: List[List[float]],
+                 xyz: np.ndarray,
                  symmetry_threshold: float = 1e-3,
-                 labels: List[str] = None) -> None:
+                 labels: Optional[List[str]] = None) -> None:
         """Initialize SymmetryAnalysis class.
 
         Args:
@@ -57,18 +57,21 @@ class SymmetryAnalysis:
             self.labels = labels
         else:
             self.labels = copy.deepcopy(self.mass)
-        self._xyz = np.array(xyz, dtype=float)
         self.symmetry_elements: Dict[str, np.ndarray] = {}
         # Move molecule to center of mass.
+        self._xyz = xyz
         self._xyz = self._xyz - self._calculate_center_of_mass()
 
-        self.moments_of_inertia = self._calculate_moment_of_intertia_tensor()
-        self.principal_moment_of_inertia = np.linalg.eigh(self.moments_of_inertia)
+        self.moments_of_inertia = self._calculate_moment_of_inertia_tensor()
+        self.principal_moment_of_inertia = self._calculate_principal_axes_of_inertia()
         self.point_group = ''
         self.principal_axis_order = 0
 
     def find_symmetry(self) -> Tuple[np.ndarray, str]:
         """Find the symmetry of the molecule.
+
+        Returns:
+          Coordinates and point group of the molecule
         """
         # ---------------------------------------------------------------------------------------------
         # Check if the molecule is in a special symmetry class based in the principal axis of inertia.
@@ -885,7 +888,10 @@ class SymmetryAnalysis:
         assert len(temp_reflection_list) == 0
 
     def rotate_molecule_pseudo_convention(self) -> np.ndarray:
-        """Rotates the molecule, such it fits for Dalton generator input.
+        """Rotate the molecule, so that it is suitable for Dalton's generator input.
+
+        Returns:
+          Coordinates of rotated molecule.
         """
         if self.point_group == 'Cs':
             to_Z_axis = self.symmetry_elements['sigma_h'][0]
@@ -979,8 +985,8 @@ class SymmetryAnalysis:
             self.principal_axis = np.dot(transformation_mat, self.principal_axis)
         if len(self.secondary_axis) == 3:
             self.secondary_axis = np.dot(transformation_mat, self.secondary_axis)
-        self.moments_of_inertia = self._calculate_moment_of_intertia_tensor()
-        self.principal_moment_of_inertia = np.linalg.eigh(self.moments_of_inertia)
+        self.moments_of_inertia = self._calculate_moment_of_inertia_tensor()
+        self.principal_moment_of_inertia = self._calculate_principal_axes_of_inertia()
         # ------------------
         # Second axis to x.
         # ------------------
@@ -1092,7 +1098,7 @@ class SymmetryAnalysis:
             self.principal_axis = np.dot(transformation_mat, self.principal_axis)
         if len(self.secondary_axis) == 3:
             self.secondary_axis = np.dot(transformation_mat, self.secondary_axis)
-        self.moments_of_inertia = self._calculate_moment_of_intertia_tensor()
+        self.moments_of_inertia = self._calculate_moment_of_inertia_tensor()
         self.principal_moment_of_inertia = np.linalg.eigh(self.moments_of_inertia)
         return self._xyz
 
@@ -1107,7 +1113,7 @@ class SymmetryAnalysis:
         Zcm = np.sum(self.mass * self._xyz[:, 2]) / np.sum(self.mass[:])
         return np.array([Xcm, Ycm, Zcm])
 
-    def _calculate_moment_of_intertia_tensor(self) -> np.ndarray:
+    def _calculate_moment_of_inertia_tensor(self) -> np.ndarray:
         """Calculate the moment of inertia tensor.
 
         Returns:
@@ -1121,6 +1127,37 @@ class SymmetryAnalysis:
         I_tensor[0, 2] = I_tensor[2, 0] = -np.sum(self.mass * self._xyz[:, 0] * self._xyz[:, 2])
         I_tensor[1, 2] = I_tensor[2, 1] = -np.sum(self.mass * self._xyz[:, 1] * self._xyz[:, 2])
         return I_tensor
+
+    def _calculate_principal_axes_of_inertia(self) -> Tuple[np.ndarray, np.ndarray]:
+        """Calculate the principal axes of moment of inertia.
+
+        Returns:
+          The eigenvalues of the principal axes of moment of inertia and principal of moment of inertia.
+        """
+        eigenvalues, principal_moment_of_inertia = np.linalg.eigh(self.moments_of_inertia)
+        # If all the eigenvalues are the same, make sure x have the largest first element, and y have the largest second element.
+        if np.allclose(eigenvalues, eigenvalues[0]):
+            tmp_principal_moment_of_inertia = copy.deepcopy(principal_moment_of_inertia)
+            x_idx = np.argmax(np.abs(tmp_principal_moment_of_inertia[0, :]))
+            principal_moment_of_inertia[:, 0] = tmp_principal_moment_of_inertia[:, x_idx]
+            y_idx = np.argmax(np.abs(tmp_principal_moment_of_inertia[1, :]))
+            principal_moment_of_inertia[:, 1] = tmp_principal_moment_of_inertia[:, y_idx]
+            z_idx = np.argmax(np.abs(tmp_principal_moment_of_inertia[2, :]))
+            principal_moment_of_inertia[:, 2] = tmp_principal_moment_of_inertia[:, z_idx]
+        # The largest element of the first two vectors should be positive.
+        max_idx = np.argmax(np.abs(principal_moment_of_inertia[:, 0]))
+        if principal_moment_of_inertia[max_idx, 0] < 0.0:
+            principal_moment_of_inertia[:, 0] = -principal_moment_of_inertia[:, 0]
+        max_idx = np.argmax(np.abs(principal_moment_of_inertia[:, 1]))
+        if principal_moment_of_inertia[max_idx, 1] < 0.0:
+            principal_moment_of_inertia[:, 1] = -principal_moment_of_inertia[:, 1]
+        # Make sure that using the principal axes of inertia as a coordinate system basis,
+        # follows the right hand rule.
+        if not np.allclose(
+                np.cross(principal_moment_of_inertia[:, 0], principal_moment_of_inertia[:, 1]) -
+                principal_moment_of_inertia[:, 2], 0):
+            principal_moment_of_inertia[:, 2] = -principal_moment_of_inertia[:, 2]
+        return eigenvalues, principal_moment_of_inertia
 
     def _check_inversion(self) -> bool:
         """Checks for inversion symmetry.

@@ -141,7 +141,7 @@ def molecule_input_symmetry(molecule: Molecule, atom_bases: List[str]) -> str:
     # It is required for the molecule to be oriented correctly in order to make a Dalton generator input.
     molecule.coordinates = molecule.symmetry.rotate_molecule_pseudo_convention()
     temp_xyz = molecule.coordinates.tolist()
-    temp_elements = molecule.elements
+    temp_elements = list(molecule.elements)
     temp_basis = atom_bases
     unique_atoms = []
     for _ in range(0, len(temp_xyz)):

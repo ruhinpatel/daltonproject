@@ -53,6 +53,20 @@ def check_if_molecule_is_same(xyz_original: np.ndarray,
     return same_check
 
 
+def test_multiple_writes(shared_datadir):
+    """Test that the written files are identical if two files are written.
+    Test made after a bug where the elements of the molecule would change when writing the mol-file.
+    """
+    mol = dp.Molecule(xyz=(shared_datadir / 'Hypochloric_Acid.xyz'), symmetry=True)
+    dp.dalton_ifc.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
+    molecule, basis = dp.mol_reader('tmp.mol')
+    dp.dalton_ifc.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp2')
+    molecule2, basis2 = dp.mol_reader('tmp2.mol')
+    assert check_if_molecule_is_same(molecule.coordinates, molecule2.coordinates, molecule.labels, molecule2.labels)
+    os.remove('tmp.mol')
+    os.remove('tmp2.mol')
+
+
 def test_c2v_different_orientations(shared_datadir):
     """Test that different initial orientations of water leads to the same input.
     """

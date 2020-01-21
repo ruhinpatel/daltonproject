@@ -1,10 +1,12 @@
+from typing import Any, Dict, Union
+
 from .dalton_ifc import DaltonIFC
 from .lsdalton_ifc import LSDaltonIFC
 
-programs = {'dalton': DaltonIFC, 'lsdalton': LSDaltonIFC}
+programs: Dict[str, Any] = {'dalton': DaltonIFC, 'lsdalton': LSDaltonIFC}
 
 
-def QCProgram(program: str) -> object:
+def QCProgram(program: str) -> Union[DaltonIFC, LSDaltonIFC]:
     """Quantum Chemical Program.
 
     Args:

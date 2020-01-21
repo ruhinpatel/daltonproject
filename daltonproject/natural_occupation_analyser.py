@@ -7,7 +7,7 @@ class NaturalOccupationAnalyser:
     """Analysis of natural occupation numbers.
     """
     def __init__(self,
-                 natural_occupations: Union[List[float], Dict[int, List[float]]],
+                 natural_occupations: Union[np.ndarray, Dict[int, np.ndarray]],
                  strong_threshold: float = 1.995,
                  weak_threshold: float = 0.0025) -> None:
         """Initialize NaturalOccupationAnalyser class.
@@ -43,27 +43,28 @@ class NaturalOccupationAnalyser:
         # ------------------------------------------------------------------------------------------------------------
         # Make np.ndarrays of the natural occupations without symmetry, and an array keeping track of their symmetry.
         # ------------------------------------------------------------------------------------------------------------
-        self.strong_nat_occ_nosym = []
-        self.strong_nat_occ_nosym2sym = []
+        self.strong_nat_occ_nosym: List[float] = []
+        self.strong_nat_occ_nosym2sym_idx: List[int] = []
         for key in self.strong_nat_occ:
             self.strong_nat_occ_nosym = self.strong_nat_occ_nosym + self.strong_nat_occ[key].tolist()
-            self.strong_nat_occ_nosym2sym = self.strong_nat_occ_nosym2sym + [key] * len(self.strong_nat_occ[key])
-        self.weak_nat_occ_nosym = []
-        self.weak_nat_occ_nosym2sym = []
+            self.strong_nat_occ_nosym2sym_idx = self.strong_nat_occ_nosym2sym_idx + [key] * len(
+                self.strong_nat_occ[key])
+        self.weak_nat_occ_nosym: List[float] = []
+        self.weak_nat_occ_nosym2sym_idx: List[int] = []
         for key in self.weak_nat_occ:
             self.weak_nat_occ_nosym = self.weak_nat_occ_nosym + self.weak_nat_occ[key].tolist()
-            self.weak_nat_occ_nosym2sym = self.weak_nat_occ_nosym2sym + [key] * len(self.weak_nat_occ[key])
+            self.weak_nat_occ_nosym2sym_idx = self.weak_nat_occ_nosym2sym_idx + [key] * len(self.weak_nat_occ[key])
         self.strong_nat_occ_nosym = np.array(self.strong_nat_occ_nosym)
-        self.strong_nat_occ_nosym2sym = np.array(self.strong_nat_occ_nosym2sym)
+        self.strong_nat_occ_nosym2sym_idx = np.array(self.strong_nat_occ_nosym2sym_idx)
         self.weak_nat_occ_nosym = np.array(self.weak_nat_occ_nosym)
-        self.weak_nat_occ_nosym2sym = np.array(self.weak_nat_occ_nosym2sym)
+        self.weak_nat_occ_nosym2sym_idx = np.array(self.weak_nat_occ_nosym2sym_idx)
         # Make sure the arrays are correctly sorted.
         idx = np.argsort(self.strong_nat_occ_nosym)
         self.strong_nat_occ_nosym = self.strong_nat_occ_nosym[idx]
-        self.strong_nat_occ_nosym2sym = self.strong_nat_occ_nosym2sym[idx]
+        self.strong_nat_occ_nosym2sym_idx = self.strong_nat_occ_nosym2sym_idx[idx]
         idx = np.argsort(self.weak_nat_occ_nosym)[::-1]
         self.weak_nat_occ_nosym = self.weak_nat_occ_nosym[idx]
-        self.weak_nat_occ_nosym2sym = self.weak_nat_occ_nosym2sym[idx]
+        self.weak_nat_occ_nosym2sym_idx = self.weak_nat_occ_nosym2sym_idx[idx]
 
     def trimmed_natural_occ(self) -> str:
         """Print relevant natural occupations in a formatted way.
@@ -111,32 +112,32 @@ class NaturalOccupationAnalyser:
         weak_previous_occupation = self.weak_nat_occ_nosym[0]
         # Padding of the occupations is needed in case there are more relevant virtual orbitals than active orbitals.
         tmp_strong_nat_occ_nosym = self.strong_nat_occ_nosym.copy()
-        tmp_strong_nat_occ_nosym2sym = self.strong_nat_occ_nosym2sym.copy()
+        tmp_strong_nat_occ_nosym2sym_idx = self.strong_nat_occ_nosym2sym_idx.copy()
         tmp_weak_nat_occ_nosym = self.weak_nat_occ_nosym.copy()
-        tmp_weak_nat_occ_nosym2sym = self.weak_nat_occ_nosym2sym.copy()
+        tmp_weak_nat_occ_nosym2sym_idx = self.weak_nat_occ_nosym2sym_idx.copy()
         if len(tmp_weak_nat_occ_nosym) > len(tmp_strong_nat_occ_nosym):
             npad = len(tmp_weak_nat_occ_nosym)
             tmp_strong_nat_occ_nosym = np.pad(tmp_strong_nat_occ_nosym,
                                               pad_width=npad,
                                               mode='constant',
                                               constant_values=10)[npad:]
-            tmp_strong_nat_occ_nosym2sym = np.pad(tmp_strong_nat_occ_nosym2sym,
-                                                  pad_width=npad,
-                                                  mode='constant',
-                                                  constant_values=10)[npad:]
-        elif len(weak_previous_occupation) < len(strong_previous_occupation):
+            tmp_strong_nat_occ_nosym2sym_idx = np.pad(tmp_strong_nat_occ_nosym2sym_idx,
+                                                      pad_width=npad,
+                                                      mode='constant',
+                                                      constant_values=10)[npad:]
+        elif len(tmp_weak_nat_occ_nosym) < len(tmp_strong_nat_occ_nosym):
             npad = len(tmp_strong_nat_occ_nosym)
             tmp_weak_nat_occ_nosym = np.pad(tmp_weak_nat_occ_nosym,
                                             pad_width=npad,
                                             mode='constant',
                                             constant_values=10)[npad:]
-            tmp_weak_nat_occ_nosym2sym = np.pad(tmp_weak_nat_occ_nosym2sym,
-                                                pad_width=npad,
-                                                mode='constant',
-                                                constant_values=10)[npad:]
+            tmp_weak_nat_occ_nosym2sym_idx = np.pad(tmp_weak_nat_occ_nosym2sym_idx,
+                                                    pad_width=npad,
+                                                    mode='constant',
+                                                    constant_values=10)[npad:]
         for strong_occupation, strong_symmetry, weak_occupation, weak_symmetry in zip(
-                tmp_strong_nat_occ_nosym, tmp_strong_nat_occ_nosym2sym, tmp_weak_nat_occ_nosym,
-                tmp_weak_nat_occ_nosym2sym):
+                tmp_strong_nat_occ_nosym, tmp_strong_nat_occ_nosym2sym_idx, tmp_weak_nat_occ_nosym,
+                tmp_weak_nat_occ_nosym2sym_idx):
             if orbital_counter == max_orbitals:
                 break
             elif strong_occupation > self.strong_threshold and weak_occupation < self.weak_threshold:
@@ -157,7 +158,7 @@ class NaturalOccupationAnalyser:
 
     def pick_cas_by_thresholds(
             self, max_strong_occupation: float,
-            min_weak_occupation: float) -> Union[Tuple[int, List[int], List[int]], Tuple[int, int, int]]:
+            min_weak_occupation: float) -> Tuple[int, Union[int, List[int]], Union[int, List[int]]]:
         """Get parameters needed for a CAS calculation based on simple thresholds.
 
         Args:
@@ -170,18 +171,17 @@ class NaturalOccupationAnalyser:
         electrons = 0
         cas = [0] * self.num_symmetries
         inactive = [0] * self.num_symmetries
-        for occupation, symmetry in zip(self.strong_nat_occ_nosym, self.strong_nat_occ_nosym2sym):
+        for occupation, symmetry in zip(self.strong_nat_occ_nosym, self.strong_nat_occ_nosym2sym_idx):
             if occupation > max_strong_occupation:
                 inactive[symmetry - 1] += 1
             else:
                 cas[symmetry - 1] += 1
                 electrons += 2
-        for occupation, symmetry in zip(self.weak_nat_occ_nosym, self.weak_nat_occ_nosym2sym):
+        for occupation, symmetry in zip(self.weak_nat_occ_nosym, self.weak_nat_occ_nosym2sym_idx):
             if occupation > min_weak_occupation:
                 cas[symmetry - 1] += 1
             else:
                 break
         if self.num_symmetries == 1:
-            cas = cas[0]
-            inactive = inactive[0]
+            return electrons, cas[0], inactive[0]
         return electrons, cas, inactive

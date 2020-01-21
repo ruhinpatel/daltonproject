@@ -1,4 +1,5 @@
 import warnings
+from typing import List
 
 import numpy as np
 
@@ -20,9 +21,9 @@ class Molecule:
         if not isinstance(charge, int):
             raise TypeError('Charge must be an integer.')
         self.charge = charge
-        self.elements = None
-        self.labels = None
-        self._coordinates = None
+        self.elements: List[str] = []
+        self.labels: List[str] = []
+        self._coordinates = np.ndarray([])
         self.symmetry_threshold = 1e-3
         self.point_group = 'C1'
         if atoms is not None and xyz is not None:

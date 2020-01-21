@@ -1,5 +1,5 @@
 import copy
-from typing import List, Tuple
+from typing import Dict, List, Tuple
 
 import numpy as np
 
@@ -38,7 +38,7 @@ class SymmetryAnalysis:
       symmetry_elements (dict[str, List[float]]): Symmetry elements of molecule.
     """
     def __init__(self,
-                 elements: List[float],
+                 elements: List[str],
                  xyz: List[List[float]],
                  symmetry_threshold: float = 1e-3,
                  labels: List[str] = None) -> None:
@@ -58,13 +58,14 @@ class SymmetryAnalysis:
         else:
             self.labels = copy.deepcopy(self.mass)
         self._xyz = np.array(xyz, dtype=float)
-        self.symmetry_elements = {}
+        self.symmetry_elements: Dict[str, np.ndarray] = {}
         # Move molecule to center of mass.
         self._xyz = self._xyz - self._calculate_center_of_mass()
 
         self.moments_of_inertia = self._calculate_moment_of_intertia_tensor()
         self.principal_moment_of_inertia = np.linalg.eigh(self.moments_of_inertia)
-        self.point_group = False
+        self.point_group = ''
+        self.principal_axis_order = 0
 
     def find_symmetry(self) -> Tuple[np.ndarray, str]:
         """Find the symmetry of the molecule.
@@ -345,8 +346,8 @@ class SymmetryAnalysis:
     def _find_proper_rotations(self) -> None:
         """Find all proper rotation axes in molecule.
         """
-        self.proper_rotation_list = []
-        self.proper_rotation_orders = []
+        self.proper_rotation_list: List[np.ndarray] = []
+        self.proper_rotation_orders: List[int] = []
         # ----------------------------
         # Rotation by principal axes.
         # ----------------------------
@@ -360,7 +361,7 @@ class SymmetryAnalysis:
         # -----------------------------------------
         # Rotation through single atom and origin.
         # -----------------------------------------
-        unique_axes = []
+        unique_axes: List[np.ndarray] = []
         for group in self.atom_groups:
             for coordinate in self.atom_groups[group]:
                 if np.max(np.abs(coordinate)) < self.same_axis_threshold:
@@ -542,8 +543,8 @@ class SymmetryAnalysis:
     def _find_improper_rotations(self) -> None:
         """Find all improper rotation axes in molecule.
         """
-        self.improper_rotation_list = []
-        self.improper_rotation_orders = []
+        self.improper_rotation_list: List[np.ndarray] = []
+        self.improper_rotation_orders: List[int] = []
         # ----------------------------------
         # Rotation by proper rotation axes.
         # ----------------------------------
@@ -559,7 +560,7 @@ class SymmetryAnalysis:
     def _find_reflections(self) -> None:
         """Find all reflection planes in molecule.
         """
-        unique_normal_vectors = []
+        unique_normal_vectors: List[np.ndarray] = []
         if self.special_group_type == 2:
             # -------------------------------------------------------------------------------
             # Reflection plane spanned by vector through single atom and origin and C2 axes.
@@ -918,7 +919,7 @@ class SymmetryAnalysis:
             axis_through_num_atoms[max_idx] = 0
             second_max_idx = np.argmax(axis_through_num_atoms)
             if max_atoms == axis_through_num_atoms[second_max_idx]:
-                sum_distance_to_atoms = [0, 0, 0]
+                sum_distance_to_atoms = [0.0, 0.0, 0.0]
                 for i in range(len(self.proper_rotation_list)):
                     for j in range(len(self._xyz)):
                         normed_xyz = self._xyz[j] / np.sum(self._xyz[j]**2)**0.5
@@ -1231,7 +1232,7 @@ class SymmetryAnalysis:
                 break
         return same_check
 
-    def _check_if_axis_exist(self, axis: List[float], operation_list: List[List[float]]) -> bool:
+    def _check_if_axis_exist(self, axis: np.ndarray, operation_list: List[List[float]]) -> bool:
         """Checks if a rotation axis, is already in the list of found rotation axes.
 
         Args:
@@ -1241,7 +1242,6 @@ class SymmetryAnalysis:
         Returns:
           True if axis is already a known rotation axis.
         """
-        axis = np.array(axis)
         axis = axis / np.sum(axis**2)**0.5
         axis_found = False
         for rot_axis in operation_list:
@@ -1257,7 +1257,7 @@ class SymmetryAnalysis:
                 break
         return axis_found
 
-    def get_rotation_matrix(self, axis: List[float], theta: float) -> np.ndarray:
+    def get_rotation_matrix(self, axis: np.ndarray, theta: float) -> np.ndarray:
         """Calculate rotation matrix.
 
         Args:
@@ -1268,7 +1268,6 @@ class SymmetryAnalysis:
         Returns:
           Rotation matrix.
         """
-        axis = np.array(axis)
         axis = axis / np.sum(axis**2)**0.5
         rot_mat = np.zeros((3, 3))
         u = axis[0]
@@ -1285,7 +1284,7 @@ class SymmetryAnalysis:
         rot_mat[2, 2] = w**2 + (1 - w**2) * np.cos(theta)
         return rot_mat
 
-    def get_reflection_matrix(self, normal_vector: List[float]) -> np.ndarray:
+    def get_reflection_matrix(self, normal_vector: np.ndarray) -> np.ndarray:
         """Calculate reflection matrix.
 
         Args:
@@ -1295,7 +1294,6 @@ class SymmetryAnalysis:
         Returns:
           Reflection matrix.
         """
-        normal_vector = np.array(normal_vector)
         normal_vector = normal_vector / np.sum(normal_vector**2)**0.5
         ref_mat = np.zeros((3, 3))
         cx = normal_vector[0]

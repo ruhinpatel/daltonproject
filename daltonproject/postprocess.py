@@ -1,16 +1,17 @@
-from typing import Callable, List, Tuple, Union
+from typing import Callable, List, Optional, Tuple, Union
 
 import numpy as np
 
+from .dalton_ifc import DaltonIFC
+from .lsdalton_ifc import LSDaltonIFC
 from .natural_occupation_analyser import NaturalOccupationAnalyser
-from .qcprogram import QCProgram
 from .spectrum import convolute_one_photon_absorption, convolute_two_photon_absorption, gaussian, lorentzian
 
 
 class PostProcess:
     """Class for handling post-processing of results produced by the given program.
     """
-    def __init__(self, program: QCProgram, output: str) -> None:
+    def __init__(self, program: Union[DaltonIFC, LSDaltonIFC], output: str) -> None:
         """Initialize PostProcess class.
 
         Args:
@@ -19,7 +20,7 @@ class PostProcess:
         """
         self.program = program
         self.output = output
-        self._nat_occ_analyser = None
+        self._nat_occ_analyser: Optional[NaturalOccupationAnalyser] = None
 
     @property
     def energy(self):
@@ -116,7 +117,7 @@ class PostProcess:
 
     def pick_cas_by_thresholds(
             self, max_strong_occupation: float,
-            min_weak_occupation: float) -> Union[Tuple[int, List[int], List[int]], Tuple[int, int, int]]:
+            min_weak_occupation: float) -> Tuple[int, Union[int, List[int]], Union[int, List[int]]]:
         """Get parameters needed for a CAS calculation based on simple thresholds.
 
         Args:

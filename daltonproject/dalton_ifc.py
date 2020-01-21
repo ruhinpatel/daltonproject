@@ -28,7 +28,6 @@ def get_atom_basis(basis: Union[str, Dict[str, str]], num_atoms: int, labels: Li
     Returns:
       The basis set for every atom.
     """
-    atom_basis = None
     if isinstance(basis, str):
         atom_basis = [basis] * num_atoms
     elif isinstance(basis, dict):
@@ -56,7 +55,7 @@ def molecule_input(molecule: Molecule, basis: Basis) -> str:
     return molecule_input
 
 
-def molecule_input_nosymmetry(molecule: object, atom_bases: List[str]) -> str:
+def molecule_input_nosymmetry(molecule: Molecule, atom_bases: List[str]) -> str:
     """Generate Dalton molecule input without using molecular symmetry.
 
     Args:
@@ -96,7 +95,7 @@ def molecule_input_nosymmetry(molecule: object, atom_bases: List[str]) -> str:
     return molecule_input
 
 
-def molecule_input_symmetry(molecule: object, atom_bases: List[str]) -> str:
+def molecule_input_symmetry(molecule: Molecule, atom_bases: List[str]) -> str:
     """Generate Dalton molecule input using molecular symmetry.
 
     Args:
@@ -185,7 +184,7 @@ def molecule_input_symmetry(molecule: object, atom_bases: List[str]) -> str:
         if len(temp_xyz) == 0:
             break
     unique_atoms.sort()
-    atoms_dict = {}
+    atoms_dict: Dict[str, int] = {}
     for atom in unique_atoms:
         # atom[2] is the basis set
         if atom[0] + '#@£' + atom[2] in atoms_dict:

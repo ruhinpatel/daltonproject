@@ -1,4 +1,4 @@
-from typing import Tuple
+from typing import Dict, Tuple
 
 import numpy as np
 
@@ -8,10 +8,10 @@ from .molecule import Molecule
 
 
 def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
-    """Read Dalton mol file.
+    """Read Dalton molecule input file.
 
     Args:
-      filename: Name of mol file containing atoms and coordinates.
+      filename: Name of Dalton molecule input file containing atoms and coordinates.
 
     Returns:
       Molecule object and Basis object.
@@ -19,13 +19,13 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
     with open(f'{filename}', 'r') as mol_file:
         lines = mol_file.read().split('\n')
     with_generator = False
-    with_ATOMBASIS = False
+    with_atombasis = False
     if 'ATOMBASIS' in lines[0]:
-        with_ATOMBASIS = True
-        basis_set = {}
+        with_atombasis = True
+        basis_set: Dict[str, str] = {}
     else:
-        basis_set = lines[1]
-    if with_ATOMBASIS:
+        basis_set = {'without_atombasis': lines[1]}
+    if with_atombasis:
         line_list = lines[3].replace(' ', '=').split('=')
     else:
         line_list = lines[4].replace(' ', '=').split('=')
@@ -69,7 +69,7 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
     num_atoms = 0
     current_basis = ''
     atom_lines = ''
-    if with_ATOMBASIS:
+    if with_atombasis:
         start_idx = 3
     else:
         start_idx = 4
@@ -79,7 +79,7 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                 line_list = line.replace(' ', '=').split('=')
                 # Find which element it is.
                 current_element = charge2atom[int(float(line_list[line_list.index('Charge') + 1]))]
-                if with_ATOMBASIS:
+                if with_atombasis:
                     # Determine basis set for coming labels.
                     current_basis = line_list[line_list.index('Basis') + 1]
                 # Reset atom_counter.
@@ -90,7 +90,7 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                 coordinate = np.array([float(line.split()[1]), float(line.split()[2]), float(line.split()[3])])
                 label = line.split()[0]
                 atom_lines += f'{current_element} {coordinate[0]} {coordinate[1]} {coordinate[2]} {label};'
-                if with_ATOMBASIS:
+                if with_atombasis:
                     basis_set[label] = current_basis
     else:
         # Handle reading coordinates from generator.
@@ -99,7 +99,7 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                 line_list = line.replace(' ', '=').split('=')
                 # Find which element it is.
                 current_element = charge2atom[int(float(line_list[line_list.index('Charge') + 1]))]
-                if with_ATOMBASIS:
+                if with_atombasis:
                     # Determine basis set for coming labels.
                     current_basis = line_list[line_list.index('Basis') + 1]
                 # Reset atom_counter.
@@ -110,7 +110,7 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                 coordinate = np.array([float(line.split()[1]), float(line.split()[2]), float(line.split()[3])])
                 label = line.split()[0]
                 atom_lines += f'{current_element} {coordinate[0]} {coordinate[1]} {coordinate[2]} {label};'
-                if with_ATOMBASIS:
+                if with_atombasis:
                     basis_set[label] = current_basis
                 found_coordinates = [coordinate.tolist()]
                 next_coordinate = np.array([X1 * coordinate[0], Y1 * coordinate[1], Z1 * coordinate[2]])
@@ -151,5 +151,8 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                     found_coordinates.append(next_coordinate.tolist())
     # The -1 is to remove the trailing ";".
     molecule = Molecule(atoms=atom_lines[:-1], charge=Charge)
-    basis = Basis(basis=basis_set)
+    if with_atombasis:
+        basis = Basis(basis=basis_set)
+    else:
+        basis = Basis(basis=basis_set['without_atombasis'])
     return molecule, basis

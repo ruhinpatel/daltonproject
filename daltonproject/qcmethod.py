@@ -1,4 +1,4 @@
-from typing import Dict, List, Union
+from typing import Any, Dict, List, Union
 
 import numpy as np
 
@@ -14,7 +14,7 @@ class QCMethod:
           exchange: Name of the approximation to use for the exchange contribution.
           coulomb: Name of the approximation to use for the Coulomb contribution.
         """
-        self.settings = {}
+        self.settings: Dict[str, Any] = {}
         self.qc_method(qc_method=qc_method)
         if xc_functional is not None:
             self.xc_functional(xc_functional)

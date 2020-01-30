@@ -3,5 +3,5 @@ isort
 pre-commit
 pytest
 pytest-cov
-pytest-datadir
+pytest-datafiles
 yapf

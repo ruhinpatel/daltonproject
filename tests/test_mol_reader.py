@@ -4,7 +4,11 @@ import pytest
 import daltonproject as dp
 
 
-def test_atombasis(shared_datadir):
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'MnO4.mol',
+    pytest.DATADIR / 'MnO4_generator.mol',
+)
+def test_atombasis(datafiles):
     ref_coordinates = np.array([
         [0.00000000, 0.00000000, 0.00000000],
         [1.7314309298043, 1.7314309298043, -1.7314309298043],
@@ -14,13 +18,13 @@ def test_atombasis(shared_datadir):
     ])
     ref_basis_set = {'Mn': 'aug-cc-pVTZ-J', 'O': 'aug-cc-pVTZ-J'}
     ref_charge = -1
-    molecule, basis = dp.mol_reader(shared_datadir / 'MnO4.mol')
+    molecule, basis = dp.mol_reader(datafiles / 'MnO4.mol')
     assert molecule.coordinates == pytest.approx(ref_coordinates)
     assert ref_charge == molecule.charge
     assert len(ref_basis_set) == len(basis.basis)
     for key in ref_basis_set:
         assert ref_basis_set[key] == basis.basis[key]
-    molecule, basis = dp.mol_reader(shared_datadir / 'MnO4_generator.mol')
+    molecule, basis = dp.mol_reader(datafiles / 'MnO4_generator.mol')
     assert molecule.coordinates == pytest.approx(ref_coordinates)
     assert ref_charge == molecule.charge
     assert len(ref_basis_set) == len(basis.basis)
@@ -28,7 +32,11 @@ def test_atombasis(shared_datadir):
         assert ref_basis_set[key] == basis.basis[key]
 
 
-def test_basis(shared_datadir):
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'Formaldehyde.mol',
+    pytest.DATADIR / 'Formaldehyde_generator.mol',
+)
+def test_basis(datafiles):
     ref_coordinates = np.array([
         [0.0, 0.0, -1.13698349],
         [0.0, 0.0, 1.13429162],
@@ -37,15 +45,19 @@ def test_basis(shared_datadir):
     ])
     ref_basis_set = 'aug-cc-pVTZ'
     ref_charge = 0
-    molecule, basis = dp.mol_reader(shared_datadir / 'Formaldehyde.mol')
+    molecule, basis = dp.mol_reader(datafiles / 'Formaldehyde.mol')
     assert molecule.coordinates == pytest.approx(ref_coordinates)
     assert ref_charge == molecule.charge
     assert ref_basis_set == basis.basis
-    molecule, basis = dp.mol_reader(shared_datadir / 'Formaldehyde_generator.mol')
+    molecule, basis = dp.mol_reader(datafiles / 'Formaldehyde_generator.mol')
     assert molecule.coordinates == pytest.approx(ref_coordinates)
 
 
-def test_noncanonical_d2h(shared_datadir):
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'Pagodane_Z_X_Y.mol',
+    pytest.DATADIR / 'Pagodane_Y_Z_X.mol',
+)
+def test_noncanonical_d2h(datafiles):
     ref_coordinates = np.array([[0.0, -0.787674, -0.776833], [0.0, -0.787674, 0.776833], [0.0, 0.787674, 0.776833],
                                 [0.0, 0.787674, -0.776833], [1.406149, -1.14826, -1.277928],
                                 [1.406149, -1.14826, 1.277928], [1.406149, 1.14826, 1.277928],
@@ -65,9 +77,9 @@ def test_noncanonical_d2h(shared_datadir):
                                 [-1.546986, 2.164883, -1.650606]])
     ref_basis_set = {'C': '3-21G', 'H': '3-21G'}
     ref_charge = 0
-    molecule, basis = dp.mol_reader(shared_datadir / 'Pagodane_Z_X_Y.mol')
+    molecule, basis = dp.mol_reader(datafiles / 'Pagodane_Z_X_Y.mol')
     assert np.all(abs(ref_coordinates - molecule.coordinates)) < 1e-12
     assert ref_charge == molecule.charge
     assert ref_basis_set == basis.basis
-    molecule, basis = dp.mol_reader(shared_datadir / 'Pagodane_Y_Z_X.mol')
+    molecule, basis = dp.mol_reader(datafiles / 'Pagodane_Y_Z_X.mol')
     assert np.all(abs(ref_coordinates - molecule.coordinates)) < 1e-12

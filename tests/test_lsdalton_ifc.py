@@ -22,7 +22,9 @@ def test_get_atom_basis_exceptions():
         dp.lsdalton_ifc.get_atom_basis(basis={'H1': 'STO-3G', 'H2': 'STO-3G'}, num_atoms=3, labels=['O1', 'H1', 'H2'])
 
 
-def test_no_rerun(shared_datadir):
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'He.xyz', )
+def test_no_rerun(datafiles):
     """Testing that a calculation will not rerun if the output file exist.
     """
     filename = '39f5b17878b109b89c7d247cf36a3d5948abe9d0'
@@ -36,7 +38,7 @@ def test_no_rerun(shared_datadir):
                       match=f'Files {filename}.out and {filename}.tar.gz already exist.' +
                       ' Not running the calculation again but will instead reuse old output files.'):
         lsdalton = dp.QCProgram(program='LSDalton')
-        molecule = dp.Molecule(xyz=(shared_datadir / 'He.xyz'), charge=0)
+        molecule = dp.Molecule(xyz=(datafiles / 'He.xyz'), charge=0)
         result = lsdalton.compute(dp.QCMethod('HF'), dp.Basis(basis='3-21G'), molecule, dp.Property(energy=True))
     output = dp.PostProcess(lsdalton, result)
     assert output.energy == pytest.approx(-2.855160477243)

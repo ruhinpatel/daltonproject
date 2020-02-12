@@ -1,0 +1,11 @@
+BASIS
+aug-cc-pVTZ
+
+
+AtomtYPes=3.0 GeneraTors=2 X Y
+AToms=1 Charge=6
+  C   0.00000000     0.00000000    -1.13698349
+Atoms=1 CharGe=8.0
+  O   0.00000000     0.00000000     1.13429162
+atoms=1.0 charge=1
+  H   0.00000000     1.76355276    -2.23208171

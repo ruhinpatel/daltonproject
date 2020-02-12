@@ -2,7 +2,7 @@ BASIS
 aug-cc-pVTZ
 
 
-Atomtypes=3.0 Angstrom Generators=2 X Y
+Atomtypes=3.0 Generators=2 X Y
 Atoms=1 Charge=6
   C   0.00000000     0.00000000    -1.13698349
 Atoms=1 Charge=8.0

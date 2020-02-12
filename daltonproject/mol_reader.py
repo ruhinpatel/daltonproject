@@ -1,7 +1,7 @@
 from typing import Dict, Tuple
 
 import numpy as np
-from qcelemental import periodictable
+from qcelemental import constants, periodictable
 
 from .basis import Basis
 from .molecule import Molecule
@@ -20,47 +20,52 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
         lines = mol_file.read().split('\n')
     with_generator = False
     with_atombasis = False
-    if 'ATOMBASIS' in lines[0]:
+    if 'atombasis' in lines[0].lower():
         with_atombasis = True
         basis_set: Dict[str, str] = {}
     else:
         basis_set = {'without_atombasis': lines[1]}
     if with_atombasis:
-        line_list = lines[3].replace(' ', '=').split('=')
+        line_list = lines[3].lower().replace('=', ' ').split()
     else:
-        line_list = lines[4].replace(' ', '=').split('=')
+        line_list = lines[4].lower().replace('=', ' ').split()
     # Finding the charge of the molecule.
-    if 'Charge' in line_list:
-        Charge = int(float(line_list[line_list.index('Charge') + 1]))
+    if 'charge' in line_list:
+        charge = int(float(line_list[line_list.index('charge') + 1]))
     else:
-        Charge = 0
-    if 'Generators' in line_list:
+        charge = 0
+    # Finding the unit of the coordinates
+    if 'angstrom' in line_list:
+        coordinate_unit = 'angstrom'
+    else:
+        coordinate_unit = 'bohr'
+    if 'generators' in line_list:
         with_generator = True
-        num_generators = int(float(line_list[line_list.index('Generators') + 1]))
+        num_generators = int(float(line_list[line_list.index('generators') + 1]))
         X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3 = 1, 1, 1, 1, 1, 1, 1, 1, 1
         if num_generators >= 1:
-            generator_1 = line_list[line_list.index('Generators') + 2]
-            if 'X' in generator_1:
+            generator_1 = line_list[line_list.index('generators') + 2]
+            if 'x' in generator_1:
                 X1 = -1
-            if 'Y' in generator_1:
+            if 'y' in generator_1:
                 Y1 = -1
-            if 'Z' in generator_1:
+            if 'z' in generator_1:
                 Z1 = -1
         if num_generators >= 2:
-            generator_2 = line_list[line_list.index('Generators') + 3]
-            if 'X' in generator_2:
+            generator_2 = line_list[line_list.index('generators') + 3]
+            if 'x' in generator_2:
                 X2 = -1
-            if 'Y' in generator_2:
+            if 'y' in generator_2:
                 Y2 = -1
-            if 'Z' in generator_2:
+            if 'z' in generator_2:
                 Z2 = -1
         if num_generators >= 3:
-            generator_3 = line_list[line_list.index('Generators') + 4]
-            if 'X' in generator_3:
+            generator_3 = line_list[line_list.index('generators') + 4]
+            if 'x' in generator_3:
                 X3 = -1
-            if 'Y' in generator_3:
+            if 'y' in generator_3:
                 Y3 = -1
-            if 'Z' in generator_3:
+            if 'z' in generator_3:
                 Z3 = -1
     # Read coordinates and labels (and basis set if ATOMBASIS).
     atom_counter = 0
@@ -73,19 +78,24 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
         start_idx = 4
     if not with_generator:
         for line in lines[start_idx:]:
-            if 'Atoms' in line:
-                line_list = line.replace(' ', '=').split('=')
+            if 'atoms' in line.lower():
+                line_list_original = line.replace('=', ' ').split()
+                line_list = line.lower().replace('=', ' ').split()
                 # Find which element it is.
-                current_element = periodictable.to_symbol(int(float(line_list[line_list.index('Charge') + 1])))
+                current_element = periodictable.to_symbol(int(float(line_list[line_list.index('charge') + 1])))
                 if with_atombasis:
                     # Determine basis set for coming labels.
-                    current_basis = line_list[line_list.index('Basis') + 1]
+                    # Basis set needs to be case sensitive.
+                    # Therefore 'line_list_original' is used here.
+                    current_basis = line_list_original[line_list.index('basis') + 1]
                 # Reset atom_counter.
                 atom_counter = 0
-                num_atoms = int(float(line_list[line_list.index('Atoms') + 1]))
+                num_atoms = int(float(line_list[line_list.index('atoms') + 1]))
             elif atom_counter < num_atoms:
                 atom_counter += 1
-                coordinate = np.array([float(line.split()[1]), float(line.split()[2]), float(line.split()[3])])
+                coordinate = np.array(
+                    [float(line.split()[1]), float(line.split()[2]),
+                     float(line.split()[3])]) * constants.conversion_factor(coordinate_unit, 'angstrom')
                 label = line.split()[0]
                 atom_lines += f'{current_element} {coordinate[0]} {coordinate[1]} {coordinate[2]} {label};'
                 if with_atombasis:
@@ -93,19 +103,24 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
     else:
         # Handle reading coordinates from generator.
         for line in lines[start_idx:]:
-            if 'Atoms' in line:
-                line_list = line.replace(' ', '=').split('=')
+            if 'atoms' in line.lower():
+                line_list_original = line.replace('=', ' ').split()
+                line_list = line.lower().replace('=', ' ').split()
                 # Find which element it is.
-                current_element = periodictable.to_symbol(int(float(line_list[line_list.index('Charge') + 1])))
+                current_element = periodictable.to_symbol(int(float(line_list[line_list.index('charge') + 1])))
                 if with_atombasis:
                     # Determine basis set for coming labels.
-                    current_basis = line_list[line_list.index('Basis') + 1]
+                    # Basis set needs to be case sensitive.
+                    # Therefore 'line_list_original' is used here.
+                    current_basis = line_list_original[line_list.index('basis') + 1]
                 # Reset atom_counter.
                 atom_counter = 0
-                num_atoms = int(float(line_list[line_list.index('Atoms') + 1]))
+                num_atoms = int(float(line_list[line_list.index('atoms') + 1]))
             elif atom_counter < num_atoms:
                 atom_counter += 1
-                coordinate = np.array([float(line.split()[1]), float(line.split()[2]), float(line.split()[3])])
+                coordinate = np.array(
+                    [float(line.split()[1]), float(line.split()[2]),
+                     float(line.split()[3])]) * constants.conversion_factor(coordinate_unit, 'angstrom')
                 label = line.split()[0]
                 atom_lines += f'{current_element} {coordinate[0]} {coordinate[1]} {coordinate[2]} {label};'
                 if with_atombasis:
@@ -148,7 +163,7 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                     atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};'
                     found_coordinates.append(next_coordinate.tolist())
     # The -1 is to remove the trailing ";".
-    molecule = Molecule(atoms=atom_lines[:-1], charge=Charge)
+    molecule = Molecule(atoms=atom_lines[:-1], charge=charge)
     if with_atombasis:
         basis = Basis(basis=basis_set)
     else:

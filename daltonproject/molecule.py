@@ -17,6 +17,7 @@ class Molecule:
           atoms: Atoms specified with elements and coordinates (and optionally labels).
           charge: Total charge of molecule.
           xyz: Path to xyz file containing atoms and coordinates (and optionally labels in a 5th column).
+          symmetry: Turn on automatic symmetry detection.
         """
         if not isinstance(charge, int):
             raise TypeError('Charge must be an integer.')

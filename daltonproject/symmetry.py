@@ -1,4 +1,5 @@
 import copy
+from collections import namedtuple
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
@@ -72,9 +73,7 @@ class SymmetryAnalysis:
         Returns:
           Coordinates and point group of the molecule
         """
-        # ---------------------------------------------------------------------------------------------
         # Check if the molecule is in a special symmetry class based in the principal axis of inertia.
-        # ---------------------------------------------------------------------------------------------
         self.special_group = False
         self.special_group_type = 0
         if abs(np.mean(self.principal_moment_of_inertia[0])) > 1e-6:
@@ -95,9 +94,7 @@ class SymmetryAnalysis:
             # Td, Th, T, Oh, Ih, I or O.
             self.special_group = True
             self.special_group_type = 2
-        # ----------------------------------------------------------------------------------------------------------
         # Grouping the atoms such that only atoms with same label and same distance to origin is in the same group.
-        # ----------------------------------------------------------------------------------------------------------
         self.atom_groups = {}
         distances_list = []
         labels_list = []
@@ -124,39 +121,28 @@ class SymmetryAnalysis:
                 labels_list.append(self.labels[i])
                 distances_list.append(distances_to_origin)
                 group_counter += 1
-        # --------------------------------------
         # Check if the molecule have inversion.
-        # --------------------------------------
         self.inversion = self._check_inversion()
         if self.inversion:
             self.symmetry_elements['inversion'] = True
-        # ----------------------------
         # Check for proper rotations.
-        # ----------------------------
         self._find_proper_rotations()
         self._assign_proper_rotations_symmetry_elements()
-        # ------------------------------
         # Check for improper rotations.
-        # ------------------------------
         self._find_improper_rotations()
         self._assign_improper_rotations_symmetry_elements()
-        # -----------------------
         # Check for reflections.
-        # -----------------------
         self._find_reflections()
         self._assign_reflections_symmetry_elements()
-        # --------------------
         # Assign point group.
-        # --------------------
         self._assign_point_group()
-        return self._xyz, self.point_group
+        output = namedtuple('Symmetry', ['coordinates', 'point_group'])
+        return output(self._xyz, self.point_group)
 
     def _assign_point_group(self) -> None:
         """Assigns the point group of the molecule.
         """
-        # ---------------------------
         # If special symmetry group.
-        # ---------------------------
         if len(self._xyz) == 1:
             self.point_group = 'K'
         elif self.special_group:
@@ -234,9 +220,7 @@ class SymmetryAnalysis:
                     assert len(self.reflection_list) == 0
                     assert len(self.improper_rotation_list) == 0
                     self.point_group = 'I'
-        # ---------------------------------------
         # If lower symmetry group, Ci, Cs or C1.
-        # ---------------------------------------
         elif len(self.proper_rotation_list) == 0 and len(self.improper_rotation_list) == 0:
             if self.inversion:
                 assert self.inversion
@@ -350,9 +334,7 @@ class SymmetryAnalysis:
         """
         self.proper_rotation_list: List[np.ndarray] = []
         self.proper_rotation_orders: List[int] = []
-        # ----------------------------
         # Rotation by principal axes.
-        # ----------------------------
         for axis in self.principal_moment_of_inertia[1].T:
             # Rotation around principal_axis are the only one that can be above 2 for not the special point groups.
             if not self._check_if_axis_exist(axis, self.proper_rotation_list):
@@ -360,9 +342,7 @@ class SymmetryAnalysis:
                 if rotation_order != 0:
                     self.proper_rotation_list.append(axis)
                     self.proper_rotation_orders.append(rotation_order)
-        # -----------------------------------------
         # Rotation through single atom and origin.
-        # -----------------------------------------
         unique_axes: List[np.ndarray] = []
         for group in self.atom_groups:
             for coordinate in self.atom_groups[group]:
@@ -372,9 +352,7 @@ class SymmetryAnalysis:
                 axis = coordinate / np.sum(coordinate**2)**0.5
                 if not self._check_if_axis_exist(axis, unique_axes):
                     unique_axes.append(axis)
-        # ----------------------
         # Check all found axes.
-        # ----------------------
         for i in range(len(unique_axes)):
             axis = unique_axes[i]
             if self._check_if_axis_exist(axis, self.proper_rotation_list):
@@ -383,9 +361,7 @@ class SymmetryAnalysis:
             if rotation_order != 0:
                 self.proper_rotation_list.append(axis)
                 self.proper_rotation_orders.append(rotation_order)
-        # ---------------------------------------------------
         # Rotation through midpoint of two atoms and origin.
-        # ---------------------------------------------------
         if self.special_group_type == 2:
             # Here the rotation order can be either 2 or 4.
             rotation_orders = [4, 2]
@@ -404,9 +380,7 @@ class SymmetryAnalysis:
                         continue
                     if not self._check_if_axis_exist(axis, unique_axes):
                         unique_axes.append(axis)
-        # ----------------------
         # Check all found axes.
-        # ----------------------
         for i in range(len(unique_axes)):
             axis = unique_axes[i]
             if self._check_if_axis_exist(axis, self.proper_rotation_list):
@@ -418,10 +392,8 @@ class SymmetryAnalysis:
         if self.special_group_type == 2:
             is_T = False
             is_O = False
-            # ------------------------------------------------------
             # Rotation through midpoint of three atoms and origin.
             # Find all unique axes through equal-lateral triangles.
-            # ------------------------------------------------------
             unique_axes = []
             for group in self.atom_groups:
                 for i, coordinate_i in enumerate(self.atom_groups[group][2:], 2):
@@ -445,9 +417,7 @@ class SymmetryAnalysis:
                                 continue
                             if not self._check_if_axis_exist(axis, unique_axes):
                                 unique_axes.append(axis)
-            # ----------------------
             # Check all found axes.
-            # ----------------------
             for i in range(len(unique_axes)):
                 axis = unique_axes[i]
                 if self._check_if_axis_exist(axis, self.proper_rotation_list):
@@ -472,10 +442,8 @@ class SymmetryAnalysis:
                 is_T = True
             if num_c4 == 3:
                 is_O = True
-            # ---------------------------------------------------------------------------------------------
             # Rotation through midpoint of five atoms and origin.
             # Four atoms are not needed, since these axis are all found considering midpoint of two atoms.
-            # ---------------------------------------------------------------------------------------------
             if not is_T and not is_O:
                 unique_axes = []
                 for group in self.atom_groups:
@@ -530,9 +498,7 @@ class SymmetryAnalysis:
                                             continue
                                         if not self._check_if_axis_exist(axis, unique_axes):
                                             unique_axes.append(axis)
-                # ----------------------
                 # Check all found axes.
-                # ----------------------
                 for i in range(len(unique_axes)):
                     axis = unique_axes[i]
                     if self._check_if_axis_exist(axis, self.proper_rotation_list):
@@ -547,9 +513,7 @@ class SymmetryAnalysis:
         """
         self.improper_rotation_list: List[np.ndarray] = []
         self.improper_rotation_orders: List[int] = []
-        # ----------------------------------
         # Rotation by proper rotation axes.
-        # ----------------------------------
         for i in range(0, len(self.proper_rotation_list)):
             axis = self.proper_rotation_list[i]
             order_of_rotation = self.proper_rotation_orders[i]
@@ -564,9 +528,7 @@ class SymmetryAnalysis:
         """
         unique_normal_vectors: List[np.ndarray] = []
         if self.special_group_type == 2:
-            # -------------------------------------------------------------------------------
             # Reflection plane spanned by vector through single atom and origin and C2 axes.
-            # -------------------------------------------------------------------------------
             for group in self.atom_groups:
                 for coordinate in self.atom_groups[group]:
                     for C2_axis in self.symmetry_elements['C2']:
@@ -576,9 +538,7 @@ class SymmetryAnalysis:
                         normal_vector = normal_vector / np.sum(normal_vector**2)**0.5
                         if not self._check_if_axis_exist(normal_vector, unique_normal_vectors):
                             unique_normal_vectors.append(normal_vector)
-            # -----------------------------------------------------------------------------------------
             # Reflection plane spanned by vector through midpoint of two atoms and origin and C2 axes.
-            # -----------------------------------------------------------------------------------------
             for group in self.atom_groups:
                 for i, coordinate_i in enumerate(self.atom_groups[group][1:], 1):
                     for coordinate_j in self.atom_groups[group][0:i]:
@@ -586,9 +546,7 @@ class SymmetryAnalysis:
                         if np.max(np.abs(axis)) < self.same_axis_threshold:
                             # If midpoint is in origin.
                             continue
-                        # -----------------------------------------------------------------------------------------
                         # Reflection plane spanned by vector through midpoint of two atoms and origin and C2 axes.
-                        # -----------------------------------------------------------------------------------------
                         for C2_axis in self.symmetry_elements['C2']:
                             normal_vector = np.cross(axis, C2_axis)
                             if np.sum(normal_vector**2)**0.5 < self.same_axis_threshold:
@@ -597,15 +555,11 @@ class SymmetryAnalysis:
                             if not self._check_if_axis_exist(normal_vector, unique_normal_vectors):
                                 unique_normal_vectors.append(normal_vector)
         else:
-            # --------------------------------------------
             # Principle axes of inertia as normal vector.
-            # --------------------------------------------
             for normal_vector in self.principal_moment_of_inertia[1].T:
                 if not self._check_if_axis_exist(normal_vector, unique_normal_vectors):
                     unique_normal_vectors.append(normal_vector)
-            # --------------------------------------------------------------------------------
             # Reflection plane spanned by proper rotation axes and principal axes of inertia.
-            # --------------------------------------------------------------------------------
             for i in range(0, len(self.proper_rotation_list)):
                 for axis_j in self.principal_moment_of_inertia[1].T:
                     normal_vector = np.cross(self.proper_rotation_list[i], axis_j)
@@ -614,9 +568,7 @@ class SymmetryAnalysis:
                     normal_vector = normal_vector / np.sum(normal_vector**2)**0.5
                     if not self._check_if_axis_exist(normal_vector, unique_normal_vectors):
                         unique_normal_vectors.append(normal_vector)
-            # -------------------------------------------------------------------------------------------------
             # Reflection plane spanned by vector through single atom and origin and principal axes of inertia.
-            # -------------------------------------------------------------------------------------------------
             for group in self.atom_groups:
                 for coordinate in self.atom_groups[group]:
                     if np.max(np.abs(coordinate)) < self.same_axis_threshold:
@@ -629,9 +581,7 @@ class SymmetryAnalysis:
                         normal_vector = normal_vector / np.sum(normal_vector**2)**0.5
                         if not self._check_if_axis_exist(normal_vector, unique_normal_vectors):
                             unique_normal_vectors.append(normal_vector)
-            # -----------------------------------------------------------------------------------------------------------
             # Reflection plane spanned by vector through midpoint of two atoms and origin and principal axes of inertia.
-            # -----------------------------------------------------------------------------------------------------------
             for group in self.atom_groups:
                 for i, coordinate_i in enumerate(self.atom_groups[group][1:], 1):
                     for coordinate_j in self.atom_groups[group][0:i]:
@@ -659,10 +609,8 @@ class SymmetryAnalysis:
         # Using temporary list, so axis can be popped when assigned.
         tmp_proper_rotation_list = copy.deepcopy(self.proper_rotation_list)
         tmp_proper_rotation_orders = copy.deepcopy(self.proper_rotation_orders)
-        # -------------------------------------------------------------------
         # Assigning principal axis.
         # The principal axis is the axis with the largest order of rotation.
-        # -------------------------------------------------------------------
         largest_cn = 0
         largest_idx = -1
         self.principal_axis = [False]
@@ -677,12 +625,10 @@ class SymmetryAnalysis:
                 self.symmetry_elements['C' + str(largest_cn)] = [tmp_proper_rotation_list[largest_idx]]
                 tmp_proper_rotation_list.pop(largest_idx)
                 tmp_proper_rotation_orders.pop(largest_idx)
-        # ---------------------------------------------------------------------------------------------
         # Assigning secondary axis.
         # The secondary is the C2 axis that is perpendicular to the principal axis.
         # If more than one perpendicular C2 exists, then it is the axis that goes through most atoms.
         # Here the atoms are projected down on the plane the per C2 axes live on.
-        # ---------------------------------------------------------------------------------------------
         most_atoms = 0
         largest_idx = -1
         self.secondary_axis = [False]
@@ -728,9 +674,7 @@ class SymmetryAnalysis:
                         tmp_proper_rotation_orders.pop(i)
                     break
         if not self.special_group:
-            # -------------------------
             # Assign remaining C2 axes.
-            # -------------------------
             if 'C2p' not in self.symmetry_elements:
                 self.symmetry_elements['C2p'] = []
             self.symmetry_elements['C2pp'] = []
@@ -753,10 +697,8 @@ class SymmetryAnalysis:
                         self.symmetry_elements['C2pp'].append(tmp_proper_rotation_list[i])
                     tmp_proper_rotation_list.pop(i)
                     tmp_proper_rotation_orders.pop(i)
-        # -------------------------------
         # Assign remaining Cn axes, n>2.
         # Also n=2 if special group.
-        # -------------------------------
         for i in range(len(tmp_proper_rotation_list) - 1, -1, -1):
             if 'C' + str(tmp_proper_rotation_orders[i]) not in self.symmetry_elements:
                 self.symmetry_elements['C' + str(tmp_proper_rotation_orders[i])] = [tmp_proper_rotation_list[i]]
@@ -790,9 +732,7 @@ class SymmetryAnalysis:
         self.symmetry_elements['sigma_d'] = []
         self.symmetry_elements['sigma_v'] = []
         if self.special_group and self.special_group_type == 2:
-            # ----------------
             # Assign sigma_h.
-            # ----------------
             for j in range(len(self.symmetry_elements['C2'])):
                 for i in range(len(temp_reflection_list) - 1, -1, -1):
                     norm_vec = temp_reflection_list[i]
@@ -804,16 +744,12 @@ class SymmetryAnalysis:
                         self.symmetry_elements['sigma_h'].append(norm_vec)
                         temp_reflection_list.pop(i)
                         break
-            # ----------------
             # Assign sigma_d.
-            # ----------------
             for i in range(len(temp_reflection_list) - 1, -1, -1):
                 self.symmetry_elements['sigma_d'].append(temp_reflection_list[i])
                 temp_reflection_list.pop(i)
         elif self.special_group and self.special_group_type == 1:
-            # ----------------
             # Assign sigma_h.
-            # ----------------
             for j in range(len(self.symmetry_elements['C' + str(self.max_rotation_order)])):
                 for i in range(len(temp_reflection_list) - 1, -1, -1):
                     norm_vec = temp_reflection_list[i]
@@ -829,16 +765,12 @@ class SymmetryAnalysis:
                         self.symmetry_elements['sigma_h'].append(norm_vec)
                         temp_reflection_list.pop(i)
                         break
-            # ----------------
             # Assign sigma_v.
-            # ----------------
             for i in range(len(temp_reflection_list) - 1, -1, -1):
                 self.symmetry_elements['sigma_v'].append(temp_reflection_list[i])
                 temp_reflection_list.pop(i)
         else:
-            # ----------------
             # Assign sigma_h.
-            # ----------------
             for i in range(len(temp_reflection_list) - 1, -1, -1):
                 norm_vec = temp_reflection_list[i]
                 if self.principal_axis[0] is not False:
@@ -861,9 +793,7 @@ class SymmetryAnalysis:
                             self.symmetry_elements['sigma_h'] = [norm_vec]
                             temp_reflection_list.pop(i)
                             break
-            # ----------------------------
             # Assign sigma_v and sigma_d.
-            # ----------------------------
             for i in range(len(temp_reflection_list) - 1, -1, -1):
                 norm_vec = temp_reflection_list[i]
                 plane_assigned_check = False
@@ -879,9 +809,7 @@ class SymmetryAnalysis:
                             plane_assigned_check = True
                             break
                 if not plane_assigned_check:
-                    # -----------------------------------
                     # If not sigma_v then it is sigma_d.
-                    # -----------------------------------
                     self.symmetry_elements['sigma_d'].append(norm_vec)
                     temp_reflection_list.pop(i)
         assert len(temp_reflection_list) == 0
@@ -957,9 +885,7 @@ class SymmetryAnalysis:
             to_Z_axis = self.principal_axis
         elif self.point_group in ['K']:
             to_Z_axis = np.array([0, 0, 1])
-        # -----------------
         # First axis to Z.
-        # -----------------
         u, v, w = to_Z_axis
         if (u**2 + v**2)**0.5 > 1e-6:
             transformation_mat = np.array(
@@ -986,9 +912,7 @@ class SymmetryAnalysis:
             self.secondary_axis = np.dot(transformation_mat, self.secondary_axis)
         self.moments_of_inertia = self._calculate_moment_of_inertia_tensor()
         self.principal_moment_of_inertia = self._calculate_principal_axes_of_inertia()
-        # ------------------
         # Second axis to x.
-        # ------------------
         if self.point_group == 'Cs':
             to_Z_axis = self.symmetry_elements['sigma_h'][0]
             if all(abs(to_Z_axis - self.principal_moment_of_inertia[1][:, 0])) > self.same_axis_threshold:
@@ -1131,32 +1055,31 @@ class SymmetryAnalysis:
         """Calculate the principal axes of moment of inertia.
 
         Returns:
-          The eigenvalues of the principal axes of moment of inertia and principal of moment of inertia.
+          The principal moments and the principal axes of moment of inertia.
         """
-        eigenvalues, principal_moment_of_inertia = np.linalg.eigh(self.moments_of_inertia)
-        # If all the eigenvalues are the same, make sure x have the largest first element, and y have the largest second element.
-        if np.allclose(eigenvalues, eigenvalues[0]):
-            tmp_principal_moment_of_inertia = copy.deepcopy(principal_moment_of_inertia)
-            x_idx = np.argmax(np.abs(tmp_principal_moment_of_inertia[0, :]))
-            principal_moment_of_inertia[:, 0] = tmp_principal_moment_of_inertia[:, x_idx]
-            y_idx = np.argmax(np.abs(tmp_principal_moment_of_inertia[1, :]))
-            principal_moment_of_inertia[:, 1] = tmp_principal_moment_of_inertia[:, y_idx]
-            z_idx = np.argmax(np.abs(tmp_principal_moment_of_inertia[2, :]))
-            principal_moment_of_inertia[:, 2] = tmp_principal_moment_of_inertia[:, z_idx]
+        principal_moments, principal_axes = np.linalg.eigh(self.moments_of_inertia)
+        # If all the principal_moments are the same, make sure x have the largest first element, and y have the largest second element.
+        if np.allclose(principal_moments, principal_moments[0]):
+            tmp_principal_axes = copy.deepcopy(principal_axes)
+            x_idx = np.argmax(np.abs(tmp_principal_axes[0, :]))
+            principal_axes[:, 0] = tmp_principal_axes[:, x_idx]
+            y_idx = np.argmax(np.abs(tmp_principal_axes[1, :]))
+            principal_axes[:, 1] = tmp_principal_axes[:, y_idx]
+            z_idx = np.argmax(np.abs(tmp_principal_axes[2, :]))
+            principal_axes[:, 2] = tmp_principal_axes[:, z_idx]
         # The largest element of the first two vectors should be positive.
-        max_idx = np.argmax(np.abs(principal_moment_of_inertia[:, 0]))
-        if principal_moment_of_inertia[max_idx, 0] < 0.0:
-            principal_moment_of_inertia[:, 0] = -principal_moment_of_inertia[:, 0]
-        max_idx = np.argmax(np.abs(principal_moment_of_inertia[:, 1]))
-        if principal_moment_of_inertia[max_idx, 1] < 0.0:
-            principal_moment_of_inertia[:, 1] = -principal_moment_of_inertia[:, 1]
+        max_idx = np.argmax(np.abs(principal_axes[:, 0]))
+        if principal_axes[max_idx, 0] < 0.0:
+            principal_axes[:, 0] = -principal_axes[:, 0]
+        max_idx = np.argmax(np.abs(principal_axes[:, 1]))
+        if principal_axes[max_idx, 1] < 0.0:
+            principal_axes[:, 1] = -principal_axes[:, 1]
         # Make sure that using the principal axes of inertia as a coordinate system basis,
         # follows the right hand rule.
-        if not np.allclose(
-                np.cross(principal_moment_of_inertia[:, 0], principal_moment_of_inertia[:, 1]) -
-                principal_moment_of_inertia[:, 2], 0):
-            principal_moment_of_inertia[:, 2] = -principal_moment_of_inertia[:, 2]
-        return eigenvalues, principal_moment_of_inertia
+        if not np.allclose(np.cross(principal_axes[:, 0], principal_axes[:, 1]) - principal_axes[:, 2], 0):
+            principal_axes[:, 2] = -principal_axes[:, 2]
+        output = namedtuple('PrincipalMomentsInertia', ['principal_moments_of_inertia', 'principal_axis'])
+        return output(principal_moments, principal_axes)
 
     def _check_inversion(self) -> bool:
         """Checks for inversion symmetry.

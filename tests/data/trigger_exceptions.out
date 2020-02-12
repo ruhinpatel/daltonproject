@@ -6,5 +6,8 @@ Content of the .dal input file
 
 Content of the .mol file
 
+@    Point group: C1
+
+  Total number of atoms:    3
 
 @    Total number of symmetries                 8 (point group: D2h)

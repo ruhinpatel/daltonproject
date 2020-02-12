@@ -1,3 +1,4 @@
+from collections import namedtuple
 from typing import Dict, List, Tuple, Union
 
 import numpy as np
@@ -27,10 +28,10 @@ class NaturalOccupationAnalyser:
             natural_occupations = {1: natural_occupations}
         if not isinstance(natural_occupations, dict):
             raise TypeError('natural_occupations must either be a list or a dict.')
-        self.num_symmetries = 1
+        self.num_irreps = 1
         for key in natural_occupations:
             natural_occupations[key] = np.array(natural_occupations[key])
-            self.num_symmetries = np.max([key, self.num_symmetries])
+            self.num_irreps = np.max([key, self.num_irreps])
         # Strongly occupied.
         self.strong_nat_occ = {}
         # Weakly occupied.
@@ -40,9 +41,7 @@ class NaturalOccupationAnalyser:
             self.strong_nat_occ[key] = np.sort(natural_occupations[key][natural_occupations[key] >= 1.0])
             # Weak occupations have largest numbers first.
             self.weak_nat_occ[key] = np.sort(natural_occupations[key][natural_occupations[key] < 1.0])[::-1]
-        # ------------------------------------------------------------------------------------------------------------
         # Make np.ndarrays of the natural occupations without symmetry, and an array keeping track of their symmetry.
-        # ------------------------------------------------------------------------------------------------------------
         self.strong_nat_occ_nosym: List[float] = []
         self.strong_nat_occ_nosym2sym_idx: List[int] = []
         for key in self.strong_nat_occ:
@@ -73,7 +72,7 @@ class NaturalOccupationAnalyser:
           String to be printed or saved to file.
         """
         out_string = ''
-        for key in range(1, self.num_symmetries + 1):
+        for key in range(1, self.num_irreps + 1):
             if key != 1:
                 out_string += '\n\n'
             out_string += f'Symmetry: {key}\n'
@@ -169,8 +168,8 @@ class NaturalOccupationAnalyser:
           Number active electrons, CAS, number inactive orbitals.
         """
         electrons = 0
-        cas = [0] * self.num_symmetries
-        inactive = [0] * self.num_symmetries
+        cas = [0] * self.num_irreps
+        inactive = [0] * self.num_irreps
         for occupation, symmetry in zip(self.strong_nat_occ_nosym, self.strong_nat_occ_nosym2sym_idx):
             if occupation > max_strong_occupation:
                 inactive[symmetry - 1] += 1
@@ -182,6 +181,7 @@ class NaturalOccupationAnalyser:
                 cas[symmetry - 1] += 1
             else:
                 break
-        if self.num_symmetries == 1:
-            return electrons, cas[0], inactive[0]
-        return electrons, cas, inactive
+        output = namedtuple('CAS', ['active_electrons', 'active_orbitals', 'inactive_orbitals'])
+        if self.num_irreps == 1:
+            return output(electrons, cas[0], inactive[0])
+        return output(electrons, cas, inactive)

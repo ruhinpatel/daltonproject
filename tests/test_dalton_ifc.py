@@ -80,11 +80,11 @@ def test_get_num_orbitals(datafiles):
     dalton = dp.QCProgram(program='Dalton')
     output = dp.PostProcess(dalton, (datafiles / 'input_He_nosym'))
     orbitals = output.num_orbitals
-    orbitals_reference = 5
+    orbitals_reference = (5, [5])
     assert orbitals == orbitals_reference
     output = dp.PostProcess(dalton, (datafiles / 'input_He'))
     orbitals = output.num_orbitals
-    orbitals_reference = [2, 1, 1, 0, 1, 0, 0, 0]
+    orbitals_reference = (5, [2, 1, 1, 0, 1, 0, 0, 0])
     assert orbitals == orbitals_reference
 
 
@@ -96,11 +96,11 @@ def test_get_num_basis_functions(datafiles):
     dalton = dp.QCProgram(program='Dalton')
     output = dp.PostProcess(dalton, (datafiles / 'input_He_nosym'))
     bf = output.num_basis_functions
-    bf_reference = 5
+    bf_reference = (5, [5])
     assert bf == bf_reference
     output = dp.PostProcess(dalton, (datafiles / 'input_He'))
     bf = output.num_basis_functions
-    bf_reference = [2, 1, 1, 0, 1, 0, 0, 0]
+    bf_reference = (5, [2, 1, 1, 0, 1, 0, 0, 0])
     assert bf == bf_reference
 
 
@@ -490,6 +490,47 @@ def test_two_photon_excitation_input(datafiles):
     prop.two_photon_absorption(states=5)
     input_file = dp.dalton_ifc.dalton_input(dp.QCMethod('HF'), prop)
     assert input_file == reference
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'molgrad.dal', )
+def test_molecular_gradient_input(datafiles):
+    with open((datafiles / 'molgrad.dal'), 'r') as file:
+        reference = file.read()
+    input_file = dp.dalton_ifc.dalton_input(dp.QCMethod('HF'), dp.Property(gradient=True))
+    assert input_file == reference
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'molgrad.out', )
+def test_molecular_gradient(datafiles):
+    reference = np.array([[0.0383576457, -0.0000000000, 0.0000000000], [-0.0191788228, 0.0000000000, -0.1423599474],
+                          [-0.0191788228, 0.0000000000, 0.1423599474]])
+    dalton = dp.QCProgram(program='Dalton')
+    output = dp.PostProcess(dalton, (datafiles / 'molgrad'))
+    assert np.allclose(output.molecular_gradient, reference)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'molgrad_trigger_num_atoms.out',
+    pytest.DATADIR / 'trigger_exceptions.out',
+    pytest.DATADIR / 'molgrad_sym.out',
+)
+def test_molecular_gradient_exceptions(datafiles):
+    dalton = dp.QCProgram(program='Dalton')
+    filename = (datafiles / 'molgrad_trigger_num_atoms')
+    output = dp.PostProcess(dalton, filename)
+    with pytest.raises(Exception, match=f'Number of atoms not found in output: {filename}'):
+        output.molecular_gradient
+    filename = (datafiles / 'trigger_exceptions')
+    output = dp.PostProcess(dalton, filename)
+    with pytest.raises(Exception, match=f'Molecular gradient not found in output: {filename}'):
+        output.molecular_gradient
+    output = dp.PostProcess(dalton, (datafiles / 'molgrad_sym'))
+    with pytest.raises(
+            Exception,
+            match='Reading of molecular gradient from Dalton output file is only supported without symmetry.'):
+        output.molecular_gradient
 
 
 @pytest.mark.parametrize(

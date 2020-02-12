@@ -62,9 +62,7 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                 Y3 = -1
             if 'Z' in generator_3:
                 Z3 = -1
-    # ----------------------------------------------------------
     # Read coordinates and labels (and basis set if ATOMBASIS).
-    # ----------------------------------------------------------
     atom_counter = 0
     num_atoms = 0
     current_basis = ''

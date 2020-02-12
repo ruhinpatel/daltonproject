@@ -2,8 +2,6 @@ from typing import Callable, List, Optional, Tuple, Union
 
 import numpy as np
 
-from .dalton_ifc import DaltonIFC
-from .lsdalton_ifc import LSDaltonIFC
 from .natural_occupation_analyser import NaturalOccupationAnalyser
 from .spectrum import convolute_one_photon_absorption, convolute_two_photon_absorption, gaussian, lorentzian
 
@@ -11,7 +9,7 @@ from .spectrum import convolute_one_photon_absorption, convolute_two_photon_abso
 class PostProcess:
     """Class for handling post-processing of results produced by the given program.
     """
-    def __init__(self, program: Union[DaltonIFC, LSDaltonIFC], output: str) -> None:
+    def __init__(self, program: object, output: str) -> None:
         """Initialize PostProcess class.
 
         Args:
@@ -78,6 +76,14 @@ class PostProcess:
     def natural_occupations(self):
         return self.program.natural_occupations(self.output)
 
+    @property
+    def hyperfine_coupling(self):
+        return self.program.hyperfine_coupling(self.output)
+
+    @property
+    def molecular_gradient(self):
+        return self.program.molecular_gradient(self.output)
+
     def trim_natural_occupations(self, strong_threshold: float = 1.995, weak_threshold: float = 0.002) -> str:
         """Print relevant natural occupations in a nice format.
 
@@ -130,10 +136,6 @@ class PostProcess:
         if self._nat_occ_analyser is None:
             self._nat_occ_analyser = NaturalOccupationAnalyser(self.natural_occupations)
         return self._nat_occ_analyser.pick_cas_by_thresholds(max_strong_occupation, min_weak_occupation)
-
-    @property
-    def hyperfine_coupling(self):
-        return self.program.hyperfine_coupling(self.output)
 
     def convolute_opa(self,
                       frequencies: np.ndarray,

@@ -4,7 +4,7 @@ import re
 import subprocess as sp
 import tarfile
 import warnings
-from collections import defaultdict
+from collections import defaultdict, namedtuple
 from typing import Dict, List, Tuple, Union
 
 import numpy as np
@@ -12,6 +12,7 @@ from qcelemental import constants, periodictable
 
 from .basis import Basis
 from .molecule import Molecule
+from .postprocess import PostProcess
 from .property import Property
 from .qcmethod import QCMethod
 from .symmetry import SUPERGROUPS
@@ -247,7 +248,8 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
     if 'energy' in properties.settings:
         sections['**DALTON INPUT']['.RUN WAVE FUNCTION']
     if 'gradient' in properties.settings:
-        sections['**DALTON INPUT']['.RUN WAVE FUNCTION']
+        sections['**DALTON INPUT']['.RUN PROPERTIES']
+        sections['**PROPERTIES']['.MOLGRA']
     if 'geometry_optimization' in properties.settings:
         sections['**DALTON INPUT']['.OPTIMIZE']
     if 'excitation_energy' in properties.settings and 'excitation_energy_tpa' not in properties.settings:
@@ -392,7 +394,8 @@ def punch_orbitals(orbitals: Union[np.ndarray, Dict[int, np.ndarray]]) -> Tuple[
         orbitals_string += '\n'
     # Remove last newline.
     orbitals_string = orbitals_string[:-1]
-    return orbitals_string, deleted_orbitals
+    output = namedtuple('Orbitals', ['str_of_orbitals', 'num_deleted_orbitals'])
+    return output(orbitals_string, deleted_orbitals)
 
 
 def write_dalton_input(qc_method: QCMethod, properties: Property, filename: str) -> None:
@@ -473,7 +476,9 @@ class DaltonIFC:
         return f'{filename}'
 
     @staticmethod
-    def energy(output):
+    def energy(output: str) -> float:
+        """Read the total energy from Dalton output file.
+        """
         with open(f'{output}.out', 'r') as output_file:
             match = re.search(pattern=r'\n@.*Final.*energy: +(.*)\n', string=output_file.read())
         if match is None:
@@ -481,7 +486,9 @@ class DaltonIFC:
         return float(match.group(1))
 
     @staticmethod
-    def electronic_energy(output):
+    def electronic_energy(output: str) -> float:
+        """Read the electronic energy from Dalton output file.
+        """
         with open(f'{output}.out', 'r') as output_file:
             match = re.search(pattern=r'\n@.*Electronic energy: +(.*)\n', string=output_file.read())
         if match is None:
@@ -489,7 +496,9 @@ class DaltonIFC:
         return float(match.group(1))
 
     @staticmethod
-    def nuclear_repulsion_energy(output):
+    def nuclear_repulsion_energy(output: str) -> float:
+        """Read the nuclear-nuclear repulsion energy from Dalton output file.
+        """
         with open(f'{output}.out', 'r') as output_file:
             match = re.search(pattern=r'\n@.*Nuclear repulsion: +(.*)\n', string=output_file.read())
         if match is None:
@@ -497,7 +506,9 @@ class DaltonIFC:
         return float(match.group(1))
 
     @staticmethod
-    def num_electrons(output):
+    def num_electrons(output: str) -> int:
+        """Read the number of electrons from Dalton output file.
+        """
         with open(f'{output}.out', 'r') as output_file:
             match = re.search(pattern=r'\n.*Number of electrons : +(.*)\n', string=output_file.read())
         if match is None:
@@ -505,39 +516,44 @@ class DaltonIFC:
         return int(match.group(1))
 
     @staticmethod
-    def num_orbitals(output):
+    def num_orbitals(output: str) -> Tuple[int, List[int]]:
+        """Read the number of orbitals from Dalton output file.
+        This number can be smaller than the number of basis functions, in case of linear dependencies.
+        """
         found_num_orbitals = False
         with open(f'{output}.out', 'r') as output_file:
             for line in output_file:
                 if 'Total number of orbitals' in line:
-                    num_orbitals = [int(i) for i in line.split('|')[1].split()]
+                    num_orbitals_per_sym = [int(i) for i in line.split('|')[1].split()]
                     found_num_orbitals = True
                     break
         if not found_num_orbitals:
             raise Exception(f'Number of orbitals not found in output: {output}')
-        if len(num_orbitals) == 1:
-            # If there is only one symmetry, the number of orbitals will be returned as an integer.
-            num_orbitals = num_orbitals[0]
-        return num_orbitals
+        num_orbitals = np.sum(num_orbitals_per_sym)
+        out = namedtuple('NumOrbitals', ['tot_num_orbitals', 'num_orbitals_per_sym'])
+        return out(num_orbitals, num_orbitals_per_sym)
 
     @staticmethod
-    def num_basis_functions(output):
+    def num_basis_functions(output: str) -> Tuple[int, List[int]]:
+        """Read the number of basis functions from Dalton output file.
+        """
         found_num_basis_functions = False
         with open(f'{output}.out', 'r') as output_file:
             for line in output_file:
                 if 'Number of basis functions' in line:
-                    num_basis_functions = [int(i) for i in line.split('|')[1].split()]
+                    num_basis_functions_per_sym = [int(i) for i in line.split('|')[1].split()]
                     found_num_basis_functions = True
                     break
         if not found_num_basis_functions:
             raise Exception(f'Number of basis functions not found in output: {output}')
-        if len(num_basis_functions) == 1:
-            # If there is only one symmetry, the number of basis functions will be returned as an integer.
-            num_basis_functions = num_basis_functions[0]
-        return num_basis_functions
+        num_basis_functions = np.sum(num_basis_functions_per_sym)
+        out = namedtuple('NumBasisFunctions', ['tot_num_basis_functions', 'num_basis_functions_per_sym'])
+        return out(num_basis_functions, num_basis_functions_per_sym)
 
     @staticmethod
-    def mo_energies(output):
+    def mo_energies(output: str) -> np.ndarray:
+        """Read the molecular orbital energies from Dalton output file.
+        """
         mo_energies = []
         with open(f'{output}.out', 'r') as output_file:
             for line in output_file:
@@ -551,8 +567,10 @@ class DaltonIFC:
         return np.array(mo_energies)
 
     @staticmethod
-    def excitation_energies(output):
-        excitation_energies = []
+    def excitation_energies(output: str) -> np.ndarray:
+        """Read one photon excitation energies from Dalton output file.
+        """
+        excitation_energies: List[float] = []
         response = False
         excita = False
         tpa = False
@@ -577,7 +595,7 @@ class DaltonIFC:
                         output_file.readline()
                         excitation = output_file.readline().split()
                         while '@' in excitation:
-                            excitation_energies.append(excitation[3])
+                            excitation_energies.append(float(excitation[3]))
                             excitation = output_file.readline().split()
         elif response and tpa:
             with open(f'{output}.out', 'r') as output_file:
@@ -588,8 +606,8 @@ class DaltonIFC:
                         break
                 for line in output_file:
                     if '@ Singlet excitation energy' in line:
-                        excitation = float(re.sub('D', 'E', line.split()[-1])) * constants.hartree2ev
-                        excitation_energies.append(excitation)
+                        excitation_energy = float(line.split()[-1].replace('D', 'E')) * constants.hartree2ev
+                        excitation_energies.append(excitation_energy)
                     elif 'Linear response calculations for quadratic response' in line:
                         break
         else:
@@ -599,7 +617,9 @@ class DaltonIFC:
         return np.array(excitation_energies).astype(np.float64)
 
     @staticmethod
-    def oscillator_strengths(output):
+    def oscillator_strengths(output: str) -> np.ndarray:
+        """Read the one photon oscillator strengths from Dalton output file.
+        """
         oscillator_strengths = []
         with open(f'{output}.out', 'r') as output_file:
             for line in output_file:
@@ -615,7 +635,9 @@ class DaltonIFC:
         return np.array(oscillator_strengths).astype(np.float64)
 
     @staticmethod
-    def two_photon_strengths(output):
+    def two_photon_strengths(output: str) -> np.ndarray:
+        """Read the two photon strengths from Dalton output file.
+        """
         two_photon_strengths = []
         with open(f'{output}.out', 'r') as output_file:
             for line in output_file:
@@ -633,7 +655,9 @@ class DaltonIFC:
         return np.array(two_photon_strengths).astype(np.float64)
 
     @staticmethod
-    def two_photon_cross_sections(output):
+    def two_photon_cross_sections(output: str) -> np.ndarray:
+        """Read the two photon cross section from Dalton output file.
+        """
         two_photon_strengths = []
         with open(f'{output}.out', 'r') as output_file:
             for line in output_file:
@@ -651,18 +675,17 @@ class DaltonIFC:
         return np.array(two_photon_strengths).astype(np.float64)
 
     @staticmethod
-    def orbital_coefficients(post_process, output):
-        """Reads orbital coefficients from Dalton archive (.tar.gz).
+    def orbital_coefficients(post_process: PostProcess, output: str) -> Union[Dict[int, np.ndarray], np.ndarray]:
+        """Read orbital coefficients from Dalton archive (.tar.gz).
         This assumes that .PUNCHOUTORBITALS is used in the Dalton input file.
         """
-        num_bf = post_process.num_basis_functions
-        if isinstance(num_bf, int):
-            # Have to be a list to work, even if the list only got one element.
-            num_bf = [num_bf]
+        num_bf = post_process.num_basis_functions[1]
         tar = tarfile.open(f'{output}.tar.gz', 'r:gz')
         for member in tar.getmembers():
             if 'MOPUN' in member.name:
                 f = tar.extractfile(member)
+                if f is None:
+                    raise Exception(f'Could not find orbitals in output: {output}.tar.gz')
                 content = f.read().decode('utf-8')
         mo_coefficients = {}
         for i, orbitals in enumerate(num_bf, 1):
@@ -697,22 +720,20 @@ class DaltonIFC:
         return mo_coefficients
 
     @staticmethod
-    def natural_occupations(output):
+    def natural_occupations(output: str) -> Dict[int, List[float]]:
+        """Read the natural orbital occupation numbers from Dalton output file.
+        """
         with open(f'{output}.out', 'r') as f:
             output_file = f.readlines()
-        # ------------------------
         # Find number symmetries.
-        # ------------------------
         for line in output_file:
             if '@    Total number of symmetries' in line:
                 num_symmetries = int(line.split()[5])
                 break
-        natural_occupations_dict = {}
+        natural_occupations_dict: Dict[int, List[float]] = {}
         for i in range(1, num_symmetries + 1):
             natural_occupations_dict[i] = []
-        # --------------------------
         # Find natural occupations.
-        # --------------------------
         current_symmetry = 0
         for line in output_file:
             if 'Time used for MP2 natural orbitals' in line:
@@ -728,7 +749,8 @@ class DaltonIFC:
                 # For RASCI output files.
                 current_symmetry = int(line.split()[1])
             elif current_symmetry > 0 and 'Sum' not in line:
-                _ = [natural_occupations_dict[current_symmetry].append(float(x)) for x in line.split()]
+                for nat_occ in line.split():
+                    natural_occupations_dict[current_symmetry].append(float(nat_occ))
         for key in natural_occupations_dict:
             if natural_occupations_dict[key] != []:
                 break
@@ -737,7 +759,9 @@ class DaltonIFC:
         return natural_occupations_dict
 
     @staticmethod
-    def hyperfine_coupling(output):
+    def hyperfine_coupling(output: str) -> Dict[str, List[float]]:
+        """Read the hyperfine couplings from Dalton output file.
+        """
         hfc = {}
         pattern = r'TRIPLET.* LAGRANGIAN:\s+(-?[\d.]+) AVERAGE:\s+(-?[\d.]+) TOTAL:\s+(-?[\d.]+)'
         with open(f'{output}.out') as f:
@@ -749,3 +773,31 @@ class DaltonIFC:
         hfc['direct'] = [float(m[1]) for m in matches]
         hfc['total'] = [float(m[2]) for m in matches]
         return hfc
+
+    @staticmethod
+    def molecular_gradient(output: str) -> np.ndarray:
+        """Read the molecular gradient from Dalton output file.
+        """
+        with open(f'{output}.out', 'r') as f:
+            lines = [line.strip() for line in f.readlines()]
+        # Find point group.
+        if '@    Point group: C1' not in lines:
+            raise Exception(
+                'Reading of molecular gradient from Dalton output file is only supported without symmetry.')
+        # Find number of atoms.
+        for line in lines:
+            if 'Total number of atoms' in line:
+                num_atoms = int(line.split()[4])
+                break
+        else:
+            raise Exception(f'Number of atoms not found in output: {output}')
+        gradient = np.zeros((num_atoms, 3))
+        gradient_start = 0
+        for i, line in enumerate(lines):
+            if 'Molecular gradient (au)' in line:
+                gradient_start = i + 3
+        if gradient_start == 0:
+            raise Exception(f'Molecular gradient not found in output: {output}')
+        for i, line in enumerate(lines[gradient_start:gradient_start + num_atoms]):
+            gradient[i, :] = np.array(line.split()[1:4]).astype(np.float64)
+        return gradient

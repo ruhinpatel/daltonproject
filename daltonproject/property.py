@@ -97,7 +97,9 @@ class Property:
         if not isinstance(triplet, bool):
             raise TypeError('Triplet can be either True or False')
         self.settings.update({'excitation_energy': states})
-        if triplet:
+        if triplet or 'excitation_energy_triplet' in self.settings:
+            if 'two_photon_absorption' in self.settings:
+                raise TypeError('Triplet excitations cannot be combined with two-photon absorption.')
             self.settings.update({'excitation_energy_triplet': triplet})
 
     def two_photon_absorption(self, states: Union[int, List[int]] = 5) -> None:
@@ -111,6 +113,9 @@ class Property:
         if not isinstance(states, list):
             raise TypeError('Number of states must be given as an integer '
                             'or list of integers if molecular symmetry is used')
+        if 'excitation_energy_triplet' in self.settings:
+            if self.settings['excitation_energy_triplet']:
+                raise TypeError('Triplet excitations cannot be combined with two-photon absorption.')
         self.settings.update({'two_photon_absorption': states})
 
     def hyperfine_coupling(self, atoms: List[int]) -> None:

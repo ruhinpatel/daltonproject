@@ -134,3 +134,12 @@ def test_property_exceptions():
             TypeError,
             match='Frequencies must be given as a float of a list of floats if default values is not desired.'):
         properties.polarizability_gradient(frequencies=1)
+
+    properties.excitation_energy(triplet=True)
+    with pytest.raises(TypeError, match='Triplet excitations cannot be combined with two-photon absorption.'):
+        properties.two_photon_absorption()
+
+    properties.excitation_energy(triplet=False)
+    properties.two_photon_absorption()
+    with pytest.raises(TypeError, match='Triplet excitations cannot be combined with two-photon absorption.'):
+        properties.excitation_energy(triplet=True)

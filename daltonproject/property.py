@@ -47,6 +47,27 @@ class Property:
         if polarizability_gradient:
             self.polarizability_gradient()
 
+    def __repr__(self):
+        # use list avoid doing string +=, since it scales quadratically in the number of elements
+        repr_items = [f'{self.__class__.__name__}(']
+        # used to work out padding
+        last_idx = len(self.settings) - 1
+        pad = ' ' * (len(self.__class__.__name__) + 1)
+        for idx, (key, value) in enumerate(self.settings.items()):
+            if idx == last_idx == 0:
+                # if last_idx is 0 and idx is 0, then there is only one element and we print Property(key: value)
+                repr_items.append(f'{key}: {value})')
+            elif idx == 0:
+                # otherwise, we are printing a normal element, but the first one should not be padded
+                repr_items.append(f'{key}: {value},\n')
+            elif idx == last_idx:
+                # otherwise, if we arrive at last_idx, we need to add an end parenthesis
+                repr_items.append(f'{pad}{key}: {value})')
+            else:
+                # otherwise, we are in the standard case, and just print the key and value with padding
+                repr_items.append(f'{pad}{key}: {value},\n')
+        return ''.join(repr_items)
+
     def energy(self) -> None:
         """Energy.
         """

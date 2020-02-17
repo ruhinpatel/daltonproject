@@ -143,3 +143,19 @@ def test_property_exceptions():
     properties.two_photon_absorption()
     with pytest.raises(TypeError, match='Triplet excitations cannot be combined with two-photon absorption.'):
         properties.excitation_energy(triplet=True)
+
+
+def test_property_repr():
+    properties = dp.Property(
+        energy=True,
+        gradient=True,
+        hessian=True,
+        geometry_optimization=True,
+        excitation_energy=True,
+    )
+    ref_repr = """Property(energy: True,
+         gradient: analytic,
+         hessian: analytic,
+         geometry_optimization: BFGS,
+         excitation_energy: [5])"""
+    assert repr(properties) == ref_repr

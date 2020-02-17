@@ -159,3 +159,11 @@ def test_property_repr():
          geometry_optimization: BFGS,
          excitation_energy: [5])"""
     assert repr(properties) == ref_repr
+
+    properties = dp.Property(energy=True)
+    ref_repr = 'Property(energy: True)'
+    assert repr(properties) == ref_repr
+
+    properties = dp.Property()
+    ref_repr = 'Property()'
+    assert repr(properties) == ref_repr

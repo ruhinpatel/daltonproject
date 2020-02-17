@@ -55,17 +55,18 @@ class Property:
         pad = ' ' * (len(self.__class__.__name__) + 1)
         for idx, (key, value) in enumerate(self.settings.items()):
             if idx == last_idx == 0:
-                # if last_idx is 0 and idx is 0, then there is only one element and we print Property(key: value)
-                repr_items.append(f'{key}: {value})')
+                # if last_idx is 0 and idx is 0, then there is only a single element (no padding, no comma, no newline)
+                repr_items.append(f'{key}: {value}')
             elif idx == 0:
-                # otherwise, we are printing a normal element, but the first one should not be padded
+                # otherwise, we are printing the first normal element (newline and comma, but not padded)
                 repr_items.append(f'{key}: {value},\n')
             elif idx == last_idx:
-                # otherwise, if we arrive at last_idx, we need to add an end parenthesis
-                repr_items.append(f'{pad}{key}: {value})')
+                # otherwise, if we arrive at last_idx (no newline and no comma)
+                repr_items.append(f'{pad}{key}: {value}')
             else:
-                # otherwise, we are in the standard case, and just print the key and value with padding
+                # otherwise, we are printing a normal element (newline and comma)
                 repr_items.append(f'{pad}{key}: {value},\n')
+        repr_items.append(')')
         return ''.join(repr_items)
 
     def energy(self) -> None:

@@ -493,6 +493,16 @@ def test_two_photon_excitation_input(datafiles):
 
 
 @pytest.mark.datafiles(
+    pytest.DATADIR / 'empty_file.out', )
+def test_two_photon_tensor_exceptions(datafiles):
+    dalton = dp.QCProgram(program='Dalton')
+    filename = (datafiles / 'empty_file')
+    output = dp.PostProcess(dalton, filename)
+    with pytest.raises(Exception, match=f'Could not find two-photon matrix elements in output: {filename}'):
+        output.two_photon_tensor
+
+
+@pytest.mark.datafiles(
     pytest.DATADIR / 'input_He_nosym.out',
     pytest.DATADIR / 'input_He.out',
     pytest.DATADIR / 'input_water.out',

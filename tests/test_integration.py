@@ -20,7 +20,21 @@ def test_tpa(datafiles):
     assert np.allclose([9.21080934, 12.0584537, 12.58553825, 13.41155621, 16.55956801], output.excitation_energies)
     assert np.allclose([1.18, 2.48, 6.39, 14.2, 14.9], output.two_photon_strengths)
     assert np.allclose([0.0732, 0.264, 0.741, 1.87, 2.99], output.two_photon_cross_sections)
-
+    matrix_elements_S1 = np.array([[-0.0, 2.1, 0.0], [2.1, -0.0, -0.0], [0.0, -0.0, 0.0]])
+    matrix_elements_S2 = np.array([[0.0, 0.0, 0.0], [0.0, 0.0, -3.1], [0.0, -3.1, -0.0]])
+    matrix_elements_S3 = np.array([[0.0, 0.0, 4.9], [0.0, 0.0, -0.0], [4.9, -0.0, 0.0]])
+    matrix_elements_S4 = np.array([[-6.9, 0.0, 0.0], [0.0, -1.1, -0.0], [0.0, -0.0, -2.3]])
+    matrix_elements_S5 = np.array([[0.0, 0.0, -7.5], [0.0, 0.0, 0.0], [-7.5, 0.0, 0.0]])
+    assert np.allclose(matrix_elements_S1, output.two_photon_tensor[0]) or np.allclose(
+        -matrix_elements_S1, output.two_photon_tensor[0])
+    assert np.allclose(matrix_elements_S2, output.two_photon_tensor[1]) or np.allclose(
+        -matrix_elements_S2, output.two_photon_tensor[1])
+    assert np.allclose(matrix_elements_S3, output.two_photon_tensor[2]) or np.allclose(
+        -matrix_elements_S3, output.two_photon_tensor[2])
+    assert np.allclose(matrix_elements_S4, output.two_photon_tensor[3]) or np.allclose(
+        -matrix_elements_S4, output.two_photon_tensor[3])
+    assert np.allclose(matrix_elements_S5, output.two_photon_tensor[4]) or np.allclose(
+        -matrix_elements_S5, output.two_photon_tensor[4])
     excita = dp.Property(excitation_energy=True)
     result_2 = dalton.compute(hf, basis, water, excita)
     output_excita = dp.PostProcess(dalton, result_2)

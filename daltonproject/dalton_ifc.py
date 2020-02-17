@@ -681,13 +681,37 @@ class DaltonIFC:
         return np.array(oscillator_strengths).astype(np.float64)
 
     @staticmethod
+    def two_photon_tensor(output: str) -> np.ndarray:
+        two_photon_tensor = []
+        with open(f'{output}.out', 'r') as output_file:
+            for line in output_file:
+                if 'Sym  No  Energy        Sxx        Syy        Szz        Sxy        Sxz        Syz' in line:
+                    output_file.readline()
+                    break
+            else:
+                raise Exception(f'Could not find two-photon matrix elements in output: {output}')
+            for line in output_file:
+                if '----' in line:
+                    break
+                # using line.split() is no good, as the output may or may not have spaces between the elements
+                Sxx = float(line[20:28].strip())
+                Syy = float(line[28:36].strip())
+                Szz = float(line[36:44].strip())
+                Sxy = float(line[44:52].strip())
+                Sxz = float(line[52:60].strip())
+                Syz = float(line[60:68].strip())
+                elements = [[Sxx, Sxy, Sxz], [Sxy, Syy, Syz], [Sxz, Syz, Szz]]
+                two_photon_tensor.append(elements)
+        return np.array(two_photon_tensor)
+
+    @staticmethod
     def two_photon_strengths(output: str) -> np.ndarray:
         """Read the two photon strengths from Dalton output file.
         """
         two_photon_strengths = []
         with open(f'{output}.out', 'r') as output_file:
             for line in output_file:
-                if ('Sym  No  Energy  Polarization         Df         Dg          D      sigma       R' in line):
+                if 'Sym  No  Energy  Polarization         Df         Dg          D      sigma       R' in line:
                     output_file.readline()
                     excitation = output_file.readline().split()
                     while len(excitation) > 1:
@@ -707,7 +731,7 @@ class DaltonIFC:
         two_photon_strengths = []
         with open(f'{output}.out', 'r') as output_file:
             for line in output_file:
-                if ('Sym  No  Energy  Polarization         Df         Dg          D      sigma       R' in line):
+                if 'Sym  No  Energy  Polarization         Df         Dg          D      sigma       R' in line:
                     output_file.readline()
                     excitation = output_file.readline().split()
                     while len(excitation) > 1:

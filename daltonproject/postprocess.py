@@ -69,6 +69,10 @@ class PostProcess:
         return self.program.oscillator_strengths(self.output)
 
     @property
+    def two_photon_tensor(self):
+        return self.program.two_photon_tensor(self.output)
+
+    @property
     def two_photon_strengths(self):
         return self.program.two_photon_strengths(self.output)
 

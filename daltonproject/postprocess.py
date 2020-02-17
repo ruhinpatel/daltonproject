@@ -49,6 +49,14 @@ class PostProcess:
         return self.program.mo_energies(self.output)
 
     @property
+    def lumo_energy(self):
+        return self.program.lumo_energy(self.output)
+
+    @property
+    def homo_energy(self):
+        return self.program.homo_energy(self.output)
+
+    @property
     def final_geometry(self):
         return self.program.final_geometry(self.output)
 

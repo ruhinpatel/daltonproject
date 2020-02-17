@@ -1,0 +1,44 @@
+
+   Content of the .dal input file
+ ----------------------------------
+
+**DALTON INPUT
+.RUN WAVE FUNC
+**WAVE FUNCTIONS
+.HF
+**END OF DALTON INPUT
+
+
+   Content of the .mol file
+ ----------------------------
+
+BASIS
+cc-pVDZ
+
+
+AtomTypes=2 Charge=0 Angstrom
+Charge=8.0 Atoms=1
+O   -0.065000    0.011000    0.000000
+Charge=1.0 Atoms=2
+H    0.574000    0.282000   -0.659000
+H    0.451000   -0.462000    0.653000
+
+
+
+@    Abelian symmetry species          All |    1    2
+@                                          |  A'   A"
+
+
+ Sym       Hartree-Fock orbital energies
+
+1 A'    -20.55044684    -1.33676014    -0.69922661    -0.56669188     0.18556821
+          0.25626708     0.78917510     0.85462657     1.16354432     1.25335320
+          1.44410421     1.86717135     1.93528952     2.45289941     2.49065047
+          3.51087467     3.86555321     4.14788955
+
+2 A"     -0.49316978     1.20037197     1.47645007     1.67439558     3.28600052
+          3.33878102
+
+    E(LUMO) :     0.18556821 au (symmetry 1)
+  - E(HOMO) :    -0.49316978 au (symmetry 2)
+

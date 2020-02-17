@@ -11,3 +11,6 @@ Content of the .mol file
   Total number of atoms:    3
 
 @    Total number of symmetries                 8 (point group: D2h)
+
+@    Abelian symmetry species          All |    1    2
+@                                          |  A'   A"

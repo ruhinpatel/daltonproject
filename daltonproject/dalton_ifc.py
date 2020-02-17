@@ -551,20 +551,66 @@ class DaltonIFC:
         return out(num_basis_functions, num_basis_functions_per_sym)
 
     @staticmethod
-    def mo_energies(output: str) -> np.ndarray:
-        """Read the molecular orbital energies from Dalton output file.
-        """
-        mo_energies = []
-        with open(f'{output}.out', 'r') as output_file:
-            for line in output_file:
-                if re.search(pattern=r' Sym .* orbital energies\n', string=line) is not None:
-                    output_file.readline()
-                    temp_energies = output_file.readline()
-                    mo_energies.extend([float(value) for value in temp_energies.split()[2:]])
-                    while temp_energies != '\n':
-                        temp_energies = output_file.readline()
-                        mo_energies.extend([float(value) for value in temp_energies.split()])
-        return np.array(mo_energies)
+    def mo_energies(output: str) -> Tuple[np.ndarray, Dict[str, np.ndarray]]:
+        with open(f'{output}.out', 'r') as f:
+            lines = f.readlines()
+        symmetry_species = _get_symmetry_species(output)
+        mo_energies: Dict[str, List[float]] = {sym_name: [] for sym_name in symmetry_species}
+        # Find molecular orbital energies.
+        found_energies = False
+        for line in lines:
+            if line == '\n':
+                continue
+            elif 'E(LUMO)' in line:
+                break
+            elif ' Sym       Hartree-Fock orbital energies' in line:
+                found_energies = True
+                continue
+            elif found_energies and line[0:6] != '      ':
+                current_symmetry = line.split()[1]
+            if found_energies:
+                for energy in line[6:].split():
+                    mo_energies[current_symmetry].append(float(energy))
+        if not found_energies:
+            raise Exception(f'Could not find molecular orbital energies in output: {output}')
+        mo_energies_out = {}
+        for key, value in mo_energies.items():
+            mo_energies_out[key] = np.array(value)
+        all_orbital_energies: List[float] = []
+        for mo_energies_sym in mo_energies_out.values():
+            all_orbital_energies += mo_energies_sym.tolist()
+        out = namedtuple('MOEnergies', ['orbital_energies', 'orbital_energies_per_sym'])
+        return out(np.array(sorted(all_orbital_energies)), mo_energies_out)
+
+    @staticmethod
+    def lumo_energy(output: str) -> Tuple[float, str]:
+        with open(f'{output}.out', 'r') as f:
+            lines = [line.strip() for line in f.readlines()]
+        symmetry_species = _get_symmetry_species(output)
+        for line in lines:
+            if 'E(LUMO)' in line:
+                E_LUMO = float(line.split()[2])
+                symmetry = symmetry_species[int(line.split()[5].strip(')')) - 1]
+                break
+        else:
+            raise Exception(f'Could not find LUMO energy in output: {output}')
+        out = namedtuple('LUMOEnergy', ['energy', 'symmetry'])
+        return out(E_LUMO, symmetry)
+
+    @staticmethod
+    def homo_energy(output: str) -> Tuple[float, str]:
+        with open(f'{output}.out', 'r') as f:
+            lines = [line.strip() for line in f.readlines()]
+        symmetry_species = _get_symmetry_species(output)
+        for line in lines:
+            if 'E(HOMO)' in line:
+                E_HOMO = float(line.split()[3])
+                symmetry = symmetry_species[int(line.split()[6].strip(')')) - 1]
+                break
+        else:
+            raise Exception(f'Could not find HOMO energy in output: {output}')
+        out = namedtuple('HOMOEnergy', ['energy', 'symmetry'])
+        return out(E_HOMO, symmetry)
 
     @staticmethod
     def excitation_energies(output: str) -> np.ndarray:
@@ -724,9 +770,9 @@ class DaltonIFC:
         """Read the natural orbital occupation numbers from Dalton output file.
         """
         with open(f'{output}.out', 'r') as f:
-            output_file = f.readlines()
+            lines = [line.strip() for line in f.readlines()]
         # Find number symmetries.
-        for line in output_file:
+        for line in lines:
             if '@    Total number of symmetries' in line:
                 num_symmetries = int(line.split()[5])
                 break
@@ -735,7 +781,7 @@ class DaltonIFC:
             natural_occupations_dict[i] = []
         # Find natural occupations.
         current_symmetry = 0
-        for line in output_file:
+        for line in lines:
             if 'Time used for MP2 natural orbitals' in line:
                 break
             elif 'GETNO: the orbital coefficients are transformed to natural orbitals.' in line:
@@ -801,3 +847,15 @@ class DaltonIFC:
         for i, line in enumerate(lines[gradient_start:gradient_start + num_atoms]):
             gradient[i, :] = np.array(line.split()[1:4]).astype(np.float64)
         return gradient
+
+
+def _get_symmetry_species(output: str) -> List[str]:
+    with open(f'{output}.out', 'r') as f:
+        lines = [line.strip() for line in f.readlines()]
+    for i, line in enumerate(lines):
+        if 'Abelian symmetry species ' in line:
+            species = lines[i + 1].split()[2:]
+            break
+    else:
+        raise Exception(f'Could not find Abelian symmetry species in output: {output}')
+    return species

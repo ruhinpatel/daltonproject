@@ -493,6 +493,103 @@ def test_two_photon_excitation_input(datafiles):
 
 
 @pytest.mark.datafiles(
+    pytest.DATADIR / 'input_He_nosym.out',
+    pytest.DATADIR / 'input_He.out',
+    pytest.DATADIR / 'input_water.out',
+)
+def test_mo_energies(datafiles):
+    reference = (np.array([-0.91414794, 1.39744169, 2.52437201, 2.52437201, 2.52437201]),
+                 {'A': np.array([-0.91414794, 1.39744169, 2.52437201, 2.52437201, 2.52437201])})
+    dalton = dp.QCProgram('Dalton')
+    output = dp.PostProcess(dalton, (datafiles / 'input_He_nosym'))
+    assert np.allclose(output.mo_energies[0], reference[0])
+    for key in reference[1]:
+        assert np.allclose(output.mo_energies[1][key], reference[1][key])
+    reference = (np.array([-0.91414794, 1.39744169, 2.52437201, 2.52437201, 2.52437201]), {
+        'Ag': np.array([-0.91414794,
+                        1.39744169]), 'B3u': np.array([2.52437201]), 'B2u': np.array([2.52437201]), 'B1g':
+        np.array([]), 'B1u': np.array([2.52437201]), 'B2g': np.array([]), 'B3g': np.array([]), 'Au': np.array([])
+    })
+    output = dp.PostProcess(dalton, (datafiles / 'input_He'))
+    assert np.allclose(output.mo_energies[0], reference[0])
+    for key in reference[1]:
+        assert np.allclose(output.mo_energies[1][key], reference[1][key])
+    reference = (np.array([
+        -20.55044684, -1.33676014, -0.69922661, -0.56669188, -0.49316978, 0.18556821, 0.25626708, 0.7891751,
+        0.85462657, 1.16354432, 1.20037197, 1.2533532, 1.44410421, 1.47645007, 1.67439558, 1.86717135, 1.93528952,
+        2.45289941, 2.49065047, 3.28600052, 3.33878102, 3.51087467, 3.86555321, 4.14788955
+    ]), {
+        'A\'':
+        np.array([
+            -20.55044684, -1.33676014, -0.69922661, -0.56669188, 0.18556821, 0.25626708, 0.78917510, 0.85462657,
+            1.16354432, 1.25335320, 1.44410421, 1.86717135, 1.93528952, 2.45289941, 2.49065047, 3.51087467,
+            3.86555321, 4.14788955
+        ]), 'A"':
+        np.array([-0.49316978, 1.20037197, 1.47645007, 1.67439558, 3.28600052, 3.33878102])
+    })
+    output = dp.PostProcess(dalton, (datafiles / 'input_water'))
+    assert np.allclose(output.mo_energies[0], reference[0])
+    for key in reference[1]:
+        assert np.allclose(output.mo_energies[1][key], reference[1][key])
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'trigger_exceptions.out',
+    pytest.DATADIR / 'empty_file.out',
+)
+def test_mo_energies_exceptions(datafiles):
+    dalton = dp.QCProgram('Dalton')
+    filename = (datafiles / 'trigger_exceptions')
+    output = dp.PostProcess(dalton, filename)
+    with pytest.raises(Exception, match=f'Could not find molecular orbital energies in output: {filename}'):
+        output.mo_energies
+    filename = (datafiles / 'empty_file')
+    output = dp.PostProcess(dalton, filename)
+    with pytest.raises(Exception, match=f'Could not find Abelian symmetry species in output: {filename}'):
+        output.mo_energies
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'input_water.out', )
+def test_lumo_energy(datafiles):
+    reference = (0.18556821, 'A\'')
+    dalton = dp.QCProgram('Dalton')
+    output = dp.PostProcess(dalton, (datafiles / 'input_water'))
+    assert np.allclose(output.lumo_energy[0], reference[0])
+    assert output.lumo_energy[1] == reference[1]
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'trigger_exceptions.out', )
+def test_lumo_energy_exceptions(datafiles):
+    dalton = dp.QCProgram('Dalton')
+    filename = (datafiles / 'trigger_exceptions')
+    output = dp.PostProcess(dalton, filename)
+    with pytest.raises(Exception, match=f'Could not find LUMO energy in output: {filename}'):
+        output.lumo_energy
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'input_water.out', )
+def test_homo_energy(datafiles):
+    reference = (-0.49316978, 'A"')
+    dalton = dp.QCProgram('Dalton')
+    output = dp.PostProcess(dalton, (datafiles / 'input_water'))
+    assert np.allclose(output.homo_energy[0], reference[0])
+    assert output.homo_energy[1] == reference[1]
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'trigger_exceptions.out', )
+def test_homo_energy_exceptions(datafiles):
+    dalton = dp.QCProgram('Dalton')
+    filename = (datafiles / 'trigger_exceptions')
+    output = dp.PostProcess(dalton, filename)
+    with pytest.raises(Exception, match=f'Could not find HOMO energy in output: {filename}'):
+        output.homo_energy
+
+
+@pytest.mark.datafiles(
     pytest.DATADIR / 'molgrad.dal', )
 def test_molecular_gradient_input(datafiles):
     with open((datafiles / 'molgrad.dal'), 'r') as file:

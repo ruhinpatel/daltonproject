@@ -96,3 +96,98 @@ F    -0.878417 -1.521463   0.000000""")
     assert np.allclose(output.hyperfine_coupling['total'], [15.337085, 0.312577])
     assert np.allclose(output.hyperfine_coupling['direct'], [14.941623, 0.318802])
     assert np.allclose(output.hyperfine_coupling['polarization'], [0.395462, -0.006226])
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water.xyz',
+    pytest.DATADIR / 'Hydrogen.xyz',
+    pytest.DATADIR / 'lspy_overlap.npy',
+    pytest.DATADIR / 'lspy_kinetic.npy',
+    pytest.DATADIR / 'lspy_nucel.npy',
+    pytest.DATADIR / 'lspy_h1density.npy',
+    pytest.DATADIR / 'lspy_coulomb.npy',
+    pytest.DATADIR / 'lspy_exchange.npy',
+    pytest.DATADIR / 'lspy_exchange_correlation.npy',
+    pytest.DATADIR / 'lspy_fock.npy',
+    pytest.DATADIR / 'lspy_eri4.npy',
+    pytest.DATADIR / 'lspy_ri3.npy',
+    pytest.DATADIR / 'lspy_ri2.npy',
+)
+def test_pylsdalton(datafiles):
+    lsdalton = dp.QCProgram(program='LSDalton')
+    b3lyp = dp.QCMethod('DFT', 'B3LYP')
+    basis = dp.Basis(basis='pcseg-0', ri='df-def2', admm='admm-1')
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
+
+    # * Dimensions
+    num_atom = lsdalton.num_atoms(b3lyp, water, basis)
+    num_elec = lsdalton.num_electrons(b3lyp, water, basis)
+    num_basis = lsdalton.num_basis_functions(b3lyp, water, basis)
+    num_ri = lsdalton.num_ri_basis_functions(b3lyp, water, basis)
+    assert np.allclose(3, num_atom)
+    assert np.allclose(10, num_elec)
+    assert np.allclose(13, num_basis)
+    assert np.allclose(113, num_ri)
+
+    # * One-electron matrices
+    #   --- code example to generate new reference data ---
+    #   overlap = lsdalton.overlap_matrix(b3lyp, water, basis)
+    #   np.save('/path/to/daltonproject/tests/data/lspy_overlap.npy', overlap)
+    #   --- end code example to generate new reference data ---
+
+    overlap = lsdalton.overlap_matrix(b3lyp, water, basis)
+    kinetic = lsdalton.kinetic_energy_matrix(b3lyp, water, basis)
+    nucel = lsdalton.nuclear_electron_attraction_matrix(b3lyp, water, basis)
+
+    overlap_ref = np.load(str(datafiles / 'lspy_overlap.npy'))
+    kinetic_ref = np.load(str(datafiles / 'lspy_kinetic.npy'))
+    nucel_ref = np.load(str(datafiles / 'lspy_nucel.npy'))
+
+    assert np.allclose(overlap_ref, overlap)
+    assert np.allclose(kinetic_ref, kinetic)
+    assert np.allclose(nucel_ref, nucel)
+
+    # * Diagonalization
+    # H1START constructed from the core hamiltonian MOs - i.e. by
+    # diagonalization of the 1-electron matrix, and constructing the
+    # AO density matrix from the occupied MOs
+    density_ref = np.load(str(datafiles / 'lspy_h1density.npy'))
+
+    one_el = kinetic + nucel
+    density = lsdalton.diagonal_density(one_el, overlap, b3lyp, water, basis)
+
+    assert np.allclose(density_ref, density)
+
+    # * Two-electron matrices
+    coulomb_ref = np.load(str(datafiles / 'lspy_coulomb.npy'))
+    exchange_ref = np.load(str(datafiles / 'lspy_exchange.npy'))
+    exchange_correlation_ref = np.load(str(datafiles / 'lspy_exchange_correlation.npy'))
+    fock_ref = np.load(str(datafiles / 'lspy_fock.npy'))
+
+    coulomb = lsdalton.coulomb_matrix(density, b3lyp, water, basis)
+    exchange = lsdalton.exchange_matrix(density, b3lyp, water, basis)
+    E, exchange_correlation = lsdalton.exchange_correlation_matrix(density, b3lyp, water, basis)
+    fock = lsdalton.fock_matrix(density, b3lyp, water, basis)
+    fock_ = one_el + 2.0 * coulomb - exchange + exchange_correlation
+
+    assert np.allclose(coulomb_ref, coulomb)
+    assert np.allclose(exchange_ref, exchange_ref)
+    assert np.allclose(exchange_correlation_ref, exchange_correlation)
+    assert np.allclose(fock_ref, fock)
+    assert np.allclose(fock_ref, fock_)
+
+    # * Integrals
+    h2 = dp.Molecule(xyz=(datafiles / 'Hydrogen.xyz'), charge=0)
+    b2 = dp.Basis(basis='pcseg-0', ri='pcseg-1', admm='admm-1')
+
+    eri4_ref = np.load(str(datafiles / 'lspy_eri4.npy'))
+    ri3_ref = np.load(str(datafiles / 'lspy_ri3.npy'))
+    ri2_ref = np.load(str(datafiles / 'lspy_ri2.npy'))
+
+    eri4 = lsdalton.eri4(b3lyp, h2, b2)
+    ri3 = lsdalton.ri3(b3lyp, h2, b2)
+    ri2 = lsdalton.ri2(b3lyp, h2, b2)
+
+    assert np.allclose(eri4_ref, eri4)
+    assert np.allclose(ri3_ref, ri3)
+    assert np.allclose(ri2_ref, ri2)

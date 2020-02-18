@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 import daltonproject as dp
@@ -23,11 +24,106 @@ def test_get_atom_basis_exceptions():
 
 
 @pytest.mark.datafiles(
+    pytest.DATADIR / 'water.xyz', )
+def test_lsdalton_ifc_exceptions(datafiles):
+    lsdalton = dp.QCProgram(program='LSDalton')
+    hf = dp.QCMethod('HF')
+    basis = dp.Basis(basis='3-21G')
+    energy = dp.Property(energy=True)
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
+    with pytest.raises(TypeError):
+        lsdalton.compute(basis, basis, water, energy)
+    with pytest.raises(TypeError):
+        lsdalton.compute(hf, hf, water, energy)
+    with pytest.raises(TypeError):
+        lsdalton.compute(hf, basis, hf, energy)
+    with pytest.raises(TypeError):
+        lsdalton.compute(hf, basis, water, hf)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water.xyz', )
+def test_get_filename_exceptions(datafiles):
+    lsdalton = dp.QCProgram(program='LSDalton')
+    hf = dp.QCMethod('HF')
+    basis = dp.Basis(basis='3-21G')
+    energy = dp.Property(energy=True)
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
+    with pytest.raises(TypeError):
+        lsdalton.get_filename(basis, basis, water, energy)
+    with pytest.raises(TypeError):
+        lsdalton.get_filename(hf, hf, water, energy)
+    with pytest.raises(TypeError):
+        lsdalton.get_filename(hf, basis, hf, energy)
+    with pytest.raises(TypeError):
+        lsdalton.get_filename(hf, basis, water, hf)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water.xyz', )
+def test_set_lsdalton_state(datafiles):
+    lsdalton = dp.QCProgram(program='LSDalton')
+    hf = dp.QCMethod('HF')
+    basis = dp.Basis(basis='3-21G')
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
+    with pytest.raises(TypeError):
+        lsdalton.set_lsdalton_state(basis, basis, water)
+    with pytest.raises(TypeError):
+        lsdalton.compute(hf, hf, water)
+    with pytest.raises(TypeError):
+        lsdalton.compute(hf, basis, hf)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water.xyz', )
+def test_pylsdalton_exceptions(datafiles):
+    lsdalton = dp.QCProgram(program='LSDalton')
+    hf = dp.QCMethod('HF')
+    basis = dp.Basis(basis='3-21G')
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
+    density = np.zeros(shape=(2, 2))
+    specs = 'CRRRR'
+    has_pylsdalton_save = lsdalton._has_pylsdalton
+    lsdalton._has_pylsdalton = False
+    with pytest.raises(Exception, match='PyLSDalton not available.'):
+        lsdalton.num_atoms(hf, water, basis)
+    with pytest.raises(Exception, match='PyLSDalton not available.'):
+        lsdalton.num_electrons(hf, water, basis)
+    with pytest.raises(Exception, match='PyLSDalton not available.'):
+        lsdalton.num_basis_functions(hf, water, basis)
+    with pytest.raises(Exception, match='PyLSDalton not available.'):
+        lsdalton.num_ri_basis_functions(hf, water, basis)
+    with pytest.raises(Exception, match='PyLSDalton not available.'):
+        lsdalton.overlap_matrix(hf, water, basis)
+    with pytest.raises(Exception, match='PyLSDalton not available.'):
+        lsdalton.kinetic_energy_matrix(hf, water, basis)
+    with pytest.raises(Exception, match='PyLSDalton not available.'):
+        lsdalton.nuclear_electron_attraction_matrix(hf, water, basis)
+    with pytest.raises(Exception, match='PyLSDalton not available.'):
+        lsdalton.coulomb_matrix(density, hf, water, basis)
+    with pytest.raises(Exception, match='PyLSDalton not available.'):
+        lsdalton.exchange_matrix(density, hf, water, basis)
+    with pytest.raises(Exception, match='PyLSDalton not available.'):
+        lsdalton.exchange_correlation_matrix(density, hf, water, basis)
+    with pytest.raises(Exception, match='PyLSDalton not available.'):
+        lsdalton.fock_matrix(density, hf, water, basis)
+    with pytest.raises(Exception, match='PyLSDalton not available.'):
+        lsdalton.eri(specs, hf, water, basis)
+    with pytest.raises(Exception, match='PyLSDalton not available.'):
+        lsdalton.eri4(hf, water, basis)
+    with pytest.raises(Exception, match='PyLSDalton not available.'):
+        lsdalton.ri3(hf, water, basis)
+    with pytest.raises(Exception, match='PyLSDalton not available.'):
+        lsdalton.ri2(hf, water, basis)
+    lsdalton._has_pylsdalton = has_pylsdalton_save
+
+
+@pytest.mark.datafiles(
     pytest.DATADIR / 'He.xyz', )
 def test_no_rerun(datafiles):
     """Testing that a calculation will not rerun if the output file exist.
     """
-    filename = '39f5b17878b109b89c7d247cf36a3d5948abe9d0'
+    filename = '1b4ba3e164c55563bf1becae428bb3cfc8c7f1c1'
     with Path(f'{filename}.out').open('w') as f:
         f.write('\n@    Final HF energy:              -2.855160477243\n')
 

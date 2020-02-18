@@ -1,2 +1,4 @@
+cffi
 numpy
 qcelemental==0.12.0
+

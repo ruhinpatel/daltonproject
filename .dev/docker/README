@@ -1,0 +1,9 @@
+Dockerimage containing both dalton and lsdalton build used for the CI integration testing
+To build and replace the dockerimage
+1. Download, install and launch a docker daemon
+2. Build the dockerimage from the directory of the Dockerfile (either requires sudo rights,
+or changing the rights of the docker by "usermod -aG docker myusername")
+> docker build -t daltonproject .
+3. Verify that the build is fine, then tag and push the dockerimage by
+> docker tag daltonproject reinholdt/daltonproject
+> docker push reinholdt/daltonproject

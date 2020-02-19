@@ -21,20 +21,24 @@ An example of this could be::
 
     $ export PYTHONPATH=$PYTHONPATH:/home/smith/daltonproject/
 
-Dalton Project will in general expect the programs executables to be in **PATH**.
-The path to the executables can be added to **PATH** by doing the following command::
+Dalton Project will in general expect the programs executables to be in
+**PATH**. The path to the executables can be added to **PATH** by doing
+the following command::
 
     $ export PATH="{path_to_folder_with_executable}:$PATH"
 
-An example of this could be for the Dalton program, where the program has been compiled in the **build** directory::
+An example of this could be for the Dalton program, where the program has been
+compiled in the **build** directory::
 
     $ export PATH="/home/smith/dalton/build:$PATH"
 
-Note that the export command can be added to **~/.bashrc** to automatically be run whenever a new terminal is opened.
+Note that the export command can be added to **~/.bashrc** to automatically be
+run whenever a new terminal is opened.
 
 Running tests
 -------------
-The tests can be run by executing the following command within the Dalton Project folder::
+The tests can be run by executing the following command within the Dalton
+Project folder::
 
     $ pytest
 

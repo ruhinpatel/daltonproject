@@ -17,4 +17,4 @@ __all__ = [
     'mol_reader',
 ]
 
-__version__ = '0.0.1-alpha'
+__version__ = '0.0.1a0'

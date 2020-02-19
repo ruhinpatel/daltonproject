@@ -1,4 +1,7 @@
 cffi
 numpy
+pre-commit
+pytest
+pytest-cov
+pytest-datafiles
 qcelemental==0.12.0
-

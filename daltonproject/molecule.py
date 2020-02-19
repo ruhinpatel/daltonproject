@@ -88,9 +88,8 @@ class Molecule:
         while lines[-1].strip() == '':
             del lines[-1]
         if len(lines[2:]) > num_atoms:
-            warnings.warn(
-                f'Only {num_atoms} atoms were declared but xyz file apparently contains {len(lines[2:])} lines. Only {num_atoms} will be read.'
-            )
+            warnings.warn(f'Only {num_atoms} atoms were declared but xyz file apparently contains {len(lines[2:])} lines. Only {num_atoms} will be read.'
+                          )
         if len(lines[2:]) < num_atoms:
             raise ValueError(f'{num_atoms} atoms were declared, but file only contains {len(lines[2:])} lines.')
         atom_lines = ''

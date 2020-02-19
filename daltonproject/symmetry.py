@@ -19,8 +19,9 @@ SUPERGROUPS = {
     'C2h': ['C2h', 'C4h', 'C6h', 'C8h', 'C10h', 'C12h', 'C14h', 'C16h', 'C18h', 'C20h'],
     'D3d': ['D3d', 'D5d', 'D7d', 'D9d', 'D11d', 'D13d', 'D15d', 'D17d', 'D19d'],
     'D2': ['D2', 'D4', 'D6', 'D8', 'D10', 'D12', 'D14', 'D16', 'D18', 'D20', 'T', 'Td', 'O', 'I'],
-    'D2h':
-    ['D2h', 'D4h', 'D6h', 'D8h', 'D10h', 'D12h', 'D14h', 'D16h', 'D18h', 'D20h', 'Th', 'Oh', 'Ih', 'Dooh', 'K'],
+    'D2h': [
+        'D2h', 'D4h', 'D6h', 'D8h', 'D10h', 'D12h', 'D14h', 'D16h', 'D18h', 'D20h', 'Th', 'Oh', 'Ih', 'Dooh', 'K'
+    ],
     'C1': ['C1', 'C3', 'C5', 'C7', 'C9', 'C11', 'C13', 'C15', 'C17', 'C19'],
 }
 # C1 are point groups that will be represented as C1 in Dalton.
@@ -87,10 +88,9 @@ class SymmetryAnalysis:
             # linear or sphere.
             self.special_group = True
             self.special_group_type = 1
-        elif abs(relative_principal_moment_of_inertia[0] -
-                 relative_principal_moment_of_inertia[1]) < self.symmetry_threshold and abs(
-                     relative_principal_moment_of_inertia[0] -
-                     relative_principal_moment_of_inertia[2]) < self.symmetry_threshold:
+        elif abs(relative_principal_moment_of_inertia[0] - relative_principal_moment_of_inertia[1]
+                 ) < self.symmetry_threshold and abs(relative_principal_moment_of_inertia[0]
+                                                     - relative_principal_moment_of_inertia[2]) < self.symmetry_threshold:
             # Td, Th, T, Oh, Ih, I or O.
             self.special_group = True
             self.special_group_type = 2
@@ -371,7 +371,7 @@ class SymmetryAnalysis:
         for group in self.atom_groups:
             for i, coordinate_i in enumerate(self.atom_groups[group][1:], 1):
                 for coordinate_j in self.atom_groups[group][:i]:
-                    axis = (coordinate_i + coordinate_j) / 2
+                    axis = (coordinate_i+coordinate_j) / 2
                     if np.max(np.abs(axis)) < self.same_axis_threshold:
                         # The midpoint cannot be in origin.
                         continue
@@ -408,7 +408,7 @@ class SymmetryAnalysis:
                             if abs(dist_ij - dist_jk) > self.symmetry_threshold:
                                 # The sides of the triangle spanned by the three points must be even-sided.
                                 continue
-                            axis = (coordinate_i + coordinate_j + coordinate_k) / 3
+                            axis = (coordinate_i+coordinate_j+coordinate_k) / 3
                             if np.max(np.abs(axis)) < self.same_axis_threshold:
                                 # The midpoint cannot be in origin.
                                 continue
@@ -489,8 +489,7 @@ class SymmetryAnalysis:
                                         dist_lm = np.sum((coordinate_l - coordinate_m)**2)**0.5
                                         if np.min(np.abs(valid_distances - dist_lm) > self.symmetry_threshold):
                                             continue
-                                        axis = (coordinate_i + coordinate_j + coordinate_k + coordinate_l +
-                                                coordinate_m) / 5
+                                        axis = (coordinate_i+coordinate_j+coordinate_k+coordinate_l+coordinate_m) / 5
                                         if np.max(np.abs(axis)) < self.same_axis_threshold:
                                             continue
                                         axis = axis / np.sum(axis**2)**0.5
@@ -542,7 +541,7 @@ class SymmetryAnalysis:
             for group in self.atom_groups:
                 for i, coordinate_i in enumerate(self.atom_groups[group][1:], 1):
                     for coordinate_j in self.atom_groups[group][0:i]:
-                        axis = (coordinate_i + coordinate_j) / 2
+                        axis = (coordinate_i+coordinate_j) / 2
                         if np.max(np.abs(axis)) < self.same_axis_threshold:
                             # If midpoint is in origin.
                             continue
@@ -585,7 +584,7 @@ class SymmetryAnalysis:
             for group in self.atom_groups:
                 for i, coordinate_i in enumerate(self.atom_groups[group][1:], 1):
                     for coordinate_j in self.atom_groups[group][0:i]:
-                        axis = (coordinate_i + coordinate_j) / 2
+                        axis = (coordinate_i+coordinate_j) / 2
                         if np.max(np.abs(axis)) < self.same_axis_threshold:
                             # If midpoint is in origin.
                             continue
@@ -718,8 +717,8 @@ class SymmetryAnalysis:
             if 'S' + str(tmp_improper_rotation_orders[i]) not in self.symmetry_elements:
                 self.symmetry_elements['S' + str(tmp_improper_rotation_orders[i])] = [tmp_improper_rotation_list[i]]
             else:
-                self.symmetry_elements['S' + str(tmp_improper_rotation_orders[i])].append(
-                    tmp_improper_rotation_list[i])
+                self.symmetry_elements['S'
+                                       + str(tmp_improper_rotation_orders[i])].append(tmp_improper_rotation_list[i])
             tmp_improper_rotation_list.pop(i)
             tmp_improper_rotation_orders.pop(i)
         assert len(tmp_improper_rotation_list) == 0
@@ -754,13 +753,13 @@ class SymmetryAnalysis:
                 for i in range(len(temp_reflection_list) - 1, -1, -1):
                     norm_vec = temp_reflection_list[i]
                     if np.all(
-                            np.abs(norm_vec - self.symmetry_elements['C' + str(self.max_rotation_order)][j]) <
+                            np.abs(norm_vec - self.symmetry_elements['C' + str(self.max_rotation_order)][j]) <  # noqa
                             self.same_axis_threshold):
                         self.symmetry_elements['sigma_h'].append(norm_vec)
                         temp_reflection_list.pop(i)
                         break
                     elif np.all(
-                            np.abs(norm_vec + self.symmetry_elements['C' + str(self.max_rotation_order)][j]) <
+                            np.abs(norm_vec + self.symmetry_elements['C' + str(self.max_rotation_order)][j]) <  # noqa
                             self.same_axis_threshold):
                         self.symmetry_elements['sigma_h'].append(norm_vec)
                         temp_reflection_list.pop(i)
@@ -856,9 +855,8 @@ class SymmetryAnalysis:
                 for i in range(len(self.proper_rotation_list)):
                     for j in range(len(self._xyz)):
                         normed_xyz = self._xyz[j] / np.sum(self._xyz[j]**2)**0.5
-                        sum_distance_to_atoms[i] += abs(1 -
-                                                        np.dot(self.proper_rotation_list[i], normed_xyz)) * np.sum(
-                                                            self._xyz[j]**2)**0.5
+                        sum_distance_to_atoms[i] += abs(1 - np.dot(self.proper_rotation_list[i], normed_xyz)) * np.sum(
+                            self._xyz[j]**2)**0.5
                 max_idx = np.argmin(sum_distance_to_atoms)
                 sum_distance_to_atoms[max_idx] = 1e9
                 second_max_idx = np.argmin(sum_distance_to_atoms)
@@ -1120,7 +1118,7 @@ class SymmetryAnalysis:
         # If rotation order is 1, then it is just a reflection.
         if rotation_order == 1:
             return 0
-        rot_mat = self.get_rotation_matrix(axis, 2 * np.pi / (2 * rotation_order))
+        rot_mat = self.get_rotation_matrix(axis, 2 * np.pi / (2*rotation_order))
         ref_mat = self.get_reflection_matrix(axis)
         if self._check_if_molecule_is_same(np.dot(rot_mat, ref_mat)):
             return 2 * rotation_order
@@ -1205,13 +1203,13 @@ class SymmetryAnalysis:
         axis_found = False
         for rot_axis in operation_list:
             if abs(axis[0] - rot_axis[0]) < self.same_axis_threshold and abs(
-                    axis[1] - rot_axis[1]) < self.same_axis_threshold and abs(axis[2] -
-                                                                              rot_axis[2]) < self.same_axis_threshold:
+                    axis[1] - rot_axis[1]) < self.same_axis_threshold and abs(axis[2]
+                                                                              - rot_axis[2]) < self.same_axis_threshold:
                 axis_found = True
                 break
             elif abs(axis[0] + rot_axis[0]) < self.same_axis_threshold and abs(
-                    axis[1] + rot_axis[1]) < self.same_axis_threshold and abs(axis[2] +
-                                                                              rot_axis[2]) < self.same_axis_threshold:
+                    axis[1] + rot_axis[1]) < self.same_axis_threshold and abs(axis[2]
+                                                                              + rot_axis[2]) < self.same_axis_threshold:
                 axis_found = True
                 break
         return axis_found

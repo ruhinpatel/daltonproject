@@ -60,8 +60,8 @@ def test_get_orbital_coefficients(datafiles):
     assert np.all(abs(reference - coeff)) < 1e-7
     output = dp.PostProcess(dalton, (datafiles / 'input_He'))
     reference = {
-        1: np.array([[1.00000010e00, -1.93982765e00], [-1.16153510e-07, 2.18241415e00]]), 2: np.array([[1.0]]), 3:
-        np.array([[1.0]]), 5: np.array([[1.0]])
+        1: np.array([[1.00000010e00, -1.93982765e00], [-1.16153510e-07, 2.18241415e00]]), 2: np.array([[1.0]]),
+        3: np.array([[1.0]]), 5: np.array([[1.0]])
     }
     coeff = output.orbital_coefficients
     assert np.all(abs(reference[1] - coeff[1])) < 1e-7
@@ -139,8 +139,8 @@ def test_no_rerun(datafiles):
     file.write('\n\n')
     file.close()
     with pytest.warns(UserWarning,
-                      match=f'Files {filename}.out and {filename}.tar.gz already exist.' +
-                      ' Not running the calculation again but will instead reuse old output files.'):
+                      match=f'Files {filename}.out and {filename}.tar.gz already exist.'
+                      + ' Not running the calculation again but will instead reuse old output files.'):
         dalton = dp.QCProgram(program='Dalton')
         molecule = dp.Molecule(xyz=(datafiles / 'He.xyz'), charge=0)
         result = dalton.compute(dp.QCMethod('HF'), dp.Basis(basis='3-21G'), molecule, dp.Property(energy=True))
@@ -173,8 +173,8 @@ def test_get_natural_occupations(datafiles):
     output = dp.PostProcess(dalton, (datafiles / 'ci_He'))
     nat_occ = output.natural_occupations
     nat_occ_reference = {
-        1: [1.985492101, 0.008323780], 2: [0.002061373], 3: [0.002061373], 4: [], 5: [0.002061373], 6: [], 7: [], 8:
-        []
+        1: [1.985492101, 0.008323780], 2: [0.002061373], 3: [0.002061373], 4: [], 5: [0.002061373], 6: [], 7: [],
+        8: []
     }
     for key in nat_occ_reference:
         assert np.all(nat_occ[key] == nat_occ_reference[key])
@@ -516,9 +516,9 @@ def test_mo_energies(datafiles):
     for key in reference[1]:
         assert np.allclose(output.mo_energies[1][key], reference[1][key])
     reference = (np.array([-0.91414794, 1.39744169, 2.52437201, 2.52437201, 2.52437201]), {
-        'Ag': np.array([-0.91414794,
-                        1.39744169]), 'B3u': np.array([2.52437201]), 'B2u': np.array([2.52437201]), 'B1g':
-        np.array([]), 'B1u': np.array([2.52437201]), 'B2g': np.array([]), 'B3g': np.array([]), 'Au': np.array([])
+        'Ag': np.array([-0.91414794, 1.39744169]), 'B3u': np.array([2.52437201]), 'B2u': np.array([2.52437201]),
+        'B1g': np.array([]), 'B1u': np.array([2.52437201]), 'B2g': np.array([]), 'B3g': np.array([]),
+        'Au': np.array([])
     })
     output = dp.PostProcess(dalton, (datafiles / 'input_He'))
     assert np.allclose(output.mo_energies[0], reference[0])
@@ -530,12 +530,12 @@ def test_mo_energies(datafiles):
         2.45289941, 2.49065047, 3.28600052, 3.33878102, 3.51087467, 3.86555321, 4.14788955
     ]), {
         'A\'':
-        np.array([
-            -20.55044684, -1.33676014, -0.69922661, -0.56669188, 0.18556821, 0.25626708, 0.78917510, 0.85462657,
-            1.16354432, 1.25335320, 1.44410421, 1.86717135, 1.93528952, 2.45289941, 2.49065047, 3.51087467,
-            3.86555321, 4.14788955
-        ]), 'A"':
-        np.array([-0.49316978, 1.20037197, 1.47645007, 1.67439558, 3.28600052, 3.33878102])
+            np.array([
+                -20.55044684, -1.33676014, -0.69922661, -0.56669188, 0.18556821, 0.25626708, 0.78917510, 0.85462657,
+                1.16354432, 1.25335320, 1.44410421, 1.86717135, 1.93528952, 2.45289941, 2.49065047, 3.51087467,
+                3.86555321, 4.14788955
+            ]), 'A"':
+                np.array([-0.49316978, 1.20037197, 1.47645007, 1.67439558, 3.28600052, 3.33878102])
     })
     output = dp.PostProcess(dalton, (datafiles / 'input_water'))
     assert np.allclose(output.mo_energies[0], reference[0])

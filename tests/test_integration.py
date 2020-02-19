@@ -168,7 +168,7 @@ def test_pylsdalton(datafiles):
     exchange = lsdalton.exchange_matrix(density, b3lyp, water, basis)
     E, exchange_correlation = lsdalton.exchange_correlation_matrix(density, b3lyp, water, basis)
     fock = lsdalton.fock_matrix(density, b3lyp, water, basis)
-    fock_ = one_el + 2.0 * coulomb - exchange + exchange_correlation
+    fock_ = one_el + 2.0*coulomb - exchange + exchange_correlation
 
     assert np.allclose(coulomb_ref, coulomb)
     assert np.allclose(exchange_ref, exchange_ref)

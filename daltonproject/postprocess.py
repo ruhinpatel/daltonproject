@@ -7,8 +7,7 @@ from .spectrum import convolute_one_photon_absorption, convolute_two_photon_abso
 
 
 class PostProcess:
-    """Class for handling post-processing of results produced by the given program.
-    """
+    """Class for handling post-processing of results produced by the given program."""
     def __init__(self, program: object, output: str) -> None:
         """Initialize PostProcess class.
 
@@ -100,11 +99,11 @@ class PostProcess:
         """Print relevant natural occupations in a nice format.
 
         Args:
-          strong_threshold: Strongly occupied natural orbitals with occupations above this threshold will not be printed.
-          weak_threshold: Weakly occupied natural orbitals with occupations below this threshold will not be printed.
+            strong_threshold: Strongly occupied natural orbitals with occupations above this threshold will not be printed.
+            weak_threshold: Weakly occupied natural orbitals with occupations below this threshold will not be printed.
 
         Returns
-          String to be printed or saved to file.
+            String to be printed or saved to file.
         """
         if self._nat_occ_analyser is None:
             self._nat_occ_analyser = NaturalOccupationAnalyser(self.natural_occupations)
@@ -117,15 +116,16 @@ class PostProcess:
                          strong_threshold: float = 1.995,
                          weak_threshold: float = 0.002) -> str:
         """Determine thresholds for picking active space.
+
         Will not print orbitals outside the bounds of "strong_threshold" and "weak_threshold".
 
         Args:
-          max_orbitals: Maximum number of strongly occupied and weakly occupied orbitals to print.
-          strong_threshold: Strongly occupied natural orbitals with occupations above this threshold will not be printed.
-          weak_threshold: Weakly occupied natural orbitals with occupations below this threshold will not be printed.
+            max_orbitals: Maximum number of strongly occupied and weakly occupied orbitals to print.
+            strong_threshold: Strongly occupied natural orbitals with occupations above this threshold will not be printed.
+            weak_threshold: Weakly occupied natural orbitals with occupations below this threshold will not be printed.
 
         Returns
-          String to be printed or saved to file.
+            String to be printed or saved to file.
         """
         if self._nat_occ_analyser is None:
             self._nat_occ_analyser = NaturalOccupationAnalyser(self.natural_occupations)
@@ -133,17 +133,16 @@ class PostProcess:
         self._nat_occ_analyser.weak_threshold = weak_threshold
         return self._nat_occ_analyser.scan_occupations()
 
-    def pick_cas_by_thresholds(
-            self, max_strong_occupation: float,
-            min_weak_occupation: float) -> Tuple[int, Union[int, List[int]], Union[int, List[int]]]:
+    def pick_cas_by_thresholds(self, max_strong_occupation: float, min_weak_occupation: float
+                               ) -> Tuple[int, Union[int, List[int]], Union[int, List[int]]]:
         """Get parameters needed for a CAS calculation based on simple thresholds.
 
         Args:
-          max_strong_occupation: Maximum occupation number of strongly occupied natural orbitals to be included in CAS.
-          min_weak_occupation: Minimum occupation number of weakly occupied natural orbitals to be included in CAS.
+            max_strong_occupation: Maximum occupation number of strongly occupied natural orbitals to be included in CAS.
+            min_weak_occupation: Minimum occupation number of weakly occupied natural orbitals to be included in CAS.
 
         Returns:
-          Number active electrons, CAS, number inactive orbitals.
+            Number active electrons, CAS, number inactive orbitals.
         """
         if self._nat_occ_analyser is None:
             self._nat_occ_analyser = NaturalOccupationAnalyser(self.natural_occupations)
@@ -156,12 +155,12 @@ class PostProcess:
         """Convolute one-photon absorption.
 
         Args:
-          frequencies: Frequency windows for the spectrum given in eV.
-          broadening_function: Broadening function.
-          broadening_factor: Broadening factor given in eV.
+            frequencies: Frequency windows for the spectrum given in eV.
+            broadening_function: Broadening function.
+            broadening_factor: Broadening factor given in eV.
 
         Returns:
-          Absorptivity in units of L / ( mol * cm ).
+            Absorptivity in units of L / ( mol * cm ).
         """
         if isinstance(broadening_function, str):
             if broadening_function.lower() == 'gaussian':
@@ -185,12 +184,12 @@ class PostProcess:
         """Convolute one-photon absorption.
 
         Args:
-          frequencies: Frequency windows for the spectrum given in eV.
-          broadening_function: Broadening function.
-          broadening_factor: Broadening factor given in eV.
+            frequencies: Frequency windows for the spectrum given in eV.
+            broadening_function: Broadening function.
+            broadening_factor: Broadening factor given in eV.
 
         Returns:
-          Convoluted spectrum in units of GM.
+            Convoluted spectrum in units of GM.
         """
         if isinstance(broadening_function, str):
             if broadening_function.lower() == 'gaussian':

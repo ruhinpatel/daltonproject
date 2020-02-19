@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# coding=utf-8
+
 import os.path as path
 
 from setuptools import setup
@@ -8,7 +8,7 @@ import daltonproject
 
 with open(path.join(path.abspath(path.dirname(__file__)), 'README.md'), encoding='utf-8') as readme_file:
     long_description = readme_file.read()
-description = 'Dalton Project: Providing Python access to simulations of molecular and electronic structures of complex systems'
+description = 'Dalton Project: A Python platform for molecular- and electronic-structure simulations of complex systems'
 
 setup(
     name='Dalton Project',
@@ -27,7 +27,7 @@ setup(
         'Programming Language :: Python :: 3.8', 'Topic :: Scientific/Engineering :: Chemistry',
         'Topic :: Scientific/Engineering :: Physics'
     ],
-    install_requires=['numpy'],
+    install_requires=['cffi', 'numpy', 'qcelemental==0.12.0'],
     python_requires='>=3.6',
     packages=['daltonproject'],
 )

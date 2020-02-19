@@ -46,8 +46,7 @@ class NaturalOccupationAnalyser:
         self.strong_nat_occ_nosym2sym_idx: List[int] = []
         for key in self.strong_nat_occ:
             self.strong_nat_occ_nosym = self.strong_nat_occ_nosym + self.strong_nat_occ[key].tolist()
-            self.strong_nat_occ_nosym2sym_idx = self.strong_nat_occ_nosym2sym_idx + [key] * len(
-                self.strong_nat_occ[key])
+            self.strong_nat_occ_nosym2sym_idx = self.strong_nat_occ_nosym2sym_idx + [key] * len(self.strong_nat_occ[key])
         self.weak_nat_occ_nosym: List[float] = []
         self.weak_nat_occ_nosym2sym_idx: List[int] = []
         for key in self.weak_nat_occ:
@@ -155,9 +154,8 @@ class NaturalOccupationAnalyser:
             out_string += '\n'
         return out_string
 
-    def pick_cas_by_thresholds(
-            self, max_strong_occupation: float,
-            min_weak_occupation: float) -> Tuple[int, Union[int, List[int]], Union[int, List[int]]]:
+    def pick_cas_by_thresholds(self, max_strong_occupation: float, min_weak_occupation: float
+                               ) -> Tuple[int, Union[int, List[int]], Union[int, List[int]]]:
         """Get parameters needed for a CAS calculation based on simple thresholds.
 
         Args:

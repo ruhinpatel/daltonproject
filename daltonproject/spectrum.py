@@ -30,7 +30,7 @@ def gaussian(x: np.ndarray, x0: float, broadening_factor: float) -> np.ndarray:
       A Gaussian.
     """
     normalize_factor = np.sqrt((np.log(2) / broadening_factor**2) / np.pi)
-    return normalize_factor * np.exp(-np.log(2) * ((x - x0) / broadening_factor)**2)
+    return normalize_factor * np.exp(-np.log(2) * ((x-x0) / broadening_factor)**2)
 
 
 def convolute_one_photon_absorption(
@@ -68,8 +68,8 @@ def convolute_one_photon_absorption(
     prefactor = 6628.460563431657 / (2 * np.pi)
 
     for excitation_energy, oscillator_strength in zip(excitation_energies, oscillator_strengths):
-        result += (prefactor * oscillator_strength * frequencies / excitation_energy *
-                   broadening_function(frequencies, excitation_energy, broadening_factor))
+        result += (prefactor * oscillator_strength * frequencies / excitation_energy
+                   * broadening_function(frequencies, excitation_energy, broadening_factor))
     return result
 
 
@@ -101,6 +101,6 @@ def convolute_two_photon_absorption(
     prefactor = 8 * (np.pi**3) * au2gm / (constants.c_au**2)
 
     for excitation_energy, two_photon_strength in zip(excitation_energies, two_photon_strengths):
-        result += (prefactor * two_photon_strength * frequencies**2 *
-                   broadening_function(2 * frequencies, excitation_energy, broadening_factor))
+        result += (prefactor * two_photon_strength * frequencies**2
+                   * broadening_function(2 * frequencies, excitation_energy, broadening_factor))
     return result

@@ -5,6 +5,7 @@ stages:
 
 include:
   - template: Code-Quality.gitlab-ci.yml
+  - template: Dependency-Scanning.gitlab-ci.yml
 
 precommit:
   stage: lint
@@ -13,7 +14,6 @@ precommit:
     - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    - pip install -r requirements-dev.txt
     - pre-commit run --all-files
 
 test-3.8:
@@ -23,7 +23,6 @@ test-3.8:
     - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    - pip install -r requirements-dev.txt
     - pytest -k 'not test_integration'
 
 test-3.7:
@@ -33,7 +32,6 @@ test-3.7:
     - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    - pip install -r requirements-dev.txt
     - pytest -k 'not test_integration'
 
 test-3.6:
@@ -43,7 +41,6 @@ test-3.6:
     - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    - pip install -r requirements-dev.txt
     - pytest -k 'not test_integration'
 
 test-coverage:
@@ -53,7 +50,6 @@ test-coverage:
     - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    - pip install -r requirements-dev.txt
     - pytest
       --doctest-glob='*.md'
       --doctest-glob='*.rst'

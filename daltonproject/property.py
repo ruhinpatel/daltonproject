@@ -163,6 +163,5 @@ class Property:
         if isinstance(frequencies, float):
             frequencies = [frequencies]
         if not isinstance(frequencies, list):
-            raise TypeError(
-                'Frequencies must be given as a float of a list of floats if default values is not desired.')
+            raise TypeError('Frequencies must be given as a float of a list of floats if default values is not desired.')
         self.settings.update({'polarizability_gradient_frequencies': frequencies})

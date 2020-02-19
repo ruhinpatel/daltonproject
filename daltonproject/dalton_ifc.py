@@ -256,17 +256,14 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**DALTON INPUT']['.RUN PROPERTIES']
         sections['**PROPERTIES']['.EXCITA']
         sections['**PROPERTIES']['*EXCITA']['.DIPSTR']
-        sections['**PROPERTIES']['*EXCITA'][
-            '.NEXCIT'] = f"{' '.join(map(str, properties.settings['excitation_energy']))}"
+        sections['**PROPERTIES']['*EXCITA']['.NEXCIT'] = f"{' '.join(map(str, properties.settings['excitation_energy']))}"
         if 'excitation_energy_triplet' in properties.settings and properties.settings['excitation_energy_triplet']:
             sections['**PROPERTIES']['*EXCITA']['.TRIPLET']
     if 'two_photon_absorption' in properties.settings:
         sections['**DALTON INPUT']['.RUN RESPONSE']
         sections['**RESPONSE']['*QUADRATIC']['.TWO-PHOTON']
-        sections['**RESPONSE']['*QUADRATIC'][
-            '.ROOTS'] = f"{' '.join(map(str, properties.settings['two_photon_absorption']))}"
-        sections['**RESPONSE']['*QUADRATIC'][
-            '.ROOTS'] = f"{' '.join(map(str, properties.settings['two_photon_absorption']))}"
+        sections['**RESPONSE']['*QUADRATIC']['.ROOTS'] = f"{' '.join(map(str, properties.settings['two_photon_absorption']))}"
+        sections['**RESPONSE']['*QUADRATIC']['.ROOTS'] = f"{' '.join(map(str, properties.settings['two_photon_absorption']))}"
     if 'hyperfine_coupling' in properties.settings:
         atoms = properties.settings['hyperfine_coupling']
         sections['**DALTON INPUT']['.RUN RESPONSE']
@@ -285,12 +282,9 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         if 'orbitals' not in qc_method.settings:
             raise AttributeError('No orbitals were supplied for the CAS calculation.')
         sections['**WAVE FUNCTIONS']['.MCSCF']
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT'][
-            '.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT'][
-            '.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT'][
-            '.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"
     elif qc_method.settings['qc_method'] == 'HFSRDFT':
         sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
         sections['**INTEGRALS']['*TWOINT']['.ERF'] = f"{qc_method.settings['range_separation_parameter']}"
@@ -309,12 +303,9 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**INTEGRALS']['*TWOINT']['.ERF'] = f"{qc_method.settings['range_separation_parameter']}"
         sections['**WAVE FUNCTIONS']['.MCSRDFT']
         sections['**WAVE FUNCTIONS']['.SRFUN'] = f"{qc_method.settings['xc_functional']}"
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT'][
-            '.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT'][
-            '.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT'][
-            '.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"
     if 'orbitals' in qc_method.settings:
         punched_orbitals, deleted_orbitals = punch_orbitals(qc_method.settings['orbitals'])
         sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.MOSTART'] = 'FORM18'
@@ -470,9 +461,8 @@ class DaltonIFC:
             except sp.CalledProcessError:
                 print(result.stderr)
         else:
-            warnings.warn(
-                f'Files {filename}.out and {filename}.tar.gz already exist. Not running the calculation again but will instead reuse old output files.'
-            )
+            warnings.warn(f'Files {filename}.out and {filename}.tar.gz already exist. Not running the calculation again but will instead reuse old output files.'
+                          )
         return f'{filename}'
 
     @staticmethod
@@ -852,8 +842,7 @@ class DaltonIFC:
             lines = [line.strip() for line in f.readlines()]
         # Find point group.
         if '@    Point group: C1' not in lines:
-            raise Exception(
-                'Reading of molecular gradient from Dalton output file is only supported without symmetry.')
+            raise Exception('Reading of molecular gradient from Dalton output file is only supported without symmetry.')
         # Find number of atoms.
         for line in lines:
             if 'Total number of atoms' in line:

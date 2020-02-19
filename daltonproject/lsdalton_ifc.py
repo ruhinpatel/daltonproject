@@ -35,13 +35,11 @@ class LSDaltonIFC:
             result = sp.run(['lsdalton', '--version'], stdout=sp.PIPE, stderr=sp.PIPE)
             self._lsdalton_version = result.stdout.decode('utf-8')
         except FileNotFoundError:
-            warnings.warn(
-                f'No lsdalton script found in PATH. To enable LSDalton please add a valid lsdalton build/install directory in your PATH'
-            )
+            warnings.warn(f'No lsdalton script found in PATH. To enable LSDalton please add a valid lsdalton build/install directory in your PATH'
+                          )
         if not has_pylsdalton:
-            warnings.warn(
-                f'PyLSDalton was not detected. To enable PyLSDalton functionality please add a valid pylsdalton directory in your PATH'
-            )
+            warnings.warn(f'PyLSDalton was not detected. To enable PyLSDalton functionality please add a valid pylsdalton directory in your PATH'
+                          )
 
     def compute(
             self,
@@ -115,9 +113,8 @@ class LSDaltonIFC:
             except sp.CalledProcessError:
                 print(result.stderr)
         else:
-            warnings.warn(
-                f'Files {filename}.out and {filename}.tar.gz already exist. Not running the calculation again but will instead reuse old output files.'
-            )
+            warnings.warn(f'Files {filename}.out and {filename}.tar.gz already exist. Not running the calculation again but will instead reuse old output files.'
+                          )
         return f'{filename}'
 
     @staticmethod

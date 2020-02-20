@@ -28,6 +28,7 @@ author = 'Dalton Project developers'
 # -- Options for HTML output ----------------------------------------------
 html_theme = 'sphinx_rtd_theme'
 html_theme_path = ['_themes']
+html_logo = 'data/daltonprojectlogo.png'
 
 # -- Options for LaTeX output ---------------------------------------------
 latex_elements = {'preamble': r'\pdfimageresolution=144'}

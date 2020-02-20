@@ -40,11 +40,11 @@ The tests can be run by executing the following command within the Dalton Projec
 
 Dalton
 ------
-The `Dalton program <https://daltonprogram.org/>`_ can be downloaded from `here <https://daltonprogram.org/download/>`_.
-The installation guide for the program can be found `here <https://dalton-installation.readthedocs.io/en/latest/>`_.
+The `Dalton program <https://daltonprogram.org/>`__ can be downloaded from `here <https://daltonprogram.org/download/>`__.
+The installation guide for the program can be found `here <https://dalton-installation.readthedocs.io/en/latest/>`__.
 
 
 LSDalton
 --------
-The `Dalton program <https://daltonprogram.org/>`_ can be downloaded from `here <https://daltonprogram.org/download/>`_.
-The installation guide for the program can be found `here <https://dalton-installation.readthedocs.io/en/latest/>`_.
+The `Dalton program <https://daltonprogram.org/>`__ can be downloaded from `here <https://daltonprogram.org/download/>`__.
+The installation guide for the program can be found `here <https://dalton-installation.readthedocs.io/en/latest/>`__.

@@ -4,19 +4,80 @@ from typing import Dict, List, Tuple, Union
 import numpy as np
 
 
-class NaturalOccupationAnalyser:
-    """Analysis of natural occupation numbers.
+def trim_natural_occupations(natural_occupations: Dict[int, np.ndarray],
+                             strong_threshold: float = 1.995,
+                             weak_threshold: float = 0.002) -> str:
+    """Print relevant natural occupations in a nice format.
+
+    Args:
+        natural_occupations: Natural occupation numbers.
+        strong_threshold: Strongly occupied natural orbitals with occupations
+            above this threshold will not be printed.
+        weak_threshold: Weakly occupied natural orbitals with occupations below
+            this threshold will not be printed.
+
+    Returns
+        String to be printed or saved to file.
     """
+    nat_occ_analyse = NaturalOccupationAnalyser(natural_occupations)
+    nat_occ_analyse.strong_threshold = strong_threshold
+    nat_occ_analyse.weak_threshold = weak_threshold
+    return nat_occ_analyse.trimmed_natural_occ()
+
+
+def scan_occupations(natural_occupations: Dict[int, np.ndarray],
+                     strong_threshold: float = 1.995,
+                     weak_threshold: float = 0.002) -> str:
+    """Determine thresholds for picking active space.
+
+    Will not print orbitals outside the bounds of "strong_threshold" and
+    "weak_threshold".
+
+    Args:
+        natural_occupations: Natural occupation numbers.
+        strong_threshold: Strongly occupied natural orbitals with occupations
+            above this threshold will not be printed.
+        weak_threshold: Weakly occupied natural orbitals with occupations below
+            this threshold will not be printed.
+
+    Returns
+        String to be printed or saved to file.
+    """
+    nat_occ_analyse = NaturalOccupationAnalyser(natural_occupations)
+    nat_occ_analyse.strong_threshold = strong_threshold
+    nat_occ_analyse.weak_threshold = weak_threshold
+    return nat_occ_analyse.scan_occupations()
+
+
+def pick_cas_by_thresholds(natural_occupations: Dict[int, np.ndarray], max_strong_occupation: float,
+                           min_weak_occupation: float) -> Tuple[int, Union[int, List[int]], Union[int, List[int]]]:
+    """Get parameters needed for a CAS calculation based on simple thresholds.
+
+    Args:
+        natural_occupations: Natural occupation numbers.
+        max_strong_occupation: Maximum occupation number of strongly occupied natural orbitals to be included in CAS.
+        min_weak_occupation: Minimum occupation number of weakly occupied natural orbitals to be included in CAS.
+
+    Returns:
+        Number of active electrons, CAS, and number of inactive orbitals.
+    """
+    nat_occ_analyse = NaturalOccupationAnalyser(natural_occupations)
+    return nat_occ_analyse.pick_cas_by_thresholds(max_strong_occupation, min_weak_occupation)
+
+
+class NaturalOccupationAnalyser:
+    """Analysis of natural occupation numbers."""
+
     def __init__(self,
                  natural_occupations: Union[np.ndarray, Dict[int, np.ndarray]],
                  strong_threshold: float = 1.995,
                  weak_threshold: float = 0.0025) -> None:
-        """Initialize NaturalOccupationAnalyser class.
+        """Initialize NaturalOccupationAnalyser instance.
 
         Args:
-          natural_occupations: Natural occupation numbers.
-          strong_threshold: Strongly occupied natural orbitals with occupations above this threshold will not be printed.
-          weak_threshold: Weakly occupied natural orbitals with occupations below this threshold will not be printed.
+            natural_occupations: Natural occupation numbers.
+            strong_threshold: Strongly occupied natural orbitals with occupations above this threshold will not be printed.
+            weak_threshold: Weakly occupied natural orbitals with occupations below this threshold will not be printed.
         """
         if not isinstance(strong_threshold, float):
             raise TypeError('strong_threshold must be given as a float.')
@@ -68,7 +129,7 @@ class NaturalOccupationAnalyser:
         """Print relevant natural occupations in a formatted way.
 
         Returns
-          String to be printed or saved to file.
+            String to be printed or saved to file.
         """
         out_string = ''
         for key in range(1, self.num_irreps + 1):
@@ -94,13 +155,14 @@ class NaturalOccupationAnalyser:
 
     def scan_occupations(self, max_orbitals: int = 14) -> str:
         """Determine thresholds for picking active space.
+
         Will not print orbitals outside the bounds of "strong_threshold" and "weak_threshold".
 
         Args:
-          max_orbitals: Maximum number of strongly occupied and weakly occupied orbitals to print.
+            max_orbitals: Maximum number of strongly occupied and weakly occupied orbitals to print.
 
         Returns
-          String to be printed or saved to file.
+            String to be printed or saved to file.
         """
         out_string = ''
         out_string += 'Strongly occupied natural orbitals                      Weakly occupied natural orbitals\n'
@@ -159,11 +221,11 @@ class NaturalOccupationAnalyser:
         """Get parameters needed for a CAS calculation based on simple thresholds.
 
         Args:
-          max_strong_occupation: Maximum occupation number of strongly occupied natural orbitals to be included in CAS.
-          min_weak_occupation: Minimum occupation number of weakly occupied natural orbitals to be included in CAS.
+            max_strong_occupation: Maximum occupation number of strongly occupied natural orbitals to be included in CAS.
+            min_weak_occupation: Minimum occupation number of weakly occupied natural orbitals to be included in CAS.
 
         Returns:
-          Number active electrons, CAS, number inactive orbitals.
+            Number active electrons, CAS, number inactive orbitals.
         """
         electrons = 0
         cas = [0] * self.num_irreps

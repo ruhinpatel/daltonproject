@@ -1,5 +1,5 @@
-molecule.py
-===========
+molecule
+========
 
 .. automodule:: daltonproject.molecule
     :members:

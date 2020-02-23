@@ -1,22 +1,27 @@
-from typing import Any, Dict, Union
+"""QCProgram abstract class.
 
-from .dalton_ifc import DaltonIFC
-from .lsdalton_ifc import LSDaltonIFC
+Defines methods that are required for interfaces to external programs that will
+run executables."""
+from abc import ABC, abstractmethod
 
-programs: Dict[str, Any] = {'dalton': DaltonIFC, 'lsdalton': LSDaltonIFC}
+from .basis import Basis
+from .molecule import Molecule
+from .postprocess import PostProcess
+from .property import Property
+from .qcmethod import QCMethod
 
 
-def QCProgram(program: str) -> Union[DaltonIFC, LSDaltonIFC]:
-    """Quantum Chemical Program.
+class QCProgram(ABC):
+    """Quantum chemistry program interfaces."""
 
-    Args:
-      program: Name of quantum chemical program.
-
-    Returns:
-      A class object associated with the specified quantum chemical program.
-    """
-    if not isinstance(program, str):
-        raise TypeError('Program must be given as a string')
-    if program.lower() not in programs.keys():
-        raise ValueError(f'Program {program} is not supported')
-    return programs[program.lower()]()
+    @staticmethod
+    @abstractmethod
+    def compute(molecule: Molecule,
+                basis: Basis,
+                qc_method: QCMethod,
+                properties: Property,
+                filename: str = None,
+                force_rerun: bool = False) -> PostProcess:
+        """The implementation of this method writes input files, executes a
+        calculation, and returns an instance of PostProcess type."""
+        pass

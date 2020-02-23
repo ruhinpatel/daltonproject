@@ -1,5 +1,6 @@
 [style]
 arithmetic_precedence_indication = True
+blank_line_before_nested_class_or_def = True
 column_limit = 118
 each_dict_entry_on_separate_line = False
 indent_dictionary_value = True

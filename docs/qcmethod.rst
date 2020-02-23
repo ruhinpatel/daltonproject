@@ -1,5 +1,5 @@
-qcmethod.py
-===========
+qcmethod
+========
 
 .. automodule:: daltonproject.qcmethod
     :members:

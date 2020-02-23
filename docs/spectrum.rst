@@ -1,5 +1,5 @@
-spectrum.py
-===========
+spectrum
+========
 
 .. automodule:: daltonproject.spectrum
     :members:

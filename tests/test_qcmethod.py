@@ -20,7 +20,7 @@ def test_qcmethod_dft():
     assert test.settings['xc_functional'] == 'B3LYP'
 
 
-def test_qcmethod_dft_dfJ_admm():
+def test_qcmethod_dft_dfj_admm():
     test = dp.QCMethod(qc_method='DFT', xc_functional='b3lyp', coulomb='df-J', exchange='ADMM')
     assert isinstance(test.settings, dict)
     assert test.settings['qc_method'] == 'DFT'

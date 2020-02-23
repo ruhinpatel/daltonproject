@@ -31,24 +31,25 @@ class SymmetryAnalysis:
     """Class for determining the symmetry of a molecule.
 
     Attributes:
-      symmetry_threshold (float): Threshold for determination of symmetry.
-                                  Default is 1e-3.
-      max_rotations (int): Maximum order of rotation to be checked for.
-                           Default and maximum value is 20.
-      xyz (np.ndarray): Cartesian coordinates of molecule.
-      symmetry_elements (Dict[str, np.ndarray]): Symmetry elements of molecule.
+        symmetry_threshold (float): Threshold for determination of symmetry.
+                                    Default is 1e-3.
+        max_rotations (int): Maximum order of rotation to be checked for.
+                             Default and maximum value is 20.
+        xyz (np.ndarray): Cartesian coordinates of molecule.
+        symmetry_elements (Dict[str, np.ndarray]): Symmetry elements of molecule.
     """
+
     def __init__(self,
                  elements: List[str],
                  xyz: np.ndarray,
                  symmetry_threshold: float = 1e-3,
                  labels: Optional[List[str]] = None) -> None:
-        """Initialize SymmetryAnalysis class.
+        """Initialize SymmetryAnalysis instance.
 
         Args:
-          elements: Elements.
-          xyz: Cartesian coordinates of the atoms.
-          symmetry_threshold: Geometrical threshold for detection of symmetry.
+            elements: Elements.
+            xyz: Cartesian coordinates of the atoms.
+            symmetry_threshold: Geometrical threshold for detection of symmetry.
         """
         self.symmetry_threshold = symmetry_threshold
         self.max_rotation_order = 20
@@ -72,7 +73,7 @@ class SymmetryAnalysis:
         """Find the symmetry of the molecule.
 
         Returns:
-          Coordinates and point group of the molecule
+            Coordinates and point group of the molecule
         """
         # Check if the molecule is in a special symmetry class based in the principal axis of inertia.
         self.special_group = False
@@ -140,8 +141,7 @@ class SymmetryAnalysis:
         return output(self._xyz, self.point_group)
 
     def _assign_point_group(self) -> None:
-        """Assigns the point group of the molecule.
-        """
+        """Assigns the point group of the molecule."""
         # If special symmetry group.
         if len(self._xyz) == 1:
             self.point_group = 'K'
@@ -330,8 +330,7 @@ class SymmetryAnalysis:
                     break
 
     def _find_proper_rotations(self) -> None:
-        """Find all proper rotation axes in molecule.
-        """
+        """Find all proper rotation axes in molecule."""
         self.proper_rotation_list: List[np.ndarray] = []
         self.proper_rotation_orders: List[int] = []
         # Rotation by principal axes.
@@ -390,8 +389,8 @@ class SymmetryAnalysis:
                 self.proper_rotation_list.append(axis)
                 self.proper_rotation_orders.append(rotation_order)
         if self.special_group_type == 2:
-            is_T = False
-            is_O = False
+            is_t = False
+            is_o = False
             # Rotation through midpoint of three atoms and origin.
             # Find all unique axes through equal-lateral triangles.
             unique_axes = []
@@ -439,12 +438,12 @@ class SymmetryAnalysis:
                 elif self.proper_rotation_orders[i] == 4:
                     num_c4 += 1
             if num_c3 == 4 and num_c2 == 3:
-                is_T = True
+                is_t = True
             if num_c4 == 3:
-                is_O = True
+                is_o = True
             # Rotation through midpoint of five atoms and origin.
             # Four atoms are not needed, since these axis are all found considering midpoint of two atoms.
-            if not is_T and not is_O:
+            if not is_t and not is_o:
                 unique_axes = []
                 for group in self.atom_groups:
                     for i, coordinate_i in enumerate(self.atom_groups[group][4:], 4):
@@ -508,8 +507,7 @@ class SymmetryAnalysis:
                         self.proper_rotation_orders.append(rotation_order)
 
     def _find_improper_rotations(self) -> None:
-        """Find all improper rotation axes in molecule.
-        """
+        """Find all improper rotation axes in molecule."""
         self.improper_rotation_list: List[np.ndarray] = []
         self.improper_rotation_orders: List[int] = []
         # Rotation by proper rotation axes.
@@ -523,15 +521,14 @@ class SymmetryAnalysis:
                     self.improper_rotation_orders.append(rotation_order)
 
     def _find_reflections(self) -> None:
-        """Find all reflection planes in molecule.
-        """
+        """Find all reflection planes in molecule."""
         unique_normal_vectors: List[np.ndarray] = []
         if self.special_group_type == 2:
             # Reflection plane spanned by vector through single atom and origin and C2 axes.
             for group in self.atom_groups:
                 for coordinate in self.atom_groups[group]:
-                    for C2_axis in self.symmetry_elements['C2']:
-                        normal_vector = np.cross(coordinate, C2_axis)
+                    for c2_axis in self.symmetry_elements['C2']:
+                        normal_vector = np.cross(coordinate, c2_axis)
                         if np.sum(normal_vector**2)**0.5 < self.same_axis_threshold:
                             continue
                         normal_vector = normal_vector / np.sum(normal_vector**2)**0.5
@@ -546,8 +543,8 @@ class SymmetryAnalysis:
                             # If midpoint is in origin.
                             continue
                         # Reflection plane spanned by vector through midpoint of two atoms and origin and C2 axes.
-                        for C2_axis in self.symmetry_elements['C2']:
-                            normal_vector = np.cross(axis, C2_axis)
+                        for c2_axis in self.symmetry_elements['C2']:
+                            normal_vector = np.cross(axis, c2_axis)
                             if np.sum(normal_vector**2)**0.5 < self.same_axis_threshold:
                                 continue
                             normal_vector = normal_vector / np.sum(normal_vector**2)**0.5
@@ -603,8 +600,7 @@ class SymmetryAnalysis:
                 self.reflection_list.append(normal_vector)
 
     def _assign_proper_rotations_symmetry_elements(self) -> None:
-        """Assign the symmetry element for all the found proper rotations.
-        """
+        """Assign the symmetry element for all the found proper rotations."""
         # Using temporary list, so axis can be popped when assigned.
         tmp_proper_rotation_list = copy.deepcopy(self.proper_rotation_list)
         tmp_proper_rotation_orders = copy.deepcopy(self.proper_rotation_orders)
@@ -679,18 +675,18 @@ class SymmetryAnalysis:
             self.symmetry_elements['C2pp'] = []
             for i in range(len(tmp_proper_rotation_list) - 1, -1, -1):
                 if tmp_proper_rotation_orders[i] == 2:
-                    C2p_check = False
+                    c2p_check = False
                     for n in range(1, self.principal_axis_order):
                         rot_mat = self.get_rotation_matrix(self.principal_axis,
                                                            2 * np.pi * n / self.principal_axis_order)
                         axis = np.dot(rot_mat, tmp_proper_rotation_list[i])
                         if np.all(np.abs(axis - self.secondary_axis) < self.same_axis_threshold):
-                            C2p_check = True
+                            c2p_check = True
                             break
                         elif np.all(np.abs(axis + self.secondary_axis) < self.same_axis_threshold):
-                            C2p_check = True
+                            c2p_check = True
                             break
-                    if C2p_check:
+                    if c2p_check:
                         self.symmetry_elements['C2p'].append(tmp_proper_rotation_list[i])
                     else:
                         self.symmetry_elements['C2pp'].append(tmp_proper_rotation_list[i])
@@ -708,8 +704,7 @@ class SymmetryAnalysis:
         assert len(tmp_proper_rotation_list) == 0
 
     def _assign_improper_rotations_symmetry_elements(self) -> None:
-        """Assign the symmetry element for all the found improper rotations.
-        """
+        """Assign the symmetry element for all the found improper rotations."""
         # Using temporary list, so axis can be popped when assigned.
         tmp_improper_rotation_list = copy.deepcopy(self.improper_rotation_list)
         tmp_improper_rotation_orders = copy.deepcopy(self.improper_rotation_orders)
@@ -724,8 +719,7 @@ class SymmetryAnalysis:
         assert len(tmp_improper_rotation_list) == 0
 
     def _assign_reflections_symmetry_elements(self) -> None:
-        """Assign the symmetry element for all the found reflections.
-        """
+        """Assign the symmetry element for all the found reflections."""
         temp_reflection_list = copy.deepcopy(self.reflection_list)
         self.symmetry_elements['sigma_h'] = []
         self.symmetry_elements['sigma_d'] = []
@@ -817,28 +811,28 @@ class SymmetryAnalysis:
         """Rotate the molecule, so that it is suitable for Dalton's generator input.
 
         Returns:
-          Coordinates of rotated molecule.
+            Coordinates of rotated molecule.
         """
         if self.point_group == 'Cs':
-            to_Z_axis = self.symmetry_elements['sigma_h'][0]
+            to_z_axis = self.symmetry_elements['sigma_h'][0]
         elif self.point_group == 'Ci':
-            to_Z_axis = self.principal_moment_of_inertia[1][:, 2]
+            to_z_axis = self.principal_moment_of_inertia[1][:, 2]
         elif self.point_group in ['C2', 'C4', 'C6', 'C8', 'C10', 'C12', 'C14', 'C16', 'C18', 'C20']:
-            to_Z_axis = self.principal_axis
+            to_z_axis = self.principal_axis
         elif self.point_group in ['C3', 'C5', 'C7', 'C9', 'C11', 'C13', 'C15', 'C17', 'C19']:
-            to_Z_axis = self.principal_axis
+            to_z_axis = self.principal_axis
         elif self.point_group in ['D2', 'D4', 'D6', 'D8', 'D10', 'D12', 'D14', 'D16', 'D18', 'D20']:
-            to_Z_axis = self.principal_axis
+            to_z_axis = self.principal_axis
         elif self.point_group in ['D3', 'D5', 'D7', 'D9', 'D11', 'D13', 'D15', 'D17', 'D19']:
-            to_Z_axis = self.principal_axis
+            to_z_axis = self.principal_axis
         elif self.point_group in ['C2v', 'C4v', 'C6v', 'C8v', 'C10v', 'C12v', 'C14v', 'C16v', 'C18v', 'C20v']:
-            to_Z_axis = self.principal_axis
+            to_z_axis = self.principal_axis
         elif self.point_group in ['C3v', 'C5v', 'C7v', 'C9v', 'C11v', 'C13v', 'C15v', 'C17v', 'C19v']:
-            to_Z_axis = self.principal_axis
+            to_z_axis = self.principal_axis
         elif self.point_group in ['C2h', 'C4h', 'C6h', 'C8h', 'C10h', 'C12h', 'C14h', 'C16h', 'C18h', 'C20h']:
-            to_Z_axis = self.principal_axis
+            to_z_axis = self.principal_axis
         elif self.point_group in ['C3h', 'C5h', 'C7h', 'C9h', 'C11h', 'C13h', 'C15h', 'C17h', 'C19h']:
-            to_Z_axis = self.principal_axis
+            to_z_axis = self.principal_axis
         elif self.point_group in ['D2h']:
             axis_through_num_atoms = [0, 0, 0]
             for i in range(len(self.proper_rotation_list)):
@@ -860,31 +854,31 @@ class SymmetryAnalysis:
                 max_idx = np.argmin(sum_distance_to_atoms)
                 sum_distance_to_atoms[max_idx] = 1e9
                 second_max_idx = np.argmin(sum_distance_to_atoms)
-            to_Z_axis = self.proper_rotation_list[max_idx]
+            to_z_axis = self.proper_rotation_list[max_idx]
         elif self.point_group in ['D4h', 'D6h', 'D8h', 'D10h', 'D12h', 'D14h', 'D16h', 'D18h', 'D20h']:
-            to_Z_axis = self.principal_axis
+            to_z_axis = self.principal_axis
         elif self.point_group in ['D3h', 'D5h', 'D7h', 'D9h', 'D11h', 'D13h', 'D15h', 'D17h', 'D19h']:
-            to_Z_axis = self.principal_axis
+            to_z_axis = self.principal_axis
         elif self.point_group in ['D2d', 'D4d', 'D6d', 'D8d', 'D10d', 'D12d', 'D14d', 'D16d', 'D18d', 'D20d']:
-            to_Z_axis = self.principal_axis
+            to_z_axis = self.principal_axis
         elif self.point_group in ['D3d', 'D5d', 'D7d', 'D9d', 'D11d', 'D13d', 'D15d', 'D17d', 'D19d']:
-            to_Z_axis = self.principal_axis
+            to_z_axis = self.principal_axis
         elif self.point_group in ['S4', 'S8', 'S12', 'S16', 'S20']:
-            to_Z_axis = self.principal_axis
+            to_z_axis = self.principal_axis
         elif self.point_group in ['S6', 'S10', 'S14', 'S18']:
-            to_Z_axis = self.principal_axis
+            to_z_axis = self.principal_axis
         elif self.point_group in ['T', 'Td', 'Th']:
-            to_Z_axis = self.symmetry_elements['C2'][0]
+            to_z_axis = self.symmetry_elements['C2'][0]
         elif self.point_group in ['O', 'Oh']:
-            to_Z_axis = self.symmetry_elements['C4'][0]
+            to_z_axis = self.symmetry_elements['C4'][0]
         elif self.point_group in ['I', 'Ih']:
-            to_Z_axis = self.symmetry_elements['C2'][0]
+            to_z_axis = self.symmetry_elements['C2'][0]
         elif self.point_group in ['Coov', 'Dooh']:
-            to_Z_axis = self.principal_axis
+            to_z_axis = self.principal_axis
         elif self.point_group in ['K']:
-            to_Z_axis = np.array([0, 0, 1])
+            to_z_axis = np.array([0, 0, 1])
         # First axis to Z.
-        u, v, w = to_Z_axis
+        u, v, w = to_z_axis
         if (u**2 + v**2)**0.5 > 1e-6:
             transformation_mat = np.array(
                 [[u * w / (u**2 + v**2)**0.5, v * w / (u**2 + v**2)**0.5, -((u**2 + v**2)**0.5)],
@@ -912,30 +906,30 @@ class SymmetryAnalysis:
         self.principal_moment_of_inertia = self._calculate_principal_axes_of_inertia()
         # Second axis to x.
         if self.point_group == 'Cs':
-            to_Z_axis = self.symmetry_elements['sigma_h'][0]
-            if all(abs(to_Z_axis - self.principal_moment_of_inertia[1][:, 0])) > self.same_axis_threshold:
-                to_X_axis = self.principal_moment_of_inertia[1][:, 0]
+            to_z_axis = self.symmetry_elements['sigma_h'][0]
+            if all(abs(to_z_axis - self.principal_moment_of_inertia[1][:, 0])) > self.same_axis_threshold:
+                to_x_axis = self.principal_moment_of_inertia[1][:, 0]
             else:
-                to_X_axis = self.principal_moment_of_inertia[1][:, 1]
+                to_x_axis = self.principal_moment_of_inertia[1][:, 1]
         elif self.point_group == 'Ci':
-            to_Z_axis = self.principal_moment_of_inertia[1][:, 2]
-            to_X_axis = self.principal_moment_of_inertia[1][:, 0]
+            to_z_axis = self.principal_moment_of_inertia[1][:, 2]
+            to_x_axis = self.principal_moment_of_inertia[1][:, 0]
         elif self.point_group in ['C2', 'C4', 'C6', 'C8', 'C10', 'C12', 'C14', 'C16', 'C18', 'C20']:
-            to_Z_axis = self.principal_axis
-            if all(abs(to_Z_axis - self.principal_moment_of_inertia[1][:, 0])) > self.same_axis_threshold:
-                to_X_axis = self.principal_moment_of_inertia[1][:, 0]
+            to_z_axis = self.principal_axis
+            if all(abs(to_z_axis - self.principal_moment_of_inertia[1][:, 0])) > self.same_axis_threshold:
+                to_x_axis = self.principal_moment_of_inertia[1][:, 0]
             else:
-                to_X_axis = self.principal_moment_of_inertia[1][:, 1]
+                to_x_axis = self.principal_moment_of_inertia[1][:, 1]
         elif self.point_group in ['C3', 'C5', 'C7', 'C9', 'C11', 'C13', 'C15', 'C17', 'C19']:
-            to_Z_axis = self.principal_axis
-            if all(abs(to_Z_axis - self.principal_moment_of_inertia[1][:, 0])) > self.same_axis_threshold:
-                to_X_axis = self.principal_moment_of_inertia[1][:, 0]
+            to_z_axis = self.principal_axis
+            if all(abs(to_z_axis - self.principal_moment_of_inertia[1][:, 0])) > self.same_axis_threshold:
+                to_x_axis = self.principal_moment_of_inertia[1][:, 0]
             else:
-                to_X_axis = self.principal_moment_of_inertia[1][:, 1]
+                to_x_axis = self.principal_moment_of_inertia[1][:, 1]
         elif self.point_group in ['D2', 'D4', 'D6', 'D8', 'D10', 'D12', 'D14', 'D16', 'D18', 'D20']:
-            to_X_axis = self.secondary_axis
+            to_x_axis = self.secondary_axis
         elif self.point_group in ['D3', 'D5', 'D7', 'D9', 'D11', 'D13', 'D15', 'D17', 'D19']:
-            to_X_axis = self.symmetry_elements['C2p'][0]
+            to_x_axis = self.symmetry_elements['C2p'][0]
         elif self.point_group in ['C2v', 'C4v', 'C6v', 'C8v', 'C10v', 'C12v', 'C14v', 'C16v', 'C18v', 'C20v']:
             # By convention this x-axis is perpendicular to the plane with most atoms in it.
             most_atoms = -1
@@ -949,56 +943,56 @@ class SymmetryAnalysis:
                 if num_atoms > most_atoms:
                     most_atoms = num_atoms
                     plane_idx = i
-            to_X_axis = self.symmetry_elements['sigma_v'][plane_idx]
+            to_x_axis = self.symmetry_elements['sigma_v'][plane_idx]
         elif self.point_group in ['C3v', 'C5v', 'C7v', 'C9v', 'C11v', 'C13v', 'C15v', 'C17v', 'C19v']:
-            to_X_axis = self.symmetry_elements['sigma_v'][0]
+            to_x_axis = self.symmetry_elements['sigma_v'][0]
         elif self.point_group in ['C2h', 'C4h', 'C6h', 'C8h', 'C10h', 'C12h', 'C14h', 'C16h', 'C18h', 'C20h']:
             if self.point_group == 'C2h':
-                to_Z_axis = self.principal_axis
-                if all(abs(to_Z_axis - self.principal_moment_of_inertia[1][:, 0])) > self.same_axis_threshold:
-                    to_X_axis = self.principal_moment_of_inertia[1][:, 0]
+                to_z_axis = self.principal_axis
+                if all(abs(to_z_axis - self.principal_moment_of_inertia[1][:, 0])) > self.same_axis_threshold:
+                    to_x_axis = self.principal_moment_of_inertia[1][:, 0]
                 else:
-                    to_X_axis = self.principal_moment_of_inertia[1][:, 1]
+                    to_x_axis = self.principal_moment_of_inertia[1][:, 1]
             else:
-                to_X_axis = self.secondary_axis
+                to_x_axis = self.secondary_axis
         elif self.point_group in ['C3h', 'C5h', 'C7h', 'C9h', 'C11h', 'C13h', 'C15h', 'C17h', 'C19h']:
-            to_Z_axis = self.principal_axis
-            if all(abs(to_Z_axis - self.principal_moment_of_inertia[1][:, 0])) > self.same_axis_threshold:
-                to_X_axis = self.principal_moment_of_inertia[1][:, 0]
+            to_z_axis = self.principal_axis
+            if all(abs(to_z_axis - self.principal_moment_of_inertia[1][:, 0])) > self.same_axis_threshold:
+                to_x_axis = self.principal_moment_of_inertia[1][:, 0]
             else:
-                to_X_axis = self.principal_moment_of_inertia[1][:, 1]
+                to_x_axis = self.principal_moment_of_inertia[1][:, 1]
         elif self.point_group in ['D2h']:
-            to_X_axis = self.proper_rotation_list[second_max_idx]
+            to_x_axis = self.proper_rotation_list[second_max_idx]
         elif self.point_group in ['D4h', 'D6h', 'D8h', 'D10h', 'D12h', 'D14h', 'D16h', 'D18h', 'D20h']:
-            to_X_axis = self.symmetry_elements['C2p'][0]
+            to_x_axis = self.symmetry_elements['C2p'][0]
         elif self.point_group in ['D3h', 'D5h', 'D7h', 'D9h', 'D11h', 'D13h', 'D15h', 'D17h', 'D19h']:
-            to_X_axis = self.secondary_axis
+            to_x_axis = self.secondary_axis
         elif self.point_group in ['D2d', 'D4d', 'D6d', 'D8d', 'D10d', 'D12d', 'D14d', 'D16d', 'D18d', 'D20d']:
             # Have to orientate with respect to the reflection plane, instead of the secondary axis for the Dalton-generator to work.
-            to_X_axis = self.symmetry_elements['sigma_d'][0]
+            to_x_axis = self.symmetry_elements['sigma_d'][0]
         elif self.point_group in ['D3d', 'D5d', 'D7d', 'D9d', 'D11d', 'D13d', 'D15d', 'D17d', 'D19d']:
             # Have to orientate with respect to the reflection plane, instead of the secondary axis for the Dalton-generator to work.
-            to_X_axis = self.symmetry_elements['sigma_d'][0]
+            to_x_axis = self.symmetry_elements['sigma_d'][0]
         elif self.point_group in ['S4', 'S8', 'S12', 'S16', 'S20']:
-            to_X_axis = self.symmetry_elements[self.point_group][0]
+            to_x_axis = self.symmetry_elements[self.point_group][0]
         elif self.point_group in ['S6', 'S10', 'S14', 'S18']:
-            to_X_axis = self.symmetry_elements[self.point_group][0]
+            to_x_axis = self.symmetry_elements[self.point_group][0]
         elif self.point_group in ['T', 'Td', 'Th']:
-            to_X_axis = self.symmetry_elements['C2'][1]
+            to_x_axis = self.symmetry_elements['C2'][1]
         elif self.point_group in ['O', 'Oh']:
-            to_X_axis = self.symmetry_elements['C4'][1]
+            to_x_axis = self.symmetry_elements['C4'][1]
         elif self.point_group in ['I', 'Ih']:
-            for C2 in self.symmetry_elements['C2'][1:]:
-                to_Z_axis = self.symmetry_elements['C2'][0]
-                if abs(np.dot(to_Z_axis, C2)) < self.symmetry_threshold:
-                    to_X_axis = C2
+            for symmetry_element in self.symmetry_elements['C2'][1:]:
+                to_z_axis = self.symmetry_elements['C2'][0]
+                if abs(np.dot(to_z_axis, symmetry_element)) < self.symmetry_threshold:
+                    to_x_axis = symmetry_element
                     break
         elif self.point_group in ['Coov', 'Dooh']:
-            to_X_axis = [1, 0, 0]
+            to_x_axis = [1, 0, 0]
         elif self.point_group in ['K']:
-            to_X_axis = np.array([1, 0, 0])
+            to_x_axis = np.array([1, 0, 0])
         # Doing the rotation to the x-axis.
-        theta = np.arccos(np.dot(to_X_axis, [1, 0, 0]))
+        theta = np.arccos(np.dot(to_x_axis, [1, 0, 0]))
         transformation_mat = np.array([[np.cos(theta), -np.sin(theta), 0], [np.sin(theta),
                                                                             np.cos(theta), 0], [0, 0, 1]])
         for i in range(len(self._xyz)):
@@ -1027,36 +1021,37 @@ class SymmetryAnalysis:
         """Calculates the center of mass.
 
         Returns:
-          The center of mass.
+            Center of mass.
         """
-        Xcm = np.sum(self.mass * self._xyz[:, 0]) / np.sum(self.mass[:])
-        Ycm = np.sum(self.mass * self._xyz[:, 1]) / np.sum(self.mass[:])
-        Zcm = np.sum(self.mass * self._xyz[:, 2]) / np.sum(self.mass[:])
-        return np.array([Xcm, Ycm, Zcm])
+        com_x = np.sum(self.mass * self._xyz[:, 0]) / np.sum(self.mass[:])
+        com_y = np.sum(self.mass * self._xyz[:, 1]) / np.sum(self.mass[:])
+        com_z = np.sum(self.mass * self._xyz[:, 2]) / np.sum(self.mass[:])
+        return np.array([com_x, com_y, com_z])
 
     def _calculate_moment_of_inertia_tensor(self) -> np.ndarray:
         """Calculate the moment of inertia tensor.
 
         Returns:
-          The moment of inertia tensor.
+            Moment of inertia tensor.
         """
-        I_tensor = np.zeros((3, 3))
-        I_tensor[0, 0] = np.sum(self.mass * (self._xyz[:, 1]**2 + self._xyz[:, 2]**2))
-        I_tensor[1, 1] = np.sum(self.mass * (self._xyz[:, 0]**2 + self._xyz[:, 2]**2))
-        I_tensor[2, 2] = np.sum(self.mass * (self._xyz[:, 0]**2 + self._xyz[:, 1]**2))
-        I_tensor[0, 1] = I_tensor[1, 0] = -np.sum(self.mass * self._xyz[:, 0] * self._xyz[:, 1])
-        I_tensor[0, 2] = I_tensor[2, 0] = -np.sum(self.mass * self._xyz[:, 0] * self._xyz[:, 2])
-        I_tensor[1, 2] = I_tensor[2, 1] = -np.sum(self.mass * self._xyz[:, 1] * self._xyz[:, 2])
-        return I_tensor
+        inertia_tensor = np.zeros((3, 3))
+        inertia_tensor[0, 0] = np.sum(self.mass * (self._xyz[:, 1]**2 + self._xyz[:, 2]**2))
+        inertia_tensor[1, 1] = np.sum(self.mass * (self._xyz[:, 0]**2 + self._xyz[:, 2]**2))
+        inertia_tensor[2, 2] = np.sum(self.mass * (self._xyz[:, 0]**2 + self._xyz[:, 1]**2))
+        inertia_tensor[0, 1] = inertia_tensor[1, 0] = -np.sum(self.mass * self._xyz[:, 0] * self._xyz[:, 1])
+        inertia_tensor[0, 2] = inertia_tensor[2, 0] = -np.sum(self.mass * self._xyz[:, 0] * self._xyz[:, 2])
+        inertia_tensor[1, 2] = inertia_tensor[2, 1] = -np.sum(self.mass * self._xyz[:, 1] * self._xyz[:, 2])
+        return inertia_tensor
 
     def _calculate_principal_axes_of_inertia(self) -> Tuple[np.ndarray, np.ndarray]:
         """Calculate the principal axes of moment of inertia.
 
         Returns:
-          The principal moments and the principal axes of moment of inertia.
+            Principal moments and principal axes of moment of inertia.
         """
         principal_moments, principal_axes = np.linalg.eigh(self.moments_of_inertia)
-        # If all the principal_moments are the same, make sure x have the largest first element, and y have the largest second element.
+        # If all the principal_moments are the same, make sure x have the
+        # largest first element, and y have the largest second element.
         if np.allclose(principal_moments, principal_moments[0]):
             tmp_principal_axes = copy.deepcopy(principal_axes)
             x_idx = np.argmax(np.abs(tmp_principal_axes[0, :]))
@@ -1083,7 +1078,7 @@ class SymmetryAnalysis:
         """Checks for inversion symmetry.
 
         Returns:
-          True, if the molecule have inversion.
+            True if the molecule has inversion symmetry.
         """
         return self._check_if_molecule_is_same(np.diag([-1, -1, -1]))
 
@@ -1091,11 +1086,11 @@ class SymmetryAnalysis:
         """Checks if axis is symmetry axis.
 
         Args:
-          axis: Axis of rotation.
-          rotation_order: Rotation orders to test, highest must be first.
+            axis: Axis of rotation.
+            rotation_order: Rotation orders to test, highest must be first.
 
         Returns:
-          Highest order of rotation for which axis is a symmetry axis.
+            Highest order of rotation for which axis is a symmetry axis.
         """
         # If rotation order is 1, then it is just identity.
         for rotation_order in rotation_orders:
@@ -1107,11 +1102,11 @@ class SymmetryAnalysis:
         """Checks if axis is symmetry axis.
 
         Args:
-          axis: Axis of rotation.
-          rotation_order: Order of co-linear proper rotation axis.
+            axis: Axis of rotation.
+            rotation_order: Order of co-linear proper rotation axis.
 
         Returns:
-          Highest order of rotation for which axis is a symmetry axis.
+            Highest order of rotation for which axis is a symmetry axis.
         """
         # Improper rotations are always co-linear with one of the proper rotations.
         # Improper rotations can be same order or twice the order of the co-linear proper rotation.
@@ -1135,10 +1130,10 @@ class SymmetryAnalysis:
         """Checks if axis is symmetry axis.
 
         Args:
-          norm_vector: Normal vector to plane of reflection.
+            norm_vector: Normal vector to plane of reflection.
 
         Returns:
-          If plane is a reflection plane.
+            True, if plane is a reflection plane.
         """
         return self._check_if_molecule_is_same(self.get_reflection_matrix(norm_vector))
 
@@ -1146,11 +1141,11 @@ class SymmetryAnalysis:
         """Checks if two groups are identical within a threshold.
 
         Args:
-          group_original: Molecule coordinates.
-          group_new: Molecule coordinates.
+            group_original: Molecule coordinates.
+            group_new: Molecule coordinates.
 
         Returns:
-          True, if the molecules are identical.
+            True if the molecules are identical.
         """
         same_check = True
         atom_same_check = np.zeros(len(group_original))
@@ -1176,10 +1171,10 @@ class SymmetryAnalysis:
         """Checks if two molecules are identical by iteration the groups.
 
         Args:
-          transformation_mat: matrix that transform the molecule.
+            transformation_mat: matrix that transform the molecule.
 
         Returns:
-          True, if the molecules are identical.
+            True if the molecules are identical.
         """
         same_check = True
         for key in self.atom_groups:
@@ -1193,11 +1188,11 @@ class SymmetryAnalysis:
         """Checks if a rotation axis, is already in the list of found rotation axes.
 
         Args:
-          axis: New rotation axis.
-          operation_list: List of found rotation axes.
+            axis: New rotation axis.
+            operation_list: List of found rotation axes.
 
         Returns:
-          True if axis is already a known rotation axis.
+            True if axis is already a known rotation axis.
         """
         axis = axis / np.sum(axis**2)**0.5
         axis_found = False
@@ -1218,12 +1213,11 @@ class SymmetryAnalysis:
         """Calculate rotation matrix.
 
         Args:
-          axis: Axis of rotations.
-               Is assumed to go through origin.
-          theta: Angle of rotation.
+            axis: Axis of rotations. Is assumed to go through origin.
+            theta: Angle of rotation.
 
         Returns:
-          Rotation matrix.
+            Rotation matrix.
         """
         axis = axis / np.sum(axis**2)**0.5
         rot_mat = np.zeros((3, 3))
@@ -1245,11 +1239,11 @@ class SymmetryAnalysis:
         """Calculate reflection matrix.
 
         Args:
-          normal_vector: Normal vector to the reflection plane.
-                         Is assumed to go through origin.
+            normal_vector: Normal vector to the reflection plane. Is assumed to
+                go through origin.
 
         Returns:
-          Reflection matrix.
+            Reflection matrix.
         """
         normal_vector = normal_vector / np.sum(normal_vector**2)**0.5
         ref_mat = np.zeros((3, 3))

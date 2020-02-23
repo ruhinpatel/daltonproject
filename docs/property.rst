@@ -1,5 +1,5 @@
-property.py
-===========
+property
+========
 
 .. automodule:: daltonproject.property
     :members:

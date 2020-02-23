@@ -28,14 +28,12 @@ environment variable)
 ## Usage
 
     >>> import daltonproject as dp
-    >>> dalton = dp.QCProgram(program='Dalton')
     >>> dft = dp.QCMethod('DFT', 'B3LYP')
     >>> basis = dp.Basis(basis='pcseg-0')
     >>> ethanol = dp.Molecule(xyz='examples/data/ethanol.xyz', charge=0)
     >>> property = dp.Property(two_photon_absorption=True)
-    >>> result = dalton.compute(dft, basis, ethanol, property)
-    >>> output = dp.PostProcess(dalton, result)
-    >>> for energy, cross_section in zip(output.excitation_energies, output.two_photon_cross_sections):
+    >>> result = dp.dalton.compute(ethanol, basis, dft, property)
+    >>> for energy, cross_section in zip(result.excitation_energies, result.two_photon_cross_sections):
     ...     print(f"{energy:6.3f} {cross_section:6.3f}")
      7.177  0.143
      8.497  0.965

@@ -1,5 +1,5 @@
-qcprogram.py
-============
+qcprogram
+=========
 
 .. automodule:: daltonproject.qcprogram
     :members:

@@ -1,5 +1,5 @@
-basis.py
-========
+basis
+=====
 
 .. automodule:: daltonproject.basis
     :members:

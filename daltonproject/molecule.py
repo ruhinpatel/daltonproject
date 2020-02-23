@@ -8,16 +8,16 @@ from .symmetry import SymmetryAnalysis
 
 
 class Molecule:
-    """Molecule class.
-    """
+    """Molecule class."""
+
     def __init__(self, atoms: str = None, charge: int = 0, xyz: str = None, symmetry: bool = False) -> None:
-        """Initialize Molecule class.
+        """Initialize Molecule instance.
 
         Args:
-          atoms: Atoms specified with elements and coordinates (and optionally labels).
-          charge: Total charge of molecule.
-          xyz: Path to xyz file containing atoms and coordinates (and optionally labels in a 5th column).
-          symmetry: Turn on automatic symmetry detection.
+            atoms: Atoms specified with elements and coordinates (and optionally labels).
+            charge: Total charge of molecule.
+            xyz: Path to xyz file containing atoms and coordinates (and optionally labels in a 5th column).
+            symmetry: Use symmetry detection.
         """
         if not isinstance(charge, int):
             raise TypeError('Charge must be an integer.')
@@ -40,7 +40,7 @@ class Molecule:
         """Specify atoms.
 
         Args:
-          atoms: Atoms specified with elements and coordinates (and optionally labels).
+            atoms: Atoms specified with elements and coordinates (and optionally labels).
         """
         if not isinstance(atoms, str):
             raise TypeError("Atoms are given as a string using either '\\n' or ';' to separate atoms.")
@@ -76,7 +76,7 @@ class Molecule:
         """Read xyz file.
 
         Args:
-          filename: Name of xyz file containing atoms and coordinates.
+            filename: Name of xyz file containing atoms and coordinates.
         """
         with open(f'{filename}', 'r') as xyz_file:
             lines = xyz_file.read().split('\n')
@@ -128,8 +128,7 @@ class Molecule:
         return len(self.elements)
 
     def analyse_symmetry(self) -> None:
-        """Analyse the molecular symmetry. Note that this translates the molecules center of mass to the origin.
-        """
+        """Analyse the molecular symmetry. Note that this translates the molecules center of mass to the origin."""
         self.symmetry = SymmetryAnalysis(self.elements,
                                          self.coordinates,
                                          symmetry_threshold=self.symmetry_threshold,

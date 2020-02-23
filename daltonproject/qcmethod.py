@@ -4,15 +4,16 @@ import numpy as np
 
 
 class QCMethod:
-    """Specify the QC method including all associated settings."""
+    """Specifies the QC method including all associated settings."""
+
     def __init__(self, qc_method: str, xc_functional: str = None, exchange: str = None, coulomb: str = None) -> None:
-        """Initializer of QCMethod class.
+        """Initialize QCMethod instance.
 
         Args:
-          qc_method: Name of the quantum chemical method.
-          xc_functional: Name of the exchange-correlation functional.
-          exchange: Name of the approximation to use for the exchange contribution.
-          coulomb: Name of the approximation to use for the Coulomb contribution.
+            qc_method: Name of quantum chemistry method.
+            xc_functional: Name of exchange-correlation functional.
+            exchange: Name of approximation to use for the exchange contribution.
+            coulomb: Name of approximation to use for the Coulomb contribution.
         """
         self.settings: Dict[str, Any] = {}
         self.qc_method(qc_method=qc_method)
@@ -24,22 +25,20 @@ class QCMethod:
             self.exchange(exchange)
 
     def qc_method(self, qc_method: str) -> None:
-        """Quantum Chemical Method
-        Specify the quantum chemical method to use.
+        """Specifies quantum chemistry method.
 
         Args:
-          qc_method: Name of the quantum chemical method.
+            qc_method: Name of quantum chemical method.
         """
         if not isinstance(qc_method, str):
             raise TypeError('QC method must be given as a string.')
         self.settings.update({'qc_method': qc_method.upper()})
 
     def xc_functional(self, xc_functional: str) -> None:
-        """Exchange-Correlation functional
-        Specify the exchange-correlation functional to use with DFT methods.
+        """Specify exchange-correlation functional to use with DFT methods.
 
         Args:
-          xc_functional: Name of the exchange-correlation functional.
+            xc_functional: Name of exchange-correlation functional.
         """
         if not isinstance(xc_functional, str):
             raise TypeError('XC functional must be given as a string.')
@@ -48,29 +47,28 @@ class QCMethod:
         self.settings.update({'xc_functional': xc_functional.upper()})
 
     def scf_threshold(self, threshold: float) -> None:
-        """SCF threshold
-        Specify the convergence threshold for SCF calculations.
+        """Specify convergence threshold for SCF calculations.
 
         Args:
-          threshold: Threshold for SCF convergence in Hartree.
+            threshold: Threshold for SCF convergence in Hartree.
         """
         if not isinstance(threshold, float):
             raise TypeError('SCF threshold must be given as a float.')
         self.settings.update({'scf_threshold': threshold})
 
     def coulomb(self, coulomb: str) -> None:
-        """Coulomb
+        """Specify name of Coulomb approximation.
 
         Args:
-          coulomb: Name of the approximation to use for the Coulomb contribution.
+            coulomb: Name of approximation to use for the Coulomb contribution.
         """
         self.settings.update({'coulomb': coulomb})
 
     def exchange(self, exchange: str) -> None:
-        """Exchange
+        """Specify name of exchange approximation.
 
         Args:
-          exchange: Name of the approximation to use for the exchange contribution.
+            exchange: Name of approximation to use for the exchange contribution.
         """
         self.settings.update({'exchange': exchange})
 
@@ -80,13 +78,13 @@ class QCMethod:
             num_cas_orbitals: Union[List[int], int],
             num_inactive_orbitals: Union[List[int], int],
     ) -> None:
-        """Complete active space
+        """Specify complete active space.
 
         Args:
-          num_active_electrons: Number of active electrons.
-                                   // Maybe this should be infered just from the num_inactive_orbitals?
-          num_cas_orbitals: List of number of orbitals in the complete active space.
-          num_inactive_orbitals: List of number of inactive (double occipied) orbitals.
+            num_active_electrons: Number of active electrons.
+                                  // Maybe this should be inferred just from the num_inactive_orbitals?
+            num_cas_orbitals: List of number of orbitals in complete active space.
+            num_inactive_orbitals: List of number of inactive (doubly occupied) orbitals.
         """
         if not isinstance(num_active_electrons, int):
             raise TypeError('num_active_electrons must be given as an integer.')
@@ -113,11 +111,12 @@ class QCMethod:
         self.settings.update({'num_active_electrons': num_active_electrons})
 
     def range_separation_parameter(self, mu: float) -> None:
-        """Method for setting the value of the range separation parameter.
+        """Specify value of range separation parameter.
+
         The range separation parameter is used in srDFT.
 
         Args:
-          mu: Range separation parameter in the unit of a.u.^-1.
+            mu: Range separation parameter in unit of a.u.^-1.
         """
         if isinstance(mu, int):
             mu = float(mu)
@@ -133,10 +132,10 @@ class QCMethod:
         self.settings.update({'range_separation_parameter': mu})
 
     def input_orbital_coefficients(self, orbitals: Union[np.ndarray, Dict[int, np.ndarray]]) -> None:
-        """Method for specified start orbitals.
+        """Specify starting guess for orbitals.
 
         Args:
-          orbitals: Orbital coefficients.
+            orbitals: Orbital coefficients.
         """
         if not isinstance(orbitals, np.ndarray) and not isinstance(orbitals, dict):
             raise TypeError('Orbitals must be an array or multiple arrays in a dictionary.')

@@ -1,0 +1,473 @@
+"""Interface to the Dalton program that sets up and runs calculations through subprocess."""
+import hashlib
+import os
+import subprocess as sp
+import warnings
+from collections import defaultdict, namedtuple
+from typing import Dict, List, Tuple, Union
+
+import numpy as np
+from qcelemental import periodictable
+
+from ..basis import Basis, get_atom_basis
+from ..molecule import Molecule
+from ..property import Property
+from ..qcmethod import QCMethod
+from ..qcprogram import QCProgram
+from ..symmetry import SUPERGROUPS
+from .postprocess import DaltonPostProcess
+
+
+class DaltonProgram(QCProgram):
+    """Implements Dalton compute method."""
+
+    @staticmethod
+    def compute(molecule: Molecule,
+                basis: Basis,
+                qc_method: QCMethod,
+                properties: Property,
+                filename: str = None,
+                force_rerun: bool = False) -> DaltonPostProcess:
+        """Run calculation with specified options.
+
+        Args:
+            molecule: Molecule object.
+            basis: Basis object.
+            qc_method: QCMethod object.
+            properties: Property object.
+            filename: User specified filename. If not specified a name will be generated as a hash of the input files.
+            force_rerun: Force the program to rerun the calculation even if the output files already exist.
+
+        Returns:
+            Output filename without extension.
+        """
+        try:
+            result = sp.run(['dalton', '--version'], stdout=sp.PIPE, stderr=sp.PIPE)
+            result.check_returncode()
+        except FileNotFoundError:
+            raise FileNotFoundError('dalton script not found in the PATH environment variable. To use Dalton please '
+                                    'add a valid Dalton build or install directory to your PATH variable.')
+        except sp.CalledProcessError:
+            # TODO this is a workaround until the dalton script implements "--version"
+            pass
+        # dalton_version = result.stdout.decode('utf-8')
+        if not isinstance(molecule, Molecule):
+            raise TypeError('molecule must be an instance of the Molecule class')
+        if not isinstance(basis, Basis):
+            raise TypeError('basis must be an instance of the Basis class')
+        if not isinstance(qc_method, QCMethod):
+            raise TypeError('qc_method must be a instance of the QCMethod class')
+        if not isinstance(properties, Property):
+            raise TypeError('properties must be an instance of the Property class')
+        # create a filename as a hash based on the content of the input files.
+        if filename is None:
+            dal_input = dalton_input(qc_method, properties)
+            mol_input = molecule_input(molecule, basis)
+            string_to_hash = dal_input + mol_input
+            hash_object = hashlib.sha1(string_to_hash.encode('utf-8'))
+            filename = hash_object.hexdigest()
+        file_exist = False
+        if os.path.isfile(f'{filename}.out') and os.path.isfile(f'{filename}.tar.gz'):
+            file_exist = True
+        if file_exist and not force_rerun:
+            warnings.warn('output files already exist and will be reused.')
+        if force_rerun or not file_exist:
+            write_molecule_input(molecule, basis, filename)
+            write_dalton_input(qc_method, properties, filename)
+            command = [
+                'dalton',
+                '-nobackup',
+                '-mol',
+                f'{filename}.mol',
+                '-dal',
+                f'{filename}.dal',
+                '-o',
+                f'{filename}.out',
+            ]
+            result = sp.run(command, stdout=sp.PIPE, stderr=sp.PIPE)
+            result.check_returncode()
+        return DaltonPostProcess(filename)
+
+
+def molecule_input(molecule: Molecule, basis: Basis) -> str:
+    """Generate Dalton molecule file input as a string.
+
+    Args:
+      molecule: Molecule object.
+      basis: Basis object.
+    """
+    atom_bases = get_atom_basis(basis.basis, molecule.num_atoms, molecule.labels)
+    if molecule.point_group in SUPERGROUPS['C1']:
+        mol_input = molecule_input_nosymmetry(molecule, atom_bases)
+    else:
+        mol_input = molecule_input_symmetry(molecule, atom_bases)
+    return mol_input
+
+
+def molecule_input_nosymmetry(molecule: Molecule, atom_bases: List[str]) -> str:
+    """Generate Dalton molecule input without using molecular symmetry.
+
+    Args:
+        molecule: Molecule class object.
+        atom_bases: Basis sets used for the different atoms.
+
+    Returns:
+        String that contains Dalton molecule input.
+    """
+    atom_types = 0
+    coordinate_groups = []
+    coordinate_group = []
+    element_group = []
+    basis_group = []
+    previous_element = None
+    previous_basis = None
+    for element, coordinate, atom_basis in zip(molecule.elements, molecule.coordinates, atom_bases):
+        if element != previous_element or atom_basis != previous_basis:
+            coordinate_group = [coordinate]
+            coordinate_groups.append(coordinate_group)
+            element_group.append(element)
+            basis_group.append(atom_basis)
+            atom_types += 1
+        else:
+            coordinate_group.append(coordinate)
+        previous_element = element
+        previous_basis = atom_basis
+    mol_input = 'ATOMBASIS\n'
+    mol_input += 'Generated by Dalton Project\n'
+    mol_input += '\n'
+    mol_input += f'Atomtypes={atom_types} Charge={molecule.charge} Nosymmetry Angstrom\n'
+    for basis, element, coordinate_group in zip(basis_group, element_group, coordinate_groups):
+        mol_input += f'Charge={periodictable.to_atomic_number(element):.1f} Atoms={len(coordinate_group)}' \
+                     f' Basis={basis}\n'
+        for coordinate in coordinate_group:
+            mol_input += f'{element:2} {coordinate[0]:12.6f} {coordinate[1]:12.6f} {coordinate[2]:12.6f}\n'
+    return mol_input
+
+
+def molecule_input_symmetry(molecule: Molecule, atom_bases: List[str]) -> str:
+    """Generate Dalton molecule input using molecular symmetry.
+
+    Args:
+        molecule: Molecule class object.
+        atom_bases: Basis sets used for the different atoms.
+
+    Returns:
+        String that contains Dalton molecule input.
+    """
+    if molecule.point_group in SUPERGROUPS['Cs']:
+        xyz1, xyz2, xyz3 = np.array([1, 1, -1]), np.array([1, 1, 1]), np.array([1, 1, 1])
+        generator = 'Generators=1 Z'
+    elif molecule.point_group in SUPERGROUPS['C3v']:
+        xyz1, xyz2, xyz3 = np.array([-1, 1, 1]), np.array([1, 1, 1]), np.array([1, 1, 1])
+        generator = 'Generators=1 X'
+    elif molecule.point_group in SUPERGROUPS['C2']:
+        xyz1, xyz2, xyz3 = np.array([-1, -1, 1]), np.array([1, 1, 1]), np.array([1, 1, 1])
+        generator = 'Generators=1 XY'
+    elif molecule.point_group in SUPERGROUPS['D3']:
+        xyz1, xyz2, xyz3 = np.array([1, -1, -1]), np.array([1, 1, 1]), np.array([1, 1, 1])
+        generator = 'Generators=1 YZ'
+    elif molecule.point_group in SUPERGROUPS['Ci']:
+        generator = 'Generators=1 XYZ'
+        xyz1, xyz2, xyz3 = np.array([-1, -1, -1]), np.array([1, 1, 1]), np.array([1, 1, 1])
+    elif molecule.point_group in SUPERGROUPS['C2v']:
+        xyz1, xyz2, xyz3 = np.array([-1, 1, 1]), np.array([1, -1, 1]), np.array([1, 1, 1])
+        generator = 'Generators=2 X Y'
+    elif molecule.point_group in SUPERGROUPS['D3h']:
+        xyz1, xyz2, xyz3 = np.array([1, 1, -1]), np.array([1, -1, 1]), np.array([1, 1, 1])
+        generator = 'Generators=2 Z Y'
+    elif molecule.point_group in SUPERGROUPS['C2h']:
+        xyz1, xyz2, xyz3 = np.array([1, 1, -1]), np.array([-1, -1, 1]), np.array([1, 1, 1])
+        generator = 'Generators=2 Z XY'
+    elif molecule.point_group in SUPERGROUPS['D3d']:
+        xyz1, xyz2, xyz3 = np.array([-1, 1, 1]), np.array([1, -1, -1]), np.array([1, 1, 1])
+        generator = 'Generators=2 X YZ'
+    elif molecule.point_group in SUPERGROUPS['D2']:
+        xyz1, xyz2, xyz3 = np.array([-1, 1, -1]), np.array([1, -1, -1]), np.array([1, 1, 1])
+        generator = 'Generators=2 XZ YZ'
+    elif molecule.point_group in SUPERGROUPS['D2h']:
+        xyz1, xyz2, xyz3 = np.array([-1, 1, 1]), np.array([1, -1, 1]), np.array([1, 1, -1])
+        generator = 'Generators=3 X Y Z'
+    else:
+        raise Exception(f'Unknown point group: {molecule.point_group}')
+    # It is required for the molecule to be oriented correctly in order to make a Dalton generator input.
+    molecule.coordinates = molecule.symmetry.rotate_molecule_pseudo_convention()
+    temp_coords = molecule.coordinates.tolist()
+    temp_elements = list(molecule.elements)
+    temp_basis = atom_bases
+    unique_elements = []
+    unique_coords = []
+    unique_basis = []
+    for _ in range(0, len(temp_coords)):
+        coords = temp_coords[0]
+        unique_elements.append(temp_elements[0])
+        unique_coords.append(temp_coords[0])
+        unique_basis.append(temp_basis[0])
+        for i in range(len(temp_coords) - 1, -1, -1):
+            if np.all(np.abs(coords[:] - np.array(temp_coords)[i, :]) < molecule.symmetry_threshold):
+                temp_coords.pop(i)
+                temp_elements.pop(i)
+                temp_basis.pop(i)
+            elif np.all(np.abs(xyz1 * coords[:] - np.array(temp_coords)[i, :]) < molecule.symmetry_threshold):
+                temp_coords.pop(i)
+                temp_elements.pop(i)
+                temp_basis.pop(i)
+            elif np.all(np.abs(xyz2 * coords[:] - np.array(temp_coords)[i, :]) < molecule.symmetry_threshold):
+                temp_coords.pop(i)
+                temp_elements.pop(i)
+                temp_basis.pop(i)
+            elif np.all(np.abs(xyz1 * xyz2 * coords[:] - np.array(temp_coords)[i, :]) < molecule.symmetry_threshold):
+                temp_coords.pop(i)
+                temp_elements.pop(i)
+                temp_basis.pop(i)
+            elif np.all(np.abs(xyz3 * coords[:] - np.array(temp_coords)[i, :]) < molecule.symmetry_threshold):
+                temp_coords.pop(i)
+                temp_elements.pop(i)
+                temp_basis.pop(i)
+            elif np.all(np.abs(xyz1 * xyz3 * coords[:] - np.array(temp_coords)[i, :]) < molecule.symmetry_threshold):
+                temp_coords.pop(i)
+                temp_elements.pop(i)
+                temp_basis.pop(i)
+            elif np.all(np.abs(xyz2 * xyz3 * coords[:] - np.array(temp_coords)[i, :]) < molecule.symmetry_threshold):
+                temp_coords.pop(i)
+                temp_elements.pop(i)
+                temp_basis.pop(i)
+            elif np.all(
+                    np.abs(xyz1 * xyz2 * xyz3 * coords[:] - np.array(temp_coords)[i, :]) < molecule.symmetry_threshold):
+                temp_coords.pop(i)
+                temp_elements.pop(i)
+                temp_basis.pop(i)
+        if len(temp_coords) == 0:
+            break
+    unique_elements, unique_coords, unique_basis = zip(*sorted(zip(unique_elements, unique_coords, unique_basis)))
+    atom_types = 0
+    coordinate_groups = []
+    coordinate_group = []
+    element_group = []
+    basis_group = []
+    previous_element = None
+    previous_basis = None
+    for element, coordinate, atom_basis in zip(unique_elements, unique_coords, unique_basis):
+        if element != previous_element or atom_basis != previous_basis:
+            coordinate_group = [coordinate]
+            coordinate_groups.append(coordinate_group)
+            element_group.append(element)
+            basis_group.append(atom_basis)
+            atom_types += 1
+        else:
+            coordinate_group.append(coordinate)
+        previous_element = element
+        previous_basis = atom_basis
+    mol_input = 'ATOMBASIS\n'
+    mol_input += 'Generated by Dalton Project\n'
+    mol_input += '\n'
+    mol_input += f'Atomtypes={atom_types} Charge={molecule.charge} {generator} Angstrom\n'
+    for basis, element, coordinate_group in zip(basis_group, element_group, coordinate_groups):
+        mol_input += f'Charge={periodictable.to_atomic_number(element):.1f} Atoms={len(coordinate_group)}' \
+                     f' Basis={basis}\n'
+        for coordinate in coordinate_group:
+            mol_input += f'{element:2} {coordinate[0]:12.6f} {coordinate[1]:12.6f} {coordinate[2]:12.6f}\n'
+    return mol_input
+
+
+def write_molecule_input(molecule: Molecule, basis: Basis, filename: str) -> None:
+    """Write Dalton molecule input to file.
+
+    The string for the file is generated in molecule_input, this is to ease
+    testing of correct Dalton input generation.
+
+    Args:
+        molecule: Molecule object.
+        basis: Basis object.
+        filename: Name of Dalton molecule file without file extension.
+    """
+    with open(f'{filename}.mol', 'w') as mol_file:
+        mol_file.write(molecule_input(molecule, basis))
+
+
+def dalton_input(qc_method: QCMethod, properties: Property) -> str:
+    """Generate Dalton input as a string.
+
+    Args:
+        qc_method: QCMethod object.
+        properties: Property object.
+
+    Returns:
+        String of Dalton input.
+    """
+
+    def input_tree():
+        """Create a recursive defaultdict structure.
+
+        When accessing an unbound value, a nested dictionary is created,
+        with the final value initialized to an empty defaultdict(input_tree).
+
+        Returns:
+            Recursive defaultdict.
+        """
+        return defaultdict(input_tree)
+
+    sections = input_tree()
+
+    if 'orbitals' in qc_method.settings:
+        punched_orbitals, deleted_orbitals = punch_orbitals(qc_method.settings['orbitals'])
+        sections['**MOLORB'] = punched_orbitals
+    sections['**DALTON INPUT']['.DIRECT']
+    if 'energy' in properties.settings:
+        sections['**DALTON INPUT']['.RUN WAVE FUNCTION']
+    if 'gradient' in properties.settings:
+        sections['**DALTON INPUT']['.RUN PROPERTIES']
+        sections['**PROPERTIES']['.MOLGRA']
+    if 'geometry_optimization' in properties.settings:
+        sections['**DALTON INPUT']['.OPTIMIZE']
+    if 'excitation_energy' in properties.settings and 'excitation_energy_tpa' not in properties.settings:
+        sections['**DALTON INPUT']['.RUN PROPERTIES']
+        sections['**PROPERTIES']['.EXCITA']
+        sections['**PROPERTIES']['*EXCITA']['.DIPSTR']
+        sections['**PROPERTIES']['*EXCITA']['.NEXCIT'] = f"{' '.join(map(str, properties.settings['excitation_energy']))}"
+        if 'excitation_energy_triplet' in properties.settings and properties.settings['excitation_energy_triplet']:
+            sections['**PROPERTIES']['*EXCITA']['.TRIPLET']
+    if 'two_photon_absorption' in properties.settings:
+        sections['**DALTON INPUT']['.RUN RESPONSE']
+        sections['**RESPONSE']['*QUADRATIC']['.TWO-PHOTON']
+        sections['**RESPONSE']['*QUADRATIC']['.ROOTS'] = f"{' '.join(map(str, properties.settings['two_photon_absorption']))}"
+        sections['**RESPONSE']['*QUADRATIC']['.ROOTS'] = f"{' '.join(map(str, properties.settings['two_photon_absorption']))}"
+    if 'hyperfine_coupling' in properties.settings:
+        atoms = properties.settings['hyperfine_coupling']
+        sections['**DALTON INPUT']['.RUN RESPONSE']
+        sections['**INTEGRALS']['.FC']
+        sections['**RESPONSE']['.TRPFLG']
+        sections['**RESPONSE']['*ESR']['.ATOMS'] = f"{len(atoms)}\n{' '.join(str(i) for i in atoms)}"
+        sections['**RESPONSE']['*ESR']['.FCCALC']
+    if qc_method.settings['qc_method'] == 'HF':
+        sections['**WAVE FUNCTIONS']['.HF']
+    elif qc_method.settings['qc_method'] == 'DFT':
+        sections['**WAVE FUNCTIONS']['.DFT'] = f"{qc_method.settings['xc_functional']}"
+    elif qc_method.settings['qc_method'] == 'MP2':
+        sections['**WAVE FUNCTIONS']['.HF']
+        sections['**WAVE FUNCTIONS']['.MP2']
+    elif qc_method.settings['qc_method'] == 'CASSCF':
+        if 'orbitals' not in qc_method.settings:
+            raise AttributeError('No orbitals were supplied for the CAS calculation.')
+        sections['**WAVE FUNCTIONS']['.MCSCF']
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"
+    elif qc_method.settings['qc_method'] == 'HFSRDFT':
+        sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
+        sections['**INTEGRALS']['*TWOINT']['.ERF'] = f"{qc_method.settings['range_separation_parameter']}"
+        sections['**WAVE FUNCTIONS']['.HFSRDFT']
+        sections['**WAVE FUNCTIONS']['.SRFUN'] = f"{qc_method.settings['xc_functional']}"
+    elif qc_method.settings['qc_method'] == 'MP2SRDFT':
+        sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
+        sections['**INTEGRALS']['*TWOINT']['.ERF'] = f"{qc_method.settings['range_separation_parameter']}"
+        sections['**WAVE FUNCTIONS']['.HFSRDFT']
+        sections['**WAVE FUNCTIONS']['.MP2']
+        sections['**WAVE FUNCTIONS']['.SRFUN'] = f"{qc_method.settings['xc_functional']}"
+    elif qc_method.settings['qc_method'] == 'CASSRDFT':
+        if 'orbitals' not in qc_method.settings:
+            raise AttributeError('No orbitals were supplied for the CAS calculation.')
+        sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
+        sections['**INTEGRALS']['*TWOINT']['.ERF'] = f"{qc_method.settings['range_separation_parameter']}"
+        sections['**WAVE FUNCTIONS']['.MCSRDFT']
+        sections['**WAVE FUNCTIONS']['.SRFUN'] = f"{qc_method.settings['xc_functional']}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"
+    if 'orbitals' in qc_method.settings:
+        punched_orbitals, deleted_orbitals = punch_orbitals(qc_method.settings['orbitals'])
+        sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.MOSTART'] = 'FORM18'
+        if np.sum(deleted_orbitals) != 0:
+            sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.DELETE'] = f"{' '.join(map(str, deleted_orbitals))}"
+        sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.PUNCHINORBITALS']
+    # Makes sure the orbital coefficients gets printed to the tar.gz
+    sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.PUNCHOUTORBITALS']
+    sections['**END OF DALTON INPUT']
+
+    def parse_input_tree(section_tree: defaultdict, input_string: str = '') -> str:
+        """Parse section tree and convert to Dalton input string
+
+        Args:
+            section_tree: A nested dict of dicts, which contains the activated
+                dalton sections, subsections, keywords and values
+            input_string: The string which becomes the final dalton input
+
+        Returns:
+            String of Dalton input.
+        """
+        # we need to make sure that ".OPTION" always comes before "*OPTION"
+        # for example, someone could work first on *EXCITA, then decide to activate .ALPHA,
+        # which could end up in the wrong place
+        # sort keys such that "." comes before "*", otherwise leave them be.
+        for key, value in sorted(section_tree.items(), key=lambda item: item[0][0], reverse=True):
+            input_string += key + '\n'
+            if type(value) == defaultdict:
+                input_string = parse_input_tree(value, input_string)
+            else:
+                input_string += value + '\n'
+        return input_string
+
+    dal_input = parse_input_tree(sections)
+    return dal_input
+
+
+def punch_orbitals(orbitals: Union[np.ndarray, Dict[int, np.ndarray]]) -> Tuple[str, List[int]]:
+    """Write orbitals to the Dalton input file.
+
+    Args:
+        orbitals: Orbital coefficients to be included in the input file.
+
+    Returns:
+        Orbital coefficients formatted for the dal file, and string that tells
+            if any orbitals are deleted.
+    """
+    if not isinstance(orbitals, dict):
+        orbitals = {1: orbitals}
+    orbitals_string = ''
+    # delete_string has one element per symmetry.
+    deleted_orbitals = [0] * len(orbitals)
+    for symmetry, symmetry_orbitals in orbitals.items():
+        if len(symmetry_orbitals) == 0:
+            # Skip symmetries with zero orbitals.
+            continue
+        for i, symmetry_orbital in enumerate(np.transpose(symmetry_orbitals)):
+            # Note transpose of coefficients because of the ordering of the orbitals in the dal file.
+            if np.sum(np.abs(symmetry_orbital)) == 0:
+                # An orbital is deleted if all the coefficients are zero.
+                deleted_orbitals[symmetry - 1] += 1
+            if i != 0:
+                orbitals_string += '\n'
+            for j, coefficient in enumerate(symmetry_orbital):
+                if j != 0 and j % 4 == 0:
+                    orbitals_string += '\n'
+                if np.max(np.abs(symmetry_orbital)) < 100:
+                    orbitals_string += f'{coefficient:18.14f}'
+                elif np.max(np.abs(symmetry_orbital)) < 1000:
+                    orbitals_string += f'{coefficient:18.13f}'
+                elif np.max(np.abs(symmetry_orbital)) < 10000:
+                    orbitals_string += f'{coefficient:18.12f}'
+                elif np.max(np.abs(symmetry_orbital)) < 100000:
+                    orbitals_string += f'{coefficient:18.11f}'
+                elif np.max(np.abs(symmetry_orbital)) < 1000000:
+                    orbitals_string += f'{coefficient:18.10f}'
+                else:
+                    raise ValueError('Orbital coefficient to large, orbitals from dal file will be broken.')
+        orbitals_string += '\n'
+    # Remove last newline.
+    orbitals_string = orbitals_string[:-1]
+    output = namedtuple('Orbitals', ['str_of_orbitals', 'num_deleted_orbitals'])
+    return output(orbitals_string, deleted_orbitals)
+
+
+def write_dalton_input(qc_method: QCMethod, properties: Property, filename: str) -> None:
+    """Write Dalton input to file.
+
+    The string for the file is generated in dalton_input, this is to ease
+    testing of correct Dalton input generation.
+
+    Args:
+      qc_method: QCMethod object.
+      properties: Property object.
+      filename: Name of Dalton input file without the file extension.
+    """
+    with open(f'{filename}.dal', 'w') as dal_file:
+        dal_file.write(dalton_input(qc_method, properties))

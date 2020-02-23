@@ -34,3 +34,21 @@ def test_basis_exception():
         dp.Basis(basis={'X': []})
     with pytest.raises(TypeError, match=f'Invalid atom label type: {int}'):
         dp.Basis(basis={1: 'pcseg-1'})
+
+
+def test_get_atom_basis():
+    atom_basis = dp.basis.get_atom_basis(basis='STO-3G', num_atoms=3, labels=['O1', 'H1', 'H2'])
+    assert atom_basis == ['STO-3G', 'STO-3G', 'STO-3G']
+    atom_basis = dp.basis.get_atom_basis(
+        basis={'H1': 'STO-3G', 'H2': 'STO-3G', 'O1': '6-31G*'},
+        num_atoms=3,
+        labels=['O1', 'H1', 'H2'],
+    )
+    assert atom_basis == ['6-31G*', 'STO-3G', 'STO-3G']
+
+
+def test_get_atom_basis_exceptions():
+    with pytest.raises(KeyError, match='no basis for O1 was provided.'):
+        dp.basis.get_atom_basis(basis={'H1': 'STO-3G', 'H2': 'STO-3G'}, num_atoms=3, labels=['O1', 'H1', 'H2'])
+    with pytest.raises(TypeError, match='basis must be of type str or dict and not'):
+        dp.basis.get_atom_basis(basis=['STO-3G'], num_atoms=3, labels=['O1', 'H1', 'H2'])

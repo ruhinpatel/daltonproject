@@ -1,4 +1,3 @@
-cffi
 numpy
 pre-commit
 pytest

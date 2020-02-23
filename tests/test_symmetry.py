@@ -60,9 +60,9 @@ def test_multiple_writes(datafiles):
     Test made after a bug where the elements of the molecule would change when writing the mol-file.
     """
     mol = dp.Molecule(xyz=(datafiles / 'Hypochloric_Acid.xyz'), symmetry=True)
-    dp.dalton_ifc.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
+    dp.dalton.program.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
     molecule, basis = dp.mol_reader('tmp.mol')
-    dp.dalton_ifc.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp2')
+    dp.dalton.program.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp2')
     molecule2, basis2 = dp.mol_reader('tmp2.mol')
     assert check_if_molecule_is_same(molecule.coordinates, molecule2.coordinates, molecule.labels, molecule2.labels)
     os.remove('tmp.mol')
@@ -79,19 +79,19 @@ def test_c2v_different_orientations(datafiles):
     """Test that different initial orientations of water leads to the same input.
     """
     mol = dp.Molecule(xyz=(datafiles / 'water_orientation1.xyz'), symmetry=True)
-    dp.dalton_ifc.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
+    dp.dalton.program.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
     molecule, basis = dp.mol_reader('tmp.mol')
     ref_molecule, ref_basis = dp.mol_reader(datafiles / 'water_orientation1.mol')
     assert check_if_molecule_is_same(molecule.coordinates, ref_molecule.coordinates, molecule.labels,
                                      ref_molecule.labels)
     mol = dp.Molecule(xyz=(datafiles / 'water_orientation2.xyz'), symmetry=True)
-    dp.dalton_ifc.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
+    dp.dalton.program.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
     molecule, basis = dp.mol_reader('tmp.mol')
     ref_molecule, ref_basis = dp.mol_reader(datafiles / 'water_orientation1.mol')
     assert check_if_molecule_is_same(molecule.coordinates, ref_molecule.coordinates, molecule.labels,
                                      ref_molecule.labels)
     mol = dp.Molecule(xyz=(datafiles / 'water_orientation3.xyz'), symmetry=True)
-    dp.dalton_ifc.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
+    dp.dalton.program.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
     molecule, basis = dp.mol_reader('tmp.mol')
     ref_molecule, ref_basis = dp.mol_reader(datafiles / 'water_orientation1.mol')
     assert check_if_molecule_is_same(molecule.coordinates, ref_molecule.coordinates, molecule.labels,
@@ -201,7 +201,7 @@ def test_point_group(molname, group, dump_mol):
     mol = dp.Molecule(xyz=(pytest.DATADIR / f'{molname}.xyz'), symmetry=True)
     assert mol.point_group == group
     if dump_mol:
-        dp.dalton_ifc.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
+        dp.dalton.program.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
         molecule, basis = dp.mol_reader('tmp.mol')
         ref_molecule, ref_basis = dp.mol_reader(pytest.DATADIR / f'{molname}.mol')
         assert check_if_molecule_is_same(molecule.coordinates, ref_molecule.coordinates, molecule.labels,
@@ -216,7 +216,7 @@ def test_point_group(molname, group, dump_mol):
 def test_d5d_point_group(datafiles):
     mol = dp.Molecule(xyz=(datafiles / 'staggered-Ferrocene.xyz'), symmetry=True)
     assert mol.point_group == 'D5d'
-    dp.dalton_ifc.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
+    dp.dalton.program.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
     molecule, basis = dp.mol_reader('tmp.mol')
     ref_molecule, ref_basis = dp.mol_reader(datafiles / 'staggered-Ferrocene.mol')
     ref2_coordinates = copy.deepcopy(ref_molecule.coordinates)
@@ -234,7 +234,7 @@ def test_d5d_point_group(datafiles):
 def test_d6d_point_group(datafiles):
     mol = dp.Molecule(xyz=(datafiles / 'staggered-Bis(benzene)chromium.xyz'), symmetry=True)
     assert mol.point_group == 'D6d'
-    dp.dalton_ifc.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
+    dp.dalton.program.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
     molecule, basis = dp.mol_reader('tmp.mol')
     ref_molecule, ref_basis = dp.mol_reader(datafiles / 'staggered-Bis(benzene)chromium.mol')
     ref2_coordinates = copy.deepcopy(ref_molecule.coordinates)

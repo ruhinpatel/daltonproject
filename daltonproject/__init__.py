@@ -1,20 +1,20 @@
+from . import dalton, lsdalton, natural_occupation_analyser, spectrum
 from .basis import Basis
 from .mol_reader import mol_reader
 from .molecule import Molecule
-from .postprocess import PostProcess
 from .property import Property
 from .qcmethod import QCMethod
-from .qcprogram import QCProgram
 
-__all__ = [
-    'QCProgram',
+__all__ = (
+    'dalton',
+    'lsdalton',
+    'mol_reader',
+    'natural_occupation_analyser',
+    'spectrum',
     'QCMethod',
     'Property',
     'Basis',
     'Molecule',
-    'PostProcess',
-    'spectrum',
-    'mol_reader',
-]
+)
 
 __version__ = '0.0.1a0'

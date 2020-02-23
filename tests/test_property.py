@@ -130,9 +130,7 @@ def test_property_exceptions():
             return 5
 
         properties.two_photon_absorption(states=f)
-    with pytest.raises(
-            TypeError,
-            match='Frequencies must be given as a float of a list of floats if default values is not desired.'):
+    with pytest.raises(TypeError, match='Frequencies must be given as a float or a list of floats.'):
         properties.polarizability_gradient(frequencies=1)
 
     properties.excitation_energy(triplet=True)

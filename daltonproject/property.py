@@ -2,8 +2,8 @@ from typing import Any, Dict, List, Union
 
 
 class Property:
-    """Define properties to be computed.
-    """
+    """Define properties to be computed."""
+
     def __init__(self,
                  energy: bool = False,
                  gradient: bool = False,
@@ -11,21 +11,21 @@ class Property:
                  geometry_optimization: bool = False,
                  excitation_energy: bool = False,
                  two_photon_absorption: bool = False,
-                 hfc_atoms: List[int] = [],
+                 hyperfine_coupling: List[int] = [],
                  dipole_gradient: bool = False,
                  polarizability_gradient: bool = False) -> None:
-        """Initialize Property class.
+        """Initialize Property instance.
 
         Args:
-          energy: Activate energy calculation.
-          gradient: Activate molecular gradient calculation.
-          hessian: Activate molecular Hessian calculation.
-          geometry_optimization: Activate geometry optimization.
-          excitation_energy: Activate excitation energy calculation.
-          two_photon_absorption: Activate two-photon absorption calculation.
-          hyperfine_coupling: Activate hyperfine coupling calculation.
-          dipole_gradient: Activate dipole gradient calculation.
-          polarizability_gradient: Activate polarizability gradient calculation
+            energy: Activate energy calculation.
+            gradient: Activate molecular gradient calculation.
+            hessian: Activate molecular Hessian calculation.
+            geometry_optimization: Activate geometry optimization.
+            excitation_energy: Activate excitation energy calculation.
+            two_photon_absorption: Activate two-photon absorption calculation.
+            hyperfine_coupling: Activate hyperfine coupling calculation.
+            dipole_gradient: Activate dipole gradient calculation.
+            polarizability_gradient: Activate polarizability gradient calculation
         """
         self.settings: Dict[str, Any] = {}
         if energy:
@@ -40,8 +40,8 @@ class Property:
             self.excitation_energy()
         if two_photon_absorption:
             self.two_photon_absorption()
-        if hfc_atoms:
-            self.hyperfine_coupling(hfc_atoms)
+        if hyperfine_coupling:
+            self.hyperfine_coupling(hyperfine_coupling)
         if dipole_gradient:
             self.dipole_gradient()
         if polarizability_gradient:
@@ -55,7 +55,8 @@ class Property:
         pad = ' ' * (len(self.__class__.__name__) + 1)
         for idx, (key, value) in enumerate(self.settings.items()):
             if idx == last_idx == 0:
-                # if last_idx is 0 and idx is 0, then there is only a single element (no padding, no comma, no newline)
+                # if last_idx is 0 and idx is 0, then there is only a single
+                # element (no padding, no comma, no newline)
                 repr_items.append(f'{key}: {value}')
             elif idx == 0:
                 # otherwise, we are printing the first normal element (newline and comma, but not padded)
@@ -70,15 +71,14 @@ class Property:
         return ''.join(repr_items)
 
     def energy(self) -> None:
-        """Energy.
-        """
+        """Energy."""
         self.settings.update({'energy': True})
 
     def gradient(self, method: str = 'analytic') -> None:
         """Compute molecular gradient.
 
         Args:
-          method: Method for computing gradient.
+            method: Method for computing gradient.
         """
         if not isinstance(method, str):
             raise TypeError('Gradient type must be given as a string')
@@ -88,28 +88,28 @@ class Property:
         """Compute molecular Hessian.
 
         Args:
-          method: Method for computing Hessian.
+            method: Method for computing Hessian.
         """
         if not isinstance(method, str):
             raise TypeError('Hessian type must be given as a string')
         self.settings.update({'hessian': method.lower()})
 
     def geometry_optimization(self, method: str = 'BFGS') -> None:
-        """Geometry Optimization.
+        """Geometry optimization.
 
         Args:
-          method: Geometry optimization method.
+            method: Geometry optimization method.
         """
         if not isinstance(method, str):
             raise TypeError('Optimization method must be given as a string')
         self.settings.update({'geometry_optimization': method.upper()})
 
     def excitation_energy(self, states: Union[int, List[int]] = 5, triplet: bool = False) -> None:
-        """Compute excitation energies
+        """Compute excitation energies.
 
         Args:
-          states: Number of states.
-          triplet: Turns on triplet excitations. Excitations are singlet as default.
+            states: Number of states.
+            triplet: Turns on triplet excitations. Excitations are singlet as default.
         """
         if isinstance(states, int):
             states = [states]
@@ -125,10 +125,10 @@ class Property:
             self.settings.update({'excitation_energy_triplet': triplet})
 
     def two_photon_absorption(self, states: Union[int, List[int]] = 5) -> None:
-        """Compute two-photon absorption strengths
+        """Compute two-photon absorption strengths.
 
         Args:
-          states: Number of states.
+            states: Number of states.
         """
         if isinstance(states, int):
             states = [states]
@@ -144,24 +144,23 @@ class Property:
         """Compute hyperfine coupling constants.
 
         Args:
-          atoms: List of atoms by index.
+            atoms: List of atoms by index.
         """
         self.settings.update({'hyperfine_coupling': atoms})
 
     def dipole_gradient(self) -> None:
-        """Compute dipole gradient
-        """
+        """Compute dipole gradient."""
         self.settings.update({'dipole_gradient': True})
 
     def polarizability_gradient(self, frequencies: Union[float, List[float]] = 0.0) -> None:
-        """Compute polarizability gradient
+        """Compute polarizability gradient.
 
         Args:
-          frequencies: Incident energy (Eh).
+            frequencies: Incident energy in hartree.
         """
         self.settings.update({'polarizability_gradient': True})
         if isinstance(frequencies, float):
             frequencies = [frequencies]
         if not isinstance(frequencies, list):
-            raise TypeError('Frequencies must be given as a float of a list of floats if default values is not desired.')
+            raise TypeError('Frequencies must be given as a float or a list of floats.')
         self.settings.update({'polarizability_gradient_frequencies': frequencies})

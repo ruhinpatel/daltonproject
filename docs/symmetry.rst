@@ -1,5 +1,5 @@
-symmetry.py
-===========
+symmetry
+========
 
 .. automodule:: daltonproject.symmetry
     :members:

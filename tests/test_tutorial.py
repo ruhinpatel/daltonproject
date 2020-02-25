@@ -1,0 +1,11 @@
+import os
+import runpy
+from shutil import copyfile
+
+
+def test_casscf_docs():
+    copyfile(os.path.join(os.path.dirname(__file__), '../docs/tutorials/casscf/pyridine.mol'), 'pyridine.mol')
+    runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/casscf/simple_cas.py'))
+    runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/casscf/mp2.py'))
+    runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/casscf/mp2_no_inspection.py'))
+    runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/casscf/mp2no_cas.py'))

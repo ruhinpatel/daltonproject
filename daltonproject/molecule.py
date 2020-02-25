@@ -31,7 +31,7 @@
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
 import warnings
-from typing import List
+from typing import List, Union
 
 import numpy as np
 from qcelemental import periodictable
@@ -143,11 +143,11 @@ class Molecule:
         self.atoms(atom_lines[:-1])
 
     @property
-    def coordinates(self):
+    def coordinates(self) -> np.ndarray:
         return self._coordinates
 
     @coordinates.setter
-    def coordinates(self, coordinates):
+    def coordinates(self, coordinates: Union[List[List[float]], np.ndarray]) -> None:
         if not len(coordinates) == self.num_atoms:
             raise Exception('Number of coordinates does not correspond to number of atoms in molecule.')
         if isinstance(coordinates, np.ndarray):
@@ -156,7 +156,7 @@ class Molecule:
             self._coordinates = np.array(coordinates)
 
     @property
-    def num_atoms(self):
+    def num_atoms(self) -> int:
         return len(self.elements)
 
     def analyse_symmetry(self) -> None:

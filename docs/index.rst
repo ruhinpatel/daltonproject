@@ -9,17 +9,23 @@ Dalton Project
 
 .. toctree::
    :maxdepth: 2
-   :caption: Code AutoDoc
+   :caption: Tutorials
 
-   basis.rst
-   dalton.rst
-   lsdalton.rst
-   mol_reader.rst
-   molecule.rst
-   natural_occupation_analyser.rst
-   postprocess.rst
-   property.rst
-   symmetry.rst
-   qcmethod.rst
-   qcprogram.rst
-   spectrum.rst
+   tutorials/casscf/cas_tutorial.rst
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Code Documentation
+
+   autodoc/basis.rst
+   autodoc/dalton.rst
+   autodoc/lsdalton.rst
+   autodoc/mol_reader.rst
+   autodoc/molecule.rst
+   autodoc/natural_occupation_analyser.rst
+   autodoc/postprocess.rst
+   autodoc/property.rst
+   autodoc/symmetry.rst
+   autodoc/qcmethod.rst
+   autodoc/qcprogram.rst
+   autodoc/spectrum.rst

@@ -384,6 +384,9 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"
         sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"
         sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = '1'
+        sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MACRO ITERATIONS'] = '100'
+        sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MICRO ITERATIONS'] = '100'
     elif qc_method.settings['qc_method'] == 'HFSRDFT':
         sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
         sections['**INTEGRALS']['*TWOINT']['.ERF'] = f"{qc_method.settings['range_separation_parameter']}"
@@ -405,6 +408,9 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"
         sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"
         sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = '1'
+        sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MACRO ITERATIONS'] = '100'
+        sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MICRO ITERATIONS'] = '100'
     if 'orbitals' in qc_method.settings:
         punched_orbitals, deleted_orbitals = punch_orbitals(qc_method.settings['orbitals'])
         sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.MOSTART'] = 'FORM18'

@@ -25,7 +25,7 @@ test-3.8:
     - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    - pytest -k 'not test_integration'
+    - pytest -k 'not (test_integration or test_tutorial)'
 
 test-3.7:
   stage: test
@@ -34,7 +34,7 @@ test-3.7:
     - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    - pytest -k 'not test_integration'
+    - pytest -k 'not (test_integration or test_tutorial)'
 
 test-3.6:
   stage: test
@@ -43,7 +43,7 @@ test-3.6:
     - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    - pytest -k 'not test_integration'
+    - pytest -k 'not (test_integration or test_tutorial)'
 
 test-coverage:
   stage: test
@@ -52,15 +52,24 @@ test-coverage:
     - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    - pytest
-      --doctest-glob='*.md'
-      --doctest-glob='*.rst'
+    - pytest -k 'not test_tutorial'
       --cov-report=term
       --cov-report=xml
       --cov=daltonproject
   artifacts:
     paths:
       - coverage.xml
+
+test-tutorial:
+  stage: test
+  image: reinholdt/daltonproject
+  script:
+    - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+    - pytest -k test_tutorial
+      --doctest-glob='*.md'
+      --doctest-glob='*.rst'
 
 codecov:
   stage: coverage

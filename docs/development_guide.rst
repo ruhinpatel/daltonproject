@@ -11,9 +11,11 @@ The code style is enforced using `pre-commit <https://pre-commit.com/>`_ hooks
 that are run in the GitLab CI pipeline. It will check and format Python source
 files using the following code-style checkers and formatters
 
-- `Flake8 <https://github.com/PyCQA/flake8>`_
+- `Flake8 <https://flake8.pycqa.org/>`_
 - `YAPF <https://github.com/google/yapf>`_
-- `isort <https://github.com/timothycrosley/isort>`_
+- `isort <https://timothycrosley.github.io/isort/>`_
+- `mypy <http://mypy-lang.org/>`_
+- `Doc8 <https://github.com/PyCQA/doc8>`_
 
 In addition, it will check and fix other file types for trailing whitespaces
 and more. These code-style checkers and formatters are used to make the
@@ -36,6 +38,11 @@ before committing by running::
 Again, if a step fails the tools will in most cases also reformat the files
 that caused the failure. You will therefore need to stage those files again
 (**git add**) and they are then ready to **git commit**.
+
+If you want to run pre-commit on all files this can be done with the following command::
+
+    $ pre-commit run --all-files
+
 
 Continuous Integration and Code Coverage
 ----------------------------------------

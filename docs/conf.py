@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 
 import os
 import sys
@@ -22,8 +21,8 @@ master_doc = 'index'
 
 # General information about the project.
 project = 'Dalton Project'
-copyright = '2019 Dalton Project developers'
-author = 'Dalton Project developers'
+copyright = 'The Dalton Project developers.'
+author = 'The Dalton Project developers'
 
 # -- Options for HTML output ----------------------------------------------
 html_theme = 'sphinx_rtd_theme'

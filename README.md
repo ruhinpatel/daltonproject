@@ -5,27 +5,39 @@ simulations of complex systems. Documentation can be found at
 [http://daltonproject.rtfd.io/](https://daltonproject.rtfd.io/)
 
 
+## Copyright and license
+
+Copyright (C)  The Dalton Project Developers.
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+Contact information can be found on our website: https://www.daltonproject.org/
+
+
 ## Installation
 
-Download
+The Dalton Project package can be conveniently downloaded and installed using
+**pip**:
 
-    $ git clone https://gitlab.com/daltonproject/daltonproject.git
-
-Change directory
-
-    $ cd daltonproject
-
-Install Dalton Project
-
-    $ python setup.py install [--user]
-
-Run tests (integration tests require that libraries are in the PATH
-environment variable)
-
-    $ pytest
+    $ pip install [--user] daltonproject
 
 
 ## Usage
+
+The following snippet shows an example of how the Dalton Project can be used to
+compute two-photon absorption cross sections employing the interface to the
+Dalton program:
 
     >>> import daltonproject as dp
     >>> dft = dp.QCMethod('DFT', 'B3LYP')
@@ -41,8 +53,51 @@ environment variable)
      9.449  1.300
      9.620  0.727
 
+Note that this assumes that the path to the Dalton executable is in the PATH
+environment variable.
 
-## For developers
+## Citation
+
+We hope that you will cite us in any publication in which results were obtained
+in whole or in part based on this software. A suitable citation format is:
+
+The Dalton Project Developers, _Dalton Project: A Python platform for
+molecular- and electronic-structure simulations of complex systems_
+(version 0.0.1a0), 2020. DOI: 10.5281/zenodo.3688799. Available at
+https://www.daltonproject.org/.
+
+In addition, you should also cite any software used through the Dalton Project.
+
+
+## Developers
+
+Developers can clone the Dalton Project git repository which is hosted on
+GitLab (https://gitlab/daltonproject/daltonproject):
+
+    $ git clone https://gitlab.com/daltonproject/daltonproject.git
+
+Alternatively, you can fork the project on GitLab and the clone the fork. After
+the clone is downloaded you change directory to the root of the Dalton
+Project:
+
+    $ cd daltonproject
+
+Then install the Dalton Project package in development mode which allows you to
+try out your changes immediately using the installed package:
+
+    $ pip install [--user] --editable .
+
+Note that this will interfere with/overwrite any **pip** installed version of
+the Dalton Project. The requirements needed for development can be installed
+as:
+
+    $ pip install [--user] -r requirements.txt
+
+Before making any changes, make sure that all tests pass by running the test
+suite (integration tests require that path to external libraries are in the
+PATH environment variable):
+
+    $ pytest
 
 The code linting and formatting tools can be setup to work automatically via
 pre-commit hooks. To setup the pre-commit hooks run the following from the

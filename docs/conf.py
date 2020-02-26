@@ -21,8 +21,8 @@ master_doc = 'index'
 
 # General information about the project.
 project = 'Dalton Project'
-copyright = 'The Dalton Project developers.'
-author = 'The Dalton Project developers'
+copyright = 'The Dalton Project Developers.'
+author = 'The Dalton Project Developers'
 
 # -- Options for HTML output ----------------------------------------------
 html_theme = 'sphinx_rtd_theme'

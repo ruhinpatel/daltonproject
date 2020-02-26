@@ -4,6 +4,7 @@ Development guide
 Here is a brief outline for the development goal in terms of code, readability,
 and maintainability.
 
+
 Code Style
 ----------
 
@@ -39,7 +40,8 @@ Again, if a step fails the tools will in most cases also reformat the files
 that caused the failure. You will therefore need to stage those files again
 (**git add**) and they are then ready to **git commit**.
 
-If you want to run pre-commit on all files this can be done with the following command::
+If you want to run pre-commit on all files this can be done with the following
+command::
 
     $ pre-commit run --all-files
 
@@ -49,6 +51,7 @@ Continuous Integration and Code Coverage
 
 The Dalton Project uses continuous integration through GitLab CI and code
 coverage through `codecov.io <https://codecov.io/gl/daltonproject/daltonproject>`_.
+
 
 Documentation
 -------------

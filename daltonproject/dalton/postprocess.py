@@ -384,8 +384,7 @@ class DaltonPostProcess(PostProcess):
                 num_symmetries = int(line.split()[5])
                 break
         else:
-            # TODO use suitable exception with text
-            raise Exception
+            raise Exception(f'could not find number of symmetry elements in {self.filename}')
         nat_occ_dict: Dict[int, List[float]] = {}
         for i in range(1, num_symmetries + 1):
             nat_occ_dict[i] = []

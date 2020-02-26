@@ -1,0 +1,6 @@
+This file is used to trigger an exception when excitation energies are not found in file.
+
+Content of the .dal input file
+*EXCITA
+
+Content of the .mol file

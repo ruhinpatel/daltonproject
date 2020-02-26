@@ -22,6 +22,11 @@ def test_trimmed_natural_occ(datafiles):
     ref_string = 'Symmetry: 1\n\n1.9909   0.0048   \n\nSymmetry: 2\n\n\nSymmetry: 3\n\n\nSymmetry: ' \
                  '4\n\n\nSymmetry: 5\n\n\nSymmetry: 6\n\n\nSymmetry: 7\n\n\nSymmetry: 8\n'
     assert out_string == ref_string
+    out_string = natural_occupation_analyser.trim_natural_occupations(
+        [1.9999, 1.8, 1.7, 1.6, 0.1, 0.2, 1.8, 1.7, 1.6, 0.1, 0.2, 0.1, 0.2])
+    ref_string = 'Symmetry: 1\n\n1.8000   1.8000   1.7000   1.7000   1.6000   \n1.6000   0.2000   0.2000   ' \
+                 '0.2000   0.1000   \n0.1000   0.1000   '
+    assert out_string == ref_string
 
 
 @pytest.mark.datafiles(
@@ -45,6 +50,22 @@ def test_scan_occupations(datafiles):
                  '0.0000\n---------------------------------------------------         1          0.0112        ' \
                  '0.0000\n---------------------------------------------------         1          0.0112        ' \
                  '0.0000\n'
+    assert out_string == ref_string
+    # Test that scan works when n_active > n_virtual.
+    out_string = natural_occupation_analyser.scan_occupations([1.8, 1.7, 1.6, 0.1, 0.2])
+    ref_string = 'Strongly occupied natural orbitals                      Weakly occupied natural orbitals\n' \
+                 'Symmetry   Occupation   Change in occ.   Diff. to 2     Symmetry   Occupation   Change in ' \
+                 'occ.\n   1          1.6000        0.0000        0.4000            1          0.2000        ' \
+                 '0.0000\n   1          1.7000        0.1000        0.3000            1          0.1000        ' \
+                 '0.1000\n   1          1.8000        0.1000        0.2000   ' \
+                 '--------------------------------------------\n'
+    assert out_string == ref_string
+    # Test that max_orbitals work.
+    out_string = natural_occupation_analyser.scan_occupations([1.8, 1.7, 1.6, 0.1, 0.2], max_orbitals=1)
+    ref_string = 'Strongly occupied natural orbitals                      Weakly occupied natural ' \
+                 'orbitals\nSymmetry   Occupation   Change in occ.   Diff. to 2     Symmetry   Occupation   ' \
+                 'Change in occ.\n   1          1.6000        0.0000        0.4000            1          ' \
+                 '0.2000        0.0000\n'
     assert out_string == ref_string
 
 

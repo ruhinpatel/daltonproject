@@ -9,3 +9,4 @@ def test_casscf_docs():
     runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/casscf/mp2.py'))
     runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/casscf/mp2_no_inspection.py'))
     runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/casscf/mp2no_cas.py'))
+    os.remove('pyridine.mol')

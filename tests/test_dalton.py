@@ -68,6 +68,14 @@ def test_get_orbital_coefficients(datafiles):
 
 
 @pytest.mark.datafiles(
+    pytest.DATADIR / 'empty.tar.gz', )
+def test_get_orbital_coefficients_exceptions(datafiles):
+    output = dp.dalton.DaltonPostProcess(datafiles / 'empty')
+    with pytest.raises(Exception, match=f'could not find orbital file'):
+        output.orbital_coefficients
+
+
+@pytest.mark.datafiles(
     pytest.DATADIR / 'input_He_nosym.out',
     pytest.DATADIR / 'input_He_nosym.tar.gz',
     pytest.DATADIR / 'input_He.out',
@@ -178,6 +186,15 @@ def test_get_natural_occupations(datafiles):
     nat_occ_reference = {1: [1.985492101, 0.008323780, 0.002061373, 0.002061373, 0.002061373]}
     for key in nat_occ_reference:
         assert np.all(nat_occ[key] == nat_occ_reference[key])
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'empty_file.out', )
+def test_get_natural_occupations_exceptions(datafiles):
+    filename = (datafiles / 'empty_file')
+    output = dp.dalton.DaltonPostProcess(filename)
+    with pytest.raises(Exception, match=f'could not find number of symmetry elements in'):
+        output.natural_occupations
 
 
 @pytest.mark.datafiles(
@@ -374,17 +391,26 @@ def test_num_basis_functions_exceptions(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out',
-    pytest.DATADIR / 'trigger_exceptions.out',
+    pytest.DATADIR / 'exc_energy_trigger_no_exc_energy.out',
 )
 def test_excitation_energies_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.DaltonPostProcess(filename)
     with pytest.raises(NotImplementedError):
         output.excitation_energies
-    filename = (datafiles / 'trigger_exceptions')
+    filename = (datafiles / 'exc_energy_trigger_no_exc_energy')
     output = dp.dalton.DaltonPostProcess(filename)
     with pytest.raises(Exception, match=f'could not find excitation energies in {filename}'):
         output.excitation_energies
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'He_opa.out', )
+def test_oscillator_strengths(datafiles):
+    filename = (datafiles / 'He_opa')
+    output = dp.dalton.DaltonPostProcess(filename)
+    reference = np.array([0.0000, 0.7542, 0.7542, 0.7542, 0.0000])
+    assert np.allclose(output.oscillator_strengths, reference)
 
 
 @pytest.mark.datafiles(
@@ -415,9 +441,9 @@ def test_two_photon_cross_sections_exceptions(datafiles):
 
 
 @pytest.mark.datafiles(
-    pytest.DATADIR / 'trigger_exceptions.out', )
+    pytest.DATADIR / 'nat_occ_trigger_no_nat_occs.out', )
 def test_natural_occupations_exceptions(datafiles):
-    filename = (datafiles / 'trigger_exceptions')
+    filename = (datafiles / 'nat_occ_trigger_no_nat_occs')
     output = dp.dalton.DaltonPostProcess(filename)
     with pytest.raises(Exception, match=f'could not find natural occupations in {filename}'):
         output.natural_occupations
@@ -483,6 +509,7 @@ def test_two_photon_tensor_exceptions(datafiles):
     pytest.DATADIR / 'input_He_nosym.out',
     pytest.DATADIR / 'input_He.out',
     pytest.DATADIR / 'input_water.out',
+    pytest.DATADIR / 'lda_He.out',
 )
 def test_mo_energies(datafiles):
     reference = (np.array([-0.91414794, 1.39744169, 2.52437201, 2.52437201, 2.52437201]),
@@ -517,14 +544,19 @@ def test_mo_energies(datafiles):
     assert np.allclose(output.mo_energies[0], reference[0])
     for key in reference[1]:
         assert np.allclose(output.mo_energies[1][key], reference[1][key])
+    reference = (np.array([-0.48864135]), {'A': np.array([-0.48864135])})
+    output = dp.dalton.DaltonPostProcess(datafiles / 'lda_He')
+    assert np.allclose(output.mo_energies[0], reference[0])
+    for key in reference[1]:
+        assert np.allclose(output.mo_energies[1][key], reference[1][key])
 
 
 @pytest.mark.datafiles(
-    pytest.DATADIR / 'trigger_exceptions.out',
+    pytest.DATADIR / 'mo_energy_trigger_no_orb_energy.out',
     pytest.DATADIR / 'empty_file.out',
 )
 def test_mo_energies_exceptions(datafiles):
-    filename = (datafiles / 'trigger_exceptions')
+    filename = (datafiles / 'mo_energy_trigger_no_orb_energy')
     output = dp.dalton.DaltonPostProcess(filename)
     with pytest.raises(Exception, match=f'could not find molecular orbital energies in {filename}'):
         output.mo_energies
@@ -544,9 +576,9 @@ def test_lumo_energy(datafiles):
 
 
 @pytest.mark.datafiles(
-    pytest.DATADIR / 'trigger_exceptions.out', )
+    pytest.DATADIR / 'mo_energy_trigger_no_orb_energy.out', )
 def test_lumo_energy_exceptions(datafiles):
-    filename = (datafiles / 'trigger_exceptions')
+    filename = (datafiles / 'mo_energy_trigger_no_orb_energy')
     output = dp.dalton.DaltonPostProcess(filename)
     with pytest.raises(Exception, match=f'could not find LUMO energy in {filename}'):
         output.lumo_energy
@@ -562,9 +594,9 @@ def test_homo_energy(datafiles):
 
 
 @pytest.mark.datafiles(
-    pytest.DATADIR / 'trigger_exceptions.out', )
+    pytest.DATADIR / 'mo_energy_trigger_no_orb_energy.out', )
 def test_homo_energy_exceptions(datafiles):
-    filename = (datafiles / 'trigger_exceptions')
+    filename = (datafiles / 'mo_energy_trigger_no_orb_energy')
     output = dp.dalton.DaltonPostProcess(filename)
     with pytest.raises(Exception, match=f'could not find HOMO energy in {filename}'):
         output.homo_energy
@@ -590,7 +622,7 @@ def test_molecular_gradient(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'molgrad_trigger_num_atoms.out',
-    pytest.DATADIR / 'trigger_exceptions.out',
+    pytest.DATADIR / 'molgrad_trigger_no_molgrad.out',
     pytest.DATADIR / 'molgrad_sym.out',
 )
 def test_molecular_gradient_exceptions(datafiles):
@@ -598,7 +630,7 @@ def test_molecular_gradient_exceptions(datafiles):
     output = dp.dalton.DaltonPostProcess(filename)
     with pytest.raises(Exception, match=f'number of atoms not found in {filename}'):
         output.molecular_gradients
-    filename = (datafiles / 'trigger_exceptions')
+    filename = (datafiles / 'molgrad_trigger_no_molgrad')
     output = dp.dalton.DaltonPostProcess(filename)
     with pytest.raises(Exception, match=f'molecular gradient not found in {filename}'):
         output.molecular_gradients
@@ -607,6 +639,15 @@ def test_molecular_gradient_exceptions(datafiles):
                        match='extraction of molecular gradients from Dalton output file is only '
                        'supported without use of symmetry.'):
         output.molecular_gradients
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'empty_file.out', )
+def test_final_geometry_exceptions(datafiles):
+    filename = (datafiles / 'empty_file')
+    output = dp.dalton.DaltonPostProcess(filename)
+    with pytest.raises(NotImplementedError, match=f'final geometry is not implemented for Dalton'):
+        output.final_geometry
 
 
 @pytest.mark.parametrize(

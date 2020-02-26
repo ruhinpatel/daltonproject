@@ -1,0 +1,5 @@
+This file is used to trigger an exception when molecular gradients are not found in file.
+
+@    Point group: C1
+
+  Total number of atoms:    3

@@ -59,7 +59,8 @@ def trim_natural_occupations(natural_occupations: Dict[int, np.ndarray],
 
 def scan_occupations(natural_occupations: Dict[int, np.ndarray],
                      strong_threshold: float = 1.995,
-                     weak_threshold: float = 0.002) -> str:
+                     weak_threshold: float = 0.002,
+                     max_orbitals: int = 14) -> str:
     """Determine thresholds for picking active space.
 
     Will not print orbitals outside the bounds of "strong_threshold" and
@@ -71,6 +72,8 @@ def scan_occupations(natural_occupations: Dict[int, np.ndarray],
             above this threshold will not be printed.
         weak_threshold: Weakly occupied natural orbitals with occupations below
             this threshold will not be printed.
+        max_orbitals: Maximum number of strongly and weakly occupied orbitals
+            to print.
 
     Returns
         String to be printed or saved to file.
@@ -78,7 +81,7 @@ def scan_occupations(natural_occupations: Dict[int, np.ndarray],
     nat_occ_analyse = NaturalOccupationAnalyser(natural_occupations)
     nat_occ_analyse.strong_threshold = strong_threshold
     nat_occ_analyse.weak_threshold = weak_threshold
-    return nat_occ_analyse.scan_occupations()
+    return nat_occ_analyse.scan_occupations(max_orbitals=max_orbitals)
 
 
 def pick_cas_by_thresholds(natural_occupations: Dict[int, np.ndarray], max_strong_occupation: float,
@@ -222,30 +225,30 @@ class NaturalOccupationAnalyser:
             tmp_weak_nat_occ_nosym = np.pad(tmp_weak_nat_occ_nosym,
                                             pad_width=npad,
                                             mode='constant',
-                                            constant_values=10)[npad:]
+                                            constant_values=-10)[npad:]
             tmp_weak_nat_occ_nosym2sym_idx = np.pad(tmp_weak_nat_occ_nosym2sym_idx,
                                                     pad_width=npad,
                                                     mode='constant',
-                                                    constant_values=10)[npad:]
+                                                    constant_values=-10)[npad:]
         for strong_occupation, strong_symmetry, weak_occupation, weak_symmetry in zip(
                 tmp_strong_nat_occ_nosym, tmp_strong_nat_occ_nosym2sym_idx, tmp_weak_nat_occ_nosym,
                 tmp_weak_nat_occ_nosym2sym_idx):
-            if orbital_counter == max_orbitals:
+            if strong_occupation > self.strong_threshold and weak_occupation < self.weak_threshold:
                 break
-            elif strong_occupation > self.strong_threshold and weak_occupation < self.weak_threshold:
-                break
-            if strong_occupation < self.strong_threshold:
+            if strong_occupation <= self.strong_threshold:
                 out_string += f'{strong_symmetry:4}{strong_occupation:16.4f}{strong_occupation-strong_previous_occupation:14.4f}{2-strong_occupation:14.4f}   '
                 strong_previous_occupation = strong_occupation
             else:
                 out_string += f'---------------------------------------------------'
-            if weak_occupation > self.weak_threshold:
+            if weak_occupation >= self.weak_threshold:
                 out_string += f'{weak_symmetry:10}{weak_occupation:16.4f}{weak_previous_occupation-weak_occupation:14.4f}'
                 weak_previous_occupation = weak_occupation
             else:
                 out_string += f'--------------------------------------------'
             orbital_counter += 1
             out_string += '\n'
+            if orbital_counter == max_orbitals:
+                break
         return out_string
 
     def pick_cas_by_thresholds(self, max_strong_occupation: float, min_weak_occupation: float

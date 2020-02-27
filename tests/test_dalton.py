@@ -478,6 +478,14 @@ def test_one_photon_excitation_input(datafiles):
 
 
 @pytest.mark.datafiles(
+    pytest.DATADIR / 'he_triplet.out', )
+def test_triplet_excitation_energy(datafiles):
+    reference = np.array([25.750206, 44.047101, 44.047101, 44.047101, 120.867627])
+    output = dp.dalton.DaltonPostProcess(datafiles / 'he_triplet')
+    assert np.allclose(output.excitation_energies, reference)
+
+
+@pytest.mark.datafiles(
     pytest.DATADIR / '2pa.dal',
     pytest.DATADIR / '2pa_nosym.dal',
 )

@@ -206,6 +206,17 @@ class DaltonPostProcess(PostProcess):
                         while '@' in excitation:
                             excitation_energies.append(float(excitation[3]))
                             excitation = output_file.readline().split()
+                    if 'Triplet electronic excitation energies' in line:
+                        output_file.readline()
+                        output_file.readline()
+                        output_file.readline()
+                        output_file.readline()
+                        output_file.readline()
+                        output_file.readline()
+                        excitation = output_file.readline().split()
+                        while len(excitation) == 4:
+                            excitation_energies.append(float(excitation[3]))
+                            excitation = output_file.readline().split()
         elif response and tpa:
             with open(f'{self.filename}.out', 'r') as output_file:
                 # Read excitation energies from start of where "RSPCTL MICROITERATIONS" have converged,

@@ -220,36 +220,36 @@ def molecule_input_symmetry(molecule: Molecule, atom_bases: List[str]) -> str:
         unique_coords.append(temp_coords[0])
         unique_basis.append(temp_basis[0])
         for i in range(len(temp_coords) - 1, -1, -1):
-            if np.all(np.abs(coords[:] - np.array(temp_coords)[i, :]) < molecule.symmetry_threshold):
+            coords_arr = np.array(temp_coords)
+            if np.all(np.abs(coords[:] - coords_arr[i, :]) < molecule.symmetry_threshold):
                 temp_coords.pop(i)
                 temp_elements.pop(i)
                 temp_basis.pop(i)
-            elif np.all(np.abs(xyz1 * coords[:] - np.array(temp_coords)[i, :]) < molecule.symmetry_threshold):
+            elif np.all(np.abs(xyz1 * coords[:] - coords_arr[i, :]) < molecule.symmetry_threshold):
                 temp_coords.pop(i)
                 temp_elements.pop(i)
                 temp_basis.pop(i)
-            elif np.all(np.abs(xyz2 * coords[:] - np.array(temp_coords)[i, :]) < molecule.symmetry_threshold):
+            elif np.all(np.abs(xyz2 * coords[:] - coords_arr[i, :]) < molecule.symmetry_threshold):
                 temp_coords.pop(i)
                 temp_elements.pop(i)
                 temp_basis.pop(i)
-            elif np.all(np.abs(xyz1 * xyz2 * coords[:] - np.array(temp_coords)[i, :]) < molecule.symmetry_threshold):
+            elif np.all(np.abs(xyz1 * xyz2 * coords[:] - coords_arr[i, :]) < molecule.symmetry_threshold):
                 temp_coords.pop(i)
                 temp_elements.pop(i)
                 temp_basis.pop(i)
-            elif np.all(np.abs(xyz3 * coords[:] - np.array(temp_coords)[i, :]) < molecule.symmetry_threshold):
+            elif np.all(np.abs(xyz3 * coords[:] - coords_arr[i, :]) < molecule.symmetry_threshold):
                 temp_coords.pop(i)
                 temp_elements.pop(i)
                 temp_basis.pop(i)
-            elif np.all(np.abs(xyz1 * xyz3 * coords[:] - np.array(temp_coords)[i, :]) < molecule.symmetry_threshold):
+            elif np.all(np.abs(xyz1 * xyz3 * coords[:] - coords_arr[i, :]) < molecule.symmetry_threshold):
                 temp_coords.pop(i)
                 temp_elements.pop(i)
                 temp_basis.pop(i)
-            elif np.all(np.abs(xyz2 * xyz3 * coords[:] - np.array(temp_coords)[i, :]) < molecule.symmetry_threshold):
+            elif np.all(np.abs(xyz2 * xyz3 * coords[:] - coords_arr[i, :]) < molecule.symmetry_threshold):
                 temp_coords.pop(i)
                 temp_elements.pop(i)
                 temp_basis.pop(i)
-            elif np.all(
-                    np.abs(xyz1 * xyz2 * xyz3 * coords[:] - np.array(temp_coords)[i, :]) < molecule.symmetry_threshold):
+            elif np.all(np.abs(xyz1 * xyz2 * xyz3 * coords[:] - coords_arr[i, :]) < molecule.symmetry_threshold):
                 temp_coords.pop(i)
                 temp_elements.pop(i)
                 temp_basis.pop(i)
@@ -325,6 +325,7 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
 
     sections = input_tree()
 
+    # yapf: disable
     if 'orbitals' in qc_method.settings:
         punched_orbitals, deleted_orbitals = punch_orbitals(qc_method.settings['orbitals'])
         sections['**MOLORB'] = punched_orbitals
@@ -340,14 +341,14 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**DALTON INPUT']['.RUN PROPERTIES']
         sections['**PROPERTIES']['.EXCITA']
         sections['**PROPERTIES']['*EXCITA']['.DIPSTR']
-        sections['**PROPERTIES']['*EXCITA']['.NEXCIT'] = f"{' '.join(map(str, properties.settings['excitation_energy']))}"
+        sections['**PROPERTIES']['*EXCITA']['.NEXCIT'] = f"{' '.join(map(str, properties.settings['excitation_energy']))}"  # noqa: E501
         if 'excitation_energy_triplet' in properties.settings and properties.settings['excitation_energy_triplet']:
             sections['**PROPERTIES']['*EXCITA']['.TRIPLET']
     if 'two_photon_absorption' in properties.settings:
         sections['**DALTON INPUT']['.RUN RESPONSE']
         sections['**RESPONSE']['*QUADRATIC']['.TWO-PHOTON']
-        sections['**RESPONSE']['*QUADRATIC']['.ROOTS'] = f"{' '.join(map(str, properties.settings['two_photon_absorption']))}"
-        sections['**RESPONSE']['*QUADRATIC']['.ROOTS'] = f"{' '.join(map(str, properties.settings['two_photon_absorption']))}"
+        sections['**RESPONSE']['*QUADRATIC']['.ROOTS'] = f"{' '.join(map(str, properties.settings['two_photon_absorption']))}"  # noqa: E501
+        sections['**RESPONSE']['*QUADRATIC']['.ROOTS'] = f"{' '.join(map(str, properties.settings['two_photon_absorption']))}"  # noqa: E501
     if 'hyperfine_coupling' in properties.settings:
         atoms = properties.settings['hyperfine_coupling']
         sections['**DALTON INPUT']['.RUN RESPONSE']
@@ -366,9 +367,9 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         if 'orbitals' not in qc_method.settings:
             raise AttributeError('No orbitals were supplied for the CAS calculation.')
         sections['**WAVE FUNCTIONS']['.MCSCF']
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"  # noqa: E501
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"  # noqa: E501
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"  # noqa: E501
         sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = '1'
         sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MACRO ITERATIONS'] = '100'
         sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MICRO ITERATIONS'] = '100'
@@ -390,9 +391,9 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**INTEGRALS']['*TWOINT']['.ERF'] = f"{qc_method.settings['range_separation_parameter']}"
         sections['**WAVE FUNCTIONS']['.MCSRDFT']
         sections['**WAVE FUNCTIONS']['.SRFUN'] = f"{qc_method.settings['xc_functional']}"
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"  # noqa: E501
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"  # noqa: E501
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"  # noqa: E501
         sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = '1'
         sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MACRO ITERATIONS'] = '100'
         sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MICRO ITERATIONS'] = '100'
@@ -405,6 +406,7 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
     # Makes sure the orbital coefficients gets printed to the tar.gz
     sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.PUNCHOUTORBITALS']
     sections['**END OF DALTON INPUT']
+    # yapf: enable
 
     def parse_input_tree(section_tree: defaultdict, input_string: str = '') -> str:
         """Parse section tree and convert to Dalton input string

@@ -146,30 +146,36 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                 next_coordinate = np.array([x1 * coordinate[0], y1 * coordinate[1], z1 * coordinate[2]])
                 # The if statement is to ensure that the generator wont place an atom on top of another atom.
                 if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
-                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};'
+                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]}' \
+                                  f' {next_coordinate[2]} {label};'
                     found_coordinates.append(next_coordinate.tolist())
                 next_coordinate = np.array([x2 * coordinate[0], y2 * coordinate[1], z2 * coordinate[2]])
                 if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
-                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};'
+                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]}' \
+                                  f' {next_coordinate[2]} {label};'
                     found_coordinates.append(next_coordinate.tolist())
                 next_coordinate = np.array([x3 * coordinate[0], y3 * coordinate[1], z3 * coordinate[2]])
                 if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
-                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};'
+                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]}' \
+                                  f' {next_coordinate[2]} {label};'
                     found_coordinates.append(next_coordinate.tolist())
                 next_coordinate = np.array(
                     [x1 * x2 * coordinate[0], y1 * y2 * coordinate[1], z1 * z2 * coordinate[2]])
                 if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
-                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};'
+                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]}' \
+                                  f' {next_coordinate[2]} {label};'
                     found_coordinates.append(next_coordinate.tolist())
                 next_coordinate = np.array(
                     [x1 * x3 * coordinate[0], y1 * y3 * coordinate[1], z1 * z3 * coordinate[2]])
                 if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
-                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};'
+                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]}' \
+                                  f' {next_coordinate[2]} {label};'
                     found_coordinates.append(next_coordinate.tolist())
                 next_coordinate = np.array(
                     [x2 * x3 * coordinate[0], y2 * y3 * coordinate[1], z2 * z3 * coordinate[2]])
                 if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
-                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};'
+                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]}' \
+                                  f' {next_coordinate[2]} {label};'
                     found_coordinates.append(next_coordinate.tolist())
                 next_coordinate = np.array([
                     x1 * x2 * x3 * coordinate[0],
@@ -177,7 +183,8 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                     z1 * z2 * z3 * coordinate[2],
                 ])
                 if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
-                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]} {next_coordinate[2]} {label};'
+                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]}' \
+                                  f' {next_coordinate[2]} {label};'
                     found_coordinates.append(next_coordinate.tolist())
     # The -1 is to remove the trailing ";".
     molecule = Molecule(atoms=atom_lines[:-1], charge=charge)

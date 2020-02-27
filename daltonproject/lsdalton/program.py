@@ -156,7 +156,8 @@ def molecule_input(molecule: Molecule, basis: Basis) -> str:
     for atom_basis, ri_basis, admm_basis, element, coordinate_group in zip(basis_group, ri_basis_group,
                                                                            admm_basis_group, element_group,
                                                                            coordinate_groups):
-        mol_input += f'Charge={periodictable.to_atomic_number(element):.1f} Atoms={len(coordinate_group)} Basis={atom_basis}'
+        mol_input += f'Charge={periodictable.to_atomic_number(element):.1f}' \
+                     f' Atoms={len(coordinate_group)} Basis={atom_basis}'
         if ri_basis:
             mol_input += f' Aux={ri_basis}'
         if admm_basis:

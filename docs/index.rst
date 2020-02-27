@@ -22,7 +22,7 @@ Dalton Project
    autodoc/lsdalton.rst
    autodoc/mol_reader.rst
    autodoc/molecule.rst
-   autodoc/natural_occupation_analyser.rst
+   autodoc/natural_occupation.rst
    autodoc/postprocess.rst
    autodoc/property.rst
    autodoc/symmetry.rst

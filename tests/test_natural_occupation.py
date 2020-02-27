@@ -68,7 +68,7 @@ def test_scan_occupations(datafiles):
     assert out_string == ref_string
 
 
-def test_naturaloccupationanalyser_exceptions():
+def test_naturaloccupation_exceptions():
     nat_picker = natural_occupation.NaturalOccupation([2.0, 0.0], strong_threshold=2.0, weak_threshold=0.0)
     assert nat_picker.strong_threshold == 2.0
     assert nat_picker.weak_threshold == 0.0

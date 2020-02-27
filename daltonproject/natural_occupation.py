@@ -36,7 +36,7 @@ def trim_natural_occupations(natural_occupations: Dict[int, np.ndarray],
     Returns
         String to be printed or saved to file.
     """
-    nat_occ_analyse = NaturalOccupationAnalyser(natural_occupations)
+    nat_occ_analyse = NaturalOccupation(natural_occupations)
     nat_occ_analyse.strong_threshold = strong_threshold
     nat_occ_analyse.weak_threshold = weak_threshold
     return nat_occ_analyse.trimmed_natural_occ()
@@ -63,7 +63,7 @@ def scan_occupations(natural_occupations: Dict[int, np.ndarray],
     Returns
         String to be printed or saved to file.
     """
-    nat_occ_analyse = NaturalOccupationAnalyser(natural_occupations)
+    nat_occ_analyse = NaturalOccupation(natural_occupations)
     nat_occ_analyse.strong_threshold = strong_threshold
     nat_occ_analyse.weak_threshold = weak_threshold
     return nat_occ_analyse.scan_occupations(max_orbitals=max_orbitals)
@@ -75,29 +75,33 @@ def pick_cas_by_thresholds(natural_occupations: Dict[int, np.ndarray], max_stron
 
     Args:
         natural_occupations: Natural occupation numbers.
-        max_strong_occupation: Maximum occupation number of strongly occupied natural orbitals to be included in CAS.
-        min_weak_occupation: Minimum occupation number of weakly occupied natural orbitals to be included in CAS.
+        max_strong_occupation: Maximum occupation number of strongly occupied
+            natural orbitals to be included in CAS.
+        min_weak_occupation: Minimum occupation number of weakly occupied
+            natural orbitals to be included in CAS.
 
     Returns:
         Number of active electrons, CAS, and number of inactive orbitals.
     """
-    nat_occ_analyse = NaturalOccupationAnalyser(natural_occupations)
+    nat_occ_analyse = NaturalOccupation(natural_occupations)
     return nat_occ_analyse.pick_cas_by_thresholds(max_strong_occupation, min_weak_occupation)
 
 
-class NaturalOccupationAnalyser:
+class NaturalOccupation:
     """Analysis of natural occupation numbers."""
 
     def __init__(self,
                  natural_occupations: Union[np.ndarray, Dict[int, np.ndarray]],
                  strong_threshold: float = 1.995,
                  weak_threshold: float = 0.0025) -> None:
-        """Initialize NaturalOccupationAnalyser instance.
+        """Initialize NaturalOccupation instance.
 
         Args:
             natural_occupations: Natural occupation numbers.
-            strong_threshold: Strongly occupied natural orbitals with occupations above this threshold will not be printed.
-            weak_threshold: Weakly occupied natural orbitals with occupations below this threshold will not be printed.
+            strong_threshold: Strongly occupied natural orbitals with
+                occupations above this threshold will not be printed.
+            weak_threshold: Weakly occupied natural orbitals with occupations
+                below this threshold will not be printed.
         """
         if not isinstance(strong_threshold, float):
             raise TypeError('strong_threshold must be given as a float.')
@@ -127,7 +131,8 @@ class NaturalOccupationAnalyser:
         self.strong_nat_occ_nosym2sym_idx: List[int] = []
         for key in self.strong_nat_occ:
             self.strong_nat_occ_nosym = self.strong_nat_occ_nosym + self.strong_nat_occ[key].tolist()
-            self.strong_nat_occ_nosym2sym_idx = self.strong_nat_occ_nosym2sym_idx + [key] * len(self.strong_nat_occ[key])
+            self.strong_nat_occ_nosym2sym_idx = self.strong_nat_occ_nosym2sym_idx\
+                + [key] * len(self.strong_nat_occ[key])
         self.weak_nat_occ_nosym: List[float] = []
         self.weak_nat_occ_nosym2sym_idx: List[int] = []
         for key in self.weak_nat_occ:
@@ -185,8 +190,10 @@ class NaturalOccupationAnalyser:
             String to be printed or saved to file.
         """
         out_string = ''
-        out_string += 'Strongly occupied natural orbitals                      Weakly occupied natural orbitals\n'
-        out_string += 'Symmetry   Occupation   Change in occ.   Diff. to 2     Symmetry   Occupation   Change in occ.\n'
+        out_string += 'Strongly occupied natural orbitals                      ' \
+                      'Weakly occupied natural orbitals\n'
+        out_string += 'Symmetry   Occupation   Change in occ.   Diff. to 2' \
+                      '     Symmetry   Occupation   Change in occ.\n'
         orbital_counter = 0
         strong_previous_occupation = self.strong_nat_occ_nosym[0]
         weak_previous_occupation = self.weak_nat_occ_nosym[0]
@@ -221,12 +228,14 @@ class NaturalOccupationAnalyser:
             if strong_occupation > self.strong_threshold and weak_occupation < self.weak_threshold:
                 break
             if strong_occupation <= self.strong_threshold:
-                out_string += f'{strong_symmetry:4}{strong_occupation:16.4f}{strong_occupation-strong_previous_occupation:14.4f}{2-strong_occupation:14.4f}   '
+                out_string += f'{strong_symmetry:4}{strong_occupation:16.4f}' \
+                              f'{strong_occupation-strong_previous_occupation:14.4f}{2-strong_occupation:14.4f}   '
                 strong_previous_occupation = strong_occupation
             else:
                 out_string += f'---------------------------------------------------'
             if weak_occupation >= self.weak_threshold:
-                out_string += f'{weak_symmetry:10}{weak_occupation:16.4f}{weak_previous_occupation-weak_occupation:14.4f}'
+                out_string += f'{weak_symmetry:10}{weak_occupation:16.4f}' \
+                              f'{weak_previous_occupation-weak_occupation:14.4f}'
                 weak_previous_occupation = weak_occupation
             else:
                 out_string += f'--------------------------------------------'
@@ -241,8 +250,10 @@ class NaturalOccupationAnalyser:
         """Get parameters needed for a CAS calculation based on simple thresholds.
 
         Args:
-            max_strong_occupation: Maximum occupation number of strongly occupied natural orbitals to be included in CAS.
-            min_weak_occupation: Minimum occupation number of weakly occupied natural orbitals to be included in CAS.
+            max_strong_occupation: Maximum occupation number of strongly
+                occupied natural orbitals to be included in CAS.
+            min_weak_occupation: Minimum occupation number of weakly occupied
+                natural orbitals to be included in CAS.
 
         Returns:
             Number active electrons, CAS, number inactive orbitals.

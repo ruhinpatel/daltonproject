@@ -207,8 +207,8 @@ def test_casscf_input(datafiles):
         reference = file.read()
     # Can just use the output from an mp2srdft calculation for this test.
     mp2_output = dp.dalton.DaltonPostProcess(datafiles / 'mp2srdft_Be')
-    electrons, cas, inactive = dp.natural_occupation_analyser.pick_cas_by_thresholds(
-        mp2_output.natural_occupations, 1.97, 0.01)
+    electrons, cas, inactive = dp.natural_occupation.pick_cas_by_thresholds(mp2_output.natural_occupations, 1.97,
+                                                                            0.01)
     casscf = dp.QCMethod('CASSCF')
     casscf.complete_active_space(electrons, cas, inactive)
     casscf.input_orbital_coefficients(mp2_output.orbital_coefficients)
@@ -220,8 +220,8 @@ def test_casscf_input(datafiles):
     pytest.DATADIR / 'mp2srdft_Be.out', )
 def test_casscf_exceptions(datafiles):
     mp2_output = dp.dalton.DaltonPostProcess(datafiles / 'mp2srdft_Be')
-    electrons, cas, inactive = dp.natural_occupation_analyser.pick_cas_by_thresholds(
-        mp2_output.natural_occupations, 1.97, 0.01)
+    electrons, cas, inactive = dp.natural_occupation.pick_cas_by_thresholds(mp2_output.natural_occupations, 1.97,
+                                                                            0.01)
     casscf = dp.QCMethod('CASSCF')
     casscf.complete_active_space(electrons, cas, inactive)
     with pytest.raises(AttributeError, match='No orbitals were supplied for the CAS calculation.'):
@@ -238,8 +238,8 @@ def test_cassrdft_input(datafiles):
         reference = file.read()
     # Can just use the output from an mp2srdft calculation for this test.
     mp2_output = dp.dalton.DaltonPostProcess(datafiles / 'mp2srdft_Be')
-    electrons, cas, inactive = dp.natural_occupation_analyser.pick_cas_by_thresholds(
-        mp2_output.natural_occupations, 1.97, 0.01)
+    electrons, cas, inactive = dp.natural_occupation.pick_cas_by_thresholds(mp2_output.natural_occupations, 1.97,
+                                                                            0.01)
     cassrdft = dp.QCMethod('CASsrDFT', 'SRXPBEGWS SRCPBEGWS')
     cassrdft.range_separation_parameter(0.4)
     cassrdft.complete_active_space(electrons, cas, inactive)
@@ -252,8 +252,8 @@ def test_cassrdft_input(datafiles):
     pytest.DATADIR / 'mp2srdft_Be.out', )
 def test_cassrdft_exceptions(datafiles):
     mp2_output = dp.dalton.DaltonPostProcess(datafiles / 'mp2srdft_Be')
-    electrons, cas, inactive = dp.natural_occupation_analyser.pick_cas_by_thresholds(
-        mp2_output.natural_occupations, 1.97, 0.01)
+    electrons, cas, inactive = dp.natural_occupation.pick_cas_by_thresholds(mp2_output.natural_occupations, 1.97,
+                                                                            0.01)
     cassrdft = dp.QCMethod('CASsrDFT', 'SRXPBEGWS SRCPBEGWS')
     cassrdft.range_separation_parameter(0.4)
     cassrdft.complete_active_space(electrons, cas, inactive)
@@ -303,8 +303,8 @@ def test_casscf_deleted_orbitals(datafiles):
         reference = file.read()
     # Can just use the output from an mp2srdft calculation for this test.
     mp2_output = dp.dalton.DaltonPostProcess(datafiles / 'deleteorbitals_Ne')
-    electrons, cas, inactive = dp.natural_occupation_analyser.pick_cas_by_thresholds(
-        mp2_output.natural_occupations, 1.97, 0.01)
+    electrons, cas, inactive = dp.natural_occupation.pick_cas_by_thresholds(mp2_output.natural_occupations, 1.97,
+                                                                            0.01)
     casscf = dp.QCMethod('CASSCF')
     casscf.complete_active_space(electrons, cas, inactive)
     casscf.input_orbital_coefficients(mp2_output.orbital_coefficients)

@@ -7,7 +7,7 @@ mp2_output = dp.dalton.DaltonPostProcess('a2c67ee100bfc492491618113ecb3b303a4cf6
 casscf = dp.QCMethod('CASSCF')
 prop = dp.Property(energy=True)
 nat_occs = mp2_output.natural_occupations
-electrons, cas, inactive = dp.natural_occupation_analyser.pick_cas_by_thresholds(nat_occs, 1.94, 0.06)
+electrons, cas, inactive = dp.natural_occupation.pick_cas_by_thresholds(nat_occs, 1.94, 0.06)
 casscf.complete_active_space(electrons, cas, inactive)
 casscf.input_orbital_coefficients(mp2_output.orbital_coefficients)
 casscf_result = dp.dalton.compute(molecule, basis, casscf, prop)

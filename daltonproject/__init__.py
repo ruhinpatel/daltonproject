@@ -17,7 +17,7 @@
 
 import pydoc
 
-from . import dalton, lsdalton, natural_occupation_analyser, spectrum
+from . import dalton, lsdalton, natural_occupation, spectrum
 from .basis import Basis
 from .mol_reader import mol_reader
 from .molecule import Molecule
@@ -28,7 +28,7 @@ __all__ = (
     'dalton',
     'lsdalton',
     'mol_reader',
-    'natural_occupation_analyser',
+    'natural_occupation',
     'spectrum',
     'QCMethod',
     'Property',

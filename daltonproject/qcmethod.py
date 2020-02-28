@@ -23,7 +23,11 @@ import numpy as np
 class QCMethod:
     """Specifies the QC method including all associated settings."""
 
-    def __init__(self, qc_method: str, xc_functional: str = None, exchange: str = None, coulomb: str = None) -> None:
+    def __init__(self,
+                 qc_method: str,
+                 xc_functional: str = None,
+                 exchange: str = None,
+                 coulomb: str = None) -> None:
         """Initialize QCMethod instance.
 
         Args:

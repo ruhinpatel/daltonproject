@@ -110,9 +110,10 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                 num_atoms = int(float(line_list[line_list.index('atoms') + 1]))
             elif atom_counter < num_atoms:
                 atom_counter += 1
-                coordinate = np.array(
-                    [float(line.split()[1]), float(line.split()[2]),
-                     float(line.split()[3])]) * constants.conversion_factor(coordinate_unit, 'angstrom')
+                coordinate = np.array([float(line.split()[1]),
+                                       float(line.split()[2]),
+                                       float(line.split()[3])]) * constants.conversion_factor(
+                                           coordinate_unit, 'angstrom')
                 label = line.split()[0]
                 atom_lines += f'{current_element} {coordinate[0]} {coordinate[1]} {coordinate[2]} {label};'
                 if with_atombasis:
@@ -135,9 +136,10 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                 num_atoms = int(float(line_list[line_list.index('atoms') + 1]))
             elif atom_counter < num_atoms:
                 atom_counter += 1
-                coordinate = np.array(
-                    [float(line.split()[1]), float(line.split()[2]),
-                     float(line.split()[3])]) * constants.conversion_factor(coordinate_unit, 'angstrom')
+                coordinate = np.array([float(line.split()[1]),
+                                       float(line.split()[2]),
+                                       float(line.split()[3])]) * constants.conversion_factor(
+                                           coordinate_unit, 'angstrom')
                 label = line.split()[0]
                 atom_lines += f'{current_element} {coordinate[0]} {coordinate[1]} {coordinate[2]} {label};'
                 if with_atombasis:

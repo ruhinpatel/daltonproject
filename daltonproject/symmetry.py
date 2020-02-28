@@ -493,8 +493,9 @@ class SymmetryAnalysis:
                                 #          = 1.618033988749895 * side_length
                                 # height = np.sqrt(5 + 2 * np.sqrt(5)) / 2 * side_length
                                 #        = 1.5388417685876268 * side_length
-                                valid_distances = np.array(
-                                    [side_lenght, 1.618033988749895 * side_lenght, 1.5388417685876268 * side_lenght])
+                                valid_distances = np.array([
+                                    side_lenght, 1.618033988749895 * side_lenght, 1.5388417685876268 * side_lenght
+                                ])
                                 for l, coordinate_l in enumerate(self.atom_groups[group][1:k], 1):
                                     dist_il = np.sum((coordinate_i - coordinate_l)**2)**0.5
                                     if np.min(np.abs(valid_distances - dist_il) > self.symmetry_threshold):
@@ -750,7 +751,8 @@ class SymmetryAnalysis:
         tmp_improper_rotation_orders = copy.deepcopy(self.improper_rotation_orders)
         for i in range(len(tmp_improper_rotation_list) - 1, -1, -1):
             if 'S' + str(tmp_improper_rotation_orders[i]) not in self.symmetry_elements:
-                self.symmetry_elements['S' + str(tmp_improper_rotation_orders[i])] = [tmp_improper_rotation_list[i]]
+                self.symmetry_elements['S'
+                                       + str(tmp_improper_rotation_orders[i])] = [tmp_improper_rotation_list[i]]
             else:
                 self.symmetry_elements['S'
                                        + str(tmp_improper_rotation_orders[i])].append(tmp_improper_rotation_list[i])

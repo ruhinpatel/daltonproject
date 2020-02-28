@@ -16,7 +16,8 @@ def test_dalton_tpa(datafiles):
     water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
     result_1 = dp.dalton.compute(water, basis, hf, energy)
     assert np.allclose(-75.702096519278, result_1.energy)
-    assert np.allclose([9.21080934, 12.0584537, 12.58553825, 13.41155621, 16.55956801], result_1.excitation_energies)
+    assert np.allclose([9.21080934, 12.0584537, 12.58553825, 13.41155621, 16.55956801],
+                       result_1.excitation_energies)
     assert np.allclose([1.18, 2.48, 6.39, 14.2, 14.9], result_1.two_photon_strengths)
     assert np.allclose([0.0732, 0.264, 0.741, 1.87, 2.99], result_1.two_photon_cross_sections)
     elements_s1 = np.array([[-0.0, 2.1, 0.0], [2.1, -0.0, -0.0], [0.0, -0.0, 0.0]])

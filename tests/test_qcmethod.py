@@ -82,7 +82,8 @@ def test_qcmethod_complete_active_space():
     with pytest.raises(TypeError, match='num_active_electrons must be given as an integer.'):
         test = dp.QCMethod('CASSCF')
         test.complete_active_space(2.1, 4, 3)
-    with pytest.raises(ValueError, match='Dimension of num_inactive_orbitals and num_cas_orbitals must be the same.'):
+    with pytest.raises(ValueError,
+                       match='Dimension of num_inactive_orbitals and num_cas_orbitals must be the same.'):
         test = dp.QCMethod('CASSCF')
         test.complete_active_space(4, [4, 1, 1], [3, 1])
     with pytest.raises(TypeError, match='Specifying CAS is only valid for range multi-configurational methods.'):

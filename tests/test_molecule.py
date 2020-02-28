@@ -133,7 +133,8 @@ def test_molecule_init_xyz_file(datafiles):
 def test_molecule_init_exceptions():
     with pytest.raises(TypeError, match='Charge must be an integer.'):
         dp.Molecule(charge=0.0)
-    with pytest.raises(ValueError, match='Incompatible input: O 1.0 2.0 0.5 O1: H 0.0 1.0 1.0 H1: H -1.0 0.5 4.0 H2'):
+    with pytest.raises(ValueError,
+                       match='Incompatible input: O 1.0 2.0 0.5 O1: H 0.0 1.0 1.0 H1: H -1.0 0.5 4.0 H2'):
         atoms = 'O 1.0 2.0 0.5 O1: H 0.0 1.0 1.0 H1: H -1.0 0.5 4.0 H2'
         dp.Molecule(atoms=atoms)
     with pytest.raises(ValueError, match='Incompatible input: O 1.0 2.0'):
@@ -217,7 +218,8 @@ def test_molecule_coordinates(datafiles):
 def test_molecule_coordinates_exceptions(datafiles):
     wrong_length = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
     molecule = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=+4)
-    with pytest.raises(Exception, match='Number of coordinates does not correspond to number of atoms in molecule.'):
+    with pytest.raises(Exception,
+                       match='Number of coordinates does not correspond to number of atoms in molecule.'):
         molecule.coordinates = wrong_length
 
 

@@ -64,7 +64,8 @@ def test_multiple_writes(datafiles):
     molecule, basis = dp.mol_reader('tmp.mol')
     dp.dalton.program.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp2')
     molecule2, basis2 = dp.mol_reader('tmp2.mol')
-    assert check_if_molecule_is_same(molecule.coordinates, molecule2.coordinates, molecule.labels, molecule2.labels)
+    assert check_if_molecule_is_same(molecule.coordinates, molecule2.coordinates, molecule.labels,
+                                     molecule2.labels)
     os.remove('tmp.mol')
     os.remove('tmp2.mol')
 

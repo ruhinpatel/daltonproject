@@ -173,7 +173,8 @@ def nuclear_electron_attraction_matrix(molecule: Molecule, basis: Basis, qc_meth
     return pyls.nuclear_electron_attraction_matrix()
 
 
-def coulomb_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:
+def coulomb_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis,
+                   qc_method: QCMethod) -> np.ndarray:
     """Calculate the Coulomb matrix.
 
     Args:
@@ -191,7 +192,8 @@ def coulomb_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis,
     return pyls.coulomb_matrix(density_matrix)
 
 
-def exchange_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:
+def exchange_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis,
+                    qc_method: QCMethod) -> np.ndarray:
     """Calculate the exchange matrix.
 
     Args:

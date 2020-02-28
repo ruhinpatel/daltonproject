@@ -230,6 +230,13 @@ class DaltonPostProcess(PostProcess):
                         excitation_energies.append(excitation_energy)
                     elif 'Linear response calculations for quadratic response' in line:
                         break
+        elif response and not tpa:
+            with open(f'{self.filename}.out', 'r') as output_file:
+                # Read excitation energies from start of where "RSPCTL MICROITERATIONS" have converged,
+                for line in output_file:
+                    if '@ Excitation energy' in line:
+                        excitation_energy = float(line.split()[-2].replace('D', 'E')) * constants.hartree2ev
+                        excitation_energies.append(excitation_energy)
         else:
             # TODO add message to exception
             raise NotImplementedError
@@ -241,16 +248,43 @@ class DaltonPostProcess(PostProcess):
     def oscillator_strengths(self) -> np.ndarray:
         """Extract one-photon oscillator strengths from Dalton output file."""
         # TODO handle symmetry
-        oscillator_strengths = []
+        response = False
+        excita = False
+        # find out which type of excitation energy calculation
         with open(f'{self.filename}.out', 'r') as output_file:
             for line in output_file:
-                if 'Sym.   Mode        Frequency     Oscillator-strength' in line:
-                    output_file.readline()
-                    output_file.readline()
-                    excitation = output_file.readline().split()
-                    while '@' in excitation:
-                        oscillator_strengths.append(excitation[5])
+                if 'Content of the .dal input file' in line:
+                    line = output_file.readline()
+                    while 'Content of the .mol file' not in line:
+                        if 'RESPONSE' in line:
+                            response = True
+                        if 'EXCITA' in line:
+                            excita = True
+                        if 'TWO-PHOTON' in line:
+                            raise ValueError('One-photon oscillator strengths not available from TPA calculation.')
+                        line = output_file.readline()
+        oscillator_strengths = []
+        if excita:
+            with open(f'{self.filename}.out', 'r') as output_file:
+                for line in output_file:
+                    if 'Sym.   Mode        Frequency     Oscillator-strength' in line:
+                        output_file.readline()
+                        output_file.readline()
                         excitation = output_file.readline().split()
+                        while '@' in excitation:
+                            oscillator_strengths.append(excitation[5])
+                            excitation = output_file.readline().split()
+        elif response:
+            oscillator_strengths_directional = []
+            with open(f'{self.filename}.out', 'r') as output_file:
+                # the oscillator_strengths are split into components by direction x, y, z
+                # collect all, reshape and sum over x, y, z
+                for line in output_file:
+                    if '@ Oscillator strength (LENGTH) ' in line:
+                        oscillator_strength = float(line.split()[5].replace('D', 'E'))
+                        oscillator_strengths_directional.append(oscillator_strength)
+            oscillator_strengths_directional = np.array(oscillator_strengths_directional).reshape(-1, 3)
+            oscillator_strengths = list(np.sum(oscillator_strengths_directional, axis=1))
         if not oscillator_strengths:
             raise Exception(f'could not find oscillator strengths in {self.filename}')
         return np.array(oscillator_strengths).astype(np.float64)

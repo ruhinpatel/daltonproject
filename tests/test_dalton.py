@@ -741,3 +741,14 @@ def test_final_geometry_exceptions(datafiles):
 def test_dalton_input(method, properties, expected):
     generated = dp.dalton.program.dalton_input(dp.qcmethod.QCMethod(*method), dp.property.Property(**properties))
     assert generated == expected
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / '1PA_response.out', )
+def test_response_parsing(datafiles):
+    filename = (datafiles / '1PA_response')
+    result = dp.dalton.DaltonPostProcess(filename)
+    assert np.allclose(np.array([4.22288629, 5.14603065, 5.40322288, 5.72037458, 6.07934119]),
+                       result.excitation_energies)
+    assert np.allclose(np.array([0.57282922, 0.02465654, 0.01786578, 0.01074149, 0.0016151]),
+                       result.oscillator_strengths)

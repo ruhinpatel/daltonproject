@@ -34,6 +34,8 @@ def test_dalton_tpa(datafiles):
         -elements_s4, result_1.two_photon_tensors[3])
     assert np.allclose(elements_s5, result_1.two_photon_tensors[4]) or np.allclose(
         -elements_s5, result_1.two_photon_tensors[4])
+    with pytest.raises(ValueError, match='One-photon oscillator strengths not available from TPA calculation.'):
+        result_1.oscillator_strengths
     excita = dp.Property(excitation_energy=True)
     result_2 = dp.dalton.compute(water, basis, hf, excita)
     assert np.allclose(result_1.excitation_energies, result_2.excitation_energies)

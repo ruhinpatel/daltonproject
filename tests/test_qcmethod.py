@@ -98,5 +98,22 @@ def test_qcmethod_complete_active_space():
 
 def test_input_orbital_coefficients_exceptions():
     casscf = dp.QCMethod('CASSCF')
-    with pytest.raises(TypeError, match='Orbitals must be an array or multiple arrays in a dictionary.'):
+    with pytest.raises(TypeError, match='orbitals must be an array or multiple arrays in a dictionary.'):
         casscf.input_orbital_coefficients(1.0)
+
+
+def test_target_state():
+    test = dp.QCMethod('CASSCF')
+    test.target_state(3)
+    assert test.settings['state_number'] == 3
+    assert test.settings['state_symmetry'] == 1
+    test.target_state(2, symmetry=3)
+    assert test.settings['state_number'] == 2
+    assert test.settings['state_symmetry'] == 3
+    with pytest.raises(TypeError, match='state must be specified as an integer.'):
+        test.target_state(3.4)
+    with pytest.raises(TypeError, match='symmetry must be specified as an integer.'):
+        test.target_state(2, symmetry=2.1)
+    with pytest.raises(TypeError, match='Specifying target state is only valid for state-specific methods.'):
+        test = dp.QCMethod('HF')
+        test.target_state(3)

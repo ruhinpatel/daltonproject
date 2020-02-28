@@ -159,5 +159,21 @@ class QCMethod:
             orbitals: Orbital coefficients.
         """
         if not isinstance(orbitals, np.ndarray) and not isinstance(orbitals, dict):
-            raise TypeError('Orbitals must be an array or multiple arrays in a dictionary.')
+            raise TypeError('orbitals must be an array or multiple arrays in a dictionary.')
         self.settings.update({'orbitals': orbitals})
+
+    def target_state(self, state: int, symmetry: int = 1):
+        """Specify target state for state-specific calculations.
+
+        Args:
+            state: Which state to be targeted, counting from 1.
+            symmetry: Symmetry of the target state.
+        """
+        if not isinstance(state, int):
+            raise TypeError('state must be specified as an integer.')
+        if not isinstance(symmetry, int):
+            raise TypeError('symmetry must be specified as an integer.')
+        if self.settings['qc_method'] not in ['CASSCF', 'CASSRDFT']:
+            raise TypeError('Specifying target state is only valid for state-specific methods.')
+        self.settings.update({'state_number': state})
+        self.settings.update({'state_symmetry': symmetry})

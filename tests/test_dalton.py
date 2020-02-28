@@ -201,6 +201,7 @@ def test_get_natural_occupations_exceptions(datafiles):
     pytest.DATADIR / 'casscf.dal',
     pytest.DATADIR / 'mp2srdft_Be.out',
     pytest.DATADIR / 'mp2srdft_Be.tar.gz',
+    pytest.DATADIR / 'casscf_state2.dal',
 )
 def test_casscf_input(datafiles):
     with open((datafiles / 'casscf.dal'), 'r') as file:
@@ -212,6 +213,15 @@ def test_casscf_input(datafiles):
     casscf = dp.QCMethod('CASSCF')
     casscf.complete_active_space(electrons, cas, inactive)
     casscf.input_orbital_coefficients(mp2_output.orbital_coefficients)
+    input_file = dp.dalton.program.dalton_input(casscf, dp.Property(energy=True))
+    assert input_file == reference
+    # Test for another target state and another symmetry of target state
+    with open((datafiles / 'casscf_state2.dal'), 'r') as file:
+        reference = file.read()
+    casscf = dp.QCMethod('CASSCF')
+    casscf.complete_active_space(2, 2, 2)
+    casscf.input_orbital_coefficients(np.array([[2.0, 0.0], [-2.0, 0.0]]))
+    casscf.target_state(2, symmetry=2)
     input_file = dp.dalton.program.dalton_input(casscf, dp.Property(energy=True))
     assert input_file == reference
 
@@ -232,6 +242,7 @@ def test_casscf_exceptions(datafiles):
     pytest.DATADIR / 'cassrdft.dal',
     pytest.DATADIR / 'mp2srdft_Be.out',
     pytest.DATADIR / 'mp2srdft_Be.tar.gz',
+    pytest.DATADIR / 'cassrdft_state2.dal',
 )
 def test_cassrdft_input(datafiles):
     with open((datafiles / 'cassrdft.dal'), 'r') as file:
@@ -244,6 +255,16 @@ def test_cassrdft_input(datafiles):
     cassrdft.range_separation_parameter(0.4)
     cassrdft.complete_active_space(electrons, cas, inactive)
     cassrdft.input_orbital_coefficients(mp2_output.orbital_coefficients)
+    input_file = dp.dalton.program.dalton_input(cassrdft, dp.Property(energy=True))
+    assert input_file == reference
+    # Test for another target state and another symmetry of target state
+    with open((datafiles / 'cassrdft_state2.dal'), 'r') as file:
+        reference = file.read()
+    cassrdft = dp.QCMethod('CASSRDFT', 'SRXLDA', 'SRCLDA')
+    cassrdft.complete_active_space(2, 2, 2)
+    cassrdft.range_separation_parameter(0.4)
+    cassrdft.input_orbital_coefficients(np.array([[2.0, 0.0], [-2.0, 0.0]]))
+    cassrdft.target_state(2, symmetry=2)
     input_file = dp.dalton.program.dalton_input(cassrdft, dp.Property(energy=True))
     assert input_file == reference
 

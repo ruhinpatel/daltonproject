@@ -25,13 +25,13 @@ from qcelemental import periodictable
 
 from ..basis import Basis, get_atom_basis
 from ..molecule import Molecule
+from ..program import Program
 from ..property import Property
 from ..qcmethod import QCMethod
-from ..qcprogram import QCProgram
-from .postprocess import LSDaltonPostProcess
+from .output_parser import OutputParser
 
 
-class LSDaltonProgram(QCProgram):
+class LSDaltonProgram(Program):
     """Implements LSDalton compute method."""
 
     @staticmethod
@@ -40,7 +40,7 @@ class LSDaltonProgram(QCProgram):
                 qc_method: QCMethod,
                 properties: Property,
                 filename: str = None,
-                force_rerun: bool = False) -> LSDaltonPostProcess:
+                force_rerun: bool = False) -> OutputParser:
         """Run calculation with specified options.
 
         Args:
@@ -52,7 +52,7 @@ class LSDaltonProgram(QCProgram):
             force_rerun: Force the program to rerun the calculation even if the output files already exist.
 
         Returns:
-            Output filename without extension.
+            OutputParser object.
         """
         try:
             result = sp.run(['lsdalton', '--version'], stdout=sp.PIPE, stderr=sp.PIPE)
@@ -105,7 +105,7 @@ class LSDaltonProgram(QCProgram):
             command.extend(['-get', ' '.join(get_files)])
             result = sp.run(command, stdout=sp.PIPE, stderr=sp.PIPE)
             result.check_returncode()
-        return LSDaltonPostProcess(filename)
+        return OutputParser(filename)
 
 
 def molecule_input(molecule: Molecule, basis: Basis) -> str:

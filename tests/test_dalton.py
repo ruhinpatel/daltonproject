@@ -1,5 +1,5 @@
 import os
-import subprocess as sp
+import shutil
 import textwrap
 
 import numpy as np
@@ -7,16 +7,15 @@ import pytest
 
 import daltonproject as dp
 
-try:
-    result = sp.run(['dalton', '--version'], stdout=sp.PIPE, stderr=sp.PIPE)
+if shutil.which(cmd='dalton'):
     has_dalton = True
-except FileNotFoundError:
+else:
     has_dalton = False
 
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water.xyz', )
-def test_dalton_compute_exceptions(datafiles):
+def test_compute_exceptions(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='3-21G')
     energy = dp.Property(energy=True)
@@ -41,13 +40,32 @@ def test_dalton_compute_exceptions(datafiles):
 
 
 @pytest.mark.datafiles(
+    pytest.DATADIR / 'input_He.out', )
+def test_filename_warning_one(datafiles):
+    with pytest.warns(UserWarning, match='.tar.gz not found, some functionality will not be available.'):
+        dp.dalton.OutputParser(datafiles / 'input_He')
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'input_He.tar.gz', )
+def test_filename_warning_two(datafiles):
+    with pytest.warns(UserWarning, match='.out not found, some functionality will not be available.'):
+        dp.dalton.OutputParser(datafiles / 'input_He')
+
+
+def test_filename_exception():
+    with pytest.raises(FileNotFoundError, match='Neither test.out nor test.tar.gz was found.'):
+        dp.dalton.OutputParser('test')
+
+
+@pytest.mark.datafiles(
     pytest.DATADIR / 'input_He_nosym.out',
     pytest.DATADIR / 'input_He_nosym.tar.gz',
     pytest.DATADIR / 'input_He.out',
     pytest.DATADIR / 'input_He.tar.gz',
 )
-def test_get_orbital_coefficients(datafiles):
-    output = dp.dalton.DaltonPostProcess(datafiles / 'input_He_nosym')
+def test_orbital_coefficients(datafiles):
+    output = dp.dalton.OutputParser(datafiles / 'input_He_nosym')
     reference = np.array([[1.00000010e00, -1.93982765e00, 0.00000000e00, 0.00000000e00, 0.00000000e00],
                           [-1.15851440e-07, 2.18241415e00, 0.00000000e00, 0.00000000e00, 0.00000000e00],
                           [0.00000000e00, 0.00000000e00, 0.00000000e00, 0.00000000e00, 1.00000000e00],
@@ -55,7 +73,7 @@ def test_get_orbital_coefficients(datafiles):
                           [0.00000000e00, 0.00000000e00, 0.00000000e00, 1.00000000e00, 0.00000000e00]])
     coeff = output.orbital_coefficients
     assert np.all(abs(reference - coeff)) < 1e-7
-    output = dp.dalton.DaltonPostProcess(datafiles / 'input_He')
+    output = dp.dalton.OutputParser(datafiles / 'input_He')
     reference = {
         1: np.array([[1.00000010e00, -1.93982765e00], [-1.16153510e-07, 2.18241415e00]]), 2: np.array([[1.0]]),
         3: np.array([[1.0]]), 5: np.array([[1.0]])
@@ -69,8 +87,8 @@ def test_get_orbital_coefficients(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty.tar.gz', )
-def test_get_orbital_coefficients_exceptions(datafiles):
-    output = dp.dalton.DaltonPostProcess(datafiles / 'empty')
+def test_orbital_coefficients_exceptions(datafiles):
+    output = dp.dalton.OutputParser(datafiles / 'empty')
     with pytest.raises(Exception, match=f'could not find orbital file'):
         output.orbital_coefficients
 
@@ -81,12 +99,12 @@ def test_get_orbital_coefficients_exceptions(datafiles):
     pytest.DATADIR / 'input_He.out',
     pytest.DATADIR / 'input_He.tar.gz',
 )
-def test_get_num_orbitals(datafiles):
-    output = dp.dalton.DaltonPostProcess(datafiles / 'input_He_nosym')
+def test_num_orbitals(datafiles):
+    output = dp.dalton.OutputParser(datafiles / 'input_He_nosym')
     orbitals = output.num_orbitals
     orbitals_reference = (5, [5])
     assert orbitals == orbitals_reference
-    output = dp.dalton.DaltonPostProcess(datafiles / 'input_He')
+    output = dp.dalton.OutputParser(datafiles / 'input_He')
     orbitals = output.num_orbitals
     orbitals_reference = (5, [2, 1, 1, 0, 1, 0, 0, 0])
     assert orbitals == orbitals_reference
@@ -96,12 +114,12 @@ def test_get_num_orbitals(datafiles):
     pytest.DATADIR / 'input_He_nosym.out',
     pytest.DATADIR / 'input_He.out',
 )
-def test_get_num_basis_functions(datafiles):
-    output = dp.dalton.DaltonPostProcess(datafiles / 'input_He_nosym')
+def test_num_basis_functions(datafiles):
+    output = dp.dalton.OutputParser(datafiles / 'input_He_nosym')
     bf = output.num_basis_functions
     bf_reference = (5, [5])
     assert bf == bf_reference
-    output = dp.dalton.DaltonPostProcess(datafiles / 'input_He')
+    output = dp.dalton.OutputParser(datafiles / 'input_He')
     bf = output.num_basis_functions
     bf_reference = (5, [2, 1, 1, 0, 1, 0, 0, 0])
     assert bf == bf_reference
@@ -160,20 +178,20 @@ def test_no_rerun(datafiles):
     pytest.DATADIR / 'ci_He.out',
     pytest.DATADIR / 'ci_He_nosym.out',
 )
-def test_get_natural_occupations(datafiles):
-    output = dp.dalton.DaltonPostProcess(datafiles / 'mp2_He')
+def test_natural_occupations(datafiles):
+    output = dp.dalton.OutputParser(datafiles / 'mp2_He')
     nat_occ = output.natural_occupations
     nat_occ_reference = {
         1: [1.99090161, 0.00484282], 2: [0.00141853], 3: [0.00141853], 4: [], 5: [0.00141853], 6: [], 7: [], 8: []
     }
     for key in nat_occ_reference:
         assert np.all(nat_occ[key] == nat_occ_reference[key])
-    output = dp.dalton.DaltonPostProcess(datafiles / 'mp2_He_nosym')
+    output = dp.dalton.OutputParser(datafiles / 'mp2_He_nosym')
     nat_occ = output.natural_occupations
     nat_occ_reference = {1: [1.99090161, 0.00484282, 0.00141853, 0.00141853, 0.00141853]}
     for key in nat_occ_reference:
         assert np.all(nat_occ[key] == nat_occ_reference[key])
-    output = dp.dalton.DaltonPostProcess(datafiles / 'ci_He')
+    output = dp.dalton.OutputParser(datafiles / 'ci_He')
     nat_occ = output.natural_occupations
     nat_occ_reference = {
         1: [1.985492101, 0.008323780], 2: [0.002061373], 3: [0.002061373], 4: [], 5: [0.002061373], 6: [], 7: [],
@@ -181,7 +199,7 @@ def test_get_natural_occupations(datafiles):
     }
     for key in nat_occ_reference:
         assert np.all(nat_occ[key] == nat_occ_reference[key])
-    output = dp.dalton.DaltonPostProcess(datafiles / 'ci_He_nosym')
+    output = dp.dalton.OutputParser(datafiles / 'ci_He_nosym')
     nat_occ = output.natural_occupations
     nat_occ_reference = {1: [1.985492101, 0.008323780, 0.002061373, 0.002061373, 0.002061373]}
     for key in nat_occ_reference:
@@ -189,11 +207,17 @@ def test_get_natural_occupations(datafiles):
 
 
 @pytest.mark.datafiles(
-    pytest.DATADIR / 'empty_file.out', )
-def test_get_natural_occupations_exceptions(datafiles):
+    pytest.DATADIR / 'empty_file.out',
+    pytest.DATADIR / 'nat_occ_trigger_no_nat_occs.out',
+)
+def test_natural_occupation_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'could not find number of symmetry elements in'):
+        output.natural_occupations
+    filename = (datafiles / 'nat_occ_trigger_no_nat_occs')
+    output = dp.dalton.OutputParser(filename)
+    with pytest.raises(Exception, match=f'could not find natural occupations in {filename}'):
         output.natural_occupations
 
 
@@ -207,7 +231,7 @@ def test_casscf_input(datafiles):
     with open((datafiles / 'casscf.dal'), 'r') as file:
         reference = file.read()
     # Can just use the output from an mp2srdft calculation for this test.
-    mp2_output = dp.dalton.DaltonPostProcess(datafiles / 'mp2srdft_Be')
+    mp2_output = dp.dalton.OutputParser(datafiles / 'mp2srdft_Be')
     electrons, cas, inactive = dp.natural_occupation.pick_cas_by_thresholds(mp2_output.natural_occupations, 1.97,
                                                                             0.01)
     casscf = dp.QCMethod('CASSCF')
@@ -229,7 +253,7 @@ def test_casscf_input(datafiles):
 @pytest.mark.datafiles(
     pytest.DATADIR / 'mp2srdft_Be.out', )
 def test_casscf_exceptions(datafiles):
-    mp2_output = dp.dalton.DaltonPostProcess(datafiles / 'mp2srdft_Be')
+    mp2_output = dp.dalton.OutputParser(datafiles / 'mp2srdft_Be')
     electrons, cas, inactive = dp.natural_occupation.pick_cas_by_thresholds(mp2_output.natural_occupations, 1.97,
                                                                             0.01)
     casscf = dp.QCMethod('CASSCF')
@@ -248,7 +272,7 @@ def test_cassrdft_input(datafiles):
     with open((datafiles / 'cassrdft.dal'), 'r') as file:
         reference = file.read()
     # Can just use the output from an mp2srdft calculation for this test.
-    mp2_output = dp.dalton.DaltonPostProcess(datafiles / 'mp2srdft_Be')
+    mp2_output = dp.dalton.OutputParser(datafiles / 'mp2srdft_Be')
     electrons, cas, inactive = dp.natural_occupation.pick_cas_by_thresholds(mp2_output.natural_occupations, 1.97,
                                                                             0.01)
     cassrdft = dp.QCMethod('CASsrDFT', 'SRXPBEGWS SRCPBEGWS')
@@ -272,7 +296,7 @@ def test_cassrdft_input(datafiles):
 @pytest.mark.datafiles(
     pytest.DATADIR / 'mp2srdft_Be.out', )
 def test_cassrdft_exceptions(datafiles):
-    mp2_output = dp.dalton.DaltonPostProcess(datafiles / 'mp2srdft_Be')
+    mp2_output = dp.dalton.OutputParser(datafiles / 'mp2srdft_Be')
     electrons, cas, inactive = dp.natural_occupation.pick_cas_by_thresholds(mp2_output.natural_occupations, 1.97,
                                                                             0.01)
     cassrdft = dp.QCMethod('CASsrDFT', 'SRXPBEGWS SRCPBEGWS')
@@ -289,7 +313,7 @@ def test_cassrdft_exceptions(datafiles):
     pytest.DATADIR / 'big_mo_coeffs.tar.gz',
 )
 def test_punch_orbitals(datafiles):
-    output = dp.dalton.DaltonPostProcess(datafiles / 'deleteorbitals_Ne')
+    output = dp.dalton.OutputParser(datafiles / 'deleteorbitals_Ne')
     reference = ('  0.98193507302637 -0.11438139672414  0.08851269889772  0.00000000000000\n  0.00000000000000\n '
                  '-0.06932190849722  0.52375771268112  0.49857107704165  0.00000000000000\n  0.00000000000000\n '
                  '-0.00000000000000 -0.00000000000000 -0.00000000000000  1.00000000000000\n  0.00000000000000\n  '
@@ -300,7 +324,7 @@ def test_punch_orbitals(datafiles):
                  '0.52809446965387\n  0.00000000000000  0.00000000000000\n  1.00000000000000\n  1.00000000000000',
                  [1, 1, 1, 0, 1, 0, 0, 0])
     assert dp.dalton.program.punch_orbitals(output.orbital_coefficients) == reference
-    output = dp.dalton.DaltonPostProcess(datafiles / 'big_mo_coeffs')
+    output = dp.dalton.OutputParser(datafiles / 'big_mo_coeffs')
     reference = ('  0.01346601772099  0.06798611094381  0.11127926896129 -0.09365627542679\n -0.00940795794576\n'
                  '  13.4660177209900  67.9861109438100 111.2792689612900 -93.6562754267900\n  -9.4079579457600\n'
                  '  134.660177209900  679.861109438100 1112.792689612900 -936.562754267900\n  -94.079579457600\n'
@@ -316,7 +340,7 @@ def test_punch_orbitals(datafiles):
 )
 def test_punch_orbitals_exceptions(datafiles):
     # Can just use the output from an mp2srdft calculation for this test.
-    mp2_output = dp.dalton.DaltonPostProcess(datafiles / 'mp2srdft_Be')
+    mp2_output = dp.dalton.OutputParser(datafiles / 'mp2srdft_Be')
     with pytest.raises(ValueError, match='Orbital coefficient to large, orbitals from dal file will be broken.'):
         dp.dalton.program.punch_orbitals(mp2_output.orbital_coefficients * 10**6)
 
@@ -330,7 +354,7 @@ def test_casscf_deleted_orbitals(datafiles):
     with open((datafiles / 'casscf_deletedorbitals.dal'), 'r') as file:
         reference = file.read()
     # Can just use the output from an mp2srdft calculation for this test.
-    mp2_output = dp.dalton.DaltonPostProcess(datafiles / 'deleteorbitals_Ne')
+    mp2_output = dp.dalton.OutputParser(datafiles / 'deleteorbitals_Ne')
     electrons, cas, inactive = dp.natural_occupation.pick_cas_by_thresholds(mp2_output.natural_occupations, 1.97,
                                                                             0.01)
     casscf = dp.QCMethod('CASSCF')
@@ -344,7 +368,7 @@ def test_casscf_deleted_orbitals(datafiles):
     pytest.DATADIR / 'empty_file.out', )
 def test_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'energy not found in {filename}'):
         output.energy
 
@@ -352,16 +376,16 @@ def test_energy_exceptions(datafiles):
 @pytest.mark.datafiles(
     pytest.DATADIR / 'input_He_nosym.out', )
 def test_electronic_energy(datafiles):
-    output = dp.dalton.DaltonPostProcess(datafiles / 'input_He_nosym')
+    output = dp.dalton.OutputParser(datafiles / 'input_He_nosym')
     reference = -2.855160477243
-    assert np.abs(output.electronic_energy - reference) < 1e-11
+    assert abs(output.electronic_energy - reference) < 1e-11
 
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
 def test_electronic_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'electronic energy not found in {filename}'):
         output.electronic_energy
 
@@ -369,16 +393,16 @@ def test_electronic_energy_exceptions(datafiles):
 @pytest.mark.datafiles(
     pytest.DATADIR / 'input_He_nosym.out', )
 def test_nuclear_repulsion_energy(datafiles):
-    output = dp.dalton.DaltonPostProcess(datafiles / 'input_He_nosym')
+    output = dp.dalton.OutputParser(datafiles / 'input_He_nosym')
     reference = 0.000000000000
-    assert np.abs(output.nuclear_repulsion_energy - reference) < 1e-11
+    assert abs(output.nuclear_repulsion_energy - reference) < 1e-11
 
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
 def test_nuclear_repulsion_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'nuclear repulsion energy not found in {filename}'):
         output.nuclear_repulsion_energy
 
@@ -386,7 +410,7 @@ def test_nuclear_repulsion_energy_exceptions(datafiles):
 @pytest.mark.datafiles(
     pytest.DATADIR / 'input_He_nosym.out', )
 def test_num_electrons(datafiles):
-    output = dp.dalton.DaltonPostProcess(datafiles / 'input_He_nosym')
+    output = dp.dalton.OutputParser(datafiles / 'input_He_nosym')
     assert output.num_electrons == 2
 
 
@@ -394,7 +418,7 @@ def test_num_electrons(datafiles):
     pytest.DATADIR / 'empty_file.out', )
 def test_num_electrons_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'number of electrons not found in {filename}'):
         output.num_electrons
 
@@ -403,7 +427,7 @@ def test_num_electrons_exceptions(datafiles):
     pytest.DATADIR / 'empty_file.out', )
 def test_num_orbitals_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'number of orbitals not found in {filename}'):
         output.num_orbitals
 
@@ -412,7 +436,7 @@ def test_num_orbitals_exceptions(datafiles):
     pytest.DATADIR / 'empty_file.out', )
 def test_num_basis_functions_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'number of basis functions not found in {filename}'):
         output.num_basis_functions
 
@@ -423,11 +447,11 @@ def test_num_basis_functions_exceptions(datafiles):
 )
 def test_excitation_energies_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(NotImplementedError):
         output.excitation_energies
     filename = (datafiles / 'exc_energy_trigger_no_exc_energy')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'could not find excitation energies in {filename}'):
         output.excitation_energies
 
@@ -436,7 +460,7 @@ def test_excitation_energies_exceptions(datafiles):
     pytest.DATADIR / 'He_opa.out', )
 def test_oscillator_strengths(datafiles):
     filename = (datafiles / 'He_opa')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     reference = np.array([0.0000, 0.7542, 0.7542, 0.7542, 0.0000])
     assert np.allclose(output.oscillator_strengths, reference)
 
@@ -445,7 +469,7 @@ def test_oscillator_strengths(datafiles):
     pytest.DATADIR / 'empty_file.out', )
 def test_oscillator_strengths_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'could not find oscillator strengths in {filename}'):
         output.oscillator_strengths
 
@@ -454,7 +478,7 @@ def test_oscillator_strengths_exceptions(datafiles):
     pytest.DATADIR / 'empty_file.out', )
 def test_two_photon_strengths_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'could not find two-photon strengths in {filename}'):
         output.two_photon_strengths
 
@@ -463,25 +487,16 @@ def test_two_photon_strengths_exceptions(datafiles):
     pytest.DATADIR / 'empty_file.out', )
 def test_two_photon_cross_sections_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'could not find two-photon cross-sections in {filename}'):
         output.two_photon_cross_sections
-
-
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'nat_occ_trigger_no_nat_occs.out', )
-def test_natural_occupations_exceptions(datafiles):
-    filename = (datafiles / 'nat_occ_trigger_no_nat_occs')
-    output = dp.dalton.DaltonPostProcess(filename)
-    with pytest.raises(Exception, match=f'could not find natural occupations in {filename}'):
-        output.natural_occupations
 
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
 def test_hyperfine_coupling_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'hyperfine couplings not found in {filename}'):
         output.hyperfine_couplings
 
@@ -509,7 +524,7 @@ def test_one_photon_excitation_input(datafiles):
     pytest.DATADIR / 'he_triplet.out', )
 def test_triplet_excitation_energy(datafiles):
     reference = np.array([25.750206, 44.047101, 44.047101, 44.047101, 120.867627])
-    output = dp.dalton.DaltonPostProcess(datafiles / 'he_triplet')
+    output = dp.dalton.OutputParser(datafiles / 'he_triplet')
     assert np.allclose(output.excitation_energies, reference)
 
 
@@ -536,7 +551,7 @@ def test_two_photon_excitation_input(datafiles):
     pytest.DATADIR / 'empty_file.out', )
 def test_two_photon_tensor_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'could not find two-photon matrix elements in {filename}'):
         output.two_photon_tensors
 
@@ -550,7 +565,7 @@ def test_two_photon_tensor_exceptions(datafiles):
 def test_mo_energies(datafiles):
     reference = (np.array([-0.91414794, 1.39744169, 2.52437201, 2.52437201, 2.52437201]),
                  {'A': np.array([-0.91414794, 1.39744169, 2.52437201, 2.52437201, 2.52437201])})
-    output = dp.dalton.DaltonPostProcess(datafiles / 'input_He_nosym')
+    output = dp.dalton.OutputParser(datafiles / 'input_He_nosym')
     assert np.allclose(output.mo_energies[0], reference[0])
     for key in reference[1]:
         assert np.allclose(output.mo_energies[1][key], reference[1][key])
@@ -559,7 +574,7 @@ def test_mo_energies(datafiles):
         'B1g': np.array([]), 'B1u': np.array([2.52437201]), 'B2g': np.array([]), 'B3g': np.array([]),
         'Au': np.array([])
     })
-    output = dp.dalton.DaltonPostProcess(datafiles / 'input_He')
+    output = dp.dalton.OutputParser(datafiles / 'input_He')
     assert np.allclose(output.mo_energies[0], reference[0])
     for key in reference[1]:
         assert np.allclose(output.mo_energies[1][key], reference[1][key])
@@ -576,12 +591,12 @@ def test_mo_energies(datafiles):
             ]), 'A"':
                 np.array([-0.49316978, 1.20037197, 1.47645007, 1.67439558, 3.28600052, 3.33878102])
     })
-    output = dp.dalton.DaltonPostProcess(datafiles / 'input_water')
+    output = dp.dalton.OutputParser(datafiles / 'input_water')
     assert np.allclose(output.mo_energies[0], reference[0])
     for key in reference[1]:
         assert np.allclose(output.mo_energies[1][key], reference[1][key])
     reference = (np.array([-0.48864135]), {'A': np.array([-0.48864135])})
-    output = dp.dalton.DaltonPostProcess(datafiles / 'lda_He')
+    output = dp.dalton.OutputParser(datafiles / 'lda_He')
     assert np.allclose(output.mo_energies[0], reference[0])
     for key in reference[1]:
         assert np.allclose(output.mo_energies[1][key], reference[1][key])
@@ -593,11 +608,11 @@ def test_mo_energies(datafiles):
 )
 def test_mo_energies_exceptions(datafiles):
     filename = (datafiles / 'mo_energy_trigger_no_orb_energy')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'could not find molecular orbital energies in {filename}'):
         output.mo_energies
     filename = (datafiles / 'empty_file')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'could not find Abelian symmetry species in {filename}'):
         output.mo_energies
 
@@ -606,7 +621,7 @@ def test_mo_energies_exceptions(datafiles):
     pytest.DATADIR / 'input_water.out', )
 def test_lumo_energy(datafiles):
     reference = (0.18556821, 'A\'')
-    output = dp.dalton.DaltonPostProcess(datafiles / 'input_water')
+    output = dp.dalton.OutputParser(datafiles / 'input_water')
     assert np.allclose(output.lumo_energy[0], reference[0])
     assert output.lumo_energy[1] == reference[1]
 
@@ -615,7 +630,7 @@ def test_lumo_energy(datafiles):
     pytest.DATADIR / 'mo_energy_trigger_no_orb_energy.out', )
 def test_lumo_energy_exceptions(datafiles):
     filename = (datafiles / 'mo_energy_trigger_no_orb_energy')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'could not find LUMO energy in {filename}'):
         output.lumo_energy
 
@@ -624,7 +639,7 @@ def test_lumo_energy_exceptions(datafiles):
     pytest.DATADIR / 'input_water.out', )
 def test_homo_energy(datafiles):
     reference = (-0.49316978, 'A"')
-    output = dp.dalton.DaltonPostProcess(datafiles / 'input_water')
+    output = dp.dalton.OutputParser(datafiles / 'input_water')
     assert np.allclose(output.homo_energy[0], reference[0])
     assert output.homo_energy[1] == reference[1]
 
@@ -633,7 +648,7 @@ def test_homo_energy(datafiles):
     pytest.DATADIR / 'mo_energy_trigger_no_orb_energy.out', )
 def test_homo_energy_exceptions(datafiles):
     filename = (datafiles / 'mo_energy_trigger_no_orb_energy')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'could not find HOMO energy in {filename}'):
         output.homo_energy
 
@@ -653,7 +668,7 @@ def test_molecular_gradient(datafiles):
     reference = np.array([[0.0383576457, -0.0000000000,
                            0.0000000000], [-0.0191788228, 0.0000000000, -0.1423599474],
                           [-0.0191788228, 0.0000000000, 0.1423599474]])
-    output = dp.dalton.DaltonPostProcess(datafiles / 'molgrad')
+    output = dp.dalton.OutputParser(datafiles / 'molgrad')
     assert np.allclose(output.molecular_gradients, reference)
 
 
@@ -664,14 +679,14 @@ def test_molecular_gradient(datafiles):
 )
 def test_molecular_gradient_exceptions(datafiles):
     filename = (datafiles / 'molgrad_trigger_num_atoms')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'number of atoms not found in {filename}'):
         output.molecular_gradients
     filename = (datafiles / 'molgrad_trigger_no_molgrad')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'molecular gradient not found in {filename}'):
         output.molecular_gradients
-    output = dp.dalton.DaltonPostProcess(datafiles / 'molgrad_sym')
+    output = dp.dalton.OutputParser(datafiles / 'molgrad_sym')
     with pytest.raises(Exception,
                        match='extraction of molecular gradients from Dalton output file is only '
                        'supported without use of symmetry.'):
@@ -682,7 +697,7 @@ def test_molecular_gradient_exceptions(datafiles):
     pytest.DATADIR / 'empty_file.out', )
 def test_final_geometry_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
-    output = dp.dalton.DaltonPostProcess(filename)
+    output = dp.dalton.OutputParser(filename)
     with pytest.raises(NotImplementedError, match=f'final geometry is not implemented for Dalton'):
         output.final_geometry
 
@@ -770,7 +785,7 @@ def test_dalton_input(method, properties, expected):
     pytest.DATADIR / '1PA_response.out', )
 def test_response_parsing(datafiles):
     filename = (datafiles / '1PA_response')
-    result = dp.dalton.DaltonPostProcess(filename)
+    result = dp.dalton.OutputParser(filename)
     assert np.allclose(np.array([4.22288629, 5.14603065, 5.40322288, 5.72037458, 6.07934119]),
                        result.excitation_energies)
     assert np.allclose(np.array([0.57282922, 0.02465654, 0.01786578, 0.01074149, 0.0016151]),

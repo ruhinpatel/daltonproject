@@ -1,4 +1,4 @@
-"""Postprocess LSDalton output files"""
+"""Parse LSDalton output files"""
 #  Copyright (C)  The Dalton Project Developers.
 #
 #  This program is free software: you can redistribute it and/or modify
@@ -16,22 +16,29 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
+import os
 import re
+import warnings
 from typing import Dict, List, Union
 
 import numpy as np
 from qcelemental import constants
 
-from ..postprocess import (HyperfineCoupling, NumBasisFunctions, NumOrbitals, OrbitalEnergies, OrbitalEnergy,
-                           PostProcess)
+from ..program import HyperfineCoupling, NumBasisFunctions, NumOrbitals, OrbitalEnergies, OrbitalEnergy
+from ..program import OutputParser as AbstractOutputParser
 
 
-class LSDaltonPostProcess(PostProcess):
-    """Post process LSDalton output files."""
+class OutputParser(AbstractOutputParser):
+    """Parse LSDalton output files."""
 
     def __init__(self, filename: str) -> None:
-        # TODO check that file exists
         self._filename = filename
+        if not os.path.isfile(f'{self.filename}.out'):
+            warnings.warn(f'{self.filename}.out not found, some functionality will not be available.')
+        if not os.path.isfile(f'{self.filename}.tar.gz'):
+            warnings.warn(f'{self.filename}.tar.gz not found, some functionality will not be available.')
+        if not os.path.isfile(f'{self.filename}.out') and not os.path.isfile(f'{self.filename}.tar.gz'):
+            raise FileNotFoundError(f'Neither {self.filename}.out nor {self.filename}.tar.gz was found.')
 
     @property
     def filename(self) -> str:
@@ -43,8 +50,8 @@ class LSDaltonPostProcess(PostProcess):
         """Extract the final energy from LSDalton output file."""
         with open(f'{self.filename}.out', 'r') as output_file:
             match = re.findall(pattern=r'\n.*Final.*energy: +(.*)\n', string=output_file.read())
-        if match is None:
-            raise Exception(f'Energy not found in output: {self.filename}')
+        if not match:
+            raise Exception(f'Energy not found in {self.filename}.')
         return float(match[-1])
 
     @property
@@ -52,17 +59,17 @@ class LSDaltonPostProcess(PostProcess):
         """Extract the electronic energy from LSDalton output file."""
         with open(f'{self.filename}.out', 'r') as output_file:
             match = re.findall(pattern=r'\n.*Electronic energy: +(.*)\n', string=output_file.read())
-        if match is None:
-            raise Exception(f'Electronic energy not found in output: {self.filename}')
+        if not match:
+            raise Exception(f'Electronic energy not found in {self.filename}.')
         return float(match[-1])
 
     @property
     def nuclear_repulsion_energy(self) -> float:
-        """Extract the nuclear repulsion energy from Dalton output file."""
+        """Extract the nuclear repulsion energy from LSDalton output file."""
         with open(f'{self.filename}.out', 'r') as output_file:
             match = re.findall(pattern=r'\n.*Nuclear repulsion: +(.*)\n', string=output_file.read())
-        if match is None:
-            raise Exception(f'Nuclear repulsion energy not found in output: {self.filename}')
+        if not match:
+            raise Exception(f'Nuclear repulsion energy not found in {self.filename}.')
         return float(match[-1])
 
     @property
@@ -132,7 +139,7 @@ class LSDaltonPostProcess(PostProcess):
 
     @property
     def oscillator_strengths(self) -> np.ndarray:
-        """Extract one-photon oscillator strengths from Dalton output file."""
+        """Extract one-photon oscillator strengths from LSDalton output file."""
         oscillator_strengths = []
         with open(f'{self.filename}.out', 'r') as output_file:
             for line in output_file:

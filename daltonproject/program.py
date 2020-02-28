@@ -1,3 +1,7 @@
+"""Classes related to interfaces to executable programs.
+
+Defines methods that are required for interfaces to external programs that will
+run as executables and produce output that will be parsed."""
 #  Copyright (C)  The Dalton Project Developers.
 #
 #  This program is free software: you can redistribute it and/or modify
@@ -19,6 +23,11 @@ from abc import ABC, abstractmethod
 from typing import Dict, List, NamedTuple, Union
 
 import numpy as np
+
+from .basis import Basis
+from .molecule import Molecule
+from .property import Property
+from .qcmethod import QCMethod
 
 
 class NumOrbitals(NamedTuple):
@@ -62,8 +71,12 @@ class HyperfineCoupling(NamedTuple):
     total: np.ndarray
 
 
-class PostProcess(ABC):
-    """Abstract class for postprocessing of output files produced by a program."""
+class OutputParser(ABC):
+    """Abstract OutputParser class.
+
+     The implementation of this class defines methods for parsing output files
+     produced by a program.
+     """
 
     @property
     @abstractmethod
@@ -163,4 +176,20 @@ class PostProcess(ABC):
     @property
     @abstractmethod
     def hyperfine_couplings(self) -> HyperfineCoupling:
+        pass
+
+
+class Program(ABC):
+    """Executable program interfaces."""
+
+    @staticmethod
+    @abstractmethod
+    def compute(molecule: Molecule,
+                basis: Basis,
+                qc_method: QCMethod,
+                properties: Property,
+                filename: str = None,
+                force_rerun: bool = False) -> OutputParser:
+        """The implementation of this method writes input files, executes a
+        calculation, and returns an instance of OutputParser type."""
         pass

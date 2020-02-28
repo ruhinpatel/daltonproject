@@ -22,7 +22,7 @@ import numpy as np
 from matplotlib import axes
 from qcelemental import constants
 
-from daltonproject.postprocess import PostProcess
+from daltonproject.program import OutputParser
 
 
 def lorentzian(x: np.ndarray, x0: float, broadening_factor: float) -> np.ndarray:
@@ -94,7 +94,7 @@ def convolute_one_photon_absorption(
     return result
 
 
-def plot_one_photon_absorption(result: PostProcess,
+def plot_one_photon_absorption(output: OutputParser,
                                ax: axes = None,
                                frequencies: np.ndarray = None,
                                broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = gaussian,
@@ -103,7 +103,7 @@ def plot_one_photon_absorption(result: PostProcess,
     """Plot one-photon absorption spectrum.
 
     Args:
-        result: PostProcess object.
+        output: OutputParser object.
         ax: Axes object (matplotlib). If specified, plot will be added to the the provided Axes object, otherwise a
             new one is created.
         frequencies: The frequency range to use in the plot. It will be generated from the excitation energies if it
@@ -119,13 +119,13 @@ def plot_one_photon_absorption(result: PostProcess,
     if ax is None:
         ax = plt.axes()
     if frequencies is None:
-        e_min = np.min(result.excitation_energies) - broadening_factor*4
+        e_min = np.min(output.excitation_energies) - broadening_factor*4
         e_min = max(0, e_min)
-        e_max = np.max(result.excitation_energies) + broadening_factor*4
+        e_max = np.max(output.excitation_energies) + broadening_factor*4
         frequencies = np.arange(e_min, e_max + 1.0e-3, 1.0e-3)
-    spectrum = convolute_one_photon_absorption(result.excitation_energies,
-                                               result.oscillator_strengths,
-                                               frequencies,
+    spectrum = convolute_one_photon_absorption(excitation_energies=output.excitation_energies,
+                                               oscillator_strengths=output.oscillator_strengths,
+                                               frequencies=frequencies,
                                                broadening_function=broadening_function,
                                                broadening_factor=broadening_factor)
     ax.plot(frequencies, spectrum, **plot_kwargs)
@@ -168,7 +168,7 @@ def convolute_two_photon_absorption(
     return result
 
 
-def plot_two_photon_absorption(result: PostProcess,
+def plot_two_photon_absorption(output: OutputParser,
                                ax: axes = None,
                                frequencies: np.ndarray = None,
                                broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = gaussian,
@@ -177,7 +177,7 @@ def plot_two_photon_absorption(result: PostProcess,
     """Plot two-photon absorption spectrum.
 
     Args:
-        postprocess: PostProcess object.
+        output: OutputParser object.
         ax: Axes object (matplotlib). If specified, plot will be added to the the provided Axes object, otherwise a
             new one is created.
         frequencies: The frequency range to use in the plot. It will be generated from the excitation energies if it
@@ -193,13 +193,13 @@ def plot_two_photon_absorption(result: PostProcess,
     if ax is None:
         ax = plt.axes()
     if frequencies is None:
-        e_min = (np.min(result.excitation_energies) - broadening_factor*4) / 2
+        e_min = (np.min(output.excitation_energies) - broadening_factor*4) / 2
         e_min = max(0, e_min)
-        e_max = (np.max(result.excitation_energies) + broadening_factor*4) / 2
+        e_max = (np.max(output.excitation_energies) + broadening_factor*4) / 2
         frequencies = np.arange(e_min, e_max + 1.0e-3, 1.0e-3)
-    spectrum = convolute_two_photon_absorption(result.excitation_energies,
-                                               result.two_photon_strengths,
-                                               frequencies,
+    spectrum = convolute_two_photon_absorption(excitation_energies=output.excitation_energies,
+                                               two_photon_strengths=output.two_photon_strengths,
+                                               frequencies=frequencies,
                                                broadening_function=broadening_function,
                                                broadening_factor=broadening_factor)
     ax.plot(frequencies, spectrum, **plot_kwargs)

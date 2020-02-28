@@ -6,7 +6,7 @@ from daltonproject import natural_occupation
 
 @pytest.mark.datafiles(pytest.DATADIR / 'mp2_Ethylene.out')
 def test_pick_cas_by_thresholds(datafiles):
-    output = dp.dalton.DaltonPostProcess(datafiles / 'mp2_Ethylene')
+    output = dp.dalton.OutputParser(datafiles / 'mp2_Ethylene')
     ref_electrons, ref_cas, ref_inactive = (4, [0, 1, 1, 0, 0, 1, 1, 0], [3, 1, 0, 0, 2, 0, 0, 0])
     electrons, cas, inactive = natural_occupation.pick_cas_by_thresholds(output.natural_occupations, 1.98, 0.01)
     assert electrons == ref_electrons
@@ -16,7 +16,7 @@ def test_pick_cas_by_thresholds(datafiles):
 
 @pytest.mark.datafiles(pytest.DATADIR / 'mp2_He.out')
 def test_trimmed_natural_occ(datafiles):
-    output = dp.dalton.DaltonPostProcess(datafiles / 'mp2_He')
+    output = dp.dalton.OutputParser(datafiles / 'mp2_He')
     out_string = natural_occupation.trim_natural_occupations(output.natural_occupations)
     ref_string = 'Symmetry: 1\n\n1.9909   0.0048   \n\nSymmetry: 2\n\n\nSymmetry: 3\n\n\nSymmetry: ' \
                  '4\n\n\nSymmetry: 5\n\n\nSymmetry: 6\n\n\nSymmetry: 7\n\n\nSymmetry: 8\n'
@@ -33,7 +33,7 @@ def test_trimmed_natural_occ(datafiles):
     pytest.DATADIR / 'mp2srdft_Be.out',
 )
 def test_scan_occupations(datafiles):
-    output = dp.dalton.DaltonPostProcess(datafiles / 'mp2_He')
+    output = dp.dalton.OutputParser(datafiles / 'mp2_He')
     out_string = natural_occupation.scan_occupations(output.natural_occupations)
     ref_string = 'Strongly occupied natural orbitals                      Weakly occupied natural ' \
                  'orbitals\nSymmetry   Occupation   Change in occ.   Diff. to 2     Symmetry   Occupation   Change ' \
@@ -41,7 +41,7 @@ def test_scan_occupations(datafiles):
                  '0.0000\n'
     assert out_string == ref_string
     # Test that the scan works when n_active < n_virtual, with n_virtual having values larger than 0.01.
-    output = dp.dalton.DaltonPostProcess(datafiles / 'mp2srdft_Be')
+    output = dp.dalton.OutputParser(datafiles / 'mp2srdft_Be')
     out_string = natural_occupation.scan_occupations(output.natural_occupations)
     ref_string = 'Strongly occupied natural orbitals                      Weakly occupied natural ' \
                  'orbitals\nSymmetry   Occupation   Change in occ.   Diff. to 2     Symmetry   Occupation   Change ' \

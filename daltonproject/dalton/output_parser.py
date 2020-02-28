@@ -1,4 +1,4 @@
-"""Postprocess Dalton output files"""
+"""Parse Dalton output files"""
 #  Copyright (C)  The Dalton Project Developers.
 #
 #  This program is free software: you can redistribute it and/or modify
@@ -16,23 +16,30 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
+import os
 import re
 import tarfile
+import warnings
 from typing import Dict, List, Union
 
 import numpy as np
 from qcelemental import constants
 
-from ..postprocess import (HyperfineCoupling, NumBasisFunctions, NumOrbitals, OrbitalEnergies, OrbitalEnergy,
-                           PostProcess)
+from ..program import HyperfineCoupling, NumBasisFunctions, NumOrbitals, OrbitalEnergies, OrbitalEnergy
+from ..program import OutputParser as AbstractOutputParser
 
 
-class DaltonPostProcess(PostProcess):
-    """Post process Dalton output files."""
+class OutputParser(AbstractOutputParser):
+    """Parse Dalton output files."""
 
     def __init__(self, filename: str) -> None:
-        # TODO check that file exists
         self._filename = filename
+        if not os.path.isfile(f'{self.filename}.out'):
+            warnings.warn(f'{self.filename}.out not found, some functionality will not be available.')
+        if not os.path.isfile(f'{self.filename}.tar.gz'):
+            warnings.warn(f'{self.filename}.tar.gz not found, some functionality will not be available.')
+        if not os.path.isfile(f'{self.filename}.out') and not os.path.isfile(f'{self.filename}.tar.gz'):
+            raise FileNotFoundError(f'Neither {self.filename}.out nor {self.filename}.tar.gz was found.')
 
     @property
     def filename(self) -> str:

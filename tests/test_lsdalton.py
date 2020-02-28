@@ -1,5 +1,5 @@
 import os
-import subprocess as sp
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -7,34 +7,15 @@ import pytest
 
 import daltonproject as dp
 
-try:
-    result = sp.run(['dalton', '--version'], stdout=sp.PIPE, stderr=sp.PIPE)
+if shutil.which(cmd='lsdalton'):
     has_lsdalton = True
-except FileNotFoundError:
+else:
     has_lsdalton = False
-
-
-def test_get_atom_basis():
-    atom_basis = dp.lsdalton.program.get_atom_basis(basis='STO-3G', num_atoms=3, labels=['O1', 'H1', 'H2'])
-    assert atom_basis == ['STO-3G', 'STO-3G', 'STO-3G']
-    atom_basis = dp.lsdalton.program.get_atom_basis(
-        basis={'H1': 'STO-3G', 'H2': 'STO-3G', 'O1': '6-31G*'},
-        num_atoms=3,
-        labels=['O1', 'H1', 'H2'],
-    )
-    assert atom_basis == ['6-31G*', 'STO-3G', 'STO-3G']
-
-
-def test_get_atom_basis_exceptions():
-    with pytest.raises(KeyError, match='no basis for O1 was provided.'):
-        dp.lsdalton.program.get_atom_basis(basis={'H1': 'STO-3G', 'H2': 'STO-3G'},
-                                           num_atoms=3,
-                                           labels=['O1', 'H1', 'H2'])
 
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water.xyz', )
-def test_lsdalton_compute_exceptions(datafiles):
+def test_compute_exceptions(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='3-21G')
     energy = dp.Property(energy=True)
@@ -56,6 +37,76 @@ def test_lsdalton_compute_exceptions(datafiles):
         dp.lsdalton.compute(water, basis, hf, hf)
     if not has_lsdalton:
         os.remove('lsdalton')
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'input_He.out', )
+def test_filename_warning_one(datafiles):
+    with pytest.warns(UserWarning, match='.tar.gz not found, some functionality will not be available.'):
+        dp.lsdalton.OutputParser(datafiles / 'input_He')
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'input_He.tar.gz', )
+def test_filename_warning_two(datafiles):
+    with pytest.warns(UserWarning, match='.out not found, some functionality will not be available.'):
+        dp.lsdalton.OutputParser(datafiles / 'input_He')
+
+
+def test_filename_exception():
+    with pytest.raises(FileNotFoundError, match='Neither test.out nor test.tar.gz was found.'):
+        dp.lsdalton.OutputParser('test')
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'lsdalton_energy.out', )
+def test_energy(datafiles):
+    output = dp.lsdalton.OutputParser(datafiles / 'lsdalton_energy')
+    reference = -76.072266941265
+    assert abs(output.energy - reference) < 1e-11
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'empty_file.out', )
+def test_energy_exceptions(datafiles):
+    filename = (datafiles / 'empty_file')
+    output = dp.lsdalton.OutputParser(filename)
+    with pytest.raises(Exception, match=f'Energy not found in {filename}.'):
+        output.energy
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'lsdalton_energy.out', )
+def test_electronic_energy(datafiles):
+    output = dp.lsdalton.OutputParser(datafiles / 'lsdalton_energy')
+    reference = -85.891743402431
+    assert abs(output.electronic_energy - reference) < 1e-11
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'empty_file.out', )
+def test_electronic_energy_exceptions(datafiles):
+    filename = (datafiles / 'empty_file')
+    output = dp.lsdalton.OutputParser(filename)
+    with pytest.raises(Exception, match=f'Electronic energy not found in {filename}.'):
+        output.electronic_energy
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'lsdalton_energy.out', )
+def test_nuclear_repulsion_energy(datafiles):
+    output = dp.lsdalton.OutputParser(datafiles / 'lsdalton_energy')
+    reference = 9.819476461165
+    assert abs(output.nuclear_repulsion_energy - reference) < 1e-11
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'empty_file.out', )
+def test_nuclear_repulsion_energy_exceptions(datafiles):
+    filename = (datafiles / 'empty_file')
+    output = dp.lsdalton.OutputParser(filename)
+    with pytest.raises(Exception, match=f'Nuclear repulsion energy not found in {filename}.'):
+        output.nuclear_repulsion_energy
 
 
 @pytest.mark.datafiles(

@@ -15,9 +15,9 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
-from .postprocess import DaltonPostProcess
+from .output_parser import OutputParser
 from .program import DaltonProgram
 
 compute = DaltonProgram.compute
 
-__all__ = ('compute', 'DaltonPostProcess')
+__all__ = ('compute', 'OutputParser')

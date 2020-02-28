@@ -18,15 +18,14 @@ Dalton Project
    :maxdepth: 2
    :caption: Code Documentation
 
+   autodoc/molecule.rst
    autodoc/basis.rst
+   autodoc/qcmethod.rst
+   autodoc/property.rst
+   autodoc/program.rst
    autodoc/dalton.rst
    autodoc/lsdalton.rst
    autodoc/mol_reader.rst
-   autodoc/molecule.rst
    autodoc/natural_occupation.rst
-   autodoc/postprocess.rst
-   autodoc/property.rst
    autodoc/symmetry.rst
-   autodoc/qcmethod.rst
-   autodoc/qcprogram.rst
    autodoc/spectrum.rst

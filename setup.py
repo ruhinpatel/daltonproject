@@ -31,7 +31,7 @@ setup(
         'Programming Language :: Python :: 3.8', 'Topic :: Scientific/Engineering :: Chemistry',
         'Topic :: Scientific/Engineering :: Physics'
     ],
-    install_requires=['numpy', 'qcelemental==0.12.0'],
+    install_requires=['matplotlib', 'numpy', 'qcelemental==0.12.0'],
     python_requires='>=3.6',
     packages=find_packages(include=['daltonproject', 'daltonproject.*']),
 )

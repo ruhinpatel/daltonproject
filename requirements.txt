@@ -1,6 +1,9 @@
+matplotlib
 numpy
 pre-commit
 pytest
 pytest-cov
 pytest-datafiles
 qcelemental==0.12.0
+sphinx
+sphinx_rtd_theme

@@ -60,23 +60,17 @@ test-coverage:
     paths:
       - coverage.xml
 
-test-tutorial:
+test-documentation:
   stage: test
   image: reinholdt/daltonproject
   script:
     - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
+    - sphinx-build -W docs test_docs
     - pytest -k test_tutorial
       --doctest-glob='*.md'
       --doctest-glob='*.rst'
-
-test-docs:
-  stage: test
-  image: sphinxdoc/sphinx
-  script:
-    - pip install sphinx_rtd_theme numpy qcelemental==0.12.0
-    - sphinx-build -W docs test_docs
 
 codecov:
   stage: coverage

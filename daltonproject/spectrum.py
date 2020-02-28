@@ -17,8 +17,12 @@
 
 from typing import Callable
 
+import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib import axes
 from qcelemental import constants
+
+from daltonproject.postprocess import PostProcess
 
 
 def lorentzian(x: np.ndarray, x0: float, broadening_factor: float) -> np.ndarray:
@@ -90,6 +94,48 @@ def convolute_one_photon_absorption(
     return result
 
 
+def plot_one_photon_absorption(result: PostProcess,
+                               ax: axes = None,
+                               frequencies: np.ndarray = None,
+                               broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = gaussian,
+                               broadening_factor: float = 0.4,
+                               **plot_kwargs) -> axes:  # pragma: no cover
+    """Plot one-photon absorption spectrum.
+
+    Args:
+        result: PostProcess object.
+        ax: Axes object (matplotlib). If specified, plot will be added to the the provided Axes object, otherwise a
+            new one is created.
+        frequencies: The frequency range to use in the plot. It will be generated from the excitation energies if it
+            is not specified.
+        broadening_function: Broadening function.
+        broadening_factor: Broadening factor given in eV.
+        plot_kwargs: Optional keyword arguments to be passed directly to the matplotlib plot function
+            (for example color='k').
+
+    Returns:
+        Axes object with a plot of Energy (in eV) vs Absorptivity (in L / ( mol * cm )).
+    """
+    if ax is None:
+        ax = plt.axes()
+    if frequencies is None:
+        e_min = np.min(result.excitation_energies) - broadening_factor*4
+        e_min = max(0, e_min)
+        e_max = np.max(result.excitation_energies) + broadening_factor*4
+        frequencies = np.arange(e_min, e_max + 1.0e-3, 1.0e-3)
+    spectrum = convolute_one_photon_absorption(result.excitation_energies,
+                                               result.oscillator_strengths,
+                                               frequencies,
+                                               broadening_function=broadening_function,
+                                               broadening_factor=broadening_factor)
+    ax.plot(frequencies, spectrum, **plot_kwargs)
+    ax.set_xlabel('Photon energy (eV)')
+    ax.set_ylabel(r'Absorptivity ($\mathrm{L}~ \mathrm{mol}^{-1}~ \mathrm{cm}^{-1}$)')
+    ax.set_ylim(0, np.max(spectrum) * 1.05)
+    ax.set_xlim(np.min(frequencies), np.max(frequencies))
+    return ax
+
+
 def convolute_two_photon_absorption(
         excitation_energies: np.ndarray,
         two_photon_strengths: np.ndarray,
@@ -120,3 +166,45 @@ def convolute_two_photon_absorption(
         result += (prefactor * two_photon_strength * frequencies**2
                    * broadening_function(2 * frequencies, excitation_energy, broadening_factor))
     return result
+
+
+def plot_two_photon_absorption(result: PostProcess,
+                               ax: axes = None,
+                               frequencies: np.ndarray = None,
+                               broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = gaussian,
+                               broadening_factor: float = 0.4,
+                               **plot_kwargs) -> axes:  # pragma: no cover
+    """Plot two-photon absorption spectrum.
+
+    Args:
+        postprocess: PostProcess object.
+        ax: Axes object (matplotlib). If specified, plot will be added to the the provided Axes object, otherwise a
+            new one is created.
+        frequencies: The frequency range to use in the plot. It will be generated from the excitation energies if it
+            is not specified.
+        broadening_function: Broadening function.
+        broadening_factor: Broadening factor given in eV.
+        plot_kwargs: Optional keyword arguments to be passed directly to the matplotlib plot function
+            (for example color='k').
+
+    Returns:
+        Axes object with a plot of Energy (in eV) vs two-photon cross-section (in GM)
+    """
+    if ax is None:
+        ax = plt.axes()
+    if frequencies is None:
+        e_min = (np.min(result.excitation_energies) - broadening_factor*4) / 2
+        e_min = max(0, e_min)
+        e_max = (np.max(result.excitation_energies) + broadening_factor*4) / 2
+        frequencies = np.arange(e_min, e_max + 1.0e-3, 1.0e-3)
+    spectrum = convolute_two_photon_absorption(result.excitation_energies,
+                                               result.two_photon_strengths,
+                                               frequencies,
+                                               broadening_function=broadening_function,
+                                               broadening_factor=broadening_factor)
+    ax.plot(frequencies, spectrum, **plot_kwargs)
+    ax.set_xlabel('Photon energy (eV)')
+    ax.set_ylabel(r'$\sigma^{\mathrm{2PA}}$ (GM)')
+    ax.set_ylim(0, np.max(spectrum) * 1.05)
+    ax.set_xlim(np.min(frequencies), np.max(frequencies))
+    return ax

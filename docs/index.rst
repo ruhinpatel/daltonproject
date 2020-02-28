@@ -12,6 +12,7 @@ Dalton Project
    :caption: Tutorials
 
    tutorials/casscf/cas_tutorial.rst
+   tutorials/spectrum/spectrum_tutorial.rst
 
 .. toctree::
    :maxdepth: 2

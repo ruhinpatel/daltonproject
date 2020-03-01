@@ -14,8 +14,6 @@
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
-
-import copy
 from collections import namedtuple
 from typing import Dict, List, Optional, Tuple
 
@@ -75,7 +73,7 @@ class SymmetryAnalysis:
         if labels is not None:
             self.labels = labels
         else:
-            self.labels = copy.deepcopy(self.mass)
+            self.labels = np.copy(self.mass, dtype=str).tolist()
         self.symmetry_elements: Dict[str, np.ndarray] = {}
         # Move molecule to center of mass.
         self._xyz = xyz
@@ -85,6 +83,7 @@ class SymmetryAnalysis:
         self.principal_moment_of_inertia = self._calculate_principal_axes_of_inertia()
         self.point_group = ''
         self.principal_axis_order = 0
+        self.allocation_size = max(2 * int(len(elements) * (len(elements) - 1)), 100)
 
     def find_symmetry(self) -> Tuple[np.ndarray, str]:
         """Find the symmetry of the molecule.
@@ -120,7 +119,7 @@ class SymmetryAnalysis:
         labels_list = []
         group_counter = 0
         for i, coordinates in enumerate(self._xyz):
-            distances_to_origin = np.sum(coordinates**2)**0.5
+            distances_to_origin = np.linalg.norm(coordinates)
             if i == 0:
                 # The first one is never in an existing group, and the lists
                 # need at least one value to be able to run the rest of the grouping.
@@ -167,15 +166,15 @@ class SymmetryAnalysis:
             self.point_group = 'K'
         elif self.special_group:
             if self.special_group_type == 1:
-                if len(self.symmetry_elements['C' + str(self.max_rotation_order)]) == 1\
+                if len(self.symmetry_elements[f'C{self.max_rotation_order}']) == 1\
                         and len(self.symmetry_elements['sigma_h']) == 1:
-                    assert len(self.symmetry_elements['C' + str(self.max_rotation_order)]) == 1
-                    assert len(self.symmetry_elements['S' + str(2 * self.max_rotation_order)]) == 1
+                    assert len(self.symmetry_elements[f'C{self.max_rotation_order}']) == 1
+                    assert len(self.symmetry_elements[f'S{2 * self.max_rotation_order}']) == 1
                     assert len(self.symmetry_elements['sigma_h']) == 1
                     assert self.inversion
                     self.point_group = 'Dooh'
-                elif len(self.symmetry_elements['C' + str(self.max_rotation_order)]) == 1:
-                    assert len(self.symmetry_elements['C' + str(self.max_rotation_order)]) == 1
+                elif len(self.symmetry_elements[f'C{self.max_rotation_order}']) == 1:
+                    assert len(self.symmetry_elements[f'C{self.max_rotation_order}']) == 1
                     assert not self.inversion
                     assert len(self.improper_rotation_list) == 0
                     self.point_group = 'Coov'
@@ -270,11 +269,11 @@ class SymmetryAnalysis:
                         assert len(self.symmetry_elements['C2p']) == self.principal_axis_order
                         assert len(self.symmetry_elements['sigma_v']) == self.principal_axis_order
                         assert not self.inversion
-                    assert len(self.symmetry_elements['C' + str(self.principal_axis_order)]) == 1
+                    assert len(self.symmetry_elements[f'C{self.principal_axis_order}']) == 1
                     if self.principal_axis_order > 2:
-                        assert len(self.symmetry_elements['S' + str(self.principal_axis_order)]) == 1
+                        assert len(self.symmetry_elements[f'S{self.principal_axis_order}']) == 1
                     assert len(self.symmetry_elements['sigma_h']) == 1
-                    self.point_group = 'D' + str(self.principal_axis_order) + 'h'
+                    self.point_group = f'D{self.principal_axis_order}h'
                 elif len(self.symmetry_elements['sigma_d']) == self.principal_axis_order:
                     if self.principal_axis_order % 2 == 0:
                         assert len(self.symmetry_elements['C2p']) == self.principal_axis_order // 2
@@ -283,61 +282,59 @@ class SymmetryAnalysis:
                     else:
                         assert len(self.symmetry_elements['C2p']) == self.principal_axis_order
                         assert self.inversion
-                    assert len(self.symmetry_elements['C' + str(self.principal_axis_order)]) == 1
-                    assert len(self.symmetry_elements['S' + str(2 * self.principal_axis_order)]) == 1
+                    assert len(self.symmetry_elements[f'C{self.principal_axis_order}']) == 1
+                    assert len(self.symmetry_elements[f'S{2 * self.principal_axis_order}']) == 1
                     assert len(self.symmetry_elements['sigma_d']) == self.principal_axis_order
-                    self.point_group = 'D' + str(self.principal_axis_order) + 'd'
+                    self.point_group = f'D{self.principal_axis_order}d'
                 else:
                     if self.principal_axis_order % 2 == 0:
                         assert len(self.symmetry_elements['C2p']) == self.principal_axis_order // 2
                         assert len(self.symmetry_elements['C2pp']) == self.principal_axis_order // 2
                     else:
                         assert len(self.symmetry_elements['C2p']) == self.principal_axis_order
-                    assert len(self.symmetry_elements['C' + str(self.principal_axis_order)]) == 1
+                    assert len(self.symmetry_elements[f'C{self.principal_axis_order}']) == 1
                     assert not self.inversion
                     assert len(self.reflection_list) == 0
                     assert len(self.improper_rotation_list) == 0
-                    self.point_group = 'D' + str(self.principal_axis_order)
+                    self.point_group = f'D{self.principal_axis_order}'
             else:
                 if len(self.symmetry_elements['sigma_h']) == 1:
-                    assert len(self.symmetry_elements['C' + str(self.principal_axis_order)]) == 1
+                    assert len(self.symmetry_elements[f'C{self.principal_axis_order}']) == 1
                     assert len(self.symmetry_elements['sigma_h']) == 1
                     if self.principal_axis_order > 2:
-                        assert len(self.symmetry_elements['S' + str(self.principal_axis_order)]) == 1
+                        assert len(self.symmetry_elements[f'S{self.principal_axis_order}']) == 1
                         assert not self.inversion
                     else:
                         assert self.inversion
                         assert len(self.improper_rotation_list) == 0
-                    self.point_group = 'C' + str(self.principal_axis_order) + 'h'
+                    self.point_group = f'C{self.principal_axis_order}h'
                 elif len(self.symmetry_elements['sigma_v']) == self.principal_axis_order:
-                    assert len(self.symmetry_elements['C' + str(self.principal_axis_order)]) == 1
+                    assert len(self.symmetry_elements[f'C{self.principal_axis_order}']) == 1
                     assert len(self.symmetry_elements['sigma_v']) == self.principal_axis_order
                     assert not self.inversion
                     assert len(self.improper_rotation_list) == 0
-                    self.point_group = 'C' + str(self.principal_axis_order) + 'v'
-                elif 'S' + str(2 * self.principal_axis_order) in self.symmetry_elements:
-                    assert len(self.symmetry_elements['C' + str(self.principal_axis_order)]) == 1
-                    assert len(self.symmetry_elements['S' + str(2 * self.principal_axis_order)]) == 1
+                    self.point_group = f'C{self.principal_axis_order}v'
+                elif f'S{2 * self.principal_axis_order}' in self.symmetry_elements:
+                    assert len(self.symmetry_elements[f'C{self.principal_axis_order}']) == 1
+                    assert len(self.symmetry_elements[f'S{2 * self.principal_axis_order}']) == 1
                     assert not self.inversion
                     assert len(self.reflection_list) == 0
-                    self.point_group = 'S' + str(2 * self.principal_axis_order)
+                    self.point_group = f'S{2 * self.principal_axis_order}'
                 else:
-                    assert len(self.symmetry_elements['C' + str(self.principal_axis_order)]) == 1
+                    assert len(self.symmetry_elements[f'C{self.principal_axis_order}']) == 1
                     assert not self.inversion
                     assert len(self.reflection_list) == 0
                     assert len(self.improper_rotation_list) == 0
-                    self.point_group = 'C' + str(self.principal_axis_order)
+                    self.point_group = f'C{self.principal_axis_order}'
         # If point group is D2d, the principal axis might be wrongly assigned.
         if self.point_group == 'D2d':
             # The principal axis is the one that is in both reflection planes.
-            for i in range(len(self.proper_rotation_list)):
-                axis = self.proper_rotation_list[i]
+            for axis in self.proper_rotation_list:
                 if abs(np.dot(axis, self.symmetry_elements['sigma_d'][0])) < self.symmetry_threshold\
                         and abs(np.dot(axis, self.symmetry_elements['sigma_d'][1])) < self.symmetry_threshold:
                     self.principal_axis = axis
                     break
-            for i in range(len(self.proper_rotation_list)):
-                axis = self.proper_rotation_list[i]
+            for axis in self.proper_rotation_list:
                 if abs(axis[0] - self.principal_axis[0]) < self.same_axis_threshold\
                         and abs(axis[1] - self.principal_axis[1]) < self.same_axis_threshold\
                         and abs(axis[2] - self.principal_axis[2]) < self.same_axis_threshold:
@@ -351,45 +348,47 @@ class SymmetryAnalysis:
 
     def _find_proper_rotations(self) -> None:
         """Find all proper rotation axes in molecule."""
-        self.proper_rotation_list: List[np.ndarray] = []
-        self.proper_rotation_orders: List[int] = []
+        proper_rotation_list = np.zeros((self.allocation_size, 3))
+        proper_rotation_orders = np.zeros(self.allocation_size, dtype=np.int64)
+        proper_rotation_idx = 0
         # Rotation by principal axes.
         for axis in self.principal_moment_of_inertia[1].T:
             # Rotation around principal_axis are the only one that can be above 2 for not the special point groups.
-            # TODO self.proper_rotation_list is wrong type
-            if not self._check_if_axis_exist(axis, self.proper_rotation_list):
+            if not self._check_if_axis_exist(axis, proper_rotation_list[:proper_rotation_idx]):
                 rotation_order = self._check_proper_rotation(axis, np.arange(2, self.max_rotation_order + 1)[::-1])
                 if rotation_order != 0:
-                    self.proper_rotation_list.append(axis)
-                    self.proper_rotation_orders.append(rotation_order)
+                    proper_rotation_list[proper_rotation_idx] = axis
+                    proper_rotation_orders[proper_rotation_idx] = rotation_order
+                    proper_rotation_idx += 1
         # Rotation through single atom and origin.
-        unique_axes: List[np.ndarray] = []
+        unique_axes = np.zeros((self.allocation_size, 3))
+        unique_axes_idx = 0
         for group in self.atom_groups:
             for coordinate in self.atom_groups[group]:
                 if np.max(np.abs(coordinate)) < self.same_axis_threshold:
                     # If atom is in origin.
                     continue
-                axis = coordinate / np.sum(coordinate**2)**0.5
-                # TODO unique_axes is wrong type
-                if not self._check_if_axis_exist(axis, unique_axes):
-                    unique_axes.append(axis)
+                axis = coordinate / np.linalg.norm(coordinate)
+                if not self._check_if_axis_exist(axis, unique_axes[:unique_axes_idx]):
+                    unique_axes[unique_axes_idx] = axis
+                    unique_axes_idx += 1
         # Check all found axes.
-        for i in range(len(unique_axes)):
-            axis = unique_axes[i]
-            # TODO self.proper_rotation_list is wrong type
-            if self._check_if_axis_exist(axis, self.proper_rotation_list):
+        for axis in unique_axes[:unique_axes_idx]:
+            if self._check_if_axis_exist(axis, proper_rotation_list[:proper_rotation_idx]):
                 continue
             rotation_order = self._check_proper_rotation(axis, [2])
             if rotation_order != 0:
-                self.proper_rotation_list.append(axis)
-                self.proper_rotation_orders.append(rotation_order)
+                proper_rotation_list[proper_rotation_idx] = axis
+                proper_rotation_orders[proper_rotation_idx] = rotation_order
+                proper_rotation_idx += 1
         # Rotation through midpoint of two atoms and origin.
         if self.special_group_type == 2:
             # Here the rotation order can be either 2 or 4.
             rotation_orders = [4, 2]
         else:
             rotation_orders = [2]
-        unique_axes = []
+        unique_axes = np.zeros((self.allocation_size, 3))
+        unique_axes_idx = 0
         for group in self.atom_groups:
             for i, coordinate_i in enumerate(self.atom_groups[group][1:], 1):
                 for coordinate_j in self.atom_groups[group][:i]:
@@ -397,38 +396,38 @@ class SymmetryAnalysis:
                     if np.max(np.abs(axis)) < self.same_axis_threshold:
                         # The midpoint cannot be in origin.
                         continue
-                    axis = axis / np.sum(axis**2)**0.5
+                    axis = axis / np.linalg.norm(axis)
                     if np.max(np.abs(axis)) < self.same_axis_threshold:
                         continue
-                    # TODO unique_axes is wrong type
-                    if not self._check_if_axis_exist(axis, unique_axes):
-                        unique_axes.append(axis)
+                    if not self._check_if_axis_exist(axis, unique_axes[:unique_axes_idx]):
+                        unique_axes[unique_axes_idx] = axis
+                        unique_axes_idx += 1
         # Check all found axes.
-        for i in range(len(unique_axes)):
-            axis = unique_axes[i]
-            # TODO self.proper_rotation_list is wrong type
-            if self._check_if_axis_exist(axis, self.proper_rotation_list):
+        for axis in unique_axes[:unique_axes_idx]:
+            if self._check_if_axis_exist(axis, proper_rotation_list[:proper_rotation_idx]):
                 continue
             rotation_order = self._check_proper_rotation(axis, rotation_orders)
             if rotation_order != 0:
-                self.proper_rotation_list.append(axis)
-                self.proper_rotation_orders.append(rotation_order)
+                proper_rotation_list[proper_rotation_idx] = axis
+                proper_rotation_orders[proper_rotation_idx] = rotation_order
+                proper_rotation_idx += 1
         if self.special_group_type == 2:
             is_t = False
             is_o = False
             # Rotation through midpoint of three atoms and origin.
             # Find all unique axes through equal-lateral triangles.
-            unique_axes = []
+            unique_axes = np.zeros((self.allocation_size, 3))
+            unique_axes_idx = 0
             for group in self.atom_groups:
                 for i, coordinate_i in enumerate(self.atom_groups[group][2:], 2):
                     for j, coordinate_j in enumerate(self.atom_groups[group][1:i], 1):
-                        dist_ij = np.sum((coordinate_i - coordinate_j)**2)**0.5
+                        dist_ij = np.linalg.norm(coordinate_i - coordinate_j)
                         for coordinate_k in self.atom_groups[group][0:j]:
-                            dist_ik = np.sum((coordinate_i - coordinate_k)**2)**0.5
+                            dist_ik = np.linalg.norm(coordinate_i - coordinate_k)
                             if abs(dist_ij - dist_ik) > self.symmetry_threshold:
                                 # The sides of the triangle spanned by the three points must be even-sided.
                                 continue
-                            dist_jk = np.sum((coordinate_j - coordinate_k)**2)**0.5
+                            dist_jk = np.linalg.norm(coordinate_j - coordinate_k)
                             if abs(dist_ij - dist_jk) > self.symmetry_threshold:
                                 # The sides of the triangle spanned by the three points must be even-sided.
                                 continue
@@ -436,34 +435,26 @@ class SymmetryAnalysis:
                             if np.max(np.abs(axis)) < self.same_axis_threshold:
                                 # The midpoint cannot be in origin.
                                 continue
-                            axis = axis / np.sum(axis**2)**0.5
+                            axis = axis / np.linalg.norm(axis)
                             if np.max(np.abs(axis)) < self.same_axis_threshold:
                                 continue
-                            # TODO unique_axes is wrong type
-                            if not self._check_if_axis_exist(axis, unique_axes):
-                                unique_axes.append(axis)
+                            if not self._check_if_axis_exist(axis, unique_axes[:unique_axes_idx]):
+                                unique_axes[unique_axes_idx] = axis
+                                unique_axes_idx += 1
             # Check all found axes.
-            for i in range(len(unique_axes)):
-                axis = unique_axes[i]
-                # TODO self.proper_rotation_list is wrong type
-                if self._check_if_axis_exist(axis, self.proper_rotation_list):
+            for axis in unique_axes[:unique_axes_idx]:
+                if self._check_if_axis_exist(axis, proper_rotation_list[:proper_rotation_idx]):
                     continue
                 rotation_order = self._check_proper_rotation(axis, [3])
                 if rotation_order != 0:
-                    self.proper_rotation_list.append(axis)
-                    self.proper_rotation_orders.append(rotation_order)
+                    proper_rotation_list[proper_rotation_idx] = axis
+                    proper_rotation_orders[proper_rotation_idx] = rotation_order
+                    proper_rotation_idx += 1
             # Checking if the point group cannot be I or Ih,
             # then there is no point in looking for C5 axes.
-            num_c3 = 0
-            num_c2 = 0
-            num_c4 = 0
-            for i in range(len(self.proper_rotation_list)):
-                if self.proper_rotation_orders[i] == 3:
-                    num_c3 += 1
-                elif self.proper_rotation_orders[i] == 2:
-                    num_c2 += 1
-                elif self.proper_rotation_orders[i] == 4:
-                    num_c4 += 1
+            num_c3 = len(proper_rotation_orders[proper_rotation_orders == 3])
+            num_c2 = len(proper_rotation_orders[proper_rotation_orders == 2])
+            num_c4 = len(proper_rotation_orders[proper_rotation_orders == 4])
             if num_c3 == 4 and num_c2 == 3:
                 is_t = True
             if num_c4 == 3:
@@ -471,19 +462,20 @@ class SymmetryAnalysis:
             # Rotation through midpoint of five atoms and origin.
             # Four atoms are not needed, since these axis are all found considering midpoint of two atoms.
             if not is_t and not is_o:
-                unique_axes = []
+                unique_axes = np.zeros((self.allocation_size, 3))
+                unique_axes_idx = 0
                 for group in self.atom_groups:
                     for i, coordinate_i in enumerate(self.atom_groups[group][4:], 4):
                         for j, coordinate_j in enumerate(self.atom_groups[group][3:i], 3):
-                            dist_ij = np.sum((coordinate_i - coordinate_j)**2)**0.5
+                            dist_ij = np.linalg.norm(coordinate_i - coordinate_j)
                             # max_dist is the diagonal distance of a regular pentagon.
                             # (1 + np.sqrt(5)) / 2 = 1.618033988749895
                             max_dist = 1.618033988749895 * dist_ij
                             for k, coordinate_k in enumerate(self.atom_groups[group][2:j], 2):
-                                dist_ik = np.sum((coordinate_i - coordinate_k)**2)**0.5
+                                dist_ik = np.linalg.norm(coordinate_i - coordinate_k)
                                 if dist_ik > max_dist:
                                     continue
-                                dist_jk = np.sum((coordinate_j - coordinate_k)**2)**0.5
+                                dist_jk = np.linalg.norm(coordinate_j - coordinate_k)
                                 if dist_jk > max_dist:
                                     continue
                                 # When three points are known, the three diagonal
@@ -497,78 +489,82 @@ class SymmetryAnalysis:
                                     side_lenght, 1.618033988749895 * side_lenght, 1.5388417685876268 * side_lenght
                                 ])
                                 for l, coordinate_l in enumerate(self.atom_groups[group][1:k], 1):
-                                    dist_il = np.sum((coordinate_i - coordinate_l)**2)**0.5
+                                    dist_il = np.linalg.norm(coordinate_i - coordinate_l)
                                     if np.min(np.abs(valid_distances - dist_il) > self.symmetry_threshold):
                                         continue
-                                    dist_jl = np.sum((coordinate_j - coordinate_l)**2)**0.5
+                                    dist_jl = np.linalg.norm(coordinate_j - coordinate_l)
                                     if np.min(np.abs(valid_distances - dist_jl) > self.symmetry_threshold):
                                         continue
-                                    dist_kl = np.sum((coordinate_k - coordinate_l)**2)**0.5
+                                    dist_kl = np.linalg.norm(coordinate_k - coordinate_l)
                                     if np.min(np.abs(valid_distances - dist_kl) > self.symmetry_threshold):
                                         continue
                                     for coordinate_m in self.atom_groups[group][0:l]:
-                                        dist_im = np.sum((coordinate_i - coordinate_m)**2)**0.5
+                                        dist_im = np.linalg.norm(coordinate_i - coordinate_m)
                                         if np.min(np.abs(valid_distances - dist_im) > self.symmetry_threshold):
                                             continue
-                                        dist_jm = np.sum((coordinate_j - coordinate_m)**2)**0.5
+                                        dist_jm = np.linalg.norm(coordinate_j - coordinate_m)
                                         if np.min(np.abs(valid_distances - dist_jm) > self.symmetry_threshold):
                                             continue
-                                        dist_km = np.sum((coordinate_k - coordinate_m)**2)**0.5
+                                        dist_km = np.linalg.norm(coordinate_k - coordinate_m)
                                         if np.min(np.abs(valid_distances - dist_km) > self.symmetry_threshold):
                                             continue
-                                        dist_lm = np.sum((coordinate_l - coordinate_m)**2)**0.5
+                                        dist_lm = np.linalg.norm(coordinate_l - coordinate_m)
                                         if np.min(np.abs(valid_distances - dist_lm) > self.symmetry_threshold):
                                             continue
                                         axis = (coordinate_i+coordinate_j+coordinate_k+coordinate_l+coordinate_m) / 5
                                         if np.max(np.abs(axis)) < self.same_axis_threshold:
                                             continue
-                                        axis = axis / np.sum(axis**2)**0.5
+                                        axis = axis / np.linalg.norm(axis)
                                         if np.max(np.abs(axis)) < self.same_axis_threshold:
                                             continue
-                                        # TODO unique_axes is wrong type
-                                        if not self._check_if_axis_exist(axis, unique_axes):
-                                            unique_axes.append(axis)
+                                        if not self._check_if_axis_exist(axis, unique_axes[:unique_axes_idx]):
+                                            unique_axes[unique_axes_idx] = axis
+                                            unique_axes_idx += 1
                 # Check all found axes.
-                for i in range(len(unique_axes)):
-                    axis = unique_axes[i]
-                    # TODO self.proper_rotation_list is wrong type
-                    if self._check_if_axis_exist(axis, self.proper_rotation_list):
+                for axis in unique_axes[:unique_axes_idx]:
+                    if self._check_if_axis_exist(axis, proper_rotation_list[:proper_rotation_idx]):
                         continue
                     rotation_order = self._check_proper_rotation(axis, [5])
                     if rotation_order != 0:
-                        self.proper_rotation_list.append(axis)
-                        self.proper_rotation_orders.append(rotation_order)
+                        proper_rotation_list[proper_rotation_idx] = axis
+                        proper_rotation_orders[proper_rotation_idx] = rotation_order
+                        proper_rotation_idx += 1
+        self.proper_rotation_list = proper_rotation_list[:proper_rotation_idx]
+        self.proper_rotation_orders = proper_rotation_orders[:proper_rotation_idx]
 
     def _find_improper_rotations(self) -> None:
         """Find all improper rotation axes in molecule."""
-        self.improper_rotation_list: List[np.ndarray] = []
-        self.improper_rotation_orders: List[int] = []
+        improper_rotation_list = np.zeros((self.allocation_size, 3))
+        improper_rotation_orders = np.zeros(self.allocation_size, dtype=np.int64)
+        improper_rotation_idx = 0
         # Rotation by proper rotation axes.
-        for i in range(0, len(self.proper_rotation_list)):
-            axis = self.proper_rotation_list[i]
-            order_of_rotation = self.proper_rotation_orders[i]
-            # TODO self.improper_rotation_list is wrong type
-            if not self._check_if_axis_exist(axis, self.improper_rotation_list):
-                rotation_order = self._check_improper_rotation(axis, order_of_rotation)
+        for order, axis in zip(self.proper_rotation_orders, self.proper_rotation_list):
+            if not self._check_if_axis_exist(axis, improper_rotation_list[:improper_rotation_idx]):
+                rotation_order = self._check_improper_rotation(axis, order)
                 if rotation_order != 0:
-                    self.improper_rotation_list.append(axis)
-                    self.improper_rotation_orders.append(rotation_order)
+                    improper_rotation_list[improper_rotation_idx] = axis
+                    improper_rotation_orders[improper_rotation_idx] = rotation_order
+                    improper_rotation_idx += 1
+        self.improper_rotation_list = improper_rotation_list[:improper_rotation_idx]
+        self.improper_rotation_orders = improper_rotation_orders[:improper_rotation_idx]
 
     def _find_reflections(self) -> None:
         """Find all reflection planes in molecule."""
-        unique_normal_vectors: List[np.ndarray] = []
+        unique_normal_vectors = np.zeros((self.allocation_size, 3))
+        unique_normal_vectors_idx = 0
         if self.special_group_type == 2:
             # Reflection plane spanned by vector through single atom and origin and C2 axes.
             for group in self.atom_groups:
                 for coordinate in self.atom_groups[group]:
                     for c2_axis in self.symmetry_elements['C2']:
                         normal_vector = np.cross(coordinate, c2_axis)
-                        if np.sum(normal_vector**2)**0.5 < self.same_axis_threshold:
+                        if np.linalg.norm(normal_vector) < self.same_axis_threshold:
                             continue
-                        normal_vector = normal_vector / np.sum(normal_vector**2)**0.5
-                        # TODO unique_normal_vectors is wrong type
-                        if not self._check_if_axis_exist(normal_vector, unique_normal_vectors):
-                            unique_normal_vectors.append(normal_vector)
+                        normal_vector = normal_vector / np.linalg.norm(normal_vector)
+                        if not self._check_if_axis_exist(normal_vector,
+                                                         unique_normal_vectors[:unique_normal_vectors_idx]):
+                            unique_normal_vectors[unique_normal_vectors_idx] = normal_vector
+                            unique_normal_vectors_idx += 1
             # Reflection plane spanned by vector through midpoint of two atoms and origin and C2 axes.
             for group in self.atom_groups:
                 for i, coordinate_i in enumerate(self.atom_groups[group][1:], 1):
@@ -580,28 +576,30 @@ class SymmetryAnalysis:
                         # Reflection plane spanned by vector through midpoint of two atoms and origin and C2 axes.
                         for c2_axis in self.symmetry_elements['C2']:
                             normal_vector = np.cross(axis, c2_axis)
-                            if np.sum(normal_vector**2)**0.5 < self.same_axis_threshold:
+                            if np.linalg.norm(normal_vector) < self.same_axis_threshold:
                                 continue
-                            normal_vector = normal_vector / np.sum(normal_vector**2)**0.5
-                            # TODO unique_normal_vectors is wrong type
-                            if not self._check_if_axis_exist(normal_vector, unique_normal_vectors):
-                                unique_normal_vectors.append(normal_vector)
+                            normal_vector = normal_vector / np.linalg.norm(normal_vector)
+                            if not self._check_if_axis_exist(normal_vector,
+                                                             unique_normal_vectors[:unique_normal_vectors_idx]):
+                                unique_normal_vectors[unique_normal_vectors_idx] = normal_vector
+                                unique_normal_vectors_idx += 1
         else:
             # Principle axes of inertia as normal vector.
             for normal_vector in self.principal_moment_of_inertia[1].T:
-                # TODO unique_normal_vectors is wrong type
-                if not self._check_if_axis_exist(normal_vector, unique_normal_vectors):
-                    unique_normal_vectors.append(normal_vector)
+                if not self._check_if_axis_exist(normal_vector, unique_normal_vectors[:unique_normal_vectors_idx]):
+                    unique_normal_vectors[unique_normal_vectors_idx] = normal_vector
+                    unique_normal_vectors_idx += 1
             # Reflection plane spanned by proper rotation axes and principal axes of inertia.
-            for i in range(0, len(self.proper_rotation_list)):
+            for axis_i in self.proper_rotation_list:
                 for axis_j in self.principal_moment_of_inertia[1].T:
-                    normal_vector = np.cross(self.proper_rotation_list[i], axis_j)
-                    if np.sum(normal_vector**2)**0.5 < self.same_axis_threshold:
+                    normal_vector = np.cross(axis_i, axis_j)
+                    if np.linalg.norm(normal_vector) < self.same_axis_threshold:
                         continue
-                    normal_vector = normal_vector / np.sum(normal_vector**2)**0.5
-                    # TODO unique_normal_vectors is wrong type
-                    if not self._check_if_axis_exist(normal_vector, unique_normal_vectors):
-                        unique_normal_vectors.append(normal_vector)
+                    normal_vector = normal_vector / np.linalg.norm(normal_vector)
+                    if not self._check_if_axis_exist(normal_vector,
+                                                     unique_normal_vectors[:unique_normal_vectors_idx]):
+                        unique_normal_vectors[unique_normal_vectors_idx] = normal_vector
+                        unique_normal_vectors_idx += 1
             # Reflection plane spanned by vector through single atom and origin and principal axes of inertia.
             for group in self.atom_groups:
                 for coordinate in self.atom_groups[group]:
@@ -610,12 +608,13 @@ class SymmetryAnalysis:
                         continue
                     for axis in self.principal_moment_of_inertia[1].T:
                         normal_vector = np.cross(coordinate, axis)
-                        if np.sum(normal_vector**2)**0.5 < self.same_axis_threshold:
+                        if np.linalg.norm(normal_vector) < self.same_axis_threshold:
                             continue
-                        normal_vector = normal_vector / np.sum(normal_vector**2)**0.5
-                        # TODO unique_normal_vectors is wrong type
-                        if not self._check_if_axis_exist(normal_vector, unique_normal_vectors):
-                            unique_normal_vectors.append(normal_vector)
+                        normal_vector = normal_vector / np.linalg.norm(normal_vector)
+                        if not self._check_if_axis_exist(normal_vector,
+                                                         unique_normal_vectors[:unique_normal_vectors_idx]):
+                            unique_normal_vectors[unique_normal_vectors_idx] = normal_vector
+                            unique_normal_vectors_idx += 1
             # Reflection plane spanned by vector through midpoint of two atoms
             # and origin and principal axes of inertia.
             for group in self.atom_groups:
@@ -627,24 +626,25 @@ class SymmetryAnalysis:
                             continue
                         for inertia_axis in self.principal_moment_of_inertia[1].T:
                             normal_vector = np.cross(axis, inertia_axis)
-                            if np.sum(normal_vector**2)**0.5 < self.same_axis_threshold:
+                            if np.linalg.norm(normal_vector) < self.same_axis_threshold:
                                 continue
-                            normal_vector = normal_vector / np.sum(normal_vector**2)**0.5
-                            # TODO unique_normal_vectors is wrong type
-                            if not self._check_if_axis_exist(normal_vector, unique_normal_vectors):
-                                unique_normal_vectors.append(normal_vector)
-        self.reflection_list = []
-        for i in range(len(unique_normal_vectors)):
-            normal_vector = unique_normal_vectors[i]
+                            normal_vector = normal_vector / np.linalg.norm(normal_vector)
+                            if not self._check_if_axis_exist(normal_vector,
+                                                             unique_normal_vectors[:unique_normal_vectors_idx]):
+                                unique_normal_vectors[unique_normal_vectors_idx] = normal_vector
+                                unique_normal_vectors_idx += 1
+        reflection_list = []
+        for normal_vector in unique_normal_vectors[:unique_normal_vectors_idx]:
             reflection = self._check_reflection(normal_vector)
             if reflection:
-                self.reflection_list.append(normal_vector)
+                reflection_list.append(normal_vector)
+        self.reflection_list = np.array(reflection_list)
 
     def _assign_proper_rotations_symmetry_elements(self) -> None:
         """Assign the symmetry element for all the found proper rotations."""
         # Using temporary list, so axis can be popped when assigned.
-        tmp_proper_rotation_list = copy.deepcopy(self.proper_rotation_list)
-        tmp_proper_rotation_orders = copy.deepcopy(self.proper_rotation_orders)
+        tmp_proper_rotation_list = self.proper_rotation_list.tolist()
+        tmp_proper_rotation_orders = self.proper_rotation_orders.tolist()
         # Assigning principal axis.
         # The principal axis is the axis with the largest order of rotation.
         largest_cn = 0
@@ -655,10 +655,10 @@ class SymmetryAnalysis:
                 largest_cn = order
                 largest_idx = i
         if largest_idx != -1:
-            self.principal_axis = tmp_proper_rotation_list[largest_idx]
+            self.principal_axis = np.array(tmp_proper_rotation_list[largest_idx])
             self.principal_axis_order = tmp_proper_rotation_orders[largest_idx]
             if not self.special_group:
-                self.symmetry_elements['C' + str(largest_cn)] = [tmp_proper_rotation_list[largest_idx]]
+                self.symmetry_elements[f'C{largest_cn}'] = [tmp_proper_rotation_list[largest_idx]]
                 tmp_proper_rotation_list.pop(largest_idx)
                 tmp_proper_rotation_orders.pop(largest_idx)
         # Assigning secondary axis.
@@ -683,10 +683,10 @@ class SymmetryAnalysis:
                                                [-((u**2 + v**2)**0.5), 0, w]])
                     projected_coord = np.dot(projection_mat, projected_coord)
                 else:
-                    projected_coord = copy.deepcopy(coord)
+                    projected_coord = np.copy(coord)
                     projected_coord[2] = 0
-                if np.sum(projected_coord**2)**0.5 > 1e-5:
-                    atom_vec = projected_coord / np.sum(projected_coord**2)**0.5
+                if np.linalg.norm(projected_coord) > 1e-5:
+                    atom_vec = projected_coord / np.linalg.norm(projected_coord)
                     if np.all(np.abs(axis - atom_vec) < self.same_axis_threshold):
                         num_atoms += 1
                     elif np.all(np.abs(axis + atom_vec) < self.same_axis_threshold):
@@ -701,11 +701,11 @@ class SymmetryAnalysis:
                 tmp_proper_rotation_list.pop(largest_idx)
                 tmp_proper_rotation_orders.pop(largest_idx)
         else:
-            for i in range(len(tmp_proper_rotation_list)):
-                if order == tmp_proper_rotation_orders[i]:
-                    self.secondary_axis = tmp_proper_rotation_list[i]
+            for i, (rotation_order, axis) in enumerate(zip(tmp_proper_rotation_orders, tmp_proper_rotation_list)):
+                if order == rotation_order:
+                    self.secondary_axis = axis
                     if not self.special_group:
-                        self.symmetry_elements['C2p'] = [tmp_proper_rotation_list[i]]
+                        self.symmetry_elements['C2p'] = [axis]
                         tmp_proper_rotation_list.pop(i)
                         tmp_proper_rotation_orders.pop(i)
                     break
@@ -736,46 +736,50 @@ class SymmetryAnalysis:
         # Assign remaining Cn axes, n>2.
         # Also n=2 if special group.
         for i in range(len(tmp_proper_rotation_list) - 1, -1, -1):
-            if 'C' + str(tmp_proper_rotation_orders[i]) not in self.symmetry_elements:
-                self.symmetry_elements['C' + str(tmp_proper_rotation_orders[i])] = [tmp_proper_rotation_list[i]]
+            if f'C{tmp_proper_rotation_orders[i]}' not in self.symmetry_elements:
+                self.symmetry_elements[f'C{tmp_proper_rotation_orders[i]}'] = [tmp_proper_rotation_list[i]]
             else:
-                self.symmetry_elements['C' + str(tmp_proper_rotation_orders[i])].append(tmp_proper_rotation_list[i])
+                self.symmetry_elements[f'C{tmp_proper_rotation_orders[i]}'].append(tmp_proper_rotation_list[i])
             tmp_proper_rotation_list.pop(i)
             tmp_proper_rotation_orders.pop(i)
         assert len(tmp_proper_rotation_list) == 0
+        for key in self.symmetry_elements:
+            if 'C' in key:
+                self.symmetry_elements[key] = np.array(self.symmetry_elements[key])
 
     def _assign_improper_rotations_symmetry_elements(self) -> None:
         """Assign the symmetry element for all the found improper rotations."""
         # Using temporary list, so axis can be popped when assigned.
-        tmp_improper_rotation_list = copy.deepcopy(self.improper_rotation_list)
-        tmp_improper_rotation_orders = copy.deepcopy(self.improper_rotation_orders)
+        tmp_improper_rotation_list = self.improper_rotation_list.tolist()
+        tmp_improper_rotation_orders = self.improper_rotation_orders.tolist()
         for i in range(len(tmp_improper_rotation_list) - 1, -1, -1):
-            if 'S' + str(tmp_improper_rotation_orders[i]) not in self.symmetry_elements:
-                self.symmetry_elements['S'
-                                       + str(tmp_improper_rotation_orders[i])] = [tmp_improper_rotation_list[i]]
+            if f'S{tmp_improper_rotation_orders[i]}' not in self.symmetry_elements:
+                self.symmetry_elements[f'S{tmp_improper_rotation_orders[i]}'] = [tmp_improper_rotation_list[i]]
             else:
-                self.symmetry_elements['S'
-                                       + str(tmp_improper_rotation_orders[i])].append(tmp_improper_rotation_list[i])
+                self.symmetry_elements[f'S{tmp_improper_rotation_orders[i]}'].append(tmp_improper_rotation_list[i])
             tmp_improper_rotation_list.pop(i)
             tmp_improper_rotation_orders.pop(i)
         assert len(tmp_improper_rotation_list) == 0
+        for key in self.symmetry_elements:
+            if 'S' in key:
+                self.symmetry_elements[key] = np.array(self.symmetry_elements[key])
 
     def _assign_reflections_symmetry_elements(self) -> None:
         """Assign the symmetry element for all the found reflections."""
-        temp_reflection_list = copy.deepcopy(self.reflection_list)
+        temp_reflection_list = np.array(self.reflection_list).tolist()
         self.symmetry_elements['sigma_h'] = []
         self.symmetry_elements['sigma_d'] = []
         self.symmetry_elements['sigma_v'] = []
         if self.special_group and self.special_group_type == 2:
             # Assign sigma_h.
-            for j in range(len(self.symmetry_elements['C2'])):
+            for c2_axis in self.symmetry_elements['C2']:
                 for i in range(len(temp_reflection_list) - 1, -1, -1):
-                    norm_vec = temp_reflection_list[i]
-                    if np.all(np.abs(norm_vec - self.symmetry_elements['C2'][j]) < self.same_axis_threshold):
+                    norm_vec = np.array(temp_reflection_list[i])
+                    if np.all(np.abs(norm_vec - c2_axis) < self.same_axis_threshold):
                         self.symmetry_elements['sigma_h'].append(norm_vec)
                         temp_reflection_list.pop(i)
                         break
-                    elif np.all(np.abs(norm_vec + self.symmetry_elements['C2'][j]) < self.same_axis_threshold):
+                    elif np.all(np.abs(norm_vec + c2_axis) < self.same_axis_threshold):
                         self.symmetry_elements['sigma_h'].append(norm_vec)
                         temp_reflection_list.pop(i)
                         break
@@ -785,10 +789,10 @@ class SymmetryAnalysis:
                 temp_reflection_list.pop(i)
         elif self.special_group and self.special_group_type == 1:
             # Assign sigma_h.
-            for j in range(len(self.symmetry_elements['C' + str(self.max_rotation_order)])):
+            for cn_axis in self.symmetry_elements[f'C{self.max_rotation_order}']:
                 for i in range(len(temp_reflection_list) - 1, -1, -1):
-                    norm_vec = temp_reflection_list[i]
-                    symmetry_element = self.symmetry_elements['C' + str(self.max_rotation_order)][j]
+                    norm_vec = np.array(temp_reflection_list[i])
+                    symmetry_element = cn_axis
                     if np.all(np.abs(norm_vec - symmetry_element) < self.same_axis_threshold):
                         self.symmetry_elements['sigma_h'].append(norm_vec)
                         temp_reflection_list.pop(i)
@@ -815,8 +819,7 @@ class SymmetryAnalysis:
                         temp_reflection_list.pop(i)
                         break
                 else:
-                    for j in range(0, 3):
-                        axis = self.principal_moment_of_inertia[1][:, j]
+                    for axis in self.principal_moment_of_inertia[1].T:
                         if np.all(np.abs(norm_vec - axis) < self.same_axis_threshold):
                             self.symmetry_elements['sigma_h'] = [norm_vec]
                             temp_reflection_list.pop(i)
@@ -845,6 +848,9 @@ class SymmetryAnalysis:
                     self.symmetry_elements['sigma_d'].append(norm_vec)
                     temp_reflection_list.pop(i)
         assert len(temp_reflection_list) == 0
+        for key in self.symmetry_elements:
+            if 'sigma' in key:
+                self.symmetry_elements[key] = np.array(self.symmetry_elements[key])
 
     def rotate_molecule_pseudo_convention(self) -> np.ndarray:
         """Rotate the molecule, so that it is suitable for Dalton's generator input.
@@ -874,10 +880,10 @@ class SymmetryAnalysis:
             to_z_axis = self.principal_axis
         elif self.point_group in ['D2h']:
             axis_through_num_atoms = [0, 0, 0]
-            for i in range(len(self.proper_rotation_list)):
-                for j in range(len(self._xyz)):
-                    normed_xyz = self._xyz[j] / np.sum(self._xyz[j]**2)**0.5
-                    if abs(1 - np.dot(self.proper_rotation_list[i], normed_xyz)) < self.symmetry_threshold:
+            for i, axis in enumerate(self.proper_rotation_list):
+                for xyz in self._xyz:
+                    normed_xyz = xyz / np.linalg.norm(xyz)
+                    if abs(1 - np.dot(axis, normed_xyz)) < self.symmetry_threshold:
                         axis_through_num_atoms[i] += 1
             max_idx = np.argmax(axis_through_num_atoms)
             max_atoms = axis_through_num_atoms[max_idx]
@@ -885,11 +891,11 @@ class SymmetryAnalysis:
             second_max_idx = np.argmax(axis_through_num_atoms)
             if max_atoms == axis_through_num_atoms[second_max_idx]:
                 sum_distance_to_atoms = [0.0, 0.0, 0.0]
-                for i in range(len(self.proper_rotation_list)):
-                    for j in range(len(self._xyz)):
-                        normed_xyz = self._xyz[j] / np.sum(self._xyz[j]**2)**0.5
-                        sum_distance_to_atoms[i] += abs(1 - np.dot(self.proper_rotation_list[i], normed_xyz))\
-                            * np.sum(self._xyz[j]**2)**0.5
+                for i, axis in enumerate(self.proper_rotation_list):
+                    for xyz in self._xyz:
+                        normed_xyz = xyz / np.linalg.norm(xyz)
+                        sum_distance_to_atoms[i] += abs(1 - np.dot(axis, normed_xyz))\
+                            * np.linalg.norm(xyz)
                 max_idx = np.argmin(sum_distance_to_atoms)
                 sum_distance_to_atoms[max_idx] = 1e9
                 second_max_idx = np.argmin(sum_distance_to_atoms)
@@ -924,14 +930,13 @@ class SymmetryAnalysis:
                  [-v / (u**2 + v**2)**0.5, u / (u**2 + v**2)**0.5, 0], [u, v, w]])
         else:
             transformation_mat = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1]])
-        for i in range(len(self._xyz)):
-            self._xyz[i] = np.dot(transformation_mat, self._xyz[i])
-        for i in range(len(self.proper_rotation_list)):
-            self.proper_rotation_list[i] = np.dot(transformation_mat, self.proper_rotation_list[i])
-        for i in range(len(self.improper_rotation_list)):
-            self.improper_rotation_list[i] = np.dot(transformation_mat, self.improper_rotation_list[i])
-        for i in range(len(self.reflection_list)):
-            self.reflection_list[i] = np.dot(transformation_mat, self.reflection_list[i][1])
+        self._xyz = np.dot(transformation_mat, self._xyz.T).T
+        if len(self.proper_rotation_list) != 0:
+            self.proper_rotation_list = np.dot(transformation_mat, self.proper_rotation_list.T).T
+        if len(self.improper_rotation_list) != 0:
+            self.improper_rotation_list = np.dot(transformation_mat, self.improper_rotation_list.T).T
+        if len(self.reflection_list) != 0:
+            self.reflection_list = np.dot(transformation_mat, self.reflection_list.T).T
         for key in self.symmetry_elements:
             if key == 'inversion':
                 continue
@@ -973,11 +978,11 @@ class SymmetryAnalysis:
             # By convention this x-axis is perpendicular to the plane with most atoms in it.
             most_atoms = -1
             plane_idx = -1
-            for i in range(len(self.symmetry_elements['sigma_v'])):
+            for i, sigma_v in enumerate(self.symmetry_elements['sigma_v']):
                 num_atoms = 0
-                for j in range(len(self._xyz)):
+                for xyz in self._xyz:
                     # The atom is in the plane, if it perpendicular to the normal vector of the plane.
-                    if np.dot(self.symmetry_elements['sigma_v'][i], self._xyz[j]) < self.symmetry_threshold:
+                    if np.dot(sigma_v, xyz) < self.symmetry_threshold:
                         num_atoms += 1
                 if num_atoms > most_atoms:
                     most_atoms = num_atoms
@@ -1036,15 +1041,14 @@ class SymmetryAnalysis:
         theta = np.arccos(np.dot(to_x_axis, [1, 0, 0]))
         transformation_mat = np.array([[np.cos(theta), -np.sin(theta), 0], [np.sin(theta),
                                                                             np.cos(theta), 0], [0, 0, 1]])
-        for i in range(len(self._xyz)):
-            self._xyz[i] = np.dot(transformation_mat, self._xyz[i])
+        self._xyz = np.dot(transformation_mat, self._xyz.T).T
         self._xyz[abs(self._xyz) < self.symmetry_threshold] = 0
-        for i in range(len(self.proper_rotation_list)):
-            self.proper_rotation_list[i] = np.dot(transformation_mat, self.proper_rotation_list[i])
-        for i in range(len(self.improper_rotation_list)):
-            self.improper_rotation_list[i] = np.dot(transformation_mat, self.improper_rotation_list[i])
-        for i in range(len(self.reflection_list)):
-            self.reflection_list[i] = np.dot(transformation_mat, self.reflection_list[i])
+        if len(self.proper_rotation_list) != 0:
+            self.proper_rotation_list = np.dot(transformation_mat, self.proper_rotation_list.T).T
+        if len(self.improper_rotation_list) != 0:
+            self.improper_rotation_list = np.dot(transformation_mat, self.improper_rotation_list.T).T
+        if len(self.reflection_list) != 0:
+            self.reflection_list = np.dot(transformation_mat, self.reflection_list.T).T
         for key in self.symmetry_elements:
             if key == 'inversion':
                 continue
@@ -1064,10 +1068,7 @@ class SymmetryAnalysis:
         Returns:
             Center of mass.
         """
-        com_x = np.sum(self.mass * self._xyz[:, 0]) / np.sum(self.mass[:])
-        com_y = np.sum(self.mass * self._xyz[:, 1]) / np.sum(self.mass[:])
-        com_z = np.sum(self.mass * self._xyz[:, 2]) / np.sum(self.mass[:])
-        return np.array([com_x, com_y, com_z])
+        return np.average(self._xyz, axis=0, weights=self.mass)
 
     def _calculate_moment_of_inertia_tensor(self) -> np.ndarray:
         """Calculate the moment of inertia tensor.
@@ -1094,7 +1095,7 @@ class SymmetryAnalysis:
         # If all the principal_moments are the same, make sure x have the
         # largest first element, and y have the largest second element.
         if np.allclose(principal_moments, principal_moments[0]):
-            tmp_principal_axes = copy.deepcopy(principal_axes)
+            tmp_principal_axes = np.copy(principal_axes)
             x_idx = np.argmax(np.abs(tmp_principal_axes[0, :]))
             principal_axes[:, 0] = tmp_principal_axes[:, x_idx]
             y_idx = np.argmax(np.abs(tmp_principal_axes[1, :]))
@@ -1189,20 +1190,10 @@ class SymmetryAnalysis:
             True if the molecules are identical.
         """
         same_check = True
-        atom_same_check = np.zeros(len(group_original))
-        for i in range(len(group_original)):
-            min_distance2 = 1e12
-            for j in range(len(group_new)):
-                if atom_same_check[j] != 0:
-                    continue
-                distance2 = np.sum((group_original[i] - group_new[j])**2)
-                if distance2 < min_distance2:
-                    idx_closest = j
-                    min_distance2 = distance2
-                    if min_distance2**0.5 < self.symmetry_threshold:
-                        break
-            if min_distance2**0.5 < self.symmetry_threshold:
-                atom_same_check[idx_closest] = 1
+        distance2_mat = np.sum((group_original[:, None] - group_new[None, :])**2, -1)
+        for distance2_to_atoms in distance2_mat:
+            if np.min(distance2_to_atoms)**0.5 < self.symmetry_threshold:
+                continue
             else:
                 same_check = False
                 break
@@ -1225,7 +1216,7 @@ class SymmetryAnalysis:
                 break
         return same_check
 
-    def _check_if_axis_exist(self, axis: np.ndarray, operation_list: List[List[float]]) -> bool:
+    def _check_if_axis_exist(self, axis: np.ndarray, operation_list: np.ndarray) -> bool:
         """Checks if a rotation axis, is already in the list of found rotation axes.
 
         Args:
@@ -1235,19 +1226,14 @@ class SymmetryAnalysis:
         Returns:
             True if axis is already a known rotation axis.
         """
-        axis = axis / np.sum(axis**2)**0.5
+        if len(operation_list) == 0:
+            return False
+        axis = axis / np.linalg.norm(axis)
         axis_found = False
-        for rot_axis in operation_list:
-            if abs(axis[0] - rot_axis[0]) < self.same_axis_threshold\
-                    and abs(axis[1] - rot_axis[1]) < self.same_axis_threshold\
-                    and abs(axis[2] - rot_axis[2]) < self.same_axis_threshold:
-                axis_found = True
-                break
-            elif abs(axis[0] + rot_axis[0]) < self.same_axis_threshold\
-                    and abs(axis[1] + rot_axis[1]) < self.same_axis_threshold\
-                    and abs(axis[2] + rot_axis[2]) < self.same_axis_threshold:
-                axis_found = True
-                break
+        if np.min(np.sum(np.abs(operation_list - axis), axis=1)) < self.same_axis_threshold:
+            axis_found = True
+        elif np.min(np.sum(np.abs(operation_list + axis), axis=1)) < self.same_axis_threshold:
+            axis_found = True
         return axis_found
 
     def get_rotation_matrix(self, axis: np.ndarray, theta: float) -> np.ndarray:
@@ -1260,11 +1246,9 @@ class SymmetryAnalysis:
         Returns:
             Rotation matrix.
         """
-        axis = axis / np.sum(axis**2)**0.5
+        axis = axis / np.linalg.norm(axis)
         rot_mat = np.zeros((3, 3))
-        u = axis[0]
-        v = axis[1]
-        w = axis[2]
+        u, v, w = axis
         rot_mat[0, 0] = u**2 + (1 - u**2) * np.cos(theta)
         rot_mat[0, 1] = u * v * (1 - np.cos(theta)) - w * np.sin(theta)
         rot_mat[0, 2] = u * w * (1 - np.cos(theta)) + v * np.sin(theta)
@@ -1286,11 +1270,9 @@ class SymmetryAnalysis:
         Returns:
             Reflection matrix.
         """
-        normal_vector = normal_vector / np.sum(normal_vector**2)**0.5
+        normal_vector = normal_vector / np.linalg.norm(normal_vector)
         ref_mat = np.zeros((3, 3))
-        cx = normal_vector[0]
-        cy = normal_vector[1]
-        cz = normal_vector[2]
+        cx, cy, cz = normal_vector
         ref_mat[0, 0] = 1 - 2 * cx**2
         ref_mat[0, 1] = ref_mat[1, 0] = -2 * cy * cx
         ref_mat[0, 2] = ref_mat[2, 0] = -2 * cz * cx

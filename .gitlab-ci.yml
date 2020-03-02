@@ -18,7 +18,7 @@ precommit:
     - pip install -r requirements.txt
     - pre-commit run --all-files
 
-test-3.8:
+python-3.8:
   stage: test
   image: python:3.8
   script:
@@ -26,8 +26,14 @@ test-3.8:
     - pip install --upgrade pip
     - pip install -r requirements.txt
     - pytest -k 'not (test_integration or test_tutorial)'
+      --cov-report=term
+      --cov-report=xml
+      --cov=daltonproject
+  artifacts:
+    paths:
+      - coverage.xml
 
-test-3.7:
+python-3.7:
   stage: test
   image: python:3.7
   script:
@@ -36,7 +42,7 @@ test-3.7:
     - pip install -r requirements.txt
     - pytest -k 'not (test_integration or test_tutorial)'
 
-test-3.6:
+python-3.6:
   stage: test
   image: python:3.6
   script:
@@ -45,7 +51,7 @@ test-3.6:
     - pip install -r requirements.txt
     - pytest -k 'not (test_integration or test_tutorial)'
 
-test-coverage:
+integration:
   stage: test
   image: reinholdt/daltonproject
   script:
@@ -56,11 +62,12 @@ test-coverage:
       --cov-report=term
       --cov-report=xml
       --cov=daltonproject
+    - mv coverage.xml integration.xml
   artifacts:
     paths:
-      - coverage.xml
+      - integration.xml
 
-test-documentation:
+documentation:
   stage: test
   image: reinholdt/daltonproject
   script:
@@ -76,7 +83,7 @@ codecov:
   stage: coverage
   image: python:3.6
   retry: 2
-  allow_failure: true
   script:
     - pip install coverage
     - bash <(curl -s https://codecov.io/bash) -t 13ba2f9f-4bb8-448a-9bdb-d49916ea192c -Z -f coverage.xml
+    - bash <(curl -s https://codecov.io/bash) -t 13ba2f9f-4bb8-448a-9bdb-d49916ea192c -Z -f integration.xml

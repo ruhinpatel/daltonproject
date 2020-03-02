@@ -21,7 +21,7 @@ def test_compute_exceptions(datafiles):
     energy = dp.Property(energy=True)
     water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
     if not has_lsdalton:
-        with pytest.raises(FileNotFoundError, match='lsdalton script not found in the PATH environment variable'):
+        with pytest.raises(FileNotFoundError, match='lsdalton script was not found or is not executable.'):
             dp.lsdalton.compute(water, basis, hf, energy)
         with open('lsdalton', 'w') as file:
             file.write('#!/usr/bin/env bash\necho "666"')

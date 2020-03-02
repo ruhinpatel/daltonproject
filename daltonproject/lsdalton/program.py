@@ -16,16 +16,15 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
-import hashlib
 import os
-import subprocess as sp
+import shutil
 import warnings
 
 from qcelemental import periodictable
 
 from ..basis import Basis, get_atom_basis
 from ..molecule import Molecule
-from ..program import Program
+from ..program import Program, run, unique_filename
 from ..property import Property
 from ..qcmethod import QCMethod
 from .output_parser import OutputParser
@@ -54,16 +53,8 @@ class LSDaltonProgram(Program):
         Returns:
             OutputParser object.
         """
-        try:
-            result = sp.run(['lsdalton', '--version'], stdout=sp.PIPE, stderr=sp.PIPE)
-            result.check_returncode()
-        except FileNotFoundError:
-            raise FileNotFoundError('lsdalton script not found in the PATH environment variable. To use LSDalton '
-                                    'please add a valid LSDalton build or install directory to your PATH variable.')
-        except sp.CalledProcessError:
-            # TODO this is a workaround until the dalton script implements "--version"
-            pass
-        # lsdalton_version = result.stdout.decode('utf-8')
+        if shutil.which(cmd='lsdalton') is None:
+            raise FileNotFoundError('lsdalton script was not found or is not executable.')
         if not isinstance(molecule, Molecule):
             raise TypeError('molecule must be an instance of the Molecule class')
         if not isinstance(basis, Basis):
@@ -76,9 +67,7 @@ class LSDaltonProgram(Program):
         if filename is None:
             dal_input = lsdalton_input(qc_method, properties)
             mol_input = molecule_input(molecule, basis)
-            string_to_hash = dal_input + mol_input
-            hash_object = hashlib.sha1(string_to_hash.encode('utf-8'))
-            filename = hash_object.hexdigest()
+            filename = unique_filename([dal_input, mol_input])
         file_exist = False
         if os.path.isfile(f'{filename}.out') and os.path.isfile(f'{filename}.tar.gz'):
             file_exist = True
@@ -103,8 +92,10 @@ class LSDaltonProgram(Program):
             if 'OPENRSP' in lsdalton_input(qc_method, properties):
                 get_files.append('rsp_tensor')
             command.extend(['-get', ' '.join(get_files)])
-            result = sp.run(command, stdout=sp.PIPE, stderr=sp.PIPE)
-            result.check_returncode()
+            stdout, stderr = run(command)
+            if stderr:
+                # TODO perform error checking
+                pass
         return OutputParser(filename)
 
 

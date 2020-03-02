@@ -16,9 +16,8 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
-import hashlib
 import os
-import subprocess as sp
+import shutil
 import warnings
 from collections import defaultdict, namedtuple
 from typing import Dict, List, Tuple, Union
@@ -28,7 +27,7 @@ from qcelemental import periodictable
 
 from ..basis import Basis, get_atom_basis
 from ..molecule import Molecule
-from ..program import Program
+from ..program import Program, run, unique_filename
 from ..property import Property
 from ..qcmethod import QCMethod
 from ..symmetry import SUPERGROUPS
@@ -58,16 +57,8 @@ class DaltonProgram(Program):
         Returns:
             OutputParser object.
         """
-        try:
-            result = sp.run(['dalton', '--version'], stdout=sp.PIPE, stderr=sp.PIPE)
-            result.check_returncode()
-        except FileNotFoundError:
-            raise FileNotFoundError('dalton script not found in the PATH environment variable. To use Dalton please '
-                                    'add a valid Dalton build or install directory to your PATH variable.')
-        except sp.CalledProcessError:
-            # TODO this is a workaround until the dalton script implements "--version"
-            pass
-        # dalton_version = result.stdout.decode('utf-8')
+        if shutil.which(cmd='dalton') is None:
+            raise FileNotFoundError('dalton script was not found or is not executable.')
         if not isinstance(molecule, Molecule):
             raise TypeError('molecule must be an instance of the Molecule class')
         if not isinstance(basis, Basis):
@@ -80,9 +71,7 @@ class DaltonProgram(Program):
         if filename is None:
             dal_input = dalton_input(qc_method, properties)
             mol_input = molecule_input(molecule, basis)
-            string_to_hash = dal_input + mol_input
-            hash_object = hashlib.sha1(string_to_hash.encode('utf-8'))
-            filename = hash_object.hexdigest()
+            filename = unique_filename([dal_input, mol_input])
         file_exist = False
         if os.path.isfile(f'{filename}.out') and os.path.isfile(f'{filename}.tar.gz'):
             file_exist = True
@@ -101,8 +90,10 @@ class DaltonProgram(Program):
                 '-o',
                 f'{filename}.out',
             ]
-            result = sp.run(command, stdout=sp.PIPE, stderr=sp.PIPE)
-            result.check_returncode()
+            stdout, stderr = run(command)
+            if stderr:
+                # TODO perform error checking
+                pass
         return OutputParser(filename)
 
 

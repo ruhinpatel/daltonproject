@@ -19,8 +19,10 @@ run as executables and produce output that will be parsed."""
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
+import hashlib
+import subprocess as sp
 from abc import ABC, abstractmethod
-from typing import Dict, List, NamedTuple, Union
+from typing import Dict, List, NamedTuple, Tuple, Union
 
 import numpy as np
 
@@ -28,6 +30,41 @@ from .basis import Basis
 from .molecule import Molecule
 from .property import Property
 from .qcmethod import QCMethod
+
+
+def run(command: List[str]) -> Tuple[str, str]:
+    """Run a command.
+
+    Args:
+        command: Commands with arguments given as a list of strings.
+
+    Returns:
+        Standard output and standard error.
+    """
+    if not isinstance(command, list):
+        raise TypeError(f'Expected list, {type(command).__name__} found.')
+    for i, item in enumerate(command):
+        if not isinstance(item, str):
+            raise TypeError(f'List item {i}: expected str instance, {type(command).__name__} found.')
+    result = sp.run(command, stdout=sp.PIPE, stderr=sp.PIPE, check=True, encoding='utf-8')
+    return result.stdout, result.stderr
+
+
+def unique_filename(strings: List[str]) -> str:
+    """Create a unique filename based on a list of strings.
+
+    Args:
+        strings: List of strings.
+
+    Returns:
+        Unique filename.
+    """
+    if not isinstance(strings, list):
+        raise TypeError(f'Expected list, {type(strings).__name__} found.')
+    for i, string in enumerate(strings):
+        if not isinstance(string, str):
+            raise TypeError(f'List item {i}: expected str instance, {type(string).__name__} found.')
+    return hashlib.sha1(''.join(strings).encode('utf-8')).hexdigest()
 
 
 class NumOrbitals(NamedTuple):

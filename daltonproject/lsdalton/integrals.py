@@ -15,22 +15,24 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
-import hashlib
 from typing import Optional, Tuple
 
 import numpy as np
 
 from ..basis import Basis
 from ..molecule import Molecule
+from ..program import unique_filename
 from ..property import Property
 from ..qcmethod import QCMethod
 from .program import lsdalton_input, molecule_input, write_lsdalton_input, write_molecule_input
 
 try:
     import pylsdalton as pyls
-    # TODO run some sanity check, like test version compatibility?
 except ImportError:
     pyls = None
+else:
+    # TODO perform some sanity checks, like test version compatibility?
+    pass
 
 __all__ = (
     'num_atoms',
@@ -409,9 +411,7 @@ def _set_lsdalton_state(molecule: Molecule, basis: Basis, qc_method: QCMethod) -
     properties = Property()
     dal_input = lsdalton_input(qc_method, properties)
     mol_input = molecule_input(molecule, basis)
-    string_to_hash = dal_input + mol_input
-    hash_object = hashlib.sha1(string_to_hash.encode('utf-8'))
-    filename = hash_object.hexdigest()
+    filename = unique_filename([dal_input, mol_input])
     if _STATE != filename:
         if _STATE is not None:
             pyls.destroy()

@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 
 import daltonproject as dp
@@ -5,6 +6,7 @@ from daltonproject import natural_occupation
 
 
 @pytest.mark.datafiles(pytest.DATADIR / 'mp2_Ethylene.out')
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_pick_cas_by_thresholds(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'mp2_Ethylene')
     ref_electrons, ref_cas, ref_inactive = (4, [0, 1, 1, 0, 0, 1, 1, 0], [3, 1, 0, 0, 2, 0, 0, 0])
@@ -15,6 +17,7 @@ def test_pick_cas_by_thresholds(datafiles):
 
 
 @pytest.mark.datafiles(pytest.DATADIR / 'mp2_He.out')
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_trimmed_natural_occ(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'mp2_He')
     out_string = natural_occupation.trim_natural_occupations(output.natural_occupations)
@@ -22,7 +25,7 @@ def test_trimmed_natural_occ(datafiles):
                  '4\n\n\nSymmetry: 5\n\n\nSymmetry: 6\n\n\nSymmetry: 7\n\n\nSymmetry: 8\n'
     assert out_string == ref_string
     out_string = natural_occupation.trim_natural_occupations(
-        [1.9999, 1.8, 1.7, 1.6, 0.1, 0.2, 1.8, 1.7, 1.6, 0.1, 0.2, 0.1, 0.2])
+        np.array([1.9999, 1.8, 1.7, 1.6, 0.1, 0.2, 1.8, 1.7, 1.6, 0.1, 0.2, 0.1, 0.2]))
     ref_string = 'Symmetry: 1\n\n1.8000   1.8000   1.7000   1.7000   1.6000   \n1.6000   0.2000   0.2000   ' \
                  '0.2000   0.1000   \n0.1000   0.1000   '
     assert out_string == ref_string
@@ -32,6 +35,7 @@ def test_trimmed_natural_occ(datafiles):
     pytest.DATADIR / 'mp2_He.out',
     pytest.DATADIR / 'mp2srdft_Be.out',
 )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_scan_occupations(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'mp2_He')
     out_string = natural_occupation.scan_occupations(output.natural_occupations)
@@ -51,7 +55,7 @@ def test_scan_occupations(datafiles):
                  '0.0000\n'
     assert out_string == ref_string
     # Test that scan works when n_active > n_virtual.
-    out_string = natural_occupation.scan_occupations([1.8, 1.7, 1.6, 0.1, 0.2])
+    out_string = natural_occupation.scan_occupations(np.array([1.8, 1.7, 1.6, 0.1, 0.2]))
     ref_string = 'Strongly occupied natural orbitals                      Weakly occupied natural orbitals\n' \
                  'Symmetry   Occupation   Change in occ.   Diff. to 2     Symmetry   Occupation   Change in ' \
                  'occ.\n   1          1.6000        0.0000        0.4000            1          0.2000        ' \
@@ -60,7 +64,7 @@ def test_scan_occupations(datafiles):
                  '--------------------------------------------\n'
     assert out_string == ref_string
     # Test that max_orbitals work.
-    out_string = natural_occupation.scan_occupations([1.8, 1.7, 1.6, 0.1, 0.2], max_orbitals=1)
+    out_string = natural_occupation.scan_occupations(np.array([1.8, 1.7, 1.6, 0.1, 0.2]), max_orbitals=1)
     ref_string = 'Strongly occupied natural orbitals                      Weakly occupied natural ' \
                  'orbitals\nSymmetry   Occupation   Change in occ.   Diff. to 2     Symmetry   Occupation   ' \
                  'Change in occ.\n   1          1.6000        0.0000        0.4000            1          ' \
@@ -68,13 +72,7 @@ def test_scan_occupations(datafiles):
     assert out_string == ref_string
 
 
-def test_naturaloccupation_exceptions():
-    nat_picker = natural_occupation.NaturalOccupation([2.0, 0.0], strong_threshold=2.0, weak_threshold=0.0)
-    assert nat_picker.strong_threshold == 2.0
-    assert nat_picker.weak_threshold == 0.0
-    with pytest.raises(TypeError, match='strong_threshold must be given as a float.'):
-        natural_occupation.NaturalOccupation([2.0, 0.0], strong_threshold='2')
-    with pytest.raises(TypeError, match='weak_threshold must be given as a float.'):
-        natural_occupation.NaturalOccupation([2.0, 0.0], weak_threshold='0')
-    with pytest.raises(TypeError, match='natural_occupations must either be a list or a dict.'):
-        natural_occupation.NaturalOccupation((2.0, 0.0))
+def test_sort_natural_occupations_exceptions():
+    with pytest.raises(TypeError,
+                       match='natural_occupations must either be a NumPy array or a dict of NumPy arrays'):
+        natural_occupation.sort_natural_occupations((2.0, 0.0))

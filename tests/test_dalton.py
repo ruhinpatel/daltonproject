@@ -53,6 +53,7 @@ def test_filename_warning_two(datafiles):
         dp.dalton.OutputParser(datafiles / 'input_He')
 
 
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_filename_exception():
     with pytest.raises(FileNotFoundError, match='Neither test.out nor test.tar.gz was found.'):
         dp.dalton.OutputParser('test')
@@ -64,6 +65,7 @@ def test_filename_exception():
     pytest.DATADIR / 'input_He.out',
     pytest.DATADIR / 'input_He.tar.gz',
 )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_orbital_coefficients(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'input_He_nosym')
     reference = np.array([[1.00000010e00, -1.93982765e00, 0.00000000e00, 0.00000000e00, 0.00000000e00],
@@ -87,6 +89,7 @@ def test_orbital_coefficients(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty.tar.gz', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_orbital_coefficients_exceptions(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'empty')
     with pytest.raises(Exception, match=f'could not find orbital file'):
@@ -99,6 +102,7 @@ def test_orbital_coefficients_exceptions(datafiles):
     pytest.DATADIR / 'input_He.out',
     pytest.DATADIR / 'input_He.tar.gz',
 )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_num_orbitals(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'input_He_nosym')
     orbitals = output.num_orbitals
@@ -114,6 +118,7 @@ def test_num_orbitals(datafiles):
     pytest.DATADIR / 'input_He_nosym.out',
     pytest.DATADIR / 'input_He.out',
 )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_num_basis_functions(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'input_He_nosym')
     bf = output.num_basis_functions
@@ -178,6 +183,7 @@ def test_no_rerun(datafiles):
     pytest.DATADIR / 'ci_He.out',
     pytest.DATADIR / 'ci_He_nosym.out',
 )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_natural_occupations(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'mp2_He')
     nat_occ = output.natural_occupations
@@ -210,6 +216,7 @@ def test_natural_occupations(datafiles):
     pytest.DATADIR / 'empty_file.out',
     pytest.DATADIR / 'nat_occ_trigger_no_nat_occs.out',
 )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_natural_occupation_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
@@ -227,6 +234,7 @@ def test_natural_occupation_exceptions(datafiles):
     pytest.DATADIR / 'mp2srdft_Be.tar.gz',
     pytest.DATADIR / 'casscf_state2.dal',
 )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_casscf_input(datafiles):
     with open((datafiles / 'casscf.dal'), 'r') as file:
         reference = file.read()
@@ -252,6 +260,7 @@ def test_casscf_input(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'mp2srdft_Be.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_casscf_exceptions(datafiles):
     mp2_output = dp.dalton.OutputParser(datafiles / 'mp2srdft_Be')
     electrons, cas, inactive = dp.natural_occupation.pick_cas_by_thresholds(mp2_output.natural_occupations, 1.97,
@@ -268,6 +277,7 @@ def test_casscf_exceptions(datafiles):
     pytest.DATADIR / 'mp2srdft_Be.tar.gz',
     pytest.DATADIR / 'cassrdft_state2.dal',
 )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_cassrdft_input(datafiles):
     with open((datafiles / 'cassrdft.dal'), 'r') as file:
         reference = file.read()
@@ -295,6 +305,7 @@ def test_cassrdft_input(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'mp2srdft_Be.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_cassrdft_exceptions(datafiles):
     mp2_output = dp.dalton.OutputParser(datafiles / 'mp2srdft_Be')
     electrons, cas, inactive = dp.natural_occupation.pick_cas_by_thresholds(mp2_output.natural_occupations, 1.97,
@@ -312,6 +323,7 @@ def test_cassrdft_exceptions(datafiles):
     pytest.DATADIR / 'big_mo_coeffs.out',
     pytest.DATADIR / 'big_mo_coeffs.tar.gz',
 )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_punch_orbitals(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'deleteorbitals_Ne')
     reference = ('  0.98193507302637 -0.11438139672414  0.08851269889772  0.00000000000000\n  0.00000000000000\n '
@@ -338,6 +350,7 @@ def test_punch_orbitals(datafiles):
     pytest.DATADIR / 'mp2srdft_Be.out',
     pytest.DATADIR / 'mp2srdft_Be.tar.gz',
 )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_punch_orbitals_exceptions(datafiles):
     # Can just use the output from an mp2srdft calculation for this test.
     mp2_output = dp.dalton.OutputParser(datafiles / 'mp2srdft_Be')
@@ -350,6 +363,7 @@ def test_punch_orbitals_exceptions(datafiles):
     pytest.DATADIR / 'deleteorbitals_Ne.out',
     pytest.DATADIR / 'deleteorbitals_Ne.tar.gz',
 )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_casscf_deleted_orbitals(datafiles):
     with open((datafiles / 'casscf_deletedorbitals.dal'), 'r') as file:
         reference = file.read()
@@ -366,6 +380,7 @@ def test_casscf_deleted_orbitals(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
@@ -375,6 +390,7 @@ def test_energy_exceptions(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'input_He_nosym.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_electronic_energy(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'input_He_nosym')
     reference = -2.855160477243
@@ -383,6 +399,7 @@ def test_electronic_energy(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_electronic_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
@@ -392,6 +409,7 @@ def test_electronic_energy_exceptions(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'input_He_nosym.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_nuclear_repulsion_energy(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'input_He_nosym')
     reference = 0.000000000000
@@ -400,6 +418,7 @@ def test_nuclear_repulsion_energy(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_nuclear_repulsion_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
@@ -409,6 +428,7 @@ def test_nuclear_repulsion_energy_exceptions(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'input_He_nosym.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_num_electrons(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'input_He_nosym')
     assert output.num_electrons == 2
@@ -416,6 +436,7 @@ def test_num_electrons(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_num_electrons_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
@@ -425,6 +446,7 @@ def test_num_electrons_exceptions(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_num_orbitals_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
@@ -434,6 +456,7 @@ def test_num_orbitals_exceptions(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_num_basis_functions_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
@@ -445,6 +468,7 @@ def test_num_basis_functions_exceptions(datafiles):
     pytest.DATADIR / 'empty_file.out',
     pytest.DATADIR / 'exc_energy_trigger_no_exc_energy.out',
 )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_excitation_energies_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
@@ -458,6 +482,7 @@ def test_excitation_energies_exceptions(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'He_opa.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_oscillator_strengths(datafiles):
     filename = (datafiles / 'He_opa')
     output = dp.dalton.OutputParser(filename)
@@ -467,6 +492,7 @@ def test_oscillator_strengths(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_oscillator_strengths_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
@@ -476,6 +502,7 @@ def test_oscillator_strengths_exceptions(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_two_photon_strengths_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
@@ -485,6 +512,7 @@ def test_two_photon_strengths_exceptions(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_two_photon_cross_sections_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
@@ -494,6 +522,7 @@ def test_two_photon_cross_sections_exceptions(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_hyperfine_coupling_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
@@ -522,6 +551,7 @@ def test_one_photon_excitation_input(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'he_triplet.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_triplet_excitation_energy(datafiles):
     reference = np.array([25.750206, 44.047101, 44.047101, 44.047101, 120.867627])
     output = dp.dalton.OutputParser(datafiles / 'he_triplet')
@@ -549,6 +579,7 @@ def test_two_photon_excitation_input(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_two_photon_tensor_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
@@ -562,6 +593,7 @@ def test_two_photon_tensor_exceptions(datafiles):
     pytest.DATADIR / 'input_water.out',
     pytest.DATADIR / 'lda_He.out',
 )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_mo_energies(datafiles):
     reference = (np.array([-0.91414794, 1.39744169, 2.52437201, 2.52437201, 2.52437201]),
                  {'A': np.array([-0.91414794, 1.39744169, 2.52437201, 2.52437201, 2.52437201])})
@@ -606,6 +638,7 @@ def test_mo_energies(datafiles):
     pytest.DATADIR / 'mo_energy_trigger_no_orb_energy.out',
     pytest.DATADIR / 'empty_file.out',
 )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_mo_energies_exceptions(datafiles):
     filename = (datafiles / 'mo_energy_trigger_no_orb_energy')
     output = dp.dalton.OutputParser(filename)
@@ -619,6 +652,7 @@ def test_mo_energies_exceptions(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'input_water.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_lumo_energy(datafiles):
     reference = (0.18556821, 'A\'')
     output = dp.dalton.OutputParser(datafiles / 'input_water')
@@ -628,6 +662,7 @@ def test_lumo_energy(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'mo_energy_trigger_no_orb_energy.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_lumo_energy_exceptions(datafiles):
     filename = (datafiles / 'mo_energy_trigger_no_orb_energy')
     output = dp.dalton.OutputParser(filename)
@@ -637,6 +672,7 @@ def test_lumo_energy_exceptions(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'input_water.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_homo_energy(datafiles):
     reference = (-0.49316978, 'A"')
     output = dp.dalton.OutputParser(datafiles / 'input_water')
@@ -646,6 +682,7 @@ def test_homo_energy(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'mo_energy_trigger_no_orb_energy.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_homo_energy_exceptions(datafiles):
     filename = (datafiles / 'mo_energy_trigger_no_orb_energy')
     output = dp.dalton.OutputParser(filename)
@@ -664,6 +701,7 @@ def test_molecular_gradient_input(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'molgrad.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_molecular_gradient(datafiles):
     reference = np.array([[0.0383576457, -0.0000000000,
                            0.0000000000], [-0.0191788228, 0.0000000000, -0.1423599474],
@@ -677,6 +715,7 @@ def test_molecular_gradient(datafiles):
     pytest.DATADIR / 'molgrad_trigger_no_molgrad.out',
     pytest.DATADIR / 'molgrad_sym.out',
 )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_molecular_gradient_exceptions(datafiles):
     filename = (datafiles / 'molgrad_trigger_num_atoms')
     output = dp.dalton.OutputParser(filename)
@@ -695,6 +734,7 @@ def test_molecular_gradient_exceptions(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_final_geometry_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
@@ -776,6 +816,7 @@ def test_final_geometry_exceptions(datafiles):
     ],
     ids=['hf-energy', 'dft-energy', 'dft-hyperfine_coupling', 'mp2-energy'],
 )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_dalton_input(method, properties, expected):
     generated = dp.dalton.program.dalton_input(dp.qcmethod.QCMethod(*method), dp.property.Property(**properties))
     assert generated == expected
@@ -783,6 +824,7 @@ def test_dalton_input(method, properties, expected):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / '1PA_response.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_response_parsing(datafiles):
     filename = (datafiles / '1PA_response')
     result = dp.dalton.OutputParser(filename)

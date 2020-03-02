@@ -53,6 +53,7 @@ def test_filename_warning_two(datafiles):
         dp.lsdalton.OutputParser(datafiles / 'input_He')
 
 
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_filename_exception():
     with pytest.raises(FileNotFoundError, match='Neither test.out nor test.tar.gz was found.'):
         dp.lsdalton.OutputParser('test')
@@ -60,6 +61,7 @@ def test_filename_exception():
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'lsdalton_energy.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_energy(datafiles):
     output = dp.lsdalton.OutputParser(datafiles / 'lsdalton_energy')
     reference = -76.072266941265
@@ -68,6 +70,7 @@ def test_energy(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.lsdalton.OutputParser(filename)
@@ -77,6 +80,7 @@ def test_energy_exceptions(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'lsdalton_energy.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_electronic_energy(datafiles):
     output = dp.lsdalton.OutputParser(datafiles / 'lsdalton_energy')
     reference = -85.891743402431
@@ -85,6 +89,7 @@ def test_electronic_energy(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_electronic_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.lsdalton.OutputParser(filename)
@@ -94,6 +99,7 @@ def test_electronic_energy_exceptions(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'lsdalton_energy.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_nuclear_repulsion_energy(datafiles):
     output = dp.lsdalton.OutputParser(datafiles / 'lsdalton_energy')
     reference = 9.819476461165
@@ -102,6 +108,7 @@ def test_nuclear_repulsion_energy(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_nuclear_repulsion_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.lsdalton.OutputParser(filename)

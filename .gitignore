@@ -6,8 +6,6 @@ __pycache__/
 local_docs
 .direnv/
 .mypy_cache/
-Pipfile
-Pipfile.lock
 *.egg-info/
 build
 dist

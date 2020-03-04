@@ -17,7 +17,6 @@ print('Two-photon cross-sections  =', result.two_photon_cross_sections)
 
 ax = dp.spectrum.plot_two_photon_absorption(result, color='k')
 plt.savefig('2pa.svg')
-plt.show()
 
 if True:
     import numpy as np

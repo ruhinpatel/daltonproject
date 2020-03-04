@@ -17,7 +17,6 @@ print('Oscillator strengths  =', result.oscillator_strengths)
 
 ax = dp.spectrum.plot_one_photon_absorption(result, color='k')
 plt.savefig('1pa.svg')
-plt.show()
 
 if True:
     import numpy as np

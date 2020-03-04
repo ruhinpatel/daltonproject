@@ -323,6 +323,15 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
     sections['**DALTON INPUT']['.DIRECT']
     if 'energy' in properties.settings:
         sections['**DALTON INPUT']['.RUN WAVE FUNCTION']
+    if 'dipole' in properties.settings:
+        sections['**DALTON INPUT']['.RUN PROPERTIES']
+        sections['**PROPERTIES']
+    if 'polarizability' in properties.settings:
+        sections['**DALTON INPUT']['.RUN RESPONSE']
+        sections['**RESPONSE']['*LINEAR']['.DIPLEN']
+    if 'first_hyperpolarizability' in properties.settings:
+        sections['**DALTON INPUT']['.RUN RESPONSE']
+        sections['**RESPONSE']['*QUADRATIC']['.DIPLEN']
     if 'gradient' in properties.settings:
         sections['**DALTON INPUT']['.RUN PROPERTIES']
         sections['**PROPERTIES']['.MOLGRA']

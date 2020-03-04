@@ -127,6 +127,21 @@ class OutputParser(ABC):
 
     @property
     @abstractmethod
+    def dipole(self) -> np.ndarray:
+        pass
+
+    @property
+    @abstractmethod
+    def polarizability(self) -> np.ndarray:
+        pass
+
+    @property
+    @abstractmethod
+    def first_hyperpolarizability(self) -> np.ndarray:
+        pass
+
+    @property
+    @abstractmethod
     def electronic_energy(self) -> float:
         pass
 

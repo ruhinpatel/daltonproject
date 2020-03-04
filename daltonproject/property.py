@@ -23,6 +23,9 @@ class Property:
 
     def __init__(self,
                  energy: bool = False,
+                 dipole: bool = False,
+                 polarizability: bool = False,
+                 first_hyperpolarizability: bool = False,
                  gradient: bool = False,
                  hessian: bool = False,
                  geometry_optimization: bool = False,
@@ -47,6 +50,12 @@ class Property:
         self.settings: Dict[str, Any] = {}
         if energy:
             self.energy()
+        if dipole:
+            self.dipole()
+        if polarizability:
+            self.polarizability()
+        if first_hyperpolarizability:
+            self.first_hyperpolarizability()
         if gradient:
             self.gradient()
         if hessian:
@@ -90,6 +99,18 @@ class Property:
     def energy(self) -> None:
         """Energy."""
         self.settings.update({'energy': True})
+
+    def dipole(self) -> None:
+        """Dipole moment."""
+        self.settings.update({'dipole': True})
+
+    def polarizability(self) -> None:
+        """Polarizability (alpha)."""
+        self.settings.update({'polarizability': True})
+
+    def first_hyperpolarizability(self) -> None:
+        """First hyperpolarizability (beta)."""
+        self.settings.update({'first_hyperpolarizability': True})
 
     def gradient(self, method: str = 'analytic') -> None:
         """Compute molecular gradient.

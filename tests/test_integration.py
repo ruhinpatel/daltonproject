@@ -50,6 +50,44 @@ def test_dalton_tpa(datafiles):
     os.remove(f'{result_2.filename}.tar.gz')
 
 
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water.xyz', )
+def test_dalton_dipole(datafiles):
+    hf = dp.QCMethod('HF')
+    basis = dp.Basis(basis='pcseg-0')
+    prop = dp.Property(dipole=True)
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
+    result = dp.dalton.compute(water, basis, hf, prop)
+    assert np.allclose([1.17001531, 0., 0.], result.dipole)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water.xyz', )
+def test_dalton_polarizability(datafiles):
+    hf = dp.QCMethod('HF')
+    basis = dp.Basis(basis='pcseg-0')
+    prop = dp.Property(polarizability=True)
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
+    result = dp.dalton.compute(water, basis, hf, prop)
+    ref_alpha = np.array([[5.48684006e+00, 0., 0.], [0., 1.47177553e+00, 0.], [0., 0., 4.40273540e+00]])
+    assert np.allclose(ref_alpha, result.polarizability)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water.xyz', )
+def test_dalton_first_hyperpolarizability(datafiles):
+    hf = dp.QCMethod('HF')
+    basis = dp.Basis(basis='pcseg-0')
+    prop = dp.Property(first_hyperpolarizability=True)
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
+    result = dp.dalton.compute(water, basis, hf, prop)
+    ref_beta = np.array([[[0., 0., 0.], [-0., -1.23851149, -0.], [0., -0., -18.90903982]],
+                         [[0., -1.2385114, -0.], [-1.2385114, -0., 0.], [-0., 0., -0.]],
+                         [[0., -0., -18.90903981], [-0., 0., -0.], [-18.90903981, -0., 0.]]])
+
+    assert np.allclose(ref_beta, result.first_hyperpolarizability)
+
+
 def test_dalton_hfc():
     dft = dp.QCMethod('DFT', 'BP86')
     mol = dp.Molecule(atoms=textwrap.dedent("""Ti    0.000000  0.000000   0.000000

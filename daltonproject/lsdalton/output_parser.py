@@ -55,6 +55,18 @@ class OutputParser(AbstractOutputParser):
         return float(match[-1])
 
     @property
+    def dipole(self) -> np.ndarray:
+        raise NotImplementedError
+
+    @property
+    def polarizability(self) -> np.ndarray:
+        raise NotImplementedError
+
+    @property
+    def first_hyperpolarizability(self) -> np.ndarray:
+        raise NotImplementedError
+
+    @property
     def electronic_energy(self) -> float:
         """Extract the electronic energy from LSDalton output file."""
         with open(f'{self.filename}.out', 'r') as output_file:

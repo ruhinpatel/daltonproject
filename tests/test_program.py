@@ -5,9 +5,10 @@ from daltonproject import program
 
 def test_run():
     command = ['python', '--version']
-    stdout, stderr = program.run(command)
+    stdout, stderr, return_code = program.run(command)
     assert 'Python 3.' in stdout
     assert stderr == ''
+    assert return_code == 0
 
 
 def test_run_exceptions():

@@ -1,5 +1,6 @@
 matplotlib
 numpy
+parse
 pre-commit
 pytest
 pytest-cov

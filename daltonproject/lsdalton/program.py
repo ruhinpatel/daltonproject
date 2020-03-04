@@ -92,10 +92,10 @@ class LSDalton(Program):
             if 'OPENRSP' in lsdalton_input(qc_method, properties):
                 get_files.append('rsp_tensor')
             command.extend(['-get', ' '.join(get_files)])
-            stdout, stderr = run(command)
-            if stderr:
+            stdout, stderr, return_code = run(command)
+            if return_code != 0:
                 # TODO perform error checking
-                pass
+                raise Exception(f'LSDalton exited with non-zero return code. Error message:\n{stderr}')
         return OutputParser(filename)
 
 

@@ -32,22 +32,22 @@ from .property import Property
 from .qcmethod import QCMethod
 
 
-def run(command: List[str]) -> Tuple[str, str]:
+def run(command: List[str]) -> Tuple[str, str, int]:
     """Run a command.
 
     Args:
         command: Commands with arguments given as a list of strings.
 
     Returns:
-        Standard output and standard error.
+        Standard output, standard error, and return code.
     """
     if not isinstance(command, list):
         raise TypeError(f'Expected list, {type(command).__name__} found.')
     for i, item in enumerate(command):
         if not isinstance(item, str):
             raise TypeError(f'List item {i}: expected str instance, {type(command).__name__} found.')
-    result = sp.run(command, stdout=sp.PIPE, stderr=sp.PIPE, check=True, encoding='utf-8')
-    return result.stdout, result.stderr
+    result = sp.run(command, stdout=sp.PIPE, stderr=sp.PIPE, encoding='utf-8')
+    return result.stdout, result.stderr, result.returncode
 
 
 def unique_filename(strings: List[str]) -> str:

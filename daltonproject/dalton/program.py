@@ -23,6 +23,7 @@ from collections import defaultdict, namedtuple
 from typing import Dict, List, Tuple, Union
 
 import numpy as np
+from parse import parse
 from qcelemental import periodictable
 
 from ..basis import Basis, get_atom_basis
@@ -90,10 +91,16 @@ class Dalton(Program):
                 '-o',
                 f'{filename}.out',
             ]
-            stdout, stderr = run(command)
-            if stderr:
-                # TODO perform error checking
-                pass
+            stdout, stderr, return_code = run(command)
+            if return_code != 0:
+                error_output = stderr.split('\n')
+                for line in error_output:
+                    if 'Reason' in line:
+                        error_message = parse('Reason: {}.')
+                        break
+                else:
+                    error_message = stderr
+                raise Exception(f'Dalton exited with non-zero return code. Error message:\n{error_message}')
         return OutputParser(filename)
 
 

@@ -30,7 +30,7 @@ from ..qcmethod import QCMethod
 from .output_parser import OutputParser
 
 
-class LSDaltonProgram(Program):
+class LSDalton(Program):
     """Implements LSDalton compute method."""
 
     @staticmethod

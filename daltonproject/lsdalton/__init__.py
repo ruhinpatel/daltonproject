@@ -19,9 +19,9 @@ from .integrals import (coulomb_matrix, diagonal_density, eri, eri4, exchange_co
                         fock_matrix, kinetic_energy_matrix, nuclear_electron_attraction_matrix, num_atoms,
                         num_basis_functions, num_electrons, num_ri_basis_functions, overlap_matrix, ri2, ri3)
 from .output_parser import OutputParser
-from .program import LSDaltonProgram
+from .program import LSDalton
 
-compute = LSDaltonProgram.compute
+compute = LSDalton.compute
 
 __all__ = (
     'compute',

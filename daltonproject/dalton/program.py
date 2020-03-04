@@ -34,7 +34,7 @@ from ..symmetry import SUPERGROUPS
 from .output_parser import OutputParser
 
 
-class DaltonProgram(Program):
+class Dalton(Program):
     """Implements Dalton compute method."""
 
     @staticmethod

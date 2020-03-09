@@ -13,18 +13,18 @@ precommit:
   stage: lint
   image: python:3.8
   script:
-    - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
+    - pip install .
     - pre-commit run --all-files
 
 python-3.8:
   stage: test
   image: python:3.8
   script:
-    - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
+    - pip install .
     - pytest -k 'not (test_integration or test_tutorial)'
       --cov-report=term
       --cov-report=xml
@@ -37,27 +37,27 @@ python-3.7:
   stage: test
   image: python:3.7
   script:
-    - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
+    - pip install .
     - pytest -k 'not (test_integration or test_tutorial)'
 
 python-3.6:
   stage: test
   image: python:3.6
   script:
-    - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
+    - pip install .
     - pytest -k 'not (test_integration or test_tutorial)'
 
 integration:
   stage: test
-  image: reinholdt/daltonproject
+  image: registry.gitlab.com/daltonproject/docker:stable
   script:
-    - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
+    - pip install .
     - pytest -k 'not test_tutorial'
       --cov-report=term
       --cov-report=xml
@@ -69,11 +69,11 @@ integration:
 
 documentation:
   stage: test
-  image: reinholdt/daltonproject
+  image: registry.gitlab.com/daltonproject/docker:stable
   script:
-    - export PYTHONPATH=/builds/DaltonProject/daltonproject:${PYTHONPATH}
     - pip install --upgrade pip
     - pip install -r requirements.txt
+    - pip install .
     - sphinx-build -W docs test_docs
     - pytest -k test_tutorial
       --doctest-glob='*.md'

@@ -1,8 +1,10 @@
 import numpy as np
 import pytest
-from qcelemental import constants
+from qcelemental import PhysicalConstantsContext
 
 import daltonproject as dp
+
+constants = PhysicalConstantsContext('CODATA2018')
 
 
 @pytest.mark.datafiles(

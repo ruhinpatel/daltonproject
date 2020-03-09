@@ -20,9 +20,11 @@ from typing import Callable
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import axes
-from qcelemental import constants
+from qcelemental import PhysicalConstantsContext
 
 from daltonproject.program import OutputParser
+
+constants = PhysicalConstantsContext('CODATA2018')
 
 
 def lorentzian(x: np.ndarray, x0: float, broadening_factor: float) -> np.ndarray:

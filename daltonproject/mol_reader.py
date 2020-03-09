@@ -18,10 +18,12 @@
 from typing import Dict, Tuple
 
 import numpy as np
-from qcelemental import constants, periodictable
+from qcelemental import PhysicalConstantsContext, periodictable
 
 from .basis import Basis
 from .molecule import Molecule
+
+constants = PhysicalConstantsContext('CODATA2018')
 
 
 def mol_reader(filename: str) -> Tuple[Molecule, Basis]:

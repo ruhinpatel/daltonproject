@@ -22,10 +22,12 @@ import warnings
 from typing import Dict, List, Union
 
 import numpy as np
-from qcelemental import constants
+from qcelemental import PhysicalConstantsContext
 
 from ..program import HyperfineCoupling, NumBasisFunctions, NumOrbitals, OrbitalEnergies, OrbitalEnergy
 from ..program import OutputParser as AbstractOutputParser
+
+constants = PhysicalConstantsContext('CODATA2018')
 
 
 class OutputParser(AbstractOutputParser):

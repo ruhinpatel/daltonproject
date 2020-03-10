@@ -6,7 +6,6 @@ from daltonproject import natural_occupation
 
 
 @pytest.mark.datafiles(pytest.DATADIR / 'mp2_Ethylene.out')
-@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_pick_cas_by_thresholds(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'mp2_Ethylene')
     ref_electrons, ref_cas, ref_inactive = (4, [0, 1, 1, 0, 0, 1, 1, 0], [3, 1, 0, 0, 2, 0, 0, 0])
@@ -17,7 +16,6 @@ def test_pick_cas_by_thresholds(datafiles):
 
 
 @pytest.mark.datafiles(pytest.DATADIR / 'mp2_He.out')
-@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_trimmed_natural_occ(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'mp2_He')
     out_string = natural_occupation.trim_natural_occupations(output.natural_occupations)
@@ -35,7 +33,6 @@ def test_trimmed_natural_occ(datafiles):
     pytest.DATADIR / 'mp2_He.out',
     pytest.DATADIR / 'mp2srdft_Be.out',
 )
-@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_scan_occupations(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'mp2_He')
     out_string = natural_occupation.scan_occupations(output.natural_occupations)

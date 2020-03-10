@@ -121,7 +121,6 @@ def test_dalton_hfc():
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water.xyz', )
-@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_lsdalton_program(datafiles):
     b3lyp = dp.QCMethod('DFT', 'B3LYP')
     basis = dp.Basis(basis='pcseg-0', ri='df-def2', admm='admm-1')
@@ -293,7 +292,6 @@ def test_pylsdalton_integrals(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water_opt.xyz', )
-@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_ir_raman(datafiles):
     """IR and Raman calculation"""
     # yapf: disable

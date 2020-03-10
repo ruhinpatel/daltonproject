@@ -16,10 +16,8 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
-import os
 import re
 import tarfile
-import warnings
 from typing import Dict, List, Union
 
 import numpy as np
@@ -37,10 +35,6 @@ class OutputParser(AbstractOutputParser):
 
     def __init__(self, filename: str) -> None:
         self._filename = filename
-        if not os.path.isfile(f'{self.filename}.out'):
-            warnings.warn(f'{self.filename}.out not found, some functionality will not be available.')
-        if not os.path.isfile(f'{self.filename}.tar.gz'):
-            warnings.warn(f'{self.filename}.tar.gz not found, some functionality will not be available.')
 
     @property
     def filename(self) -> str:

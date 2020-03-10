@@ -40,22 +40,7 @@ def test_compute_exceptions(datafiles):
 
 
 @pytest.mark.datafiles(
-    pytest.DATADIR / 'input_He.out', )
-def test_filename_warning_one(datafiles):
-    with pytest.warns(UserWarning, match='.tar.gz not found, some functionality will not be available.'):
-        dp.lsdalton.OutputParser(datafiles / 'input_He')
-
-
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'input_He.tar.gz', )
-def test_filename_warning_two(datafiles):
-    with pytest.warns(UserWarning, match='.out not found, some functionality will not be available.'):
-        dp.lsdalton.OutputParser(datafiles / 'input_He')
-
-
-@pytest.mark.datafiles(
     pytest.DATADIR / 'lsdalton_energy.out', )
-@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_energy(datafiles):
     output = dp.lsdalton.OutputParser(datafiles / 'lsdalton_energy')
     reference = -76.072266941265
@@ -64,7 +49,6 @@ def test_energy(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
-@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.lsdalton.OutputParser(filename)
@@ -74,7 +58,6 @@ def test_energy_exceptions(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'lsdalton_energy.out', )
-@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_electronic_energy(datafiles):
     output = dp.lsdalton.OutputParser(datafiles / 'lsdalton_energy')
     reference = -85.891743402431
@@ -83,7 +66,6 @@ def test_electronic_energy(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
-@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_electronic_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.lsdalton.OutputParser(filename)
@@ -93,7 +75,6 @@ def test_electronic_energy_exceptions(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'lsdalton_energy.out', )
-@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_nuclear_repulsion_energy(datafiles):
     output = dp.lsdalton.OutputParser(datafiles / 'lsdalton_energy')
     reference = 9.819476461165
@@ -102,7 +83,6 @@ def test_nuclear_repulsion_energy(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
-@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_nuclear_repulsion_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.lsdalton.OutputParser(filename)
@@ -112,7 +92,6 @@ def test_nuclear_repulsion_energy_exceptions(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
-@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_notimplementederror(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.lsdalton.OutputParser(filename)
@@ -237,7 +216,6 @@ def test_no_rerun(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water_ir.rsp_tensor', )
-@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_hessian(datafiles):
     # yapf: disable
     ref_hessian = np.array(
@@ -277,7 +255,6 @@ def test_hessian(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water_ir.rsp_tensor', )
-@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_dipole_gradient(datafiles):
     # yapf: disable
     ref_dipole_gradient = np.array(
@@ -299,7 +276,6 @@ def test_dipole_gradient(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water_raman.rsp_tensor', )
-@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_polarizability_gradients(datafiles):
     # yapf: disable
     ref_polarizability_gradients = np.array(

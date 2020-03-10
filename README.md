@@ -36,7 +36,7 @@ The Dalton Project package can be conveniently downloaded and installed using
 ## Usage
 
 The following snippet shows an example of how the Dalton Project can be used to
-compute two-photon absorption cross sections employing the interface to the
+compute two-photon absorption cross-sections employing the interface to the
 Dalton program:
 
     >>> import daltonproject as dp

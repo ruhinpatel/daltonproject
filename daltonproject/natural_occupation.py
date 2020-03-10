@@ -48,7 +48,7 @@ def trim_natural_occupations(natural_occupations: Dict[int, np.ndarray],
         weak_threshold: Weakly occupied natural orbitals with occupations below
             this threshold will not be printed.
 
-    Returns
+    Returns:
         String to be printed or saved to file.
     """
     nat_occ_sorting = sort_natural_occupations(natural_occupations)
@@ -93,7 +93,7 @@ def scan_occupations(natural_occupations: Dict[int, np.ndarray],
         max_orbitals: Maximum number of strongly and weakly occupied orbitals
             to print.
 
-    Returns
+    Returns:
         String to be printed or saved to file.
     """
     nat_occ_sorting = sort_natural_occupations(natural_occupations)

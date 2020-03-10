@@ -27,6 +27,7 @@ from qcelemental import PhysicalConstantsContext
 
 from ..program import HyperfineCoupling, NumBasisFunctions, NumOrbitals, OrbitalEnergies, OrbitalEnergy
 from ..program import OutputParser as AbstractOutputParser
+from ..program import PolarizabilityGradient
 
 constants = PhysicalConstantsContext('CODATA2018')
 
@@ -40,8 +41,6 @@ class OutputParser(AbstractOutputParser):
             warnings.warn(f'{self.filename}.out not found, some functionality will not be available.')
         if not os.path.isfile(f'{self.filename}.tar.gz'):
             warnings.warn(f'{self.filename}.tar.gz not found, some functionality will not be available.')
-        if not os.path.isfile(f'{self.filename}.out') and not os.path.isfile(f'{self.filename}.tar.gz'):
-            raise FileNotFoundError(f'Neither {self.filename}.out nor {self.filename}.tar.gz was found.')
 
     @property
     def filename(self) -> str:
@@ -413,7 +412,7 @@ class OutputParser(AbstractOutputParser):
 
     @property
     def two_photon_cross_sections(self) -> np.ndarray:
-        """Extract two-photon cross sections from Dalton output file."""
+        """Extract two-photon cross-sections from Dalton output file."""
         # TODO handle symmetry
         two_photon_strengths = []
         with open(f'{self.filename}.out', 'r') as output_file:
@@ -535,7 +534,7 @@ class OutputParser(AbstractOutputParser):
         return HyperfineCoupling(polarization=hfc_polarization, direct=hfc_direct, total=hfc_total)
 
     @property
-    def molecular_gradients(self) -> np.ndarray:
+    def gradient(self) -> np.ndarray:
         """Extract molecular gradients from Dalton output file."""
         # TODO handle symmetry
         with open(f'{self.filename}.out', 'r') as f:
@@ -561,6 +560,18 @@ class OutputParser(AbstractOutputParser):
         for i, line in enumerate(lines[gradient_start:gradient_start + num_atoms]):
             gradient[i, :] = np.array(line.split()[1:4]).astype(np.float64)
         return gradient
+
+    @property
+    def hessian(self) -> np.ndarray:
+        raise NotImplementedError
+
+    @property
+    def dipole_gradient(self) -> np.ndarray:
+        raise NotImplementedError
+
+    @property
+    def polarizability_gradients(self) -> List[PolarizabilityGradient]:
+        raise NotImplementedError
 
     @property
     def final_geometry(self) -> np.ndarray:

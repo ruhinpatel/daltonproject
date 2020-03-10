@@ -85,10 +85,10 @@ def test_dipole_gradient():
 
 def test_polarizability_gradient():
     properties = dp.Property(polarizability_gradient=True)
-    assert 'polarizability_gradient' in properties.settings
+    assert 'polarizability_gradients' in properties.settings
     assert properties.settings['polarizability_gradient_frequencies'] == [0.0]
-    properties.polarizability_gradient(frequencies=[0.0, 0.1])
-    assert properties.settings['polarizability_gradient']
+    properties.polarizability_gradients(frequencies=[0.0, 0.1])
+    assert properties.settings['polarizability_gradients']
     assert properties.settings['polarizability_gradient_frequencies'] == [0.0, 0.1]
 
 
@@ -131,7 +131,7 @@ def test_property_exceptions():
 
         properties.two_photon_absorption(states=f)
     with pytest.raises(TypeError, match='Frequencies must be given as a float or a list of floats.'):
-        properties.polarizability_gradient(frequencies=1)
+        properties.polarizability_gradients(frequencies=1)
 
     properties.excitation_energy(triplet=True)
     with pytest.raises(TypeError, match='Triplet excitations cannot be combined with two-photon absorption.'):

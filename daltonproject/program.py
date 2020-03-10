@@ -108,6 +108,11 @@ class HyperfineCoupling(NamedTuple):
     total: np.ndarray
 
 
+class PolarizabilityGradient(NamedTuple):
+    frequencies: List[float]
+    array: np.ndarray
+
+
 class OutputParser(ABC):
     """Abstract OutputParser class.
 
@@ -192,7 +197,26 @@ class OutputParser(ABC):
 
     @property
     @abstractmethod
-    def molecular_gradients(self) -> np.ndarray:
+    def gradient(self) -> np.ndarray:
+        """Gradient with respect to nuclear displacements in Cartesian coordinates."""
+        pass
+
+    @property
+    @abstractmethod
+    def hessian(self) -> np.ndarray:
+        """Second derivatives with respect to nuclear displacements in Cartesian coordinates."""
+        pass
+
+    @property
+    @abstractmethod
+    def dipole_gradient(self) -> np.ndarray:
+        """Gradient of dipole moment with respect to nuclear displacements in Cartesian coordinates."""
+        pass
+
+    @property
+    @abstractmethod
+    def polarizability_gradients(self) -> List[PolarizabilityGradient]:
+        """Gradients of the polarizability with respect to nuclear displacements in Cartesian coordinates."""
         pass
 
     @property

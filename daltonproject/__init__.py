@@ -23,17 +23,19 @@ from .mol_reader import mol_reader
 from .molecule import Molecule
 from .property import Property
 from .qcmethod import QCMethod
+from .vibrational_analysis import vibrational_analysis
 
 __all__ = (
+    'Molecule',
+    'Basis',
+    'QCMethod',
+    'Property',
     'dalton',
     'lsdalton',
     'mol_reader',
     'natural_occupation',
     'spectrum',
-    'QCMethod',
-    'Property',
-    'Basis',
-    'Molecule',
+    'vibrational_analysis',
 )
 
 __version__ = '0.0.1a1'

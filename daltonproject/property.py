@@ -71,7 +71,7 @@ class Property:
         if dipole_gradient:
             self.dipole_gradient()
         if polarizability_gradient:
-            self.polarizability_gradient()
+            self.polarizability_gradients()
 
     def __repr__(self):
         # use list avoid doing string +=, since it scales quadratically in the number of elements
@@ -187,16 +187,16 @@ class Property:
         self.settings.update({'hyperfine_coupling': atoms})
 
     def dipole_gradient(self) -> None:
-        """Compute dipole gradient."""
+        """Compute gradient of the dipole with respect to nuclear displacements in Cartesian coordinates."""
         self.settings.update({'dipole_gradient': True})
 
-    def polarizability_gradient(self, frequencies: Union[float, List[float]] = 0.0) -> None:
-        """Compute polarizability gradient.
+    def polarizability_gradients(self, frequencies: Union[float, List[float]] = 0.0) -> None:
+        """Compute gradients of the polarizability with respect to nuclear displacements in Cartesian coordinates.
 
         Args:
-            frequencies: Incident energy in hartree.
+            frequencies: Frequencies at which the polarizability will be evaluated (hartree).
         """
-        self.settings.update({'polarizability_gradient': True})
+        self.settings.update({'polarizability_gradients': True})
         if isinstance(frequencies, float):
             frequencies = [frequencies]
         if not isinstance(frequencies, list):

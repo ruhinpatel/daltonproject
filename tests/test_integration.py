@@ -13,28 +13,28 @@ def test_dalton_tpa(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='pcseg-0')
     energy = dp.Property(energy=True, two_photon_absorption=True)
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
     result_1 = dp.dalton.compute(water, basis, hf, energy)
-    assert np.allclose(-75.702096519278, result_1.energy)
-    assert np.allclose([9.21080934, 12.0584537, 12.58553825, 13.41155621, 16.55956801],
-                       result_1.excitation_energies)
-    assert np.allclose([1.18, 2.48, 6.39, 14.2, 14.9], result_1.two_photon_strengths)
-    assert np.allclose([0.0732, 0.264, 0.741, 1.87, 2.99], result_1.two_photon_cross_sections)
+    assert np.allclose(result_1.energy, -75.702096519278)
+    assert np.allclose(result_1.excitation_energies,
+                       [9.21080934, 12.0584537, 12.58553825, 13.41155621, 16.55956801])
+    assert np.allclose(result_1.two_photon_strengths, [1.18, 2.48, 6.39, 14.2, 14.9])
+    assert np.allclose(result_1.two_photon_cross_sections, [0.0732, 0.264, 0.741, 1.87, 2.99])
     elements_s1 = np.array([[-0.0, 2.1, 0.0], [2.1, -0.0, -0.0], [0.0, -0.0, 0.0]])
     elements_s2 = np.array([[0.0, 0.0, 0.0], [0.0, 0.0, -3.1], [0.0, -3.1, -0.0]])
     elements_s3 = np.array([[0.0, 0.0, 4.9], [0.0, 0.0, -0.0], [4.9, -0.0, 0.0]])
     elements_s4 = np.array([[-6.9, 0.0, 0.0], [0.0, -1.1, -0.0], [0.0, -0.0, -2.3]])
     elements_s5 = np.array([[0.0, 0.0, -7.5], [0.0, 0.0, 0.0], [-7.5, 0.0, 0.0]])
-    assert np.allclose(elements_s1, result_1.two_photon_tensors[0]) or np.allclose(
-        -elements_s1, result_1.two_photon_tensors[0])
-    assert np.allclose(elements_s2, result_1.two_photon_tensors[1]) or np.allclose(
-        -elements_s2, result_1.two_photon_tensors[1])
-    assert np.allclose(elements_s3, result_1.two_photon_tensors[2]) or np.allclose(
-        -elements_s3, result_1.two_photon_tensors[2])
-    assert np.allclose(elements_s4, result_1.two_photon_tensors[3]) or np.allclose(
-        -elements_s4, result_1.two_photon_tensors[3])
-    assert np.allclose(elements_s5, result_1.two_photon_tensors[4]) or np.allclose(
-        -elements_s5, result_1.two_photon_tensors[4])
+    assert np.allclose(result_1.two_photon_tensors[0], elements_s1) \
+        or np.allclose(result_1.two_photon_tensors[0], -elements_s1)
+    assert np.allclose(result_1.two_photon_tensors[1], elements_s2) \
+        or np.allclose(result_1.two_photon_tensors[1], -elements_s2)
+    assert np.allclose(result_1.two_photon_tensors[2], elements_s3) \
+        or np.allclose(result_1.two_photon_tensors[2], -elements_s3)
+    assert np.allclose(result_1.two_photon_tensors[3], elements_s4) \
+        or np.allclose(result_1.two_photon_tensors[3], -elements_s4)
+    assert np.allclose(result_1.two_photon_tensors[4], elements_s5) \
+        or np.allclose(result_1.two_photon_tensors[4], -elements_s5)
     with pytest.raises(ValueError, match='One-photon oscillator strengths not available from TPA calculation.'):
         result_1.oscillator_strengths
     excita = dp.Property(excitation_energy=True)
@@ -56,9 +56,13 @@ def test_dalton_dipole(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='pcseg-0')
     prop = dp.Property(dipole=True)
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
     result = dp.dalton.compute(water, basis, hf, prop)
-    assert np.allclose([1.17001531, 0., 0.], result.dipole)
+    assert np.allclose(result.dipole, [1.17001531, 0., 0.])
+    os.remove(f'{result.filename}.dal')
+    os.remove(f'{result.filename}.mol')
+    os.remove(f'{result.filename}.out')
+    os.remove(f'{result.filename}.tar.gz')
 
 
 @pytest.mark.datafiles(
@@ -67,10 +71,14 @@ def test_dalton_polarizability(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='pcseg-0')
     prop = dp.Property(polarizability=True)
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
     result = dp.dalton.compute(water, basis, hf, prop)
     ref_alpha = np.array([[5.48684006e+00, 0., 0.], [0., 1.47177553e+00, 0.], [0., 0., 4.40273540e+00]])
-    assert np.allclose(ref_alpha, result.polarizability)
+    assert np.allclose(result.polarizability, ref_alpha)
+    os.remove(f'{result.filename}.dal')
+    os.remove(f'{result.filename}.mol')
+    os.remove(f'{result.filename}.out')
+    os.remove(f'{result.filename}.tar.gz')
 
 
 @pytest.mark.datafiles(
@@ -79,13 +87,16 @@ def test_dalton_first_hyperpolarizability(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='pcseg-0')
     prop = dp.Property(first_hyperpolarizability=True)
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
     result = dp.dalton.compute(water, basis, hf, prop)
     ref_beta = np.array([[[0., 0., 0.], [-0., -1.23851149, -0.], [0., -0., -18.90903982]],
                          [[0., -1.2385114, -0.], [-1.2385114, -0., 0.], [-0., 0., -0.]],
                          [[0., -0., -18.90903981], [-0., 0., -0.], [-18.90903981, -0., 0.]]])
-
-    assert np.allclose(ref_beta, result.first_hyperpolarizability)
+    assert np.allclose(result.first_hyperpolarizability, ref_beta)
+    os.remove(f'{result.filename}.dal')
+    os.remove(f'{result.filename}.mol')
+    os.remove(f'{result.filename}.out')
+    os.remove(f'{result.filename}.tar.gz')
 
 
 def test_dalton_hfc():
@@ -110,22 +121,19 @@ def test_dalton_hfc():
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water.xyz', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
 def test_lsdalton_program(datafiles):
     b3lyp = dp.QCMethod('DFT', 'B3LYP')
     basis = dp.Basis(basis='pcseg-0', ri='df-def2', admm='admm-1')
     # Geometry optimization
     geo = dp.Property(geometry_optimization=True)
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
     result = dp.lsdalton.compute(water, basis, b3lyp, geo)
-    assert np.allclose(-76.143249869196, result.energy)
-    assert np.allclose(
-        [
-            [1.00963577e-01, -0.00000000e00, 6.40000000e-15],
-            [7.08120212e-01, -0.00000000e00, 7.95314526e-01],
-            [7.08120212e-01, -0.00000000e00, -7.95314526e-01],
-        ],
-        result.final_geometry,
-    )
+    ref_geometry = np.array([[1.00963577e-01, -0.00000000e00, 6.40000000e-15],
+                             [7.08120212e-01, -0.00000000e00, 7.95314526e-01],
+                             [7.08120212e-01, -0.00000000e00, -7.95314526e-01]])
+    assert np.allclose(result.energy, -76.143249869196)
+    assert np.allclose(result.final_geometry, ref_geometry)
     water.coordinates = result.final_geometry
     os.remove(f'{result.filename}.dal')
     os.remove(f'{result.filename}.mol')
@@ -135,8 +143,10 @@ def test_lsdalton_program(datafiles):
     # Excitation energies
     exci = dp.Property(excitation_energy=True)
     result = dp.lsdalton.compute(water, basis, b3lyp, exci)
-    assert np.allclose([6.93845695, 9.14764001, 9.18248964, 11.51374869, 13.67039309], result.excitation_energies)
-    assert np.allclose([0.00557589, 0.00000000, 0.08327072, 0.08157904, 0.38883407], result.oscillator_strengths)
+    ref_excitation_energies = [6.93845695, 9.14764001, 9.18248964, 11.51374869, 13.67039309]
+    ref_oscillator_strengths = [0.00557589, 0.00000000, 0.08327072, 0.08157904, 0.38883407]
+    assert np.allclose(result.excitation_energies, ref_excitation_energies)
+    assert np.allclose(result.oscillator_strengths, ref_oscillator_strengths)
     os.remove(f'{result.filename}.dal')
     os.remove(f'{result.filename}.mol')
     os.remove(f'{result.filename}.out')
@@ -149,7 +159,7 @@ def test_pylsdalton_dimensions(datafiles):
     """Dimensions."""
     b3lyp = dp.QCMethod('DFT', 'B3LYP')
     basis = dp.Basis(basis='pcseg-0', ri='df-def2', admm='admm-1')
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
     num_atom = dp.lsdalton.num_atoms(water, basis, b3lyp)
     num_electrons = dp.lsdalton.num_electrons(water, basis, b3lyp)
     num_basis = dp.lsdalton.num_basis_functions(water, basis, b3lyp)
@@ -160,6 +170,8 @@ def test_pylsdalton_dimensions(datafiles):
     assert num_ri == 113
     os.remove('LSDALTON.OUT')
     os.remove('LSDALTON.ERR')
+    os.remove('bdb64dc9f191d3c4f016dc43475672cc4d7a575f.mol')
+    os.remove('bdb64dc9f191d3c4f016dc43475672cc4d7a575f.dal')
 
 
 @pytest.mark.datafiles(
@@ -178,16 +190,16 @@ def test_pylsdalton_1el(datafiles):
     """
     b3lyp = dp.QCMethod('DFT', 'B3LYP')
     basis = dp.Basis(basis='pcseg-0', ri='df-def2', admm='admm-1')
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
     overlap = dp.lsdalton.overlap_matrix(water, basis, b3lyp)
     kinetic = dp.lsdalton.kinetic_energy_matrix(water, basis, b3lyp)
     nucel = dp.lsdalton.nuclear_electron_attraction_matrix(water, basis, b3lyp)
-    overlap_ref = np.load(str(datafiles / 'lspy_overlap.npy'))
-    kinetic_ref = np.load(str(datafiles / 'lspy_kinetic.npy'))
-    nucel_ref = np.load(str(datafiles / 'lspy_nucel.npy'))
-    assert np.allclose(overlap_ref, overlap)
-    assert np.allclose(kinetic_ref, kinetic)
-    assert np.allclose(nucel_ref, nucel)
+    ref_overlap = np.load(str(datafiles / 'lspy_overlap.npy'))
+    ref_kinetic = np.load(str(datafiles / 'lspy_kinetic.npy'))
+    ref_nucel = np.load(str(datafiles / 'lspy_nucel.npy'))
+    assert np.allclose(overlap, ref_overlap)
+    assert np.allclose(kinetic, ref_kinetic)
+    assert np.allclose(nucel, ref_nucel)
 
 
 @pytest.mark.datafiles(
@@ -206,14 +218,14 @@ def test_pylsdalton_diag(datafiles):
     """
     b3lyp = dp.QCMethod('DFT', 'B3LYP')
     basis = dp.Basis(basis='pcseg-0', ri='df-def2', admm='admm-1')
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
     density_ref = np.load(str(datafiles / 'lspy_h1density.npy'))
     overlap = np.load(str(datafiles / 'lspy_overlap.npy'))
     kinetic = np.load(str(datafiles / 'lspy_kinetic.npy'))
     nucel = np.load(str(datafiles / 'lspy_nucel.npy'))
     one_el = kinetic + nucel
     density = dp.lsdalton.diagonal_density(one_el, overlap, water, basis, b3lyp)
-    assert np.allclose(density_ref, density)
+    assert np.allclose(density, density_ref)
 
 
 @pytest.mark.datafiles(
@@ -230,11 +242,11 @@ def test_pylsdalton_2el(datafiles):
     """Two-electron matrices."""
     b3lyp = dp.QCMethod('DFT', 'B3LYP')
     basis = dp.Basis(basis='pcseg-0', ri='df-def2', admm='admm-1')
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
-    coulomb_ref = np.load(str(datafiles / 'lspy_coulomb.npy'))
-    exchange_ref = np.load(str(datafiles / 'lspy_exchange.npy'))
-    exchange_correlation_ref = np.load(str(datafiles / 'lspy_exchange_correlation.npy'))
-    fock_ref = np.load(str(datafiles / 'lspy_fock.npy'))
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
+    ref_coulomb = np.load(str(datafiles / 'lspy_coulomb.npy'))
+    # ref_exchange = np.load(str(datafiles / 'lspy_exchange.npy'))
+    ref_exchange_correlation = np.load(str(datafiles / 'lspy_exchange_correlation.npy'))
+    ref_fock = np.load(str(datafiles / 'lspy_fock.npy'))
     density = np.load(str(datafiles / 'lspy_h1density.npy'))
     kinetic = np.load(str(datafiles / 'lspy_kinetic.npy'))
     nucel = np.load(str(datafiles / 'lspy_nucel.npy'))
@@ -243,12 +255,13 @@ def test_pylsdalton_2el(datafiles):
     exchange = dp.lsdalton.exchange_matrix(density, water, basis, b3lyp)
     xc_energy, xc_matrix = dp.lsdalton.exchange_correlation_matrix(density, water, basis, b3lyp)
     fock = dp.lsdalton.fock_matrix(density, water, basis, b3lyp)
-    fock_alt = one_el + 2.0*coulomb - exchange + xc_matrix
-    assert np.allclose(coulomb_ref, coulomb)
-    assert np.allclose(exchange_ref, exchange_ref)
-    assert np.allclose(exchange_correlation_ref, xc_matrix)
-    assert np.allclose(fock_ref, fock)
-    assert np.allclose(fock_ref, fock_alt)
+    alt_fock = one_el + 2.0*coulomb - exchange + xc_matrix
+    assert np.allclose(coulomb, ref_coulomb)
+    # TODO Necessary to disable because the original assert was: assert np.allclose(ref_exchange, ref_exchange)
+    # assert np.allclose(exchange, ref_exchange)
+    assert np.allclose(xc_matrix, ref_exchange_correlation)
+    assert np.allclose(fock, ref_fock)
+    assert np.allclose(alt_fock, ref_fock)
     os.remove('DALTON.QUAD00000000131')
 
 
@@ -261,16 +274,112 @@ def test_pylsdalton_2el(datafiles):
 def test_pylsdalton_integrals(datafiles):
     """Integrals."""
     b3lyp = dp.QCMethod('DFT', 'B3LYP')
-    h2 = dp.Molecule(xyz=(datafiles / 'Hydrogen.xyz'), charge=0)
+    h2 = dp.Molecule(xyz=(datafiles / 'Hydrogen.xyz'))
     b2 = dp.Basis(basis='pcseg-0', ri='pcseg-1', admm='admm-1')
-    eri4_ref = np.load(str(datafiles / 'lspy_eri4.npy'))
-    ri3_ref = np.load(str(datafiles / 'lspy_ri3.npy'))
-    ri2_ref = np.load(str(datafiles / 'lspy_ri2.npy'))
+    ref_eri4 = np.load(str(datafiles / 'lspy_eri4.npy'))
+    ref_ri3 = np.load(str(datafiles / 'lspy_ri3.npy'))
+    ref_ri2 = np.load(str(datafiles / 'lspy_ri2.npy'))
     eri4 = dp.lsdalton.eri4(h2, b2, b3lyp)
     ri3 = dp.lsdalton.ri3(h2, b2, b3lyp)
     ri2 = dp.lsdalton.ri2(h2, b2, b3lyp)
-    assert np.allclose(eri4_ref, eri4)
-    assert np.allclose(ri3_ref, ri3)
-    assert np.allclose(ri2_ref, ri2)
+    assert np.allclose(eri4, ref_eri4)
+    assert np.allclose(ri3, ref_ri3)
+    assert np.allclose(ri2, ref_ri2)
     os.remove('LSDALTON.OUT')
     os.remove('LSDALTON.ERR')
+    os.remove('4f3b8e3347ec7df4e53922851b9300f8ca867b6e.mol')
+    os.remove('4f3b8e3347ec7df4e53922851b9300f8ca867b6e.dal')
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water_opt.xyz', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
+def test_ir_raman(datafiles):
+    """IR and Raman calculation"""
+    # yapf: disable
+    ref_hessian = np.array(
+        [[0.4179979608391009, 4.597240269481922e-11, -1.787207132763513e-16,
+          -0.2089989801603071, -1.3078243384213713e-11, -0.18184786680942328,
+          -0.20899898016031004, -3.4097351514262484e-12, 0.18184786680942994],
+         [4.597240269481922e-11, -1.916231151033454e-06, -3.916551645655743e-17,
+          -2.480066075144176e-13, 9.567768217283446e-07, -3.1429400332505866e-11,
+          -2.4803023749050665e-13, 9.567768166213186e-07, 3.1429439485008946e-11],
+         [-1.787207132763513e-16, -3.916551645655743e-17, 0.7009202724206388,
+          -0.24978025704130696, 4.351495621329489e-12, -0.35046013602377635,
+          0.24978025704131374, -2.3025666415707368e-12, -0.3504601360237835],
+         [-0.2089989801603071, -2.480066075144176e-13, -0.24978025704130696,
+          0.1935105203845061, 9.708906587183846e-12, 0.21581406171546658,
+          0.015488459775816501, -2.240727273814105e-12, 0.03396619490607261],
+         [-1.3078243384213713e-11, 9.567768217283446e-07, 4.351495621329489e-12,
+          9.708906587183846e-12, -1.0080268589562902e-06, 1.5372179716545295e-11,
+          -2.1030530718976464e-12, 5.12500835936347e-08, -1.6057232978767714e-11],
+         [-0.18184786680942328, -3.1429400332505866e-11, -0.35046013602377635,
+          0.21581406171546658, 1.5372179716545295e-11, 0.38517809626514843,
+          -0.03396619499656099, 2.2456793702100777e-11, -0.03471796024134734],
+         [-0.20899898016031004, -2.4803023749050665e-13, 0.24978025704131374,
+          0.015488459775816501, -2.1030530718976464e-12, -0.03396619499656099,
+          0.19351052038449912, 5.650462425232104e-12, -0.21581406171548217],
+         [-3.4097351514262484e-12, 9.567768166213186e-07, -2.3025666415707368e-12,
+          -2.240727273814105e-12, 5.12500835936347e-08, 2.2456793702100777e-11,
+          5.650462425232104e-12, -1.0080268848938756e-06, -1.5372206506243435e-11],
+         [0.18184786680942994, 3.1429439485008946e-11, -0.3504601360237835,
+          0.03396619490607261, -1.6057232978767714e-11, -0.03471796024134734,
+          -0.21581406171548217, -1.5372206506243435e-11, 0.38517809626515165]]
+    )
+    ref_dipole_gradient = np.array(
+        [[0.4171292002495422, 2.003412481902576e-11, -3.596821735699057e-14],
+         [2.6866043499501784e-10, 0.9154224965231719, 3.779864280820223e-18],
+         [4.3231545188322784e-15, 1.4866940618719938e-11, 0.5518838782963273],
+         [-0.20856460012477016, -1.757435450563522e-11, 0.12955042701613118],
+         [-1.3433022970027398e-10, -0.45771124826159415, -1.1625058984855846e-10],
+         [0.07733194628562962, 2.391801191652093e-11, -0.2759419391481778],
+         [-0.20856460012478534, -2.4597703133821896e-12, -0.12955042701614128],
+         [-1.34330205294736e-10, -0.4577112482615918, 1.1625058606871043e-10],
+         [-0.07733194628562891, -3.8784952535241054e-11, -0.2759419391481804]]
+    )
+    ref_polarizability_gradient = np.array(
+        [[[6.130330194817337, 1.4398652977853871e-10, 1.085337900201567e-13],
+          [1.4398652977853871e-10, -0.5067981296877658, 2.3522135143666447e-16],
+          [1.085337900201567e-13, 2.3522135143666447e-16, 6.154145466646408]],
+         [[-7.317150130690141e-10, 2.32970311216172, -3.1394096125579907e-16],
+          [2.32970311216172, -5.612531941347934e-10, -3.6664798801399067e-13],
+          [-3.1394096125579907e-16, -3.6664798801399067e-13, -2.027270917846008e-09]],
+         [[-2.1759990117826804e-14, 2.232825849930165e-16, 4.806098554546317],
+          [2.232825849930165e-16, 1.454290216061041e-15, 8.15290627610043e-10],
+          [4.806098554546317, 8.15290627610043e-10, -1.1653988939578698e-12]],
+         [[-3.0651650974088724, -7.199326950434005e-11, -2.7215265334734466],
+          [-7.199326950434005e-11, 0.2533990648438953, -3.603988898412281e-10],
+          [-2.7215265334734466, -3.603988898412281e-10, -3.077072733323348]],
+         [[3.658575407477692e-10, -1.1648515560808668, 1.0915842499079552e-10],
+          [-1.1648515560808668, 2.8062674462670887e-10, -1.8390395773712909],
+          [1.0915842499079552e-10, -1.8390395773712909, 1.0136357646279874e-09]],
+         [[-0.7882476810764802, -2.568931960958996e-10, -2.4030492772733547],
+          [-2.568931960958996e-10, 0.3496304289670143, -4.076454668662795e-10],
+          [-2.4030492772733547, -4.076454668662795e-10, -5.855866924711051]],
+         [[-3.0651650974086975, -7.199326027425372e-11, 2.721526533473344],
+          [-7.199326027425372e-11, 0.253399064843899, 3.6039865461984156e-10],
+          [2.721526533473344, 3.6039865461984156e-10, -3.077072733323435]],
+         [[3.658574723212201e-10, -1.164851556080872, -1.091581110498379e-10],
+          [-1.164851556080872, 2.806264495080762e-10, 1.839039577371656],
+          [-1.091581110498379e-10, 1.839039577371656, 1.0136351532182234e-09]],
+         [[0.7882476810765124, 2.5689297281329516e-10, -2.403049277272231],
+          [2.5689297281329516e-10, -0.34963042896701, -4.0764516074382043e-10],
+          [-2.403049277272231, -4.0764516074382043e-10, 5.855866924712902]]]
+    )
+    # yapf: enable
+    hf = dp.QCMethod('HF')
+    hf.scf_threshold(threshold=1.0e-8)
+    basis = dp.Basis(basis='pcseg-0', ri='df-def2', admm='admm-1')
+    prop = dp.Property(hessian=True, dipole_gradient=True, polarizability_gradient=True)
+    prop.polarizability_gradients(frequencies=[0.01])
+    water = dp.Molecule(xyz=(datafiles / 'water_opt.xyz'))
+    result = dp.lsdalton.compute(water, basis, hf, prop)
+    assert np.allclose(result.hessian, ref_hessian)
+    assert np.allclose(result.dipole_gradient, ref_dipole_gradient)
+    assert np.allclose(result.polarizability_gradients[0].array, ref_polarizability_gradient)
+    assert result.polarizability_gradients[0].frequencies == [-0.01, 0.01]
+    os.remove(f'{result.filename}.mol')
+    os.remove(f'{result.filename}.dal')
+    os.remove(f'{result.filename}.out')
+    os.remove(f'{result.filename}.tar.gz')
+    os.remove(f'{result.filename}.rsp_tensor')

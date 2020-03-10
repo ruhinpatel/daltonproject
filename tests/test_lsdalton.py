@@ -53,12 +53,6 @@ def test_filename_warning_two(datafiles):
         dp.lsdalton.OutputParser(datafiles / 'input_He')
 
 
-@pytest.mark.filterwarnings('ignore::UserWarning')
-def test_filename_exception():
-    with pytest.raises(FileNotFoundError, match='Neither test.out nor test.tar.gz was found.'):
-        dp.lsdalton.OutputParser('test')
-
-
 @pytest.mark.datafiles(
     pytest.DATADIR / 'lsdalton_energy.out', )
 @pytest.mark.filterwarnings('ignore::UserWarning')
@@ -114,6 +108,46 @@ def test_nuclear_repulsion_energy_exceptions(datafiles):
     output = dp.lsdalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'Nuclear repulsion energy not found in {filename}.'):
         output.nuclear_repulsion_energy
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
+def test_notimplementederror(datafiles):
+    filename = (datafiles / 'empty_file')
+    output = dp.lsdalton.OutputParser(filename)
+    with pytest.raises(NotImplementedError):
+        output.dipole
+    with pytest.raises(NotImplementedError):
+        output.polarizability
+    with pytest.raises(NotImplementedError):
+        output.first_hyperpolarizability
+    with pytest.raises(NotImplementedError):
+        output.num_electrons
+    with pytest.raises(NotImplementedError):
+        output.num_orbitals
+    with pytest.raises(NotImplementedError):
+        output.num_basis_functions
+    with pytest.raises(NotImplementedError):
+        output.mo_energies
+    with pytest.raises(NotImplementedError):
+        output.homo_energy
+    with pytest.raises(NotImplementedError):
+        output.lumo_energy
+    with pytest.raises(NotImplementedError):
+        output.orbital_coefficients
+    with pytest.raises(NotImplementedError):
+        output.natural_occupations
+    with pytest.raises(NotImplementedError):
+        output.gradient
+    with pytest.raises(NotImplementedError):
+        output.two_photon_tensors
+    with pytest.raises(NotImplementedError):
+        output.two_photon_strengths
+    with pytest.raises(NotImplementedError):
+        output.two_photon_cross_sections
+    with pytest.raises(NotImplementedError):
+        output.hyperfine_couplings
 
 
 @pytest.mark.datafiles(
@@ -191,7 +225,7 @@ def test_no_rerun(datafiles):
             file.write('#!/usr/bin/env bash\necho "666"')
         os.chmod('lsdalton', 0o755)
         os.environ['PATH'] += f':{os.getcwd()}'
-    with pytest.warns(UserWarning, match='output files already exist and will be reused.'):
+    with pytest.warns(UserWarning, match='Output files already exist and will be reused.'):
         output = dp.lsdalton.compute(dp.Molecule(xyz=(datafiles / 'He.xyz')), dp.Basis(basis='3-21G'),
                                      dp.QCMethod('HF'), dp.Property(energy=True))
     assert output.energy == pytest.approx(-2.855160477243)
@@ -201,24 +235,160 @@ def test_no_rerun(datafiles):
         os.remove('lsdalton')
 
 
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water_ir.rsp_tensor', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
+def test_hessian(datafiles):
+    # yapf: disable
+    ref_hessian = np.array(
+        [[8.71164938e-01, -1.53164441e-17, -1.30487694e-14,
+          -4.35587861e-01, 1.72934648e-16, -3.71076154e-01,
+          -4.35587861e-01, -1.44508870e-16, 3.71076154e-01],
+         [-1.53164441e-17, -5.20335224e-02, -2.83682813e-16,
+          2.74191196e-16, 2.60147328e-02, 1.60416876e-16,
+          -2.29491684e-16, 2.60147328e-02, 1.22649622e-16],
+         [-1.30487694e-14, -2.83682813e-16, 4.64868108e-01,
+          -3.88785554e-01, 7.89834553e-17, -2.32432909e-01,
+          3.88785554e-01, 6.34538930e-17, -2.32432909e-01],
+         [-4.35587861e-01, 2.74191196e-16, -3.88785554e-01,
+          4.31516892e-01, -2.16369745e-16, 3.79932922e-01,
+          4.07096860e-03, -3.46851627e-17, 8.85676835e-03],
+         [1.72934648e-16, 2.60147328e-02, 7.89834553e-17,
+          -2.16369745e-16, -9.17155783e-02, -2.57321090e-16,
+          8.94423292e-17, 6.57008455e-02, 9.92106253e-17],
+         [-3.71076154e-01, 1.60416876e-16, -2.32432909e-01,
+          3.79932922e-01, -2.57321090e-16, 3.62865515e-01,
+          -8.85325848e-03, 8.17972247e-17, -1.30432606e-01],
+         [-4.35587861e-01, -2.29491684e-16, 3.88785554e-01,
+          4.07096860e-03, 8.94423292e-17, -8.85325848e-03,
+          4.31516892e-01, 1.79194033e-16, -3.79932922e-01],
+         [-1.44508870e-16, 2.60147328e-02, 6.34538930e-17,
+          -3.46851627e-17, 6.57008455e-02, 8.17972247e-17,
+          1.79194033e-16, -9.17155783e-02, -2.21860247e-16],
+         [3.71076154e-01, 1.22649622e-16, -2.32432909e-01,
+          8.85676835e-03, 9.92106253e-17, -1.30432606e-01,
+          -3.79932922e-01, -2.21860247e-16, 3.62865515e-01]]
+    )
+    # yapf: enable
+    output = dp.lsdalton.OutputParser(datafiles / 'water_ir')
+    print(output.hessian)
+    assert np.allclose(output.hessian, np.array(ref_hessian))
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water_ir.rsp_tensor', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
+def test_dipole_gradient(datafiles):
+    # yapf: disable
+    ref_dipole_gradient = np.array(
+        [[2.86535262e-01, -1.37685537e-17, -1.82183033e-14],
+         [-1.00931292e-16, 8.16171938e-01, 1.00545354e-15],
+         [-2.21513346e-15, 2.95090984e-16, 4.82979597e-01],
+         [-1.43267631e-01, -1.76845575e-16, 2.50612338e-01],
+         [-8.18731871e-16, -4.08085969e-01, -4.03113906e-16],
+         [2.27409153e-02, -1.64102083e-16, -2.41489798e-01],
+         [-1.43267631e-01, 1.90614129e-16, -2.50612338e-01],
+         [9.19663163e-16, -4.08085969e-01, -6.02339639e-16],
+         [-2.27409153e-02, -1.30988901e-16, -2.41489798e-01]]
+    )
+    # yapf: enable
+    output = dp.lsdalton.OutputParser(datafiles / 'water_ir')
+    dipole_gradient = output.dipole_gradient
+    assert np.allclose(dipole_gradient, ref_dipole_gradient)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water_raman.rsp_tensor', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
+def test_polarizability_gradients(datafiles):
+    # yapf: disable
+    ref_polarizability_gradients = np.array(
+        [[[[8.20634980e+00, 1.71264330e-15, 1.64344953e-12],
+           [1.71264330e-15, -7.55154922e-01, -6.10288536e-16],
+           [1.64344953e-12, -6.10288536e-16, 5.08111144e+00]],
+          [[-2.06713456e-16, 2.80078482e+00, -1.93159477e-15],
+           [2.80078482e+00, 1.23313564e-15, -1.34579472e-13],
+           [-1.93159477e-15, -1.34579472e-13, 5.17882501e-16]],
+          [[1.63678478e-14, -1.13407011e-15, 5.02233373e+00],
+           [-1.13407011e-15, -2.92821323e-15, -3.41065410e-17],
+           [5.02233373e+00, -3.41065410e-17, -3.47975500e-13]],
+          [[-4.10317490e+00, -3.75777731e-16, -3.20877053e+00],
+           [-3.75777731e-16, 3.77577461e-01, 1.11776796e-15],
+           [-3.20877053e+00, 1.11776796e-15, -2.54055572e+00]],
+          [[8.03971305e-16, -1.40039241e+00, 7.14878604e-16],
+           [-1.40039241e+00, -3.79773252e-16, -1.53782898e+00],
+           [7.14878604e-16, -1.53782898e+00, 1.07138101e-15]],
+          [[-1.05611737e+00, 2.63614522e-16, -2.51116687e+00],
+           [2.63614522e-16, 2.55310064e-01, 5.75983161e-16],
+           [-2.51116687e+00, 5.75983161e-16, -2.72151589e+00]],
+          [[-4.10317490e+00, -1.33686557e-15, 3.20877053e+00],
+           [-1.33686557e-15, 3.77577461e-01, -5.07479420e-16],
+           [3.20877053e+00, -5.07479420e-16, -2.54055572e+00]],
+          [[-5.97257849e-16, -1.40039241e+00, 1.21671617e-15],
+           [-1.40039241e+00, -8.53362392e-16, 1.53782898e+00],
+           [1.21671617e-15, 1.53782898e+00, -1.58926351e-15]],
+          [[1.05611737e+00, 8.70455588e-16, -2.51116687e+00],
+           [8.70455588e-16, -2.55310064e-01, -5.41876620e-16],
+           [-2.51116687e+00, -5.41876620e-16, 2.72151589e+00]]],
+         [[[8.49101765e+00, 1.70576920e-15, 1.07901819e-11],
+           [1.70576920e-15, -7.71411944e-01, -6.16707408e-16],
+           [1.00409693e-11, -6.16707408e-16, 5.48561812e+00]],
+          [[-2.88058487e-16, 2.85876198e+00, -1.93903532e-15],
+           [2.85876198e+00, 1.97747953e-15, 4.67268151e-13],
+           [-1.93903532e-15, 4.59955424e-13, 5.23168929e-16]],
+          [[-4.26254084e-15, -1.29282192e-15, 5.23829202e+00],
+           [-1.29282192e-15, 6.51236877e-15, 2.94573265e-16],
+           [5.23829202e+00, 2.94573265e-16, 1.05053745e-12]],
+          [[-4.24550882e+00, -2.61044698e-16, -3.38176603e+00],
+           [-2.61044698e-16, 3.85705972e-01, 1.16598371e-15],
+           [-3.38176603e+00, 1.16598371e-15, -2.74280906e+00]],
+          [[8.27126977e-16, -1.42938099e+00, 7.33782329e-16],
+           [-1.42938099e+00, -6.64467327e-16, -1.59199304e+00],
+           [7.33782329e-16, -1.59199304e+00, 1.06397630e-15]],
+          [[-1.13693828e+00, 4.43620474e-16, -2.61914601e+00],
+           [4.43620474e-16, 2.63502025e-01, 3.86819760e-16],
+           [-2.61914601e+00, 3.86819760e-16, -2.83488382e+00]],
+          [[-4.24550882e+00, -1.44472450e-15, 3.38176603e+00],
+           [-1.44472450e-15, 3.85705972e-01, -5.49276305e-16],
+           [3.38176603e+00, -5.49276305e-16, -2.74280906e+00]],
+          [[-5.39068490e-16, -1.42938099e+00, 1.20525300e-15],
+           [-1.42938099e+00, -1.31301220e-15, 1.59199304e+00],
+           [1.20525300e-15, 1.59199304e+00, -1.58714523e-15]],
+          [[1.13693828e+00, 8.49201448e-16, -2.61914601e+00],
+           [8.49201448e-16, -2.63502025e-01, -6.81393024e-16],
+           [-2.61914601e+00, -6.81393024e-16, 2.83488382e+00]]]]
+    )
+    # yapf: enable
+    result = dp.lsdalton.OutputParser(datafiles / 'water_raman')
+    assert np.allclose(result.polarizability_gradients[0].array, ref_polarizability_gradients[0])
+    assert result.polarizability_gradients[0].frequencies == [0.0, 0.0]
+    assert np.allclose(result.polarizability_gradients[1].array, ref_polarizability_gradients[1])
+    assert result.polarizability_gradients[1].frequencies == [-0.1, 0.1]
+
+
 def test_lsdalton_input():
     """Testing what will be written to the dal file."""
     hf = dp.QCMethod('HF')
+    prop = dp.Property(hessian=True)
+    ref_lsdalton_input = ('**GENERAL\n' + '.NOGCBASIS\n' + '.TIME\n' + '**WAVE FUNCTION\n' + '.HF\n' + '*DENSOPT\n'
+                          + '.VanLenthe\n' + '**INTEGRALS\n' + '.NOFAMILY\n' + '**OPENRSP\n'
+                          + '*RESPONSE FUNCTION\n' + '$PROPERTY\n' + '.PERTURBATION\n' + '2\n' + 'GEO\n' + 'GEO\n'
+                          + '.KN-RULE\n' + '0\n' + '*END OF INPUT\n')
+    lsdalton_input = dp.lsdalton.program.lsdalton_input(hf, prop)
+    assert lsdalton_input == ref_lsdalton_input
     prop = dp.Property(dipole_gradient=True)
     ref_lsdalton_input = ('**GENERAL\n' + '.NOGCBASIS\n' + '.TIME\n' + '**WAVE FUNCTION\n' + '.HF\n' + '*DENSOPT\n'
                           + '.VanLenthe\n' + '**INTEGRALS\n' + '.NOFAMILY\n' + '**OPENRSP\n'
-                          + '*RESPONSE FUNCTION\n' + '$PROPERTY\n' + '.PERTURBATION\n' + '2\n' + 'GEO\n' + 'GEO\n'
-                          + '.KN-RULE\n' + '0\n' + '$PROPERTY\n' + '.PERTURBATION\n' + '2\n' + 'GEO\n' + 'EL\n'
+                          + '*RESPONSE FUNCTION\n' + '$PROPERTY\n' + '.PERTURBATION\n' + '2\n' + 'GEO\n' + 'EL\n'
                           + '.KN-RULE\n' + '0\n' + '*END OF INPUT\n')
     lsdalton_input = dp.lsdalton.program.lsdalton_input(hf, prop)
-    assert ref_lsdalton_input == lsdalton_input
+    assert lsdalton_input == ref_lsdalton_input
     prop = dp.Property()
-    prop.polarizability_gradient(frequencies=[0.0, 0.1])
+    prop.polarizability_gradients(frequencies=[0.0, 0.1])
     ref_lsdalton_input = ('**GENERAL\n' + '.NOGCBASIS\n' + '.TIME\n' + '**WAVE FUNCTION\n' + '.HF\n' + '*DENSOPT\n'
                           + '.VanLenthe\n' + '**INTEGRALS\n' + '.NOFAMILY\n' + '**OPENRSP\n'
-                          + '*RESPONSE FUNCTION\n' + '$PROPERTY\n' + '.PERTURBATION\n' + '2\n' + 'GEO\n' + 'GEO\n'
-                          + '.KN-RULE\n' + '0\n' + '$PROPERTY\n' + '.PERTURBATION\n' + '3\n' + 'GEO\n' + 'EL\n'
+                          + '*RESPONSE FUNCTION\n' + '$PROPERTY\n' + '.PERTURBATION\n' + '3\n' + 'GEO\n' + 'EL\n'
                           + 'EL\n' + '.FREQUENCY\n' + '2\n' + '0.0\n' + '0.1\n' + '.KN-RULE\n' + '0\n'
                           '*END OF INPUT\n')
     lsdalton_input = dp.lsdalton.program.lsdalton_input(hf, prop)
-    assert ref_lsdalton_input == lsdalton_input
+    assert lsdalton_input == ref_lsdalton_input

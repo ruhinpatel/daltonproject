@@ -26,6 +26,7 @@ Dalton Project
    autodoc/dalton.rst
    autodoc/lsdalton.rst
    autodoc/mol_reader.rst
-   autodoc/natural_occupation.rst
    autodoc/symmetry.rst
+   autodoc/natural_occupation.rst
+   autodoc/vibrational_analysis.rst
    autodoc/spectrum.rst

@@ -53,12 +53,6 @@ def test_filename_warning_two(datafiles):
         dp.dalton.OutputParser(datafiles / 'input_He')
 
 
-@pytest.mark.filterwarnings('ignore::UserWarning')
-def test_filename_exception():
-    with pytest.raises(FileNotFoundError, match='Neither test.out nor test.tar.gz was found.'):
-        dp.dalton.OutputParser('test')
-
-
 @pytest.mark.datafiles(
     pytest.DATADIR / 'input_He_nosym.out',
     pytest.DATADIR / 'input_He_nosym.tar.gz',
@@ -707,7 +701,7 @@ def test_molecular_gradient(datafiles):
                            0.0000000000], [-0.0191788228, 0.0000000000, -0.1423599474],
                           [-0.0191788228, 0.0000000000, 0.1423599474]])
     output = dp.dalton.OutputParser(datafiles / 'molgrad')
-    assert np.allclose(output.molecular_gradients, reference)
+    assert np.allclose(output.gradient, reference)
 
 
 @pytest.mark.datafiles(
@@ -720,16 +714,16 @@ def test_molecular_gradient_exceptions(datafiles):
     filename = (datafiles / 'molgrad_trigger_num_atoms')
     output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'number of atoms not found in {filename}'):
-        output.molecular_gradients
+        output.gradient
     filename = (datafiles / 'molgrad_trigger_no_molgrad')
     output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match=f'molecular gradient not found in {filename}'):
-        output.molecular_gradients
+        output.gradient
     output = dp.dalton.OutputParser(datafiles / 'molgrad_sym')
     with pytest.raises(Exception,
                        match='extraction of molecular gradients from Dalton output file is only '
                        'supported without use of symmetry.'):
-        output.molecular_gradients
+        output.gradient
 
 
 @pytest.mark.datafiles(
@@ -832,3 +826,19 @@ def test_response_parsing(datafiles):
                        result.excitation_energies)
     assert np.allclose(np.array([0.57282922, 0.02465654, 0.01786578, 0.01074149, 0.0016151]),
                        result.oscillator_strengths)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
+def test_notimplementederror(datafiles):
+    filename = (datafiles / 'empty_file')
+    output = dp.dalton.OutputParser(filename)
+    with pytest.raises(NotImplementedError):
+        output.hessian
+    with pytest.raises(NotImplementedError):
+        output.dipole_gradient
+    with pytest.raises(NotImplementedError):
+        output.polarizability_gradients
+    with pytest.raises(NotImplementedError):
+        output.final_geometry

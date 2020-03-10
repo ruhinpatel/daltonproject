@@ -26,6 +26,7 @@ from qcelemental import PhysicalConstantsContext
 
 from ..program import HyperfineCoupling, NumBasisFunctions, NumOrbitals, OrbitalEnergies, OrbitalEnergy
 from ..program import OutputParser as AbstractOutputParser
+from ..program import PolarizabilityGradient
 
 constants = PhysicalConstantsContext('CODATA2018')
 
@@ -39,8 +40,10 @@ class OutputParser(AbstractOutputParser):
             warnings.warn(f'{self.filename}.out not found, some functionality will not be available.')
         if not os.path.isfile(f'{self.filename}.tar.gz'):
             warnings.warn(f'{self.filename}.tar.gz not found, some functionality will not be available.')
-        if not os.path.isfile(f'{self.filename}.out') and not os.path.isfile(f'{self.filename}.tar.gz'):
-            raise FileNotFoundError(f'Neither {self.filename}.out nor {self.filename}.tar.gz was found.')
+        if not os.path.isfile(f'{self.filename}.molecule_out.xyz'):
+            warnings.warn(f'{self.filename}.molecule_out.xyz not found, some functionality will not be available.')
+        if not os.path.isfile(f'{self.filename}.rsp_tensor'):
+            warnings.warn(f'{self.filename}.rsp_tensor not found, some functionality will not be available.')
 
     @property
     def filename(self) -> str:
@@ -119,8 +122,54 @@ class OutputParser(AbstractOutputParser):
         raise NotImplementedError
 
     @property
-    def molecular_gradients(self) -> np.ndarray:
+    def gradient(self) -> np.ndarray:
         raise NotImplementedError
+
+    @property
+    def hessian(self) -> np.ndarray:
+        """Extract molecular hessian from OpenRSP tensor file."""
+        rsp_tensor = read_openrsp_tensor(self.filename)
+        for prop in rsp_tensor['properties']:
+            if prop['operators'] == ['GEO', 'GEO']:
+                hessian = prop['values'][0]
+                break
+        else:
+            raise Exception('Hessian not found.')
+        hessian = np.triu(hessian) + np.tril(hessian.T, -1)
+        return hessian
+
+    @property
+    def dipole_gradient(self) -> np.ndarray:
+        """Extract Cartesian dipole gradient from OpenRSP tensor file."""
+        rsp_tensor = read_openrsp_tensor(self.filename)
+        for prop in rsp_tensor['properties']:
+            if prop['operators'] == ['GEO', 'EL']:
+                dipole_gradient = prop['values'][0]
+                break
+        else:
+            raise Exception('Dipole gradient not found.')
+        return dipole_gradient
+
+    @property
+    def polarizability_gradients(self) -> List[PolarizabilityGradient]:
+        """Extract Cartesian polarizability gradients from OpenRSP tensor file."""
+        rsp_tensor = read_openrsp_tensor(self.filename)
+        for prop in rsp_tensor['properties']:
+            if prop['operators'] == ['GEO', 'EL', 'EL']:
+                pol_grads = prop['values']
+                pol_freqs = prop['frequencies']
+                break
+        else:
+            raise Exception('Polarizability gradient not found.')
+        polarizability_gradients = []
+        for pol_grad, pol_freq in zip(pol_grads, pol_freqs):
+            # TODO this will symmetrize the polarizability gradients but should
+            #      be OK because they are numerically symmetric.
+            for i in range(pol_grad.shape[0]):
+                pol_grad[i, :, :] = np.triu(pol_grad[i, :, :]) + np.tril(pol_grad[i, :, :].T, -1)
+            polarizability_gradient = PolarizabilityGradient(array=pol_grad, frequencies=pol_freq[1:])
+            polarizability_gradients.append(polarizability_gradient)
+        return polarizability_gradients
 
     @property
     def final_geometry(self) -> np.ndarray:
@@ -181,3 +230,64 @@ class OutputParser(AbstractOutputParser):
     @property
     def hyperfine_couplings(self) -> HyperfineCoupling:
         raise NotImplementedError
+
+
+# TODO type hints
+def read_openrsp_tensor(filename):
+    """Read OpenRSP tensor file."""
+    rsp_tensor = {}
+    with open(f'{filename}.rsp_tensor') as f:
+        if f.readline().strip() != 'VERSION':
+            raise Exception('LSDalton / OpenRSP file is incomplete.')
+        rsp_tensor['version'] = int(f.readline())
+        if f.readline().strip() != 'NUM_PROPERTIES':
+            raise Exception('LSDalton / OpenRSP file is incomplete.')
+        num_properties = int(f.readline())
+        rsp_tensor['num_properties'] = num_properties
+        rsp_tensor['properties'] = []
+        for i in range(num_properties):
+            rsp_tensor['properties'].append({})
+            if f.readline().strip() != 'NEW_PROPERTY':
+                raise Exception('LSDalton / OpenRSP file is incomplete.')
+            if f.readline().strip() != 'ORDER':
+                raise Exception('LSDalton / OpenRSP file is incomplete.')
+            order = int(f.readline())
+            rsp_tensor['properties'][i].update({'order': order})
+            if f.readline().strip() != 'NUM_FREQ_CFGS':
+                raise Exception('LSDalton / OpenRSP file is incomplete.')
+            num_freq_cfgs = int(f.readline())
+            rsp_tensor['properties'][i].update({'num_freq_cfgs': num_freq_cfgs})
+            if f.readline().strip() != 'OPERATORS':
+                raise Exception('LSDalton / OpenRSP file is incomplete.')
+            rsp_tensor['properties'][i].update({'operators': []})
+            for j in range(order):
+                rsp_tensor['properties'][i]['operators'].append(f.readline().strip())
+            if f.readline().strip() != 'NUM_COMPONENTS':
+                raise Exception('LSDalton / OpenRSP file is incomplete.')
+            rsp_tensor['properties'][i].update({'num_components': []})
+            for j in range(order):
+                rsp_tensor['properties'][i]['num_components'].append(int(f.readline()))
+            if f.readline().strip() != 'FREQUENCIES':
+                raise Exception('LSDalton / OpenRSP file is incomplete.')
+            rsp_tensor['properties'][i].update({'frequencies': []})
+            for j in range(num_freq_cfgs):
+                if f.readline().strip() != 'CONFIGURATION':
+                    raise Exception('LSDalton / OpenRSP file is incomplete.')
+                rsp_tensor['properties'][i]['frequencies'].append([])
+                for k in range(order):
+                    rsp_tensor['properties'][i]['frequencies'][j].append(float(f.readline()))
+            if f.readline().strip() != 'VALUES':
+                raise Exception('LSDalton / OpenRSP file is incomplete.')
+            shape = rsp_tensor['properties'][i]['num_components']
+            rsp_tensor['properties'][i].update({'values': []})
+            max_loop = int(np.prod(rsp_tensor['properties'][i]['num_components']))
+            for j in range(num_freq_cfgs):
+                if f.readline().strip() != 'CONFIGURATION':
+                    raise Exception('LSDalton / OpenRSP file is incomplete.')
+                rsp_tensor['properties'][i]['values'].append(np.zeros(shape=shape, dtype=np.float64))
+                for _ in range(max_loop):
+                    indexes = tuple([int(index) - 1 for index in f.readline().split()])
+                    rsp_tensor['properties'][i]['values'][j][indexes] = float(f.readline())
+                    if np.prod([index + 1 for index in indexes]) == max_loop:
+                        break
+    return rsp_tensor

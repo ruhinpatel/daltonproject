@@ -68,12 +68,13 @@ class LSDalton(Program):
             dal_input = lsdalton_input(qc_method, properties)
             mol_input = molecule_input(molecule, basis)
             filename = unique_filename([dal_input, mol_input])
-        file_exist = False
+        # TODO what about the other files, i.e. molecule_out.xyz and rsp_tensor?
+        files_exist = False
         if os.path.isfile(f'{filename}.out') and os.path.isfile(f'{filename}.tar.gz'):
-            file_exist = True
-        if file_exist and not force_rerun:
-            warnings.warn('output files already exist and will be reused.')
-        if force_rerun or not file_exist:
+            files_exist = True
+        if files_exist and not force_rerun:
+            warnings.warn('Output files already exist and will be reused.')
+        if force_rerun or not files_exist:
             write_molecule_input(molecule, basis, filename)
             write_lsdalton_input(qc_method, properties, filename)
             command = [
@@ -87,9 +88,9 @@ class LSDalton(Program):
                 f'{filename}.out',
             ]
             get_files = []
-            if 'geometry_optimization' in properties.settings.keys():
+            if '**OPTIMIZE' in dal_input:
                 get_files.append('molecule_out.xyz')
-            if 'OPENRSP' in lsdalton_input(qc_method, properties):
+            if '**OPENRSP' in dal_input:
                 get_files.append('rsp_tensor')
             command.extend(['-get', ' '.join(get_files)])
             stdout, stderr, return_code = run(command)
@@ -200,18 +201,24 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
     # **WAVE FUNCTION
     wave_function = '**WAVE FUNCTION\n'
     # Defaults to VanLenthe optimization
-    densopt = '*DENSOPT\n.VanLenthe\n'
+    dens_opt = '*DENSOPT\n.VanLenthe\n'
     if qc_method.settings['qc_method'] == 'HF':
         wave_function += '.HF\n'
     elif qc_method.settings['qc_method'] == 'DFT':
         wave_function += '.DFT\n'
-        wave_function += f"{qc_method.settings['xc_functional']}\n"
-    if 'geometry_optimization' in properties.settings.keys():
+        wave_function += f'{qc_method.settings["xc_functional"]}\n'
+    if 'scf_threshold' in qc_method.settings:
         # *DENSOPT
-        if densopt == '':
-            densopt += '*DENSOPT\n'
-        densopt += '.RESTART\n'
-    dal_input += wave_function + densopt
+        if dens_opt == '':
+            dens_opt += '*DENSOPT\n'
+        dens_opt += '.CONVTHR\n'
+        dens_opt += f'{qc_method.settings["scf_threshold"]}\n'
+    if 'geometry_optimization' in properties.settings:
+        # *DENSOPT
+        if dens_opt == '':
+            dens_opt += '*DENSOPT\n'
+        dens_opt += '.RESTART\n'
+    dal_input += wave_function + dens_opt
 
     # **INTEGRALS
     integrals = ''
@@ -225,13 +232,14 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
             if integrals == '':
                 integrals += '**INTEGRALS\n'
             integrals += '.ADMM\n'
-    dipgrad = False
-    polgrad = False
-    if 'dipole_gradient' in properties.settings.keys():
-        dipgrad = True
-    if 'polarizability_gradient' in properties.settings.keys():
-        polgrad = True
-    if dipgrad or polgrad:
+    use_openrsp = False
+    if 'hessian' in properties.settings:
+        use_openrsp = True
+    if 'dipole_gradient' in properties.settings:
+        use_openrsp = True
+    if 'polarizability_gradients' in properties.settings:
+        use_openrsp = True
+    if use_openrsp:
         if integrals == '':
             integrals += '**INTEGRALS\n'
         integrals += '.NOFAMILY\n'
@@ -241,11 +249,11 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
     response = ''
     molgra = ''
     tpa = ''
-    if 'gradient' in properties.settings.keys():
+    if 'gradient' in properties.settings:
         if response == '':
             response += '**RESPONS\n'
         molgra += '*MOLGRA\n'
-    if 'excitation_energy' in properties.settings.keys():
+    if 'excitation_energy' in properties.settings:
         if response == '':
             response += '**RESPONS\n'
         response += '.NEXCIT\n'
@@ -253,8 +261,8 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
             response += f"{' '.join(map(str, properties.settings['excitation_energy']))}\n"
         else:
             raise ValueError('LSDalton does not support molecular symmetry. Number of states must be an integer.')
-    if 'two_photon_absorption' in properties.settings.keys():
-        raise Exception('two-photon absorption not available for LSDalton')
+    if 'two_photon_absorption' in properties.settings:
+        raise NotImplementedError('two-photon absorption not available for LSDalton')
     # TODO
     # JMHO this should be checked again
     #       Simen: LSDalton took 15-20 times longer for a TPA calculation og LiH in STO-3G basis
@@ -262,7 +270,7 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
     #              rather try TPA with OpenRSP
     #       if response == "":
     #           response += "**RESPONS\n"
-    #       if "excitation_energy" not in properties.settings.keys():
+    #       if "excitation_energy" not in properties.settings:
     #            response += ".NEXCIT\n"
     #            response += "5\n"
     #       tpa += "*TPA\n"
@@ -274,7 +282,7 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
 
     # **OPTIMIZE
     geometry_optimize = ''
-    if 'geometry_optimization' in properties.settings.keys():
+    if 'geometry_optimization' in properties.settings:
         geometry_optimize = '**OPTIMIZE\n'
         # Turns off HOBIT back-transformation, which fails for linear molecules.
         geometry_optimize += '.NOHOPE\n'
@@ -283,43 +291,54 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
     # **OPENRSP
     openrsp = ''
     hessian = ''
-    dipgrad_str = ''
-    polarizabilitygrad_str = ''
-    if dipgrad or polgrad:
+    dip_grad = ''
+    pol_grad = ''
+    solver = ''
+    if 'hessian' in properties.settings:
         if openrsp == '':
             openrsp += '**OPENRSP\n'
             openrsp += '*RESPONSE FUNCTION\n'
-        if hessian == '':
-            hessian += '$PROPERTY\n'
-            hessian += '.PERTURBATION\n'
-            hessian += '2\n'
-            hessian += 'GEO\n'
-            hessian += 'GEO\n'
-            hessian += '.KN-RULE\n'
-            hessian += '0\n'
-    if dipgrad:
-        dipgrad_str += '$PROPERTY\n'
-        dipgrad_str += '.PERTURBATION\n'
-        dipgrad_str += '2\n'
-        dipgrad_str += 'GEO\n'
-        dipgrad_str += 'EL\n'
-        dipgrad_str += '.KN-RULE\n'
-        dipgrad_str += '0\n'
-    if polgrad:
-        polarizability_gradient_frequencies = properties.settings['polarizability_gradient_frequencies']
-        polarizabilitygrad_str += '$PROPERTY\n'
-        polarizabilitygrad_str += '.PERTURBATION\n'
-        polarizabilitygrad_str += '3\n'
-        polarizabilitygrad_str += 'GEO\n'
-        polarizabilitygrad_str += 'EL\n'
-        polarizabilitygrad_str += 'EL\n'
-        polarizabilitygrad_str += '.FREQUENCY\n'
-        polarizabilitygrad_str += str(len(polarizability_gradient_frequencies)) + '\n'
-        for i in range(len(polarizability_gradient_frequencies)):
-            polarizabilitygrad_str += str(polarizability_gradient_frequencies[i]) + '\n'
-        polarizabilitygrad_str += '.KN-RULE\n'
-        polarizabilitygrad_str += '0\n'
-    dal_input += openrsp + hessian + dipgrad_str + polarizabilitygrad_str
+        hessian += '$PROPERTY\n'
+        hessian += '.PERTURBATION\n'
+        hessian += '2\n'
+        hessian += 'GEO\n'
+        hessian += 'GEO\n'
+        hessian += '.KN-RULE\n'
+        hessian += '0\n'
+    if 'dipole_gradient' in properties.settings:
+        if openrsp == '':
+            openrsp += '**OPENRSP\n'
+            openrsp += '*RESPONSE FUNCTION\n'
+        dip_grad += '$PROPERTY\n'
+        dip_grad += '.PERTURBATION\n'
+        dip_grad += '2\n'
+        dip_grad += 'GEO\n'
+        dip_grad += 'EL\n'
+        dip_grad += '.KN-RULE\n'
+        dip_grad += '0\n'
+    if 'polarizability_gradients' in properties.settings:
+        if openrsp == '':
+            openrsp += '**OPENRSP\n'
+            openrsp += '*RESPONSE FUNCTION\n'
+        pol_grad += '$PROPERTY\n'
+        pol_grad += '.PERTURBATION\n'
+        pol_grad += '3\n'
+        pol_grad += 'GEO\n'
+        pol_grad += 'EL\n'
+        pol_grad += 'EL\n'
+        pol_grad += '.FREQUENCY\n'
+        frequencies = properties.settings['polarizability_gradient_frequencies']
+        pol_grad += f'{len(frequencies)}\n'
+        for i in range(len(frequencies)):
+            pol_grad += f'{frequencies[i]}\n'
+        pol_grad += '.KN-RULE\n'
+        pol_grad += '0\n'
+    if openrsp != '' and 'scf_threshold' in qc_method.settings:
+        if solver == '':
+            solver += '*SOLVER\n'
+        solver += '.CONVTHR\n'
+        solver += f'{qc_method.settings["scf_threshold"]}\n'
+    dal_input += openrsp + hessian + dip_grad + pol_grad + solver
 
     # *END OF INPUT
     dal_input += '*END OF INPUT\n'

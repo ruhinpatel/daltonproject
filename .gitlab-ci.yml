@@ -22,16 +22,17 @@ python-3.8:
   stage: test
   image: python:3.8
   script:
+    - export PYTHONPATH=/builds/daltonproject:$PYTHONPATH
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    - pip install .
     - pytest -k 'not (test_integration or test_tutorial)'
       --cov-report=term
       --cov-report=xml
       --cov=daltonproject
+    - mv coverage.xml unittests.xml
   artifacts:
     paths:
-      - coverage.xml
+      - unittests.xml
 
 python-3.7:
   stage: test
@@ -58,7 +59,7 @@ integration:
     - pip install --upgrade pip
     - pip install -r requirements.txt
     - pip install .
-    - pytest -k 'not test_tutorial'
+    - pytest -k 'test_integration'
       --cov-report=term
       --cov-report=xml
       --cov=daltonproject
@@ -81,9 +82,9 @@ documentation:
 
 codecov:
   stage: coverage
-  image: python:3.6
+  image: python:3.8
   retry: 2
   script:
     - pip install coverage
-    - bash <(curl -s https://codecov.io/bash) -t 13ba2f9f-4bb8-448a-9bdb-d49916ea192c -Z -f coverage.xml
-    - bash <(curl -s https://codecov.io/bash) -t 13ba2f9f-4bb8-448a-9bdb-d49916ea192c -Z -f integration.xml
+    - bash <(curl -s https://codecov.io/bash) -t e47aa15c-e57f-46ce-93a1-c39c49119261 -Z -f unittests.xml -F unittests
+    - bash <(curl -s https://codecov.io/bash) -t e47aa15c-e57f-46ce-93a1-c39c49119261 -Z -f integration.xml -F integration

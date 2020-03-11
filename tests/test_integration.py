@@ -109,7 +109,6 @@ def test_dalton_hfc():
     prop = dp.Property(energy=True, hyperfine_coupling=[1, 2])
     result = dp.dalton.compute(mol, basis, dft, prop)
     assert result.energy == pytest.approx(-1136.250771376731)
-    print(result.hyperfine_couplings)
     assert np.allclose(result.hyperfine_couplings[0], [0.395462, -0.006226])
     assert np.allclose(result.hyperfine_couplings[1], [14.941623, 0.318802])
     assert np.allclose(result.hyperfine_couplings[2], [15.337085, 0.312577])

@@ -117,3 +117,20 @@ def test_target_state():
     with pytest.raises(TypeError, match='Specifying target state is only valid for state-specific methods.'):
         test = dp.QCMethod('HF')
         test.target_state(3)
+
+
+def test_exact_exchange():
+    test = dp.QCMethod('HFSRDFT', 'SRXLDA SRCLDA')
+    test.exact_exchange(0.2)
+    assert test.settings['exact_exchange'] == 0.2
+    with pytest.raises(TypeError, match='Exact exchange amount must be specified as a float'):
+        test.exact_exchange('0.2')
+    with pytest.raises(TypeError, match='Exact exchange amount must be specified as a float'):
+        test.exact_exchange(1)
+    with pytest.raises(ValueError, match='Exact exchange amount must be between zero and one'):
+        test.exact_exchange(-0.1)
+    with pytest.raises(ValueError, match='Exact exchange amount must be between zero and one'):
+        test.exact_exchange(2.3)
+    test = dp.QCMethod('HF')
+    with pytest.raises(TypeError, match='Specifying Hartree-Fock-like exchange is only valid for DFT methods'):
+        test.exact_exchange(0.2)

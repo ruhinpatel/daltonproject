@@ -162,7 +162,7 @@ class QCMethod:
             raise TypeError('orbitals must be an array or multiple arrays in a dictionary.')
         self.settings.update({'orbitals': orbitals})
 
-    def target_state(self, state: int, symmetry: int = 1):
+    def target_state(self, state: int, symmetry: int = 1) -> None:
         """Specify target state for state-specific calculations.
 
         Args:
@@ -177,3 +177,18 @@ class QCMethod:
             raise TypeError('Specifying target state is only valid for state-specific methods.')
         self.settings.update({'state_number': state})
         self.settings.update({'state_symmetry': symmetry})
+
+    def exact_exchange(self, exact_exchange: float) -> None:
+        """Specify amount of Hartree-Fock-like exchange in DFT calculation.
+
+        Args:
+            exchange_exchange: Coefficient specifying amount of Hartree-Fock-like exchange,
+                where 0.0 is only DFT exchange and 1.0 is only Hartree-Fock-like exchange.
+        """
+        if not isinstance(exact_exchange, float):
+            raise TypeError('Exact exchange amount must be specified as a float.')
+        if not 0.0 <= exact_exchange <= 1.0:
+            raise ValueError('Exact exchange amount must be between zero and one.')
+        if self.settings['qc_method'] not in ['DFT', 'HFSRDFT', 'MP2SRDFT', 'CASSRDFT']:
+            raise TypeError('Specifying Hartree-Fock-like exchange is only valid for DFT methods.')
+        self.settings.update({'exact_exchange': exact_exchange})

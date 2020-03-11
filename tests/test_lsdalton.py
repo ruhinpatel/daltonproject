@@ -368,3 +368,10 @@ def test_lsdalton_input():
                           '*END OF INPUT\n')
     lsdalton_input = dp.lsdalton.program.lsdalton_input(hf, prop)
     assert lsdalton_input == ref_lsdalton_input
+
+
+def test_dft_exceptions(datafiles):
+    qcmethod = dp.QCMethod('DFT', 'PBE')
+    qcmethod.exact_exchange(0.2)
+    with pytest.raises(NotImplementedError, match='Exact exchange cannot be changed for'):
+        dp.lsdalton.program.lsdalton_input(qcmethod, dp.Property(energy=True))

@@ -367,6 +367,8 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**WAVE FUNCTIONS']['.HF']
     elif qc_method.settings['qc_method'] == 'DFT':
         sections['**WAVE FUNCTIONS']['.DFT'] = f"{qc_method.settings['xc_functional']}"
+        if 'exact_exchange' in qc_method.settings:
+            raise NotImplementedError('Exact exchange cannot be changed for Dalton through Dalton Project')
     elif qc_method.settings['qc_method'] == 'MP2':
         sections['**WAVE FUNCTIONS']['.HF']
         sections['**WAVE FUNCTIONS']['.MP2']
@@ -392,12 +394,16 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**INTEGRALS']['*TWOINT']['.ERF'] = f"{qc_method.settings['range_separation_parameter']}"
         sections['**WAVE FUNCTIONS']['.HFSRDFT']
         sections['**WAVE FUNCTIONS']['.SRFUN'] = f"{qc_method.settings['xc_functional']}"
+        if 'exact_exchange' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['.HFXFAC'] = str(qc_method.settings['exact_exchange'])
     elif qc_method.settings['qc_method'] == 'MP2SRDFT':
         sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
         sections['**INTEGRALS']['*TWOINT']['.ERF'] = f"{qc_method.settings['range_separation_parameter']}"
         sections['**WAVE FUNCTIONS']['.HFSRDFT']
         sections['**WAVE FUNCTIONS']['.MP2']
         sections['**WAVE FUNCTIONS']['.SRFUN'] = f"{qc_method.settings['xc_functional']}"
+        if 'exact_exchange' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['.HFXFAC'] = str(qc_method.settings['exact_exchange'])
     elif qc_method.settings['qc_method'] == 'CASSRDFT':
         if 'orbitals' not in qc_method.settings:
             raise AttributeError('No orbitals were supplied for the CAS calculation.')
@@ -405,6 +411,8 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**INTEGRALS']['*TWOINT']['.ERF'] = f"{qc_method.settings['range_separation_parameter']}"
         sections['**WAVE FUNCTIONS']['.MCSRDFT']
         sections['**WAVE FUNCTIONS']['.SRFUN'] = f"{qc_method.settings['xc_functional']}"
+        if 'exact_exchange' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['.HFXFAC'] = str(qc_method.settings['exact_exchange'])
         sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"  # noqa: E501
         sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"  # noqa: E501
         sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"  # noqa: E501

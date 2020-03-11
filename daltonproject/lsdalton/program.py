@@ -205,6 +205,8 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
     if qc_method.settings['qc_method'] == 'HF':
         wave_function += '.HF\n'
     elif qc_method.settings['qc_method'] == 'DFT':
+        if 'exact_exchange' in qc_method.settings:
+            raise NotImplementedError('Exact exchange cannot be changed for LSDalton through Dalton Project')
         wave_function += '.DFT\n'
         wave_function += f'{qc_method.settings["xc_functional"]}\n'
     if 'scf_threshold' in qc_method.settings:

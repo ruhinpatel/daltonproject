@@ -106,8 +106,17 @@ def test_num_basis_functions(datafiles):
     assert bf == bf_reference
 
 
+def test_dft_exceptions(datafiles):
+    qcmethod = dp.QCMethod('DFT', 'PBE')
+    qcmethod.exact_exchange(0.2)
+    with pytest.raises(NotImplementedError, match='Exact exchange cannot be changed for'):
+        dp.dalton.program.dalton_input(qcmethod, dp.Property(energy=True))
+
+
 @pytest.mark.datafiles(
-    pytest.DATADIR / 'hfsrdft.dal', )
+    pytest.DATADIR / 'hfsrdft.dal',
+    pytest.DATADIR / 'hfsrdft_hfxfac.dal',
+)
 def test_hfsrdft_input(datafiles):
     with open((datafiles / 'hfsrdft.dal'), 'r') as file:
         reference = file.read()
@@ -115,15 +124,33 @@ def test_hfsrdft_input(datafiles):
     qcmethod.range_separation_parameter(0.4)
     input_file = dp.dalton.program.dalton_input(qcmethod, dp.Property(energy=True))
     assert input_file == reference
+    # Test with Hartree-Fock like exchange
+    with open((datafiles / 'hfsrdft_hfxfac.dal'), 'r') as file:
+        reference = file.read()
+    qcmethod = dp.QCMethod('HFSRDFT', 'SRXPBEGWS SRCPBEGWS')
+    qcmethod.range_separation_parameter(0.4)
+    qcmethod.exact_exchange(0.2)
+    input_file = dp.dalton.program.dalton_input(qcmethod, dp.Property(energy=True))
+    assert input_file == reference
 
 
 @pytest.mark.datafiles(
-    pytest.DATADIR / 'mp2srdft.dal', )
+    pytest.DATADIR / 'mp2srdft.dal',
+    pytest.DATADIR / 'mp2srdft_hfxfac.dal',
+)
 def test_mp2srdft_input(datafiles):
     with open((datafiles / 'mp2srdft.dal'), 'r') as file:
         reference = file.read()
     qcmethod = dp.QCMethod('MP2SRDFT', 'SRXPBEGWS SRCPBEGWS')
     qcmethod.range_separation_parameter(0.4)
+    input_file = dp.dalton.program.dalton_input(qcmethod, dp.Property(energy=True))
+    assert input_file == reference
+    # Test with Hartree-Fock like exchange
+    with open((datafiles / 'mp2srdft_hfxfac.dal'), 'r') as file:
+        reference = file.read()
+    qcmethod = dp.QCMethod('MP2SRDFT', 'SRXPBEGWS SRCPBEGWS')
+    qcmethod.range_separation_parameter(0.4)
+    qcmethod.exact_exchange(0.2)
     input_file = dp.dalton.program.dalton_input(qcmethod, dp.Property(energy=True))
     assert input_file == reference
 
@@ -248,6 +275,7 @@ def test_casscf_exceptions(datafiles):
     pytest.DATADIR / 'mp2srdft_Be.out',
     pytest.DATADIR / 'mp2srdft_Be.tar.gz',
     pytest.DATADIR / 'cassrdft_state2.dal',
+    pytest.DATADIR / 'cassrdft_hfxfac.dal',
 )
 def test_cassrdft_input(datafiles):
     with open((datafiles / 'cassrdft.dal'), 'r') as file:
@@ -265,11 +293,21 @@ def test_cassrdft_input(datafiles):
     # Test for another target state and another symmetry of target state
     with open((datafiles / 'cassrdft_state2.dal'), 'r') as file:
         reference = file.read()
-    cassrdft = dp.QCMethod('CASSRDFT', 'SRXLDA', 'SRCLDA')
+    cassrdft = dp.QCMethod('CASSRDFT', 'SRXLDA SRCLDA')
     cassrdft.complete_active_space(2, 2, 2)
     cassrdft.range_separation_parameter(0.4)
     cassrdft.input_orbital_coefficients(np.array([[2.0, 0.0], [-2.0, 0.0]]))
     cassrdft.target_state(2, symmetry=2)
+    input_file = dp.dalton.program.dalton_input(cassrdft, dp.Property(energy=True))
+    assert input_file == reference
+    # Test with Hartree-Fock like exchange
+    with open((datafiles / 'cassrdft_hfxfac.dal'), 'r') as file:
+        reference = file.read()
+    cassrdft = dp.QCMethod('CASSRDFT', 'SRXPBEGWS SRCPBEGWS')
+    cassrdft.complete_active_space(2, 2, 2)
+    cassrdft.range_separation_parameter(0.4)
+    cassrdft.exact_exchange(0.2)
+    cassrdft.input_orbital_coefficients(np.array([[2.0, 0.0], [-2.0, 0.0]]))
     input_file = dp.dalton.program.dalton_input(cassrdft, dp.Property(energy=True))
     assert input_file == reference
 

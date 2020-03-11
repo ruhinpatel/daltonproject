@@ -22,8 +22,8 @@ if True:  # To keep test imports from going to the top of the file.
     import numpy as np
     import os
 assert hf_result.num_electrons == 42
-assert np.allclose(hf_result.energy, -243.637999873274)
-assert np.allclose(casscf_result.energy, -243.642555771886)
+np.testing.assert_allclose(hf_result.energy, -243.637999873274)
+np.testing.assert_allclose(casscf_result.energy, -243.642555771886)
 os.remove(f'{hf_result.filename}.out')
 os.remove(f'{hf_result.filename}.mol')
 os.remove(f'{hf_result.filename}.dal')

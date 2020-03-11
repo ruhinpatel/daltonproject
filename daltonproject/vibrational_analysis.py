@@ -51,7 +51,7 @@ def vibrational_analysis(molecule: Molecule,
                                                                         outproj=True,
                                                                         print_level=0)
     os.remove(f'{filename}.mol')
-    frequencies = energies * constants.hartree2J * 1.0e-2 / (constants.h * constants.c)
+    frequencies = energies * constants.hartree2J * 1e-2 / (constants.h * constants.c)
     ir_intensities = None
     if dipole_gradient is not None:
         ir_intensities = compute_ir_intensities(dipole_gradient, transformation_matrix)

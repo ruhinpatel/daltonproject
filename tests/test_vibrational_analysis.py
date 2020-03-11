@@ -113,8 +113,8 @@ def test_vibrational_analysis(datafiles):
                                       dipole_gradient=dipole_gradient,
                                       polarizability_gradient=PolarizabilityGradient(frequencies=[0.0, 0.0],
                                                                                      array=polarizability_gradient))
-    assert np.allclose(vib_ana.frequencies, ref_frequencies)
-    assert np.allclose(vib_ana.ir_intensities, ref_ir_intensities)
-    assert np.allclose(vib_ana.raman_intensities, ref_raman_intensities)
+    np.testing.assert_allclose(vib_ana.frequencies, ref_frequencies)
+    np.testing.assert_allclose(vib_ana.ir_intensities, ref_ir_intensities)
+    np.testing.assert_allclose(vib_ana.raman_intensities, ref_raman_intensities, atol=1e-9)
     # TODO find a way to test transformation matrix
-    # assert np.allclose(vib_ana.cartesian_displacements, ref_transformation_matrix)
+    # np.testing.assert_allclose(vib_ana.cartesian_displacements, ref_transformation_matrix)

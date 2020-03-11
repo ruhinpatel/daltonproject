@@ -7,7 +7,7 @@ from daltonproject import spectrum
 def test_normalization():
     freq = np.linspace(0.0, 10.0, 20000)
     gaussian = spectrum.gaussian(freq, 5.0, 0.6)
-    assert np.allclose(np.trapz(gaussian, freq), 1.0)
+    np.testing.assert_allclose(np.trapz(gaussian, freq), 1.0)
 
 
 def test_opa_convolution():
@@ -33,7 +33,7 @@ def test_tpa_convolution():
     ref_cross_sections = np.array([0.07456077, 0.29702821, 0.77662478, 1.88744448, 2.99770944])
     two_photon_cross_sections = spectrum.convolute_two_photon_absorption(excitation_energies, two_photon_strengths,
                                                                          excitation_energies / 2.0),
-    assert np.allclose(two_photon_cross_sections, ref_cross_sections)
+    np.testing.assert_allclose(two_photon_cross_sections[0], ref_cross_sections, atol=1e-5)
 
 
 def test_ir_convolution():
@@ -49,7 +49,7 @@ def test_ir_convolution():
     ])
     energy_range = np.arange(0.0, 4000.0, 200.0)
     ir_spectrum = spectrum.convolute_ir_absorption(frequencies, ir_intensities, energy_range)
-    assert np.allclose(ir_spectrum, ref_spectrum)
+    np.testing.assert_allclose(ir_spectrum, ref_spectrum)
 
 
 def test_raman_convolution():
@@ -65,4 +65,4 @@ def test_raman_convolution():
         5.556518919984158e-34, 1.3169883306505906e-33, 6.221580431084016e-33, 2.0335972093883548e-31
     ])
     raman_spectrum = spectrum.convolute_raman_scattering(frequencies, raman_intensities, energy_range)
-    assert np.allclose(raman_spectrum, ref_spectrum)
+    np.testing.assert_allclose(raman_spectrum, ref_spectrum)

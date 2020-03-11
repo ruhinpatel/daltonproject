@@ -250,7 +250,7 @@ def test_hessian(datafiles):
     # yapf: enable
     output = dp.lsdalton.OutputParser(datafiles / 'water_ir')
     print(output.hessian)
-    assert np.allclose(output.hessian, np.array(ref_hessian))
+    np.testing.assert_allclose(output.hessian, np.array(ref_hessian))
 
 
 @pytest.mark.datafiles(
@@ -271,7 +271,7 @@ def test_dipole_gradient(datafiles):
     # yapf: enable
     output = dp.lsdalton.OutputParser(datafiles / 'water_ir')
     dipole_gradient = output.dipole_gradient
-    assert np.allclose(dipole_gradient, ref_dipole_gradient)
+    np.testing.assert_allclose(dipole_gradient, ref_dipole_gradient)
 
 
 @pytest.mark.datafiles(
@@ -336,9 +336,13 @@ def test_polarizability_gradients(datafiles):
     )
     # yapf: enable
     result = dp.lsdalton.OutputParser(datafiles / 'water_raman')
-    assert np.allclose(result.polarizability_gradients[0].array, ref_polarizability_gradients[0])
+    np.testing.assert_allclose(result.polarizability_gradients[0].array,
+                               ref_polarizability_gradients[0],
+                               atol=1e-8)
     assert result.polarizability_gradients[0].frequencies == [0.0, 0.0]
-    assert np.allclose(result.polarizability_gradients[1].array, ref_polarizability_gradients[1])
+    np.testing.assert_allclose(result.polarizability_gradients[1].array,
+                               ref_polarizability_gradients[1],
+                               atol=1e-8)
     assert result.polarizability_gradients[1].frequencies == [-0.1, 0.1]
 
 

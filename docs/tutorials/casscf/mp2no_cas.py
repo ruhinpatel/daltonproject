@@ -20,7 +20,7 @@ if True:  # To keep test imports from going to the top of the file.
 assert electrons == 4
 assert cas == [0, 2, 0, 2]
 assert inactive == [11, 1, 7, 0]
-assert np.allclose(casscf_result.energy, -243.699847108852)
+np.testing.assert_allclose(casscf_result.energy, -243.699847108852)
 os.remove(f'{mp2_output.filename}.out')
 os.remove(f'{mp2_output.filename}.mol')
 os.remove(f'{mp2_output.filename}.dal')

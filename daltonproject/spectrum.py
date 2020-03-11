@@ -126,7 +126,7 @@ def plot_one_photon_absorption(output: OutputParser,
         e_min = np.min(output.excitation_energies) - broadening_factor*4
         e_min = max(0, e_min)
         e_max = np.max(output.excitation_energies) + broadening_factor*4
-        energy_range = np.arange(e_min, e_max + 1.0e-3, 1.0e-3)
+        energy_range = np.arange(e_min, e_max + 1e-3, 1e-3)
     spectrum = convolute_one_photon_absorption(excitation_energies=output.excitation_energies,
                                                oscillator_strengths=output.oscillator_strengths,
                                                energy_range=energy_range,
@@ -201,7 +201,7 @@ def plot_two_photon_absorption(output: OutputParser,
         e_min = (np.min(output.excitation_energies) - broadening_factor*4) / 2
         e_min = max(0, e_min)
         e_max = (np.max(output.excitation_energies) + broadening_factor*4) / 2
-        energy_range = np.arange(e_min, e_max + 1.0e-3, 1.0e-3)
+        energy_range = np.arange(e_min, e_max + 1e-3, 1e-3)
     spectrum = convolute_two_photon_absorption(excitation_energies=output.excitation_energies,
                                                two_photon_strengths=output.two_photon_strengths,
                                                energy_range=energy_range,

@@ -53,17 +53,17 @@ def test_orbital_coefficients(datafiles):
                           [0.00000000e00, 0.00000000e00, 1.00000000e00, 0.00000000e00, 0.00000000e00],
                           [0.00000000e00, 0.00000000e00, 0.00000000e00, 1.00000000e00, 0.00000000e00]])
     coeff = output.orbital_coefficients
-    assert np.all(abs(reference - coeff)) < 1e-7
+    np.testing.assert_allclose(reference, coeff, atol=1e-7)
     output = dp.dalton.OutputParser(datafiles / 'input_He')
     reference = {
         1: np.array([[1.00000010e00, -1.93982765e00], [-1.16153510e-07, 2.18241415e00]]), 2: np.array([[1.0]]),
         3: np.array([[1.0]]), 5: np.array([[1.0]])
     }
     coeff = output.orbital_coefficients
-    assert np.all(abs(reference[1] - coeff[1])) < 1e-7
-    assert np.all(abs(reference[2] - coeff[2])) < 1e-7
-    assert np.all(abs(reference[3] - coeff[3])) < 1e-7
-    assert np.all(abs(reference[5] - coeff[5])) < 1e-7
+    np.testing.assert_allclose(reference[1], coeff[1], atol=1e-7)
+    np.testing.assert_allclose(reference[2], coeff[2], atol=1e-7)
+    np.testing.assert_allclose(reference[3], coeff[3], atol=1e-7)
+    np.testing.assert_allclose(reference[5], coeff[5], atol=1e-7)
 
 
 @pytest.mark.datafiles(
@@ -193,12 +193,12 @@ def test_natural_occupations(datafiles):
         1: [1.99090161, 0.00484282], 2: [0.00141853], 3: [0.00141853], 4: [], 5: [0.00141853], 6: [], 7: [], 8: []
     }
     for key in nat_occ_reference:
-        assert np.all(nat_occ[key] == nat_occ_reference[key])
+        np.testing.assert_array_equal(nat_occ[key], nat_occ_reference[key])
     output = dp.dalton.OutputParser(datafiles / 'mp2_He_nosym')
     nat_occ = output.natural_occupations
     nat_occ_reference = {1: [1.99090161, 0.00484282, 0.00141853, 0.00141853, 0.00141853]}
     for key in nat_occ_reference:
-        assert np.all(nat_occ[key] == nat_occ_reference[key])
+        np.testing.assert_array_equal(nat_occ[key], nat_occ_reference[key])
     output = dp.dalton.OutputParser(datafiles / 'ci_He')
     nat_occ = output.natural_occupations
     nat_occ_reference = {
@@ -206,12 +206,12 @@ def test_natural_occupations(datafiles):
         8: []
     }
     for key in nat_occ_reference:
-        assert np.all(nat_occ[key] == nat_occ_reference[key])
+        np.testing.assert_array_equal(nat_occ[key], nat_occ_reference[key])
     output = dp.dalton.OutputParser(datafiles / 'ci_He_nosym')
     nat_occ = output.natural_occupations
     nat_occ_reference = {1: [1.985492101, 0.008323780, 0.002061373, 0.002061373, 0.002061373]}
     for key in nat_occ_reference:
-        assert np.all(nat_occ[key] == nat_occ_reference[key])
+        np.testing.assert_array_equal(nat_occ[key], nat_occ_reference[key])
 
 
 @pytest.mark.datafiles(
@@ -481,7 +481,7 @@ def test_oscillator_strengths(datafiles):
     filename = (datafiles / 'He_opa')
     output = dp.dalton.OutputParser(filename)
     reference = np.array([0.0000, 0.7542, 0.7542, 0.7542, 0.0000])
-    assert np.allclose(output.oscillator_strengths, reference)
+    np.testing.assert_allclose(output.oscillator_strengths, reference)
 
 
 @pytest.mark.datafiles(
@@ -544,7 +544,7 @@ def test_one_photon_excitation_input(datafiles):
 def test_triplet_excitation_energy(datafiles):
     reference = np.array([25.750206, 44.047101, 44.047101, 44.047101, 120.867627])
     output = dp.dalton.OutputParser(datafiles / 'he_triplet')
-    assert np.allclose(output.excitation_energies, reference)
+    np.testing.assert_allclose(output.excitation_energies, reference)
 
 
 @pytest.mark.datafiles(
@@ -585,18 +585,18 @@ def test_mo_energies(datafiles):
     reference = (np.array([-0.91414794, 1.39744169, 2.52437201, 2.52437201, 2.52437201]),
                  {'A': np.array([-0.91414794, 1.39744169, 2.52437201, 2.52437201, 2.52437201])})
     output = dp.dalton.OutputParser(datafiles / 'input_He_nosym')
-    assert np.allclose(output.mo_energies[0], reference[0])
+    np.testing.assert_allclose(output.mo_energies[0], reference[0])
     for key in reference[1]:
-        assert np.allclose(output.mo_energies[1][key], reference[1][key])
+        np.testing.assert_allclose(output.mo_energies[1][key], reference[1][key])
     reference = (np.array([-0.91414794, 1.39744169, 2.52437201, 2.52437201, 2.52437201]), {
         'Ag': np.array([-0.91414794, 1.39744169]), 'B3u': np.array([2.52437201]), 'B2u': np.array([2.52437201]),
         'B1g': np.array([]), 'B1u': np.array([2.52437201]), 'B2g': np.array([]), 'B3g': np.array([]),
         'Au': np.array([])
     })
     output = dp.dalton.OutputParser(datafiles / 'input_He')
-    assert np.allclose(output.mo_energies[0], reference[0])
+    np.testing.assert_allclose(output.mo_energies[0], reference[0])
     for key in reference[1]:
-        assert np.allclose(output.mo_energies[1][key], reference[1][key])
+        np.testing.assert_allclose(output.mo_energies[1][key], reference[1][key])
     reference = (np.array([
         -20.55044684, -1.33676014, -0.69922661, -0.56669188, -0.49316978, 0.18556821, 0.25626708, 0.7891751,
         0.85462657, 1.16354432, 1.20037197, 1.2533532, 1.44410421, 1.47645007, 1.67439558, 1.86717135, 1.93528952,
@@ -611,14 +611,14 @@ def test_mo_energies(datafiles):
                 np.array([-0.49316978, 1.20037197, 1.47645007, 1.67439558, 3.28600052, 3.33878102])
     })
     output = dp.dalton.OutputParser(datafiles / 'input_water')
-    assert np.allclose(output.mo_energies[0], reference[0])
+    np.testing.assert_allclose(output.mo_energies[0], reference[0])
     for key in reference[1]:
-        assert np.allclose(output.mo_energies[1][key], reference[1][key])
+        np.testing.assert_allclose(output.mo_energies[1][key], reference[1][key])
     reference = (np.array([-0.48864135]), {'A': np.array([-0.48864135])})
     output = dp.dalton.OutputParser(datafiles / 'lda_He')
-    assert np.allclose(output.mo_energies[0], reference[0])
+    np.testing.assert_allclose(output.mo_energies[0], reference[0])
     for key in reference[1]:
-        assert np.allclose(output.mo_energies[1][key], reference[1][key])
+        np.testing.assert_allclose(output.mo_energies[1][key], reference[1][key])
 
 
 @pytest.mark.datafiles(
@@ -641,7 +641,7 @@ def test_mo_energies_exceptions(datafiles):
 def test_lumo_energy(datafiles):
     reference = (0.18556821, 'A\'')
     output = dp.dalton.OutputParser(datafiles / 'input_water')
-    assert np.allclose(output.lumo_energy[0], reference[0])
+    np.testing.assert_allclose(output.lumo_energy[0], reference[0])
     assert output.lumo_energy[1] == reference[1]
 
 
@@ -659,7 +659,7 @@ def test_lumo_energy_exceptions(datafiles):
 def test_homo_energy(datafiles):
     reference = (-0.49316978, 'A"')
     output = dp.dalton.OutputParser(datafiles / 'input_water')
-    assert np.allclose(output.homo_energy[0], reference[0])
+    np.testing.assert_allclose(output.homo_energy[0], reference[0])
     assert output.homo_energy[1] == reference[1]
 
 
@@ -688,7 +688,7 @@ def test_molecular_gradient(datafiles):
                            0.0000000000], [-0.0191788228, 0.0000000000, -0.1423599474],
                           [-0.0191788228, 0.0000000000, 0.1423599474]])
     output = dp.dalton.OutputParser(datafiles / 'molgrad')
-    assert np.allclose(output.gradient, reference)
+    np.testing.assert_allclose(output.gradient, reference)
 
 
 @pytest.mark.datafiles(
@@ -805,10 +805,11 @@ def test_dalton_input(method, properties, expected):
 def test_response_parsing(datafiles):
     filename = (datafiles / '1PA_response')
     result = dp.dalton.OutputParser(filename)
-    assert np.allclose(np.array([4.22288629, 5.14603065, 5.40322288, 5.72037458, 6.07934119]),
-                       result.excitation_energies)
-    assert np.allclose(np.array([0.57282922, 0.02465654, 0.01786578, 0.01074149, 0.0016151]),
-                       result.oscillator_strengths)
+    np.testing.assert_allclose(result.excitation_energies,
+                               np.array([4.22288629, 5.14603065, 5.40322288, 5.72037458, 6.07934119]))
+    np.testing.assert_allclose(result.oscillator_strengths,
+                               np.array([0.57282922, 0.02465654, 0.01786578, 0.01074149, 0.0016151]),
+                               atol=1e-8)
 
 
 @pytest.mark.datafiles(

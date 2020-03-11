@@ -1,3 +1,5 @@
+from typing import List
+
 import numpy as np
 import pytest
 from qcelemental import PhysicalConstantsContext
@@ -5,6 +7,52 @@ from qcelemental import PhysicalConstantsContext
 import daltonproject as dp
 
 constants = PhysicalConstantsContext('CODATA2018')
+
+
+def check_if_molecule_is_same(xyz_original: np.ndarray,
+                              xyz_new: np.ndarray,
+                              labels_original: List[str],
+                              labels_new: List[str],
+                              threshold: float = 1e-3) -> bool:
+    """Checks if two molecules are identical within a threshold.
+
+    Args:
+      xyz_original: Molecule coordinates.
+      xyz_new: Molecule coordinates.
+      labels_original: Labels.
+      labels_new: Labels.
+      threshold: Threshold for molecules being identical.
+
+    Returns:
+      True, if the molecules are identical.
+    """
+    if len(xyz_original) != len(xyz_new):
+        return False
+    elif len(xyz_original) != len(labels_original):
+        return False
+    elif len(xyz_original) != len(labels_new):
+        return False
+    same_check = True
+    atom_same_check = np.zeros(len(xyz_original))
+    for i in range(len(xyz_original)):
+        min_distance2 = 10**12
+        for j in range(len(xyz_new)):
+            if labels_original[i] != labels_new[j]:
+                continue
+            if atom_same_check[j] != 0:
+                continue
+            distance2 = np.sum((xyz_original[i] - xyz_new[j])**2)
+            if distance2 < min_distance2:
+                idx_closest = j
+                min_distance2 = distance2
+                if min_distance2**0.5 < threshold:
+                    break
+        if min_distance2**0.5 < threshold:
+            atom_same_check[idx_closest] = 1
+        else:
+            same_check = False
+            break
+    return same_check
 
 
 @pytest.mark.datafiles(
@@ -23,13 +71,13 @@ def test_atombasis(datafiles):
     ref_basis_set = {'Mn': 'aug-cc-pVTZ-J', 'O': 'aug-cc-pVTZ-J'}
     ref_charge = -1
     molecule, basis = dp.mol_reader(datafiles / 'MnO4.mol')
-    assert np.allclose(molecule.coordinates, ref_coordinates)
+    np.testing.assert_allclose(molecule.coordinates, ref_coordinates)
     assert ref_charge == molecule.charge
     assert len(ref_basis_set) == len(basis.basis)
     for key in ref_basis_set:
         assert ref_basis_set[key] == basis.basis[key]
     molecule, basis = dp.mol_reader(datafiles / 'MnO4_generator.mol')
-    assert np.allclose(molecule.coordinates, ref_coordinates)
+    np.testing.assert_allclose(molecule.coordinates, ref_coordinates)
     assert ref_charge == molecule.charge
     assert len(ref_basis_set) == len(basis.basis)
     for key in ref_basis_set:
@@ -62,31 +110,14 @@ def test_basis(datafiles):
     pytest.DATADIR / 'Pagodane_Y_Z_X.mol',
 )
 def test_noncanonical_d2h(datafiles):
-    ref_coordinates = np.array([[0.0, -0.787674, -0.776833], [0.0, -0.787674, 0.776833], [0.0, 0.787674, 0.776833],
-                                [0.0, 0.787674, -0.776833], [1.406149, -1.14826, -1.277928],
-                                [1.406149, -1.14826, 1.277928], [1.406149, 1.14826, 1.277928],
-                                [1.406149, 1.14826, -1.277928], [-1.406149, -1.14826, -1.277928],
-                                [-1.406149, -1.14826, 1.277928], [-1.406149, 1.14826, 1.277928],
-                                [-1.406149, 1.14826, -1.277928], [-1.768334, 0.0, 2.247798],
-                                [1.768334, 0.0, 2.247798], [-1.768334, 0.0, -2.247798], [1.768334, 0.0, -2.247798],
-                                [-2.825488, 0.0, 2.532426], [2.825488, 0.0, 2.532426], [-2.825488, 0.0, -2.532426],
-                                [2.825488, 0.0, -2.532426], [-1.169485, 0.0, 3.162622], [1.169485, 0.0, 3.162622],
-                                [-1.169485, 0.0, -3.162622], [1.169485, 0.0, -3.162622], [2.231222, 0.797312, 0.0],
-                                [-2.231222, 0.797312, 0.0], [2.231222, -0.797312, 0.0],
-                                [-2.231222, -0.797312, 0.0], [3.239787, 1.215692, 0.0], [-3.239787, 1.215692, 0.0],
-                                [3.239787, -1.215692, 0.0], [-3.239787, -1.215692, 0.0],
-                                [1.546986, -2.164883, -1.650606], [1.546986, -2.164883, 1.650606],
-                                [1.546986, 2.164883, 1.650606], [1.546986, 2.164883, -1.650606],
-                                [-1.546986, -2.164883, -1.650606], [-1.546986, -2.164883, 1.650606],
-                                [-1.546986, 2.164883, 1.650606], [-1.546986, 2.164883, -1.650606]])
     ref_basis_set = {'C': '3-21G', 'H': '3-21G'}
     ref_charge = 0
     molecule, basis = dp.mol_reader(datafiles / 'Pagodane_Z_X_Y.mol')
-    assert np.all(abs(ref_coordinates - molecule.coordinates)) < 1e-12
+    molecule2, basis = dp.mol_reader(datafiles / 'Pagodane_Y_Z_X.mol')
+    assert check_if_molecule_is_same(molecule.coordinates, molecule2.coordinates, molecule.labels,
+                                     molecule2.labels)
     assert ref_charge == molecule.charge
     assert ref_basis_set == basis.basis
-    molecule, basis = dp.mol_reader(datafiles / 'Pagodane_Y_Z_X.mol')
-    assert np.all(abs(ref_coordinates - molecule.coordinates)) < 1e-12
 
 
 @pytest.mark.datafiles(
@@ -119,7 +150,7 @@ def test_case_sensitivity(datafiles):
 def test_specifying_units_molfile(datafiles):
     molecule_bohr, basis = dp.mol_reader(datafiles / 'Formaldehyde.mol')
     molecule_angstrom, basis = dp.mol_reader(datafiles / 'Formaldehyde_angstrom.mol')
-    assert np.allclose(molecule_bohr.coordinates, molecule_angstrom.coordinates)
+    np.testing.assert_allclose(molecule_bohr.coordinates, molecule_angstrom.coordinates, atol=1e-5)
     molecule_bohr, basis = dp.mol_reader(datafiles / 'Formaldehyde_generator.mol')
     molecule_angstrom, basis = dp.mol_reader(datafiles / 'Formaldehyde_generator_angstrom.mol')
-    assert np.allclose(molecule_bohr.coordinates, molecule_angstrom.coordinates)
+    np.testing.assert_allclose(molecule_bohr.coordinates, molecule_angstrom.coordinates, atol=1e-5)

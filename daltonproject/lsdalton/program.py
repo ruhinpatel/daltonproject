@@ -53,8 +53,6 @@ class LSDalton(Program):
         Returns:
             OutputParser object.
         """
-        if shutil.which(cmd='lsdalton') is None:
-            raise FileNotFoundError('lsdalton script was not found or is not executable.')
         if not isinstance(molecule, Molecule):
             raise TypeError('molecule must be an instance of the Molecule class')
         if not isinstance(basis, Basis):
@@ -75,6 +73,8 @@ class LSDalton(Program):
         if files_exist and not force_rerun:
             warnings.warn('Output files already exist and will be reused.')
         if force_rerun or not files_exist:
+            if shutil.which(cmd='lsdalton') is None:
+                raise FileNotFoundError('lsdalton script was not found or is not executable.')
             write_molecule_input(molecule, basis, filename)
             write_lsdalton_input(qc_method, properties, filename)
             command = [

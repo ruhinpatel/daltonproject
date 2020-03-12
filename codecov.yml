@@ -6,5 +6,10 @@ coverage:
         threshold: 0.5%
     patch:
       default:
-        threshold: 5%
+        threshold: 10%
     changes: off
+
+comment:
+  after_n_builds: 2
+  branches:
+    - "master"

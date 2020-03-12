@@ -1,3 +1,9 @@
+.shared_windows_runners:
+  tags:
+  - shared-windows
+  - windows
+  - windows-1809
+
 stages:
   - lint
   - test
@@ -8,6 +14,10 @@ include:
   - template: Dependency-Scanning.gitlab-ci.yml
   - template: License-Scanning.gitlab-ci.yml
   - template: SAST.gitlab-ci.yml
+
+variables:
+  SAST_EXCLUDED_PATHS: "tests"
+  SAST_BANDIT_EXCLUDED_PATHS: "tests"
 
 precommit:
   stage: lint
@@ -51,6 +61,19 @@ python-3.6:
     - pip install -r requirements.txt
     - pip install .
     - pytest -k 'not (test_integration or test_tutorial)'
+
+windows:
+  extends:
+  - .shared_windows_runners
+  stage: test
+  script:
+    - choco install -y python
+    - curl -o get-pip.py https://bootstrap.pypa.io/get-pip.py
+    - py get-pip.py
+    - py -m pip install --upgrade pip
+    - py -m pip install -r requirements.txt
+    - py -m pip install .
+    - py -m pytest -k 'not (test_integration or test_tutorial)'
 
 integration:
   stage: test

@@ -7,11 +7,6 @@ import pytest
 
 import daltonproject as dp
 
-if shutil.which(cmd='lsdalton'):
-    has_lsdalton = True
-else:
-    has_lsdalton = False
-
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water.xyz', )
@@ -19,14 +14,7 @@ def test_compute_exceptions(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='3-21G')
     energy = dp.Property(energy=True)
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
-    if not has_lsdalton:
-        with pytest.raises(FileNotFoundError, match='lsdalton script was not found or is not executable.'):
-            dp.lsdalton.compute(water, basis, hf, energy)
-        with open('lsdalton', 'w') as file:
-            file.write('#!/usr/bin/env bash\necho "666"')
-        os.chmod('lsdalton', 0o755)
-        os.environ['PATH'] += f':{os.getcwd()}'
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
     with pytest.raises(TypeError):
         dp.lsdalton.compute(water, basis, basis, energy)
     with pytest.raises(TypeError):
@@ -35,8 +23,9 @@ def test_compute_exceptions(datafiles):
         dp.lsdalton.compute(hf, basis, hf, energy)
     with pytest.raises(TypeError):
         dp.lsdalton.compute(water, basis, hf, hf)
-    if not has_lsdalton:
-        os.remove('lsdalton')
+    if not shutil.which(cmd='dalton'):
+        with pytest.raises(FileNotFoundError, match='dalton script was not found or is not executable.'):
+            dp.lsdalton.compute(water, basis, hf, energy)
 
 
 @pytest.mark.datafiles(
@@ -52,7 +41,7 @@ def test_energy(datafiles):
 def test_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.lsdalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'Energy not found in {filename}.'):
+    with pytest.raises(Exception, match=f'Energy not found in'):
         output.energy
 
 
@@ -69,7 +58,7 @@ def test_electronic_energy(datafiles):
 def test_electronic_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.lsdalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'Electronic energy not found in {filename}.'):
+    with pytest.raises(Exception, match=f'Electronic energy not found in'):
         output.electronic_energy
 
 
@@ -86,7 +75,7 @@ def test_nuclear_repulsion_energy(datafiles):
 def test_nuclear_repulsion_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.lsdalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'Nuclear repulsion energy not found in {filename}.'):
+    with pytest.raises(Exception, match=f'Nuclear repulsion energy not found in'):
         output.nuclear_repulsion_energy
 
 
@@ -134,7 +123,7 @@ def test_notimplementederror(datafiles):
 def test_set_lsdalton_state(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='3-21G')
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
     dp.lsdalton.integrals.pyls = True
     with pytest.raises(TypeError):
         dp.lsdalton.integrals._set_lsdalton_state(basis, basis, hf)
@@ -150,7 +139,7 @@ def test_set_lsdalton_state(datafiles):
 def test_pylsdalton_exceptions(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='3-21G')
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
     density = np.zeros(shape=(2, 2))
     hamiltonian = np.zeros(shape=(2, 2))
     metric = np.zeros(shape=(2, 2))
@@ -199,19 +188,12 @@ def test_no_rerun(datafiles):
         f.write('\n@    Final HF energy:              -2.855160477243\n')
     with Path(f'{filename}.tar.gz').open('w') as f:
         f.write('\n\n')
-    if not has_lsdalton:
-        with open('lsdalton', 'w') as file:
-            file.write('#!/usr/bin/env bash\necho "666"')
-        os.chmod('lsdalton', 0o755)
-        os.environ['PATH'] += f':{os.getcwd()}'
     with pytest.warns(UserWarning, match='Output files already exist and will be reused.'):
         output = dp.lsdalton.compute(dp.Molecule(xyz=(datafiles / 'He.xyz')), dp.Basis(basis='3-21G'),
                                      dp.QCMethod('HF'), dp.Property(energy=True))
     assert output.energy == pytest.approx(-2.855160477243)
     os.remove(f'{filename}.out')
     os.remove(f'{filename}.tar.gz')
-    if not has_lsdalton:
-        os.remove('lsdalton')
 
 
 @pytest.mark.datafiles(

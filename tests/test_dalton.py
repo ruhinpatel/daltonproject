@@ -7,11 +7,6 @@ import pytest
 
 import daltonproject as dp
 
-if shutil.which(cmd='dalton'):
-    has_dalton = True
-else:
-    has_dalton = False
-
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water.xyz', )
@@ -19,14 +14,7 @@ def test_compute_exceptions(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='3-21G')
     energy = dp.Property(energy=True)
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'), charge=0)
-    if not has_dalton:
-        with pytest.raises(FileNotFoundError, match='dalton script was not found or is not executable.'):
-            dp.dalton.compute(water, basis, hf, energy)
-        with open('dalton', 'w') as file:
-            file.write('#!/usr/bin/env bash\necho "666"')
-        os.chmod('dalton', 0o755)
-        os.environ['PATH'] += f':{os.getcwd()}'
+    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
     with pytest.raises(TypeError):
         dp.dalton.compute(water, basis, basis, energy)
     with pytest.raises(TypeError):
@@ -35,8 +23,9 @@ def test_compute_exceptions(datafiles):
         dp.dalton.compute(hf, basis, hf, energy)
     with pytest.raises(TypeError):
         dp.dalton.compute(water, basis, hf, hf)
-    if not has_dalton:
-        os.remove('dalton')
+    if not shutil.which(cmd='dalton'):
+        with pytest.raises(FileNotFoundError, match='dalton script was not found or is not executable.'):
+            dp.dalton.compute(water, basis, hf, energy)
 
 
 @pytest.mark.datafiles(
@@ -165,19 +154,12 @@ def test_no_rerun(datafiles):
         file.write('\n@    Final HF energy:              -2.855160477243\n')
     with open(f'{filename}.tar.gz', 'w') as file:
         file.write('\n\n')
-    if not has_dalton:
-        with open('dalton', 'w') as file:
-            file.write('#!/usr/bin/env bash\necho "666"')
-        os.chmod('dalton', 0o755)
-        os.environ['PATH'] += f':{os.getcwd()}'
     with pytest.warns(UserWarning, match='output files already exist and will be reused.'):
         output = dp.dalton.compute(dp.Molecule(xyz=(datafiles / 'He.xyz')), dp.Basis(basis='3-21G'),
                                    dp.QCMethod('HF'), dp.Property(energy=True))
     assert output.energy == pytest.approx(-2.855160477243)
     os.remove(f'{filename}.out')
     os.remove(f'{filename}.tar.gz')
-    if not has_dalton:
-        os.remove('dalton')
 
 
 @pytest.mark.datafiles(
@@ -225,7 +207,7 @@ def test_natural_occupation_exceptions(datafiles):
         output.natural_occupations
     filename = (datafiles / 'nat_occ_trigger_no_nat_occs')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find natural occupations in {filename}'):
+    with pytest.raises(Exception, match=f'could not find natural occupations in'):
         output.natural_occupations
 
 
@@ -388,7 +370,7 @@ def test_casscf_deleted_orbitals(datafiles):
 def test_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'energy not found in {filename}'):
+    with pytest.raises(Exception, match=f'energy not found in'):
         output.energy
 
 
@@ -405,7 +387,7 @@ def test_electronic_energy(datafiles):
 def test_electronic_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'electronic energy not found in {filename}'):
+    with pytest.raises(Exception, match=f'electronic energy not found in'):
         output.electronic_energy
 
 
@@ -422,7 +404,7 @@ def test_nuclear_repulsion_energy(datafiles):
 def test_nuclear_repulsion_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'nuclear repulsion energy not found in {filename}'):
+    with pytest.raises(Exception, match=f'nuclear repulsion energy not found in'):
         output.nuclear_repulsion_energy
 
 
@@ -438,7 +420,7 @@ def test_num_electrons(datafiles):
 def test_num_electrons_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'number of electrons not found in {filename}'):
+    with pytest.raises(Exception, match=f'number of electrons not found in'):
         output.num_electrons
 
 
@@ -447,7 +429,7 @@ def test_num_electrons_exceptions(datafiles):
 def test_num_orbitals_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'number of orbitals not found in {filename}'):
+    with pytest.raises(Exception, match=f'number of orbitals not found in'):
         output.num_orbitals
 
 
@@ -456,7 +438,7 @@ def test_num_orbitals_exceptions(datafiles):
 def test_num_basis_functions_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'number of basis functions not found in {filename}'):
+    with pytest.raises(Exception, match=f'number of basis functions not found in'):
         output.num_basis_functions
 
 
@@ -471,7 +453,7 @@ def test_excitation_energies_exceptions(datafiles):
         output.excitation_energies
     filename = (datafiles / 'exc_energy_trigger_no_exc_energy')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find excitation energies in {filename}'):
+    with pytest.raises(Exception, match=f'could not find excitation energies in'):
         output.excitation_energies
 
 
@@ -489,7 +471,7 @@ def test_oscillator_strengths(datafiles):
 def test_oscillator_strengths_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find oscillator strengths in {filename}'):
+    with pytest.raises(Exception, match=f'could not find oscillator strengths in'):
         output.oscillator_strengths
 
 
@@ -498,7 +480,7 @@ def test_oscillator_strengths_exceptions(datafiles):
 def test_two_photon_strengths_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find two-photon strengths in {filename}'):
+    with pytest.raises(Exception, match=f'could not find two-photon strengths in'):
         output.two_photon_strengths
 
 
@@ -507,7 +489,7 @@ def test_two_photon_strengths_exceptions(datafiles):
 def test_two_photon_cross_sections_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find two-photon cross-sections in {filename}'):
+    with pytest.raises(Exception, match=f'could not find two-photon cross-sections in'):
         output.two_photon_cross_sections
 
 
@@ -516,7 +498,7 @@ def test_two_photon_cross_sections_exceptions(datafiles):
 def test_hyperfine_coupling_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'hyperfine couplings not found in {filename}'):
+    with pytest.raises(Exception, match=f'hyperfine couplings not found in'):
         output.hyperfine_couplings
 
 
@@ -571,7 +553,7 @@ def test_two_photon_excitation_input(datafiles):
 def test_two_photon_tensor_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find two-photon matrix elements in {filename}'):
+    with pytest.raises(Exception, match=f'could not find two-photon matrix elements in'):
         output.two_photon_tensors
 
 
@@ -628,11 +610,11 @@ def test_mo_energies(datafiles):
 def test_mo_energies_exceptions(datafiles):
     filename = (datafiles / 'mo_energy_trigger_no_orb_energy')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find molecular orbital energies in {filename}'):
+    with pytest.raises(Exception, match=f'could not find molecular orbital energies in'):
         output.mo_energies
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find Abelian symmetry species in {filename}'):
+    with pytest.raises(Exception, match=f'could not find Abelian symmetry species in'):
         output.mo_energies
 
 
@@ -650,7 +632,7 @@ def test_lumo_energy(datafiles):
 def test_lumo_energy_exceptions(datafiles):
     filename = (datafiles / 'mo_energy_trigger_no_orb_energy')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find LUMO energy in {filename}'):
+    with pytest.raises(Exception, match=f'could not find LUMO energy in'):
         output.lumo_energy
 
 
@@ -668,7 +650,7 @@ def test_homo_energy(datafiles):
 def test_homo_energy_exceptions(datafiles):
     filename = (datafiles / 'mo_energy_trigger_no_orb_energy')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find HOMO energy in {filename}'):
+    with pytest.raises(Exception, match=f'could not find HOMO energy in'):
         output.homo_energy
 
 
@@ -699,11 +681,11 @@ def test_molecular_gradient(datafiles):
 def test_molecular_gradient_exceptions(datafiles):
     filename = (datafiles / 'molgrad_trigger_num_atoms')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'number of atoms not found in {filename}'):
+    with pytest.raises(Exception, match=f'number of atoms not found in'):
         output.gradient
     filename = (datafiles / 'molgrad_trigger_no_molgrad')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'molecular gradient not found in {filename}'):
+    with pytest.raises(Exception, match=f'molecular gradient not found in'):
         output.gradient
     output = dp.dalton.OutputParser(datafiles / 'molgrad_sym')
     with pytest.raises(Exception,

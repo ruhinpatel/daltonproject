@@ -58,8 +58,6 @@ class Dalton(Program):
         Returns:
             OutputParser object.
         """
-        if shutil.which(cmd='dalton') is None:
-            raise FileNotFoundError('dalton script was not found or is not executable.')
         if not isinstance(molecule, Molecule):
             raise TypeError('molecule must be an instance of the Molecule class')
         if not isinstance(basis, Basis):
@@ -79,6 +77,8 @@ class Dalton(Program):
         if file_exist and not force_rerun:
             warnings.warn('output files already exist and will be reused.')
         if force_rerun or not file_exist:
+            if shutil.which(cmd='dalton') is None:
+                raise FileNotFoundError('dalton script was not found or is not executable.')
             write_molecule_input(molecule, basis, filename)
             write_dalton_input(qc_method, properties, filename)
             command = [

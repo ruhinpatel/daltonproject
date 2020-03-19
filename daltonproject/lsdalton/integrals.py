@@ -15,6 +15,7 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
+import os
 from typing import Optional, Tuple
 
 import numpy as np
@@ -411,6 +412,9 @@ def _set_lsdalton_state(molecule: Molecule, basis: Basis, qc_method: QCMethod) -
     properties = Property()
     dal_input = lsdalton_input(qc_method, properties)
     mol_input = molecule_input(molecule, basis)
+    # TODO temporary fix until PyLSDalton uses CWD to find basis sets
+    os.environ['BASDIR'] = os.getcwd()
+    basis.write()
     filename = unique_filename([dal_input, mol_input])
     if _STATE != filename:
         if _STATE is not None:

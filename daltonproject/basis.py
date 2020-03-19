@@ -17,6 +17,8 @@
 
 from typing import Dict, List, Union
 
+import basis_set_exchange as bse
+
 
 class Basis:
     """Specify the AO basis."""
@@ -44,6 +46,21 @@ class Basis:
             validate_basis(admm)
         self.admm = admm
 
+    def write(self, basis_format: str = 'dalton') -> None:
+        for basis_set in (self.basis, self.ri, self.admm):
+            # ri and admm sets can be empty
+            if not basis_set:
+                continue
+            # basis can be either a str or dict
+            # so we make a dummy dict for when it is str
+            if isinstance(basis_set, str):
+                basis_dict = {'dummy': basis_set}
+            else:
+                basis_dict = basis_set
+            for basis in basis_dict.values():
+                bse_basis = bse.get_basis(name=basis)
+                bse.write_formatted_basis_file(basis_dict=bse_basis, outfile_path=basis, basis_fmt=basis_format)
+
 
 def validate_basis(basis: Union[Dict[str, str], str]) -> None:
     """Validate basis set input.
@@ -52,13 +69,13 @@ def validate_basis(basis: Union[Dict[str, str], str]) -> None:
         basis: Basis set (str or dict)
     """
     if not isinstance(basis, str) and not isinstance(basis, dict):
-        raise TypeError(f'Unsupported basis set type: {type(basis)}')
+        raise TypeError(f'Unsupported basis set type: {type(basis)}.')
     elif isinstance(basis, dict):
-        for key, value in basis.items():
-            if not isinstance(key, str):
-                raise TypeError(f'Invalid atom label type: {type(key)}')
-            if not isinstance(value, str):
-                raise TypeError(f'Unknown basis type: {type(value)}')
+        for label, basis_type in basis.items():
+            if not isinstance(label, str):
+                raise TypeError(f'Invalid atom label type: {type(label)}.')
+            if not isinstance(basis_type, str):
+                raise TypeError(f'Unknown basis type: {type(basis_type)}.')
 
 
 def get_atom_basis(basis: Union[str, Dict[str, str]], num_atoms: int, labels: List[str]) -> List[str]:

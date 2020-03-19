@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import daltonproject as dp
 
 hf = dp.QCMethod('HF')
-basis = dp.Basis(basis='pcseg-0', ri='df-def2', admm='admm-1')
+basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
 geo_opt = dp.Property(geometry_optimization=True)
 props = dp.Property(hessian=True, dipole_gradient=True, polarizability_gradient=True)
 props.polarizability_gradients(frequencies=[0.07198])

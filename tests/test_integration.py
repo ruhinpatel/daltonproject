@@ -48,6 +48,7 @@ def test_dalton_tpa(datafiles):
     os.remove(f'{result_2.filename}.mol')
     os.remove(f'{result_2.filename}.out')
     os.remove(f'{result_2.filename}.tar.gz')
+    os.remove('pcseg-0')
 
 
 @pytest.mark.datafiles(
@@ -63,6 +64,7 @@ def test_dalton_dipole(datafiles):
     os.remove(f'{result.filename}.mol')
     os.remove(f'{result.filename}.out')
     os.remove(f'{result.filename}.tar.gz')
+    os.remove('pcseg-0')
 
 
 @pytest.mark.datafiles(
@@ -79,6 +81,7 @@ def test_dalton_polarizability(datafiles):
     os.remove(f'{result.filename}.mol')
     os.remove(f'{result.filename}.out')
     os.remove(f'{result.filename}.tar.gz')
+    os.remove('pcseg-0')
 
 
 @pytest.mark.datafiles(
@@ -97,6 +100,7 @@ def test_dalton_first_hyperpolarizability(datafiles):
     os.remove(f'{result.filename}.mol')
     os.remove(f'{result.filename}.out')
     os.remove(f'{result.filename}.tar.gz')
+    os.remove('pcseg-0')
 
 
 def test_dalton_hfc():
@@ -109,20 +113,21 @@ def test_dalton_hfc():
     prop = dp.Property(energy=True, hyperfine_coupling=[1, 2])
     result = dp.dalton.compute(mol, basis, dft, prop)
     np.testing.assert_allclose(result.energy, -1136.250771376731)
-    np.testing.assert_allclose(result.hyperfine_couplings[0], [0.395462, -0.006226])
-    np.testing.assert_allclose(result.hyperfine_couplings[1], [14.941623, 0.318802])
-    np.testing.assert_allclose(result.hyperfine_couplings[2], [15.337085, 0.312577])
+    np.testing.assert_allclose(result.hyperfine_couplings[0], [0.395462, -0.006226], atol=1e-5)
+    np.testing.assert_allclose(result.hyperfine_couplings[1], [14.941623, 0.318802], atol=1e-5)
+    np.testing.assert_allclose(result.hyperfine_couplings[2], [15.337085, 0.312577], atol=1e-5)
     os.remove(f'{result.filename}.dal')
     os.remove(f'{result.filename}.mol')
     os.remove(f'{result.filename}.out')
     os.remove(f'{result.filename}.tar.gz')
+    os.remove('STO-3G')
 
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water.xyz', )
 def test_lsdalton_program(datafiles):
     b3lyp = dp.QCMethod('DFT', 'B3LYP')
-    basis = dp.Basis(basis='pcseg-0', ri='df-def2', admm='admm-1')
+    basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
     # Geometry optimization
     geo = dp.Property(geometry_optimization=True)
     water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
@@ -149,6 +154,9 @@ def test_lsdalton_program(datafiles):
     os.remove(f'{result.filename}.mol')
     os.remove(f'{result.filename}.out')
     os.remove(f'{result.filename}.tar.gz')
+    os.remove('pcseg-0')
+    os.remove('def2-universal-JKFIT')
+    os.remove('admm-1')
 
 
 @pytest.mark.datafiles(
@@ -156,7 +164,7 @@ def test_lsdalton_program(datafiles):
 def test_pylsdalton_dimensions(datafiles):
     """Dimensions."""
     b3lyp = dp.QCMethod('DFT', 'B3LYP')
-    basis = dp.Basis(basis='pcseg-0', ri='df-def2', admm='admm-1')
+    basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
     water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
     num_atom = dp.lsdalton.num_atoms(water, basis, b3lyp)
     num_electrons = dp.lsdalton.num_electrons(water, basis, b3lyp)
@@ -168,8 +176,11 @@ def test_pylsdalton_dimensions(datafiles):
     assert num_ri == 113
     os.remove('LSDALTON.OUT')
     os.remove('LSDALTON.ERR')
-    os.remove('bdb64dc9f191d3c4f016dc43475672cc4d7a575f.mol')
-    os.remove('bdb64dc9f191d3c4f016dc43475672cc4d7a575f.dal')
+    os.remove('de29e0bb20ed1229aba86cdfb3f52472da163324.mol')
+    os.remove('de29e0bb20ed1229aba86cdfb3f52472da163324.dal')
+    os.remove('pcseg-0')
+    os.remove('def2-universal-JKFIT')
+    os.remove('admm-1')
 
 
 @pytest.mark.datafiles(
@@ -187,7 +198,7 @@ def test_pylsdalton_1el(datafiles):
     --- end code example to generate new reference data ---
     """
     b3lyp = dp.QCMethod('DFT', 'B3LYP')
-    basis = dp.Basis(basis='pcseg-0', ri='df-def2', admm='admm-1')
+    basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
     water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
     overlap = dp.lsdalton.overlap_matrix(water, basis, b3lyp)
     kinetic = dp.lsdalton.kinetic_energy_matrix(water, basis, b3lyp)
@@ -198,6 +209,9 @@ def test_pylsdalton_1el(datafiles):
     np.testing.assert_allclose(overlap, ref_overlap)
     np.testing.assert_allclose(kinetic, ref_kinetic)
     np.testing.assert_allclose(nucel, ref_nucel)
+    os.remove('pcseg-0')
+    os.remove('def2-universal-JKFIT')
+    os.remove('admm-1')
 
 
 @pytest.mark.datafiles(
@@ -215,7 +229,7 @@ def test_pylsdalton_diag(datafiles):
     AO density matrix from the occupied MOs.
     """
     b3lyp = dp.QCMethod('DFT', 'B3LYP')
-    basis = dp.Basis(basis='pcseg-0', ri='df-def2', admm='admm-1')
+    basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
     water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
     density_ref = np.load(f'{datafiles}/lspy_h1density.npy')
     overlap = np.load(f'{datafiles}/lspy_overlap.npy')
@@ -224,6 +238,9 @@ def test_pylsdalton_diag(datafiles):
     one_el = kinetic + nucel
     density = dp.lsdalton.diagonal_density(one_el, overlap, water, basis, b3lyp)
     np.testing.assert_allclose(density, density_ref, atol=1e-12)
+    os.remove('pcseg-0')
+    os.remove('def2-universal-JKFIT')
+    os.remove('admm-1')
 
 
 @pytest.mark.datafiles(
@@ -239,7 +256,7 @@ def test_pylsdalton_diag(datafiles):
 def test_pylsdalton_2el(datafiles):
     """Two-electron matrices."""
     b3lyp = dp.QCMethod('DFT', 'B3LYP')
-    basis = dp.Basis(basis='pcseg-0', ri='df-def2', admm='admm-1')
+    basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
     water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
     ref_coulomb = np.load(f'{datafiles}/lspy_coulomb.npy')
     ref_exchange = np.load(f'{datafiles}/lspy_exchange.npy')
@@ -260,6 +277,9 @@ def test_pylsdalton_2el(datafiles):
     np.testing.assert_allclose(fock, ref_fock, atol=1e-12)
     np.testing.assert_allclose(alt_fock, ref_fock, atol=1e-12)
     os.remove('DALTON.QUAD00000000131')
+    os.remove('pcseg-0')
+    os.remove('def2-universal-JKFIT')
+    os.remove('admm-1')
 
 
 @pytest.mark.datafiles(
@@ -286,6 +306,9 @@ def test_pylsdalton_integrals(datafiles):
     os.remove('LSDALTON.ERR')
     os.remove('4f3b8e3347ec7df4e53922851b9300f8ca867b6e.mol')
     os.remove('4f3b8e3347ec7df4e53922851b9300f8ca867b6e.dal')
+    os.remove('pcseg-0')
+    os.remove('pcseg-1')
+    os.remove('admm-1')
 
 
 @pytest.mark.datafiles(
@@ -365,7 +388,7 @@ def test_ir_raman(datafiles):
     # yapf: enable
     hf = dp.QCMethod('HF')
     hf.scf_threshold(threshold=1e-8)
-    basis = dp.Basis(basis='pcseg-0', ri='df-def2', admm='admm-1')
+    basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
     prop = dp.Property(hessian=True, dipole_gradient=True, polarizability_gradient=True)
     prop.polarizability_gradients(frequencies=[0.01])
     water = dp.Molecule(xyz=(datafiles / 'water_opt.xyz'))
@@ -379,3 +402,6 @@ def test_ir_raman(datafiles):
     os.remove(f'{result.filename}.out')
     os.remove(f'{result.filename}.tar.gz')
     os.remove(f'{result.filename}.rsp_tensor')
+    os.remove('pcseg-0')
+    os.remove('def2-universal-JKFIT')
+    os.remove('admm-1')

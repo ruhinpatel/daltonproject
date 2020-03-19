@@ -76,6 +76,7 @@ class LSDalton(Program):
             if shutil.which(cmd='lsdalton') is None:
                 raise FileNotFoundError('lsdalton script was not found or is not executable.')
             write_molecule_input(molecule, basis, filename)
+            basis.write()
             write_lsdalton_input(qc_method, properties, filename)
             command = [
                 'lsdalton',

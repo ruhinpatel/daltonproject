@@ -1,3 +1,6 @@
+import filecmp
+import os
+
 import pytest
 
 import daltonproject as dp
@@ -18,12 +21,12 @@ def test_basis_dict():
 
 
 def test_basis_ri_admm():
-    basis = dp.Basis(basis='6-31G*', ri='df-def2', admm='admm-1')
+    basis = dp.Basis(basis='6-31G*', ri='def2-universal-JKFIT', admm='admm-1')
     assert isinstance(basis.basis, str)
     assert isinstance(basis.ri, str)
     assert isinstance(basis.admm, str)
     assert basis.basis == '6-31G*'
-    assert basis.ri == 'df-def2'
+    assert basis.ri == 'def2-universal-JKFIT'
     assert basis.admm == 'admm-1'
 
 
@@ -52,3 +55,12 @@ def test_get_atom_basis_exceptions():
         dp.basis.get_atom_basis(basis={'H1': 'STO-3G', 'H2': 'STO-3G'}, num_atoms=3, labels=['O1', 'H1', 'H2'])
     with pytest.raises(TypeError, match='basis must be of type str or dict and not'):
         dp.basis.get_atom_basis(basis=['STO-3G'], num_atoms=3, labels=['O1', 'H1', 'H2'])
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / '5-21G.ref', )
+def test_basis_write(datafiles):
+    basis = dp.Basis(basis='5-21G')
+    basis.write()
+    assert filecmp.cmp('5-21G', datafiles / '5-21G.ref')
+    os.remove('5-21G')

@@ -345,13 +345,26 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**PROPERTIES']['.MOLGRA']
     if 'geometry_optimization' in properties.settings:
         sections['**DALTON INPUT']['.OPTIMIZE']
-    if 'excitation_energy' in properties.settings and 'excitation_energy_tpa' not in properties.settings:
+    if 'excitation_energy' in properties.settings \
+            and 'excitation_energy_tpa' not in properties.settings \
+            and not qc_method.settings['qc_method'][:2] == 'CC':
         sections['**DALTON INPUT']['.RUN PROPERTIES']
         sections['**PROPERTIES']['.EXCITA']
         sections['**PROPERTIES']['*EXCITA']['.DIPSTR']
         sections['**PROPERTIES']['*EXCITA']['.NEXCIT'] = f"{' '.join(map(str, properties.settings['excitation_energy']))}"  # noqa: E501
         if 'excitation_energy_triplet' in properties.settings and properties.settings['excitation_energy_triplet']:
             sections['**PROPERTIES']['*EXCITA']['.TRIPLET']
+    if qc_method.settings['qc_method'][:2] == 'CC':
+        sections['**WAVE FUNCTIONS']['.CC']
+        sections['**WAVE FUNCTIONS']['*CC INPUT'][f".{qc_method.settings['qc_method']}"]
+    if 'excitation_energy' in properties.settings and qc_method.settings['qc_method'][:2] == 'CC':
+        sections['**DALTON INPUT']['.RUN WAVE FUNCTION']
+        sections['**INTEGRALS']['.DIPLEN']
+        sections['**WAVE FUNCTIONS']['*CCEXCI']['.NCCEXC'] = f"{' '.join(map(str, properties.settings['excitation_energy']))}"  # noqa: E501
+        sections['**WAVE FUNCTIONS']['*CCOPA']['.DIPOLE']
+        if 'cvseparation' in properties.settings:
+            cvseparation = [f"{' '.join(map(str,line))}\n" for line in properties.settings['cvseparation']]
+            sections['**WAVE FUNCTIONS']['*CCEXCI']['.CVSEPARATION'] = f"{''.join(map(str, cvseparation))}"[:-1]
     if 'two_photon_absorption' in properties.settings:
         sections['**DALTON INPUT']['.RUN RESPONSE']
         sections['**RESPONSE']['*QUADRATIC']['.TWO-PHOTON']

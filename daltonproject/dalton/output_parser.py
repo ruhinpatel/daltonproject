@@ -252,6 +252,7 @@ class OutputParser(AbstractOutputParser):
         response = False
         excita = False
         tpa = False
+        ccrsp = False
         # find out which type of excitation energy calculation
         with open(f'{self.filename}.out', 'r') as output_file:
             for line in output_file:
@@ -264,6 +265,8 @@ class OutputParser(AbstractOutputParser):
                             excita = True
                         if 'TWO-PHOTON' in line:
                             tpa = True
+                        if 'CCEXCI' in line:
+                            ccrsp = True
                         line = output_file.readline()
         if excita:
             with open(f'{self.filename}.out', 'r') as output_file:
@@ -306,6 +309,14 @@ class OutputParser(AbstractOutputParser):
                     if '@ Excitation energy' in line:
                         excitation_energy = float(line.split()[-2].replace('D', 'E')) * constants.hartree2ev
                         excitation_energies.append(excitation_energy)
+        elif ccrsp:
+            with open(f'{self.filename}.out', 'r') as output_file:
+                for line in output_file:
+                    if 'RESULTS FOR ONE-PHOTON ABSORPTION STRENGTHS !' in line:
+                        while 'SUMMARY OF COUPLED CLUSTER CALCULATION' not in line:
+                            if 'frequency' in line:
+                                excitation_energies.append(float(line.split()[4]))
+                            line = output_file.readline()
         else:
             # TODO add message to exception
             raise NotImplementedError
@@ -319,6 +330,7 @@ class OutputParser(AbstractOutputParser):
         # TODO handle symmetry
         response = False
         excita = False
+        ccrsp = False
         # find out which type of excitation energy calculation
         with open(f'{self.filename}.out', 'r') as output_file:
             for line in output_file:
@@ -331,6 +343,8 @@ class OutputParser(AbstractOutputParser):
                             excita = True
                         if 'TWO-PHOTON' in line:
                             raise ValueError('One-photon oscillator strengths not available from TPA calculation.')
+                        if 'CCEXCI' in line:
+                            ccrsp = True
                         line = output_file.readline()
         oscillator_strengths = []
         if excita:
@@ -343,6 +357,14 @@ class OutputParser(AbstractOutputParser):
                         while '@' in excitation:
                             oscillator_strengths.append(excitation[5])
                             excitation = output_file.readline().split()
+        if ccrsp:
+            with open(f'{self.filename}.out', 'r') as output_file:
+                for line in output_file:
+                    if 'RESULTS FOR ONE-PHOTON ABSORPTION STRENGTHS !' in line:
+                        while 'SUMMARY OF COUPLED CLUSTER CALCULATION' not in line:
+                            if 'oscillator strength' in line:
+                                oscillator_strengths.append(line.split()[5])
+                            line = output_file.readline()
         elif response:
             oscillator_strengths_directional = []
             with open(f'{self.filename}.out', 'r') as output_file:

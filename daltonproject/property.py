@@ -142,7 +142,10 @@ class Property:
             raise TypeError('Optimization method must be given as a string')
         self.settings.update({'geometry_optimization': method.upper()})
 
-    def excitation_energy(self, states: Union[int, List[int]] = 5, triplet: bool = False) -> None:
+    def excitation_energy(self,
+                          states: Union[int, List[int]] = 5,
+                          triplet: bool = False,
+                          cvseparation: List[List[int]] = []) -> None:
         """Compute excitation energies.
 
         Args:
@@ -156,6 +159,8 @@ class Property:
                             'or list of integers if molecular symmetry is used')
         if not isinstance(triplet, bool):
             raise TypeError('Triplet can be either True or False')
+        if cvseparation:
+            self.settings.update({'cvseparation': cvseparation})
         self.settings.update({'excitation_energy': states})
         if triplet or 'excitation_energy_triplet' in self.settings:
             if 'two_photon_absorption' in self.settings:

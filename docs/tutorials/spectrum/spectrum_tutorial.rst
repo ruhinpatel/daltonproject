@@ -105,3 +105,59 @@ The complete Python script for this example is:
 
 .. literalinclude:: simple_tpa.py
    :lines: 1-19
+
+
+X-ray absorption spectroscopy using coupled-cluster methods
+-----------------------------------------------------------
+
+Using CC methods, you have the option to employ the core-valence separation
+approximation to produce X-ray absorption spectra. Suppose we want to obtain
+such a spectrum for acetone:
+
+.. literalinclude:: cc_cvs.py
+   :lines: 1-9
+
+Here, we use symmetry, so the excitation energies have to be specified per
+irreducible representation (irrep). There are four in the case of acetone and
+we choose to have six excitations in the first symmetry and none in the other
+three:
+
+.. literalinclude:: cc_cvs.py
+   :lines: 10
+
+Additionally, in the :python:`cvseparation` array, we choose to restrict the
+excitation channels to specific orbitals in specific symmetries.
+
+The first subarray of :python:`cvseparation` specifies how many orbitals per
+irrep are going to be used in calculations and the following subarrays, one for
+for each irrep, specify the number of the orbitals belonging to that irrep that
+are active. Suppose we have :python:`cvseparation=[[4, 2, 2, 6], [1, 2, 3, 4],
+[2, 3], [3, 4], [1, 2, 3, 4, 5, 6]]`. This would read: use four orbitals from
+the first irrep, two in the second and third, and six from the fourth irrep;
+from the first irrep use orbitals number 1, 2, 3, and 4; from the second use
+orbitals number 2 and 3; from the third use orbitals number 3 and 4; and from
+the fourth irrep use orbitals number 1 to 6.
+
+If we want to calculate excitations from the lowest lying **s**-like orbital
+of oxygen in acetone, we thus enter :python:`cvseparation=[[1, 0, 0, 0], [1],
+[0], [0], [0]]`, as in the example above. Note that this requires prior
+analysis of the orbitals using the same symmetry as in excitation energy
+calculations in order to identify the orbitals of interest.
+
+Now we can run the calculation:
+
+.. literalinclude:: cc_cvs.py
+   :lines: 11-18
+
+and plot it:
+
+.. literalinclude:: cc_cvs.py
+   :lines: 20-21
+
+.. image:: cc_cvs_plot.svg
+   :width: 480
+
+The entire script to produce the plots is given below.
+
+.. literalinclude:: cc_cvs.py
+   :lines: 1-21

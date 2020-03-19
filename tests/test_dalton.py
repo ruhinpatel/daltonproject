@@ -522,6 +522,17 @@ def test_one_photon_excitation_input(datafiles):
 
 
 @pytest.mark.datafiles(
+    pytest.DATADIR / 'cvs_excitation.dal', )
+def test_cvs_excitation_input(datafiles):
+    with open((datafiles / 'cvs_excitation.dal'), 'r') as file:
+        reference = file.read()
+    prop = dp.Property(excitation_energy=True)
+    prop.excitation_energy(states=[4, 4, 4, 4], cvseparation=[[1, 2, 3, 4], [1], [2, 3], [4, 5, 6], [7, 8, 9, 10]])
+    input_file = dp.dalton.program.dalton_input(dp.QCMethod('CCSD'), prop)
+    assert input_file == reference
+
+
+@pytest.mark.datafiles(
     pytest.DATADIR / 'he_triplet.out', )
 def test_triplet_excitation_energy(datafiles):
     reference = np.array([25.750206, 44.047101, 44.047101, 44.047101, 120.867627])
@@ -792,6 +803,18 @@ def test_response_parsing(datafiles):
     np.testing.assert_allclose(result.oscillator_strengths,
                                np.array([0.57282922, 0.02465654, 0.01786578, 0.01074149, 0.0016151]),
                                atol=1e-8)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'cc_cvs.out', )
+@pytest.mark.filterwarnings('ignore::UserWarning')
+def test_cc_cvs_parsing(datafiles):
+    filename = (datafiles / 'cc_cvs')
+    result = dp.dalton.OutputParser(filename)
+    np.testing.assert_allclose(np.array([14.92878, 18.43781, 29.79227, 30.24133, 32.37882]),
+                               result.excitation_energies)
+    np.testing.assert_allclose(np.array([0.29331132, 0.10844814, 0.13033753, 0.00000000, 0.00000788]),
+                               result.oscillator_strengths)
 
 
 @pytest.mark.datafiles(

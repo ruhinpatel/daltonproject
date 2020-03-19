@@ -14,6 +14,8 @@ def test_casscf_tutorial():
 
 def test_spectrum_tutorial():
     copyfile(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/water.xyz'), 'water.xyz')
+    copyfile(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/acetone.xyz'), 'acetone.xyz')
     runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/simple_tddft.py'))
     runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/simple_tpa.py'))
+    runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/cc_cvs.py'))
     os.remove('water.xyz')

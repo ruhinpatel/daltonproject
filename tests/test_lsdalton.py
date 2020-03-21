@@ -23,8 +23,8 @@ def test_compute_exceptions(datafiles):
         dp.lsdalton.compute(hf, basis, hf, energy)
     with pytest.raises(TypeError):
         dp.lsdalton.compute(water, basis, hf, hf)
-    if not shutil.which(cmd='dalton'):
-        with pytest.raises(FileNotFoundError, match='dalton script was not found or is not executable.'):
+    if not shutil.which(cmd='lsdalton'):
+        with pytest.raises(FileNotFoundError, match='lsdalton script was not found or is not executable.'):
             dp.lsdalton.compute(water, basis, hf, energy)
 
 
@@ -107,7 +107,7 @@ def test_notimplementederror(datafiles):
     with pytest.raises(NotImplementedError):
         output.natural_occupations
     with pytest.raises(NotImplementedError):
-        output.gradient
+        output.gradients
     with pytest.raises(NotImplementedError):
         output.two_photon_tensors
     with pytest.raises(NotImplementedError):
@@ -237,9 +237,9 @@ def test_hessian(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water_ir.rsp_tensor', )
-def test_dipole_gradient(datafiles):
+def test_dipole_gradients(datafiles):
     # yapf: disable
-    ref_dipole_gradient = np.array(
+    ref_dipole_gradients = np.array(
         [[2.86535262e-01, -1.37685537e-17, -1.82183033e-14],
          [-1.00931292e-16, 8.16171938e-01, 1.00545354e-15],
          [-2.21513346e-15, 2.95090984e-16, 4.82979597e-01],
@@ -252,8 +252,8 @@ def test_dipole_gradient(datafiles):
     )
     # yapf: enable
     output = dp.lsdalton.OutputParser(datafiles / 'water_ir')
-    dipole_gradient = output.dipole_gradient
-    np.testing.assert_allclose(dipole_gradient, ref_dipole_gradient)
+    dipole_gradients = output.dipole_gradients
+    np.testing.assert_allclose(dipole_gradients, ref_dipole_gradients)
 
 
 @pytest.mark.datafiles(
@@ -318,14 +318,14 @@ def test_polarizability_gradients(datafiles):
     )
     # yapf: enable
     result = dp.lsdalton.OutputParser(datafiles / 'water_raman')
-    np.testing.assert_allclose(result.polarizability_gradients[0].array,
+    np.testing.assert_allclose(result.polarizability_gradients.values[0],
                                ref_polarizability_gradients[0],
                                atol=1e-8)
-    assert result.polarizability_gradients[0].frequencies == [0.0, 0.0]
-    np.testing.assert_allclose(result.polarizability_gradients[1].array,
+    assert result.polarizability_gradients.frequencies[0] == 0.0
+    np.testing.assert_allclose(result.polarizability_gradients.values[1],
                                ref_polarizability_gradients[1],
                                atol=1e-8)
-    assert result.polarizability_gradients[1].frequencies == [-0.1, 0.1]
+    assert result.polarizability_gradients.frequencies[1] == 0.1
 
 
 def test_lsdalton_input():
@@ -338,7 +338,7 @@ def test_lsdalton_input():
                           + '.KN-RULE\n' + '0\n' + '*END OF INPUT\n')
     lsdalton_input = dp.lsdalton.program.lsdalton_input(hf, prop)
     assert lsdalton_input == ref_lsdalton_input
-    prop = dp.Property(dipole_gradient=True)
+    prop = dp.Property(dipole_gradients=True)
     ref_lsdalton_input = ('**GENERAL\n' + '.NOGCBASIS\n' + '.TIME\n' + '**WAVE FUNCTION\n' + '.HF\n' + '*DENSOPT\n'
                           + '.VanLenthe\n' + '**INTEGRALS\n' + '.NOFAMILY\n' + '**OPENRSP\n'
                           + '*RESPONSE FUNCTION\n' + '$PROPERTY\n' + '.PERTURBATION\n' + '2\n' + 'GEO\n' + 'EL\n'

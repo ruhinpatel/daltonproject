@@ -26,26 +26,26 @@ class Property:
                  dipole: bool = False,
                  polarizability: bool = False,
                  first_hyperpolarizability: bool = False,
-                 gradient: bool = False,
-                 hessian: bool = False,
-                 geometry_optimization: bool = False,
-                 excitation_energy: bool = False,
-                 two_photon_absorption: bool = False,
-                 hyperfine_coupling: List[int] = [],
-                 dipole_gradient: bool = False,
-                 polarizability_gradient: bool = False) -> None:
+                 gradients: Union[bool, dict] = False,
+                 hessian: Union[bool, dict] = False,
+                 geometry_optimization: Union[bool, dict] = False,
+                 excitation_energies: Union[bool, dict] = False,
+                 two_photon_absorption: Union[bool, dict] = False,
+                 hyperfine_couplings: dict = None,
+                 dipole_gradients: bool = False,
+                 polarizability_gradients: Union[bool, dict] = False) -> None:
         """Initialize Property instance.
 
         Args:
-            energy: Activate energy calculation.
-            gradient: Activate molecular gradient calculation.
-            hessian: Activate molecular Hessian calculation.
-            geometry_optimization: Activate geometry optimization.
-            excitation_energy: Activate excitation energy calculation.
-            two_photon_absorption: Activate two-photon absorption calculation.
-            hyperfine_coupling: Activate hyperfine coupling calculation.
-            dipole_gradient: Activate dipole gradient calculation.
-            polarizability_gradient: Activate polarizability gradient calculation
+            energy: Calculate energy.
+            gradients: Calculate molecular gradients.
+            hessian: Activate molecular Hessian.
+            geometry_optimization: Perform geometry optimization.
+            excitation_energies: Calculate excitation energies.
+            two_photon_absorption: Calculate two-photon absorption.
+            hyperfine_couplings: Calculate hyperfine couplings.
+            dipole_gradients: Calculate dipole gradients.
+            polarizability_gradients: Calculate polarizability gradients.
         """
         self.settings: Dict[str, Any] = {}
         if energy:
@@ -56,22 +56,48 @@ class Property:
             self.polarizability()
         if first_hyperpolarizability:
             self.first_hyperpolarizability()
-        if gradient:
-            self.gradient()
-        if hessian:
+        if isinstance(gradients, dict):
+            self.gradients(**gradients)
+        elif gradients is True:
+            self.gradients()
+        elif gradients is not False:
+            raise TypeError(f'Wrong type: gradients={gradients}.')
+        if isinstance(hessian, dict):
+            self.hessian(**hessian)
+        elif hessian is True:
             self.hessian()
-        if geometry_optimization:
+        elif hessian is not False:
+            raise TypeError(f'Wrong type: hessian={hessian}.')
+        if isinstance(geometry_optimization, dict):
+            self.geometry_optimization(**geometry_optimization)
+        elif geometry_optimization is True:
             self.geometry_optimization()
-        if excitation_energy:
-            self.excitation_energy()
-        if two_photon_absorption:
+        elif geometry_optimization is not False:
+            raise TypeError(f'Wrong type: geometry_optimization={geometry_optimization}.')
+        if isinstance(excitation_energies, dict):
+            self.excitation_energies(**excitation_energies)
+        elif excitation_energies is True:
+            self.excitation_energies()
+        elif excitation_energies is not False:
+            raise TypeError(f'Wrong type: excitation_energies={excitation_energies}.')
+        if isinstance(two_photon_absorption, dict):
+            self.two_photon_absorption(**two_photon_absorption)
+        elif two_photon_absorption is True:
             self.two_photon_absorption()
-        if hyperfine_coupling:
-            self.hyperfine_coupling(hyperfine_coupling)
-        if dipole_gradient:
-            self.dipole_gradient()
-        if polarizability_gradient:
+        elif two_photon_absorption is not False:
+            raise TypeError(f'Wrong type: two_photon_absorption={two_photon_absorption}.')
+        if isinstance(hyperfine_couplings, dict):
+            self.hyperfine_couplings(**hyperfine_couplings)
+        elif hyperfine_couplings is not None:
+            raise TypeError(f'Wrong type: hyperfine_couplings={hyperfine_couplings}.')
+        if dipole_gradients:
+            self.dipole_gradients()
+        if isinstance(polarizability_gradients, dict):
+            self.polarizability_gradients(**polarizability_gradients)
+        elif polarizability_gradients is True:
             self.polarizability_gradients()
+        elif polarizability_gradients is not False:
+            raise TypeError(f'Wrong type: polarizability_gradients={polarizability_gradients}.')
 
     def __repr__(self):
         # use list avoid doing string +=, since it scales quadratically in the number of elements
@@ -112,15 +138,15 @@ class Property:
         """First hyperpolarizability (beta)."""
         self.settings.update({'first_hyperpolarizability': True})
 
-    def gradient(self, method: str = 'analytic') -> None:
-        """Compute molecular gradient.
+    def gradients(self, method: str = 'analytic') -> None:
+        """Compute molecular gradients.
 
         Args:
-            method: Method for computing gradient.
+            method: Method for computing gradients.
         """
         if not isinstance(method, str):
             raise TypeError('Gradient type must be given as a string')
-        self.settings.update({'gradient': method.lower()})
+        self.settings.update({'gradients': method.lower()})
 
     def hessian(self, method: str = 'analytic') -> None:
         """Compute molecular Hessian.
@@ -142,15 +168,22 @@ class Property:
             raise TypeError('Optimization method must be given as a string')
         self.settings.update({'geometry_optimization': method.upper()})
 
-    def excitation_energy(self,
-                          states: Union[int, List[int]] = 5,
-                          triplet: bool = False,
-                          cvseparation: List[List[int]] = []) -> None:
+    def excitation_energies(self,
+                            states: Union[int, List[int]] = 5,
+                            triplet: bool = False,
+                            cvseparation: List[List[int]] = None) -> None:
         """Compute excitation energies.
 
         Args:
             states: Number of states.
-            triplet: Turns on triplet excitations. Excitations are singlet as default.
+            triplet: Turns on triplet excitations. Excitations are singlet as
+                default.
+            cvseparation: Core-valence separation. Specify the active orbitals
+                of each symmetry species (irrep), giving the number of the
+                orbitals. For example, [[1, 2], [1], [0]] specifies that
+                orbitals 1 and 2 from the first irrep are active, orbital 1
+                from the second irrep, and no orbitals from the third and last
+                irrep.
         """
         if isinstance(states, int):
             states = [states]
@@ -161,11 +194,11 @@ class Property:
             raise TypeError('Triplet can be either True or False')
         if cvseparation:
             self.settings.update({'cvseparation': cvseparation})
-        self.settings.update({'excitation_energy': states})
-        if triplet or 'excitation_energy_triplet' in self.settings:
+        self.settings.update({'excitation_energies': states})
+        if triplet or 'excitation_energies_triplet' in self.settings:
             if 'two_photon_absorption' in self.settings:
                 raise TypeError('Triplet excitations cannot be combined with two-photon absorption.')
-            self.settings.update({'excitation_energy_triplet': triplet})
+            self.settings.update({'excitation_energies_triplet': triplet})
 
     def two_photon_absorption(self, states: Union[int, List[int]] = 5) -> None:
         """Compute two-photon absorption strengths.
@@ -177,23 +210,23 @@ class Property:
             states = [states]
         if not isinstance(states, list):
             raise TypeError('Number of states must be given as an integer '
-                            'or list of integers if molecular symmetry is used')
-        if 'excitation_energy_triplet' in self.settings:
-            if self.settings['excitation_energy_triplet']:
+                            'or list of integers if molecular symmetry is used.')
+        if 'excitation_energies_triplet' in self.settings:
+            if self.settings['excitation_energies_triplet']:
                 raise TypeError('Triplet excitations cannot be combined with two-photon absorption.')
         self.settings.update({'two_photon_absorption': states})
 
-    def hyperfine_coupling(self, atoms: List[int]) -> None:
+    def hyperfine_couplings(self, atoms: List[int]) -> None:
         """Compute hyperfine coupling constants.
 
         Args:
             atoms: List of atoms by index.
         """
-        self.settings.update({'hyperfine_coupling': atoms})
+        self.settings.update({'hyperfine_couplings': atoms})
 
-    def dipole_gradient(self) -> None:
-        """Compute gradient of the dipole with respect to nuclear displacements in Cartesian coordinates."""
-        self.settings.update({'dipole_gradient': True})
+    def dipole_gradients(self) -> None:
+        """Compute gradients of the dipole with respect to nuclear displacements in Cartesian coordinates."""
+        self.settings.update({'dipole_gradients': True})
 
     def polarizability_gradients(self, frequencies: Union[float, List[float]] = 0.0) -> None:
         """Compute gradients of the polarizability with respect to nuclear displacements in Cartesian coordinates.
@@ -206,4 +239,4 @@ class Property:
             frequencies = [frequencies]
         if not isinstance(frequencies, list):
             raise TypeError('Frequencies must be given as a float or a list of floats.')
-        self.settings.update({'polarizability_gradient_frequencies': frequencies})
+        self.settings.update({'polarizability_gradients_frequencies': frequencies})

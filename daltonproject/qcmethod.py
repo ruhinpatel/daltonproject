@@ -27,7 +27,8 @@ class QCMethod:
                  qc_method: str,
                  xc_functional: str = None,
                  exchange: str = None,
-                 coulomb: str = None) -> None:
+                 coulomb: str = None,
+                 scf_threshold: float = None) -> None:
         """Initialize QCMethod instance.
 
         Args:
@@ -35,6 +36,7 @@ class QCMethod:
             xc_functional: Name of exchange-correlation functional.
             exchange: Name of approximation to use for the exchange contribution.
             coulomb: Name of approximation to use for the Coulomb contribution.
+            scf_threshold: SCF convergence threshold
         """
         self.settings: Dict[str, Any] = {}
         self.qc_method(qc_method=qc_method)
@@ -44,6 +46,31 @@ class QCMethod:
             self.coulomb(coulomb)
         if exchange is not None:
             self.exchange(exchange)
+        if scf_threshold is not None:
+            self.scf_threshold(scf_threshold)
+
+    def __repr__(self):
+        # use list avoid doing string +=, since it scales quadratically in the number of elements
+        repr_items = [f'{self.__class__.__name__}(']
+        # used to work out padding
+        last_idx = len(self.settings) - 1
+        pad = ' ' * (len(self.__class__.__name__) + 1)
+        for idx, (key, value) in enumerate(self.settings.items()):
+            if idx == last_idx == 0:
+                # if last_idx is 0 and idx is 0, then there is only a single
+                # element (no padding, no comma, no newline)
+                repr_items.append(f'{key}: {value}')
+            elif idx == 0:
+                # otherwise, we are printing the first normal element (newline and comma, but not padded)
+                repr_items.append(f'{key}: {value},\n')
+            elif idx == last_idx:
+                # otherwise, if we arrive at last_idx (no newline and no comma)
+                repr_items.append(f'{pad}{key}: {value}')
+            else:
+                # otherwise, we are printing a normal element (newline and comma)
+                repr_items.append(f'{pad}{key}: {value},\n')
+        repr_items.append(')')
+        return ''.join(repr_items)
 
     def qc_method(self, qc_method: str) -> None:
         """Specifies quantum chemistry method.

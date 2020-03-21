@@ -19,13 +19,24 @@ from typing import Callable
 
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib import axes
+from matplotlib.axes import Axes
 from qcelemental import PhysicalConstantsContext
 
 from .program import OutputParser
 from .vibrational_analysis import VibrationalAnalysis
 
 constants = PhysicalConstantsContext('CODATA2018')
+
+
+def plot_spectrum(x: np.ndarray, y: np.ndarray, xlabel: str, ylabel: str, ax: Axes,
+                  **plot_kwargs) -> Axes:  # pragma: no cover
+    """Plot spectrum."""
+    ax.plot(x, y, **plot_kwargs)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    ax.set_xlim(np.min(x), np.max(x))
+    ax.set_ylim(0, np.max(y) * 1.05)
+    return ax
 
 
 def lorentzian(x: np.ndarray, x0: float, broadening_factor: float) -> np.ndarray:
@@ -82,26 +93,26 @@ def convolute_one_photon_absorption(excitation_energies: np.ndarray,
         Convoluted spectrum of molar absorptivity in L / (mol * cm).
     """
     result = np.zeros(energy_range.shape)
-    broadening_factor = broadening_factor / constants.hartree2ev
-    energy_range = energy_range / constants.hartree2ev
-    excitation_energies = excitation_energies / constants.hartree2ev
+    broadening_factor_au = broadening_factor / constants.hartree2ev
+    energy_range_au = energy_range / constants.hartree2ev
+    excitation_energies_au = excitation_energies / constants.hartree2ev
     # 4.361314937e19 is derived from simplifying the constants:
     # e**2 * pi * N_A / ( 2 * ln(10) * epsilon_0 * m_e * c ) into units of L / ( mol * cm * s )
     # 2 * pi * 6.57968e15 is to convert the broadening factor from au to s**-1 (angular frequency).
     # Combining the two numbers above gives 6628.460563431657 / ( 2 * pi ).
     prefactor = 6628.460563431657 / (2 * np.pi)
-    for excitation_energy, oscillator_strength in zip(excitation_energies, oscillator_strengths):
-        result += (prefactor * oscillator_strength * energy_range / excitation_energy
-                   * broadening_function(energy_range, excitation_energy, broadening_factor))
+    for excitation_energy_au, oscillator_strength in zip(excitation_energies_au, oscillator_strengths):
+        result += (prefactor * oscillator_strength * energy_range_au / excitation_energy_au
+                   * broadening_function(energy_range_au, excitation_energy_au, broadening_factor_au))
     return result
 
 
-def plot_one_photon_absorption(output: OutputParser,
-                               ax: axes = None,
-                               energy_range: np.ndarray = None,
-                               broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = gaussian,
-                               broadening_factor: float = 0.4,
-                               **plot_kwargs) -> axes:  # pragma: no cover
+def plot_one_photon_spectrum(output: OutputParser,
+                             ax: Axes = None,
+                             energy_range: np.ndarray = None,
+                             broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = gaussian,
+                             broadening_factor: float = 0.4,
+                             **plot_kwargs) -> Axes:  # pragma: no cover
     """Plot one-photon absorption spectrum.
 
     Args:
@@ -120,8 +131,6 @@ def plot_one_photon_absorption(output: OutputParser,
         Axes object with a plot of energy (eV) vs molar absorptivity
         (L / (mol * cm)).
     """
-    if ax is None:
-        ax = plt.axes()
     if energy_range is None:
         e_min = np.min(output.excitation_energies) - broadening_factor*4
         e_min = max(0, e_min)
@@ -132,21 +141,23 @@ def plot_one_photon_absorption(output: OutputParser,
                                                energy_range=energy_range,
                                                broadening_function=broadening_function,
                                                broadening_factor=broadening_factor)
-    ax.plot(energy_range, spectrum, **plot_kwargs)
-    ax.set_xlabel('Energy (eV)')
-    ax.set_ylabel(r'$\epsilon$ ($\mathrm{L}~ \mathrm{mol}^{-1}~ \mathrm{cm}^{-1}$)')
-    ax.set_ylim(0, np.max(spectrum) * 1.05)
-    ax.set_xlim(np.min(energy_range), np.max(energy_range))
+    if ax is None:
+        ax = plt.axes(label='1PA')
+    ax = plot_spectrum(x=energy_range,
+                       y=spectrum,
+                       xlabel=r'$\Delta$E / (eV)',
+                       ylabel=r'$\epsilon$ / (L mol$^{-1}$ cm$^{-1}$)',
+                       ax=ax,
+                       **plot_kwargs)
     return ax
 
 
-def convolute_two_photon_absorption(
-        excitation_energies: np.ndarray,
-        two_photon_strengths: np.ndarray,
-        energy_range: np.ndarray,
-        broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = lorentzian,
-        broadening_factor: float = 0.1,
-) -> np.ndarray:
+def convolute_two_photon_absorption(excitation_energies: np.ndarray,
+                                    two_photon_strengths: np.ndarray,
+                                    energy_range: np.ndarray,
+                                    broadening_function: Callable[[np.ndarray, float, float],
+                                                                  np.ndarray] = lorentzian,
+                                    broadening_factor: float = 0.1) -> np.ndarray:
     """Convolute two-photon absorption.
 
     Args:
@@ -160,23 +171,23 @@ def convolute_two_photon_absorption(
         Convoluted spectrum of two-photon absorption cross-section in GM.
     """
     result = np.zeros(energy_range.shape)
-    energy_range = energy_range / constants.hartree2ev
-    excitation_energies = excitation_energies / constants.hartree2ev
-    broadening_factor = broadening_factor / constants.hartree2ev
+    energy_range_au = energy_range / constants.hartree2ev
+    excitation_energies_au = excitation_energies / constants.hartree2ev
+    broadening_factor_au = broadening_factor / constants.hartree2ev
     au2gm = constants.h / (2 * np.pi) / constants.hartree2J * constants.bohr2cm**4 * 1e50
     prefactor = 8 * (np.pi**3) * au2gm / (constants.c_au**2)
-    for excitation_energy, two_photon_strength in zip(excitation_energies, two_photon_strengths):
-        result += (prefactor * two_photon_strength * energy_range**2
-                   * broadening_function(2 * energy_range, excitation_energy, broadening_factor))
+    for excitation_energy_au, two_photon_strength in zip(excitation_energies_au, two_photon_strengths):
+        result += (prefactor * two_photon_strength * energy_range_au**2
+                   * broadening_function(2 * energy_range_au, excitation_energy_au, broadening_factor_au))
     return result
 
 
-def plot_two_photon_absorption(output: OutputParser,
-                               ax: axes = None,
-                               energy_range: np.ndarray = None,
-                               broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = gaussian,
-                               broadening_factor: float = 0.4,
-                               **plot_kwargs) -> axes:  # pragma: no cover
+def plot_two_photon_spectrum(output: OutputParser,
+                             ax: Axes = None,
+                             energy_range: np.ndarray = None,
+                             broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = gaussian,
+                             broadening_factor: float = 0.4,
+                             **plot_kwargs) -> Axes:  # pragma: no cover
     """Plot two-photon absorption spectrum.
 
     Args:
@@ -195,8 +206,6 @@ def plot_two_photon_absorption(output: OutputParser,
         Axes object with a plot of energy (eV) vs two-photon absorption
         cross-section (GM).
     """
-    if ax is None:
-        ax = plt.axes()
     if energy_range is None:
         e_min = (np.min(output.excitation_energies) - broadening_factor*4) / 2
         e_min = max(0, e_min)
@@ -207,48 +216,55 @@ def plot_two_photon_absorption(output: OutputParser,
                                                energy_range=energy_range,
                                                broadening_function=broadening_function,
                                                broadening_factor=broadening_factor)
-    ax.plot(energy_range, spectrum, **plot_kwargs)
-    ax.set_xlabel('Energy (eV)')
-    ax.set_ylabel(r'$\sigma^{\mathrm{2PA}}$ (GM)')
-    ax.set_ylim(0, np.max(spectrum) * 1.05)
-    ax.set_xlim(np.min(energy_range), np.max(energy_range))
+    if ax is None:
+        ax = plt.axes(label='2PA')
+    ax = plot_spectrum(x=energy_range,
+                       y=spectrum,
+                       xlabel=r'$\Delta$E / (eV)',
+                       ylabel=r'$\sigma^{\mathrm{2PA}}$ / (GM)',
+                       ax=ax,
+                       **plot_kwargs)
     return ax
 
 
-def convolute_ir_absorption(vibrational_frequencies: np.ndarray,
-                            ir_intensities: np.ndarray,
-                            energy_range: np.ndarray,
-                            broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = lorentzian,
-                            broadening_factor: float = 3.0) -> np.ndarray:
-    """Convolute IR absorption.
+def convolute_vibrational_spectrum(vibrational_frequencies: np.ndarray,
+                                   intensities: np.ndarray,
+                                   energy_range: np.ndarray,
+                                   broadening_function: Callable[[np.ndarray, float, float],
+                                                                 np.ndarray] = lorentzian,
+                                   broadening_factor: float = 3.0) -> np.ndarray:
+    """Convolute vibrational spectrum (e.g. IR and Raman).
 
     Args:
         vibrational_frequencies: Vibrational frequencies in cm^-1.
-        ir_intensities: IR intensities in km/mol.
+        intensities: Intensities in SI unit.
         energy_range: Energy range of the spectrum in cm^-1.
         broadening_function: Broadening function.
         broadening_factor: Broadening factor in cm^-1.
 
     Returns:
-        Convoluted spectrum of IR absorption in km/mol.
+        Convoluted spectrum in unit of the intensities * s.
     """
-    result = np.zeros(energy_range.shape)
-    for vibrational_frequency, ir_intensity in zip(vibrational_frequencies, ir_intensities):
-        result += ir_intensity * broadening_function(energy_range, vibrational_frequency, broadening_factor)
+    vibrational_frequencies_hz = vibrational_frequencies * 1.0e2 * constants.c
+    energy_range_hz = energy_range * 1.0e2 * constants.c
+    broadening_factor_hz = broadening_factor * 1.0e2 * constants.c
+    result = np.zeros(energy_range_hz.shape)
+    for frequency_hz, intensity in zip(vibrational_frequencies_hz, intensities):
+        result += intensity * broadening_function(energy_range_hz, frequency_hz, broadening_factor_hz)
     return result
 
 
-def plot_ir_absorption(vibrational_analysis: VibrationalAnalysis,
-                       ax: axes = None,
-                       energy_range: np.ndarray = None,
-                       broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = lorentzian,
-                       broadening_factor: float = 3.0,
-                       **plot_kwargs) -> axes:  # pragma: no cover
+def plot_ir_spectrum(vibrational_analysis: VibrationalAnalysis,
+                     ax: Axes = None,
+                     energy_range: np.ndarray = None,
+                     broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = lorentzian,
+                     broadening_factor: float = 3.0,
+                     **plot_kwargs) -> Axes:  # pragma: no cover
     """Plot IR spectrum.
 
     Args:
         vibrational_analysis: VibrationalAnalysis object that contains
-            frequencies in cm^-1 and IR intensities in km/mol.
+            frequencies in cm^-1 and IR intensities in m^2 / (s * mol).
         ax: Axes object (matplotlib). If specified, plot will be added to the
             provided Axes object, otherwise a new one is created.
         energy_range: Energy range of the plot in cm^-1. It will be generated
@@ -260,62 +276,42 @@ def plot_ir_absorption(vibrational_analysis: VibrationalAnalysis,
 
     Returns:
         Axes object with a plot of energy (cm^-1) vs molar absorptivity
-        (km/mol).
+        (m^2 / mol).
     """
-    if ax is None:
-        ax = plt.axes()
+    if vibrational_analysis.ir_intensities is None:
+        raise ValueError('No IR intensities available.')
     if energy_range is None:
         f_min = np.min(vibrational_analysis.frequencies) - broadening_factor*4 - 100.0
         f_min = max(0, f_min)
         f_max = np.max(vibrational_analysis.frequencies) + broadening_factor*4 + 100.0
         energy_range = np.arange(f_min, f_max + 0.1, 0.1)
-    spectrum = convolute_ir_absorption(vibrational_frequencies=vibrational_analysis.frequencies,
-                                       ir_intensities=vibrational_analysis.ir_intensities,
-                                       energy_range=energy_range,
-                                       broadening_function=broadening_function,
-                                       broadening_factor=broadening_factor)
-    ax.plot(energy_range, spectrum, **plot_kwargs)
-    ax.set_xlabel(r'Wavenumber (cm$^{-1}$)')
-    ax.set_ylabel(r'$\epsilon$ (km/mol)')
-    ax.set_ylim(0, np.max(spectrum) * 1.05)
-    ax.set_xlim(np.min(energy_range), np.max(energy_range))
+    spectrum = convolute_vibrational_spectrum(vibrational_frequencies=vibrational_analysis.frequencies,
+                                              intensities=vibrational_analysis.ir_intensities,
+                                              energy_range=energy_range,
+                                              broadening_function=broadening_function,
+                                              broadening_factor=broadening_factor)
+    if ax is None:
+        ax = plt.axes(label='IR')
+    ax = plot_spectrum(x=energy_range,
+                       y=spectrum,
+                       xlabel=r'$\tilde\nu$ / (cm$^{-1}$)',
+                       ylabel=r'$\epsilon$ / (m$^{2}$ mol$^{-1}$)',
+                       ax=ax,
+                       **plot_kwargs)
     return ax
 
 
-def convolute_raman_scattering(vibrational_frequencies: np.ndarray,
-                               raman_intensities: np.ndarray,
-                               energy_range: np.ndarray,
-                               broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = lorentzian,
-                               broadening_factor: float = 3.0) -> np.ndarray:
-    """Convolute Raman scattering.
-
-    Args:
-        vibrational_frequencies: Vibrational frequencies in cm^-1.
-        raman_intensities: Raman intensities in C^4*s^3/(J*m^2*kg).
-        energy_range: Energy range of the spectrum in cm^-1.
-        broadening_function: Broadening function.
-        broadening_factor: Broadening factor in cm^-1.
-
-    Returns:
-        Convoluted spectrum of Raman scattering in C^4*s^3/(J*m^2*kg).
-    """
-    result = np.zeros(energy_range.shape[0])
-    for vibrational_frequency, raman_intensity in zip(vibrational_frequencies, raman_intensities):
-        result += raman_intensity * broadening_function(energy_range, vibrational_frequency, broadening_factor)
-    return result
-
-
-def plot_raman_scattering(vibrational_analysis: VibrationalAnalysis,
-                          ax: axes = None,
-                          energy_range: np.ndarray = None,
-                          broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = lorentzian,
-                          broadening_factor: float = 3.0,
-                          **plot_kwargs) -> axes:  # pragma: no cover
+def plot_raman_spectrum(vibrational_analysis: VibrationalAnalysis,
+                        ax: Axes = None,
+                        energy_range: np.ndarray = None,
+                        broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = lorentzian,
+                        broadening_factor: float = 3.0,
+                        **plot_kwargs) -> Axes:  # pragma: no cover
     """Plot Raman spectrum.
 
     Args:
         vibrational_analysis: VibrationalAnalysis object that contains
-            frequencies in cm^-1 and Raman intensities in C^4*s^3/(J*m^2*kg).
+            frequencies in cm^-1 and Raman intensities in C^4*s^2/(J*m^2*kg).
         ax: Axes object (matplotlib). If specified, plot will be added to the
             provided Axes object, otherwise a new one is created.
         energy_range: Energy range of the plot in cm^-1. It will be generated
@@ -329,21 +325,26 @@ def plot_raman_scattering(vibrational_analysis: VibrationalAnalysis,
         Axes object with a plot of energy (cm^-1) vs Raman scattering
         cross-section (C^4*s^3/(J*m^2*kg)).
     """
-    if ax is None:
-        ax = plt.axes()
+    if vibrational_analysis.raman_intensities is None:
+        raise ValueError('No Raman intensities available.')
     if energy_range is None:
         f_min = np.min(vibrational_analysis.frequencies) - broadening_factor*4 - 100.0
         f_min = max(0, f_min)
         f_max = np.max(vibrational_analysis.frequencies) + broadening_factor*4 + 100.0
         energy_range = np.arange(f_min, f_max + 0.1, 0.1)
-    spectrum = convolute_raman_scattering(vibrational_frequencies=vibrational_analysis.frequencies,
-                                          raman_intensities=vibrational_analysis.raman_intensities,
-                                          energy_range=energy_range,
-                                          broadening_function=broadening_function,
-                                          broadening_factor=broadening_factor)
-    ax.plot(energy_range, spectrum, **plot_kwargs)
-    ax.set_xlabel(r'Wavenumber (cm$^{-1}$)')
-    ax.set_ylabel(r'$\sigma$ (C$^{4}$s$^{3}$ / Jm$^{2}$kg)')
-    ax.set_ylim(0, np.max(spectrum) * 1.05)
-    ax.set_xlim(np.min(energy_range), np.max(energy_range))
+    for intensities in vibrational_analysis.raman_intensities:
+        spectrum = convolute_vibrational_spectrum(vibrational_frequencies=vibrational_analysis.frequencies,
+                                                  intensities=intensities,
+                                                  energy_range=energy_range,
+                                                  broadening_function=broadening_function,
+                                                  broadening_factor=broadening_factor)
+        if ax is None:
+            ax = plt.axes(label='Raman')
+        ax = plot_spectrum(x=energy_range,
+                           y=spectrum,
+                           xlabel=r'$\tilde\nu$ / (cm$^{-1}$)',
+                           ylabel=r'$\dfrac{\mathrm{d}\sigma}{\mathrm{d}\Omega}$'
+                           + r' / (C$^{4}$ s$^{3}$ J$^{-1}$ m$^{-2}$ kg$^{-1})$',
+                           ax=ax,
+                           **plot_kwargs)
     return ax

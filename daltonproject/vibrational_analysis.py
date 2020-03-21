@@ -1,16 +1,13 @@
-import os
 from typing import NamedTuple, Optional
 
 import numpy as np
-from qcelemental import PhysicalConstantsContext
-from spectroscpy import get_ir_intensities, get_raman_intensities, get_vib_harm_freqs_and_eigvecs
+from qcelemental import PhysicalConstantsContext, periodictable
+from spectroscpy import get_raman_intensities, get_vib_harm_freqs_and_eigvecs
 
-from .basis import Basis
-from .lsdalton.program import molecule_input
 from .molecule import Molecule
-from .program import PolarizabilityGradient, unique_filename
+from .program import PolarizabilityGradients
 
-__all__ = ('VibrationalAnalysis', 'vibrational_analysis')
+__all__ = ('VibrationalAnalysis', 'vibrational_analysis', 'compute_ir_intensities', 'compute_raman_intensities')
 
 constants = PhysicalConstantsContext('CODATA2018')
 
@@ -25,100 +22,109 @@ class VibrationalAnalysis(NamedTuple):
 
 def vibrational_analysis(molecule: Molecule,
                          hessian: np.ndarray,
-                         dipole_gradient: Optional[np.ndarray] = None,
-                         polarizability_gradient: Optional[PolarizabilityGradient] = None) -> VibrationalAnalysis:
+                         dipole_gradients: Optional[np.ndarray] = None,
+                         polarizability_gradients: Optional[PolarizabilityGradients] = None
+                         ) -> VibrationalAnalysis:
     """Perform vibrational analysis.
 
     Args:
         molecule: Molecule object.
         hessian: Second derivatives with respect to nuclear displacements in
             Cartesian coordinates.
-        dipole_gradient: Gradient of the dipole moment with respect to nuclear
+        dipole_gradients: Gradient of the dipole moment with respect to nuclear
             displacements in Cartesian coordinates.
-        polarizability_gradient: Gradient of the polarizability with respect to
+        polarizability_gradients: Gradient of the polarizability with respect to
             nuclear displacements in Cartesian coordinates.
 
     Returns:
-        Harmonic vibrational frequencies (cm^-1). Optionally, IR intensities (km/mol), Raman intensities
-        (C^4*s^3/(J*m^2*kg)), and transformation matrix.
+        Harmonic vibrational frequencies (cm^-1). Optionally, IR intensities
+        (m^2 / (s * mol)), Raman intensities (C^4 * s^2 / (J * m^2 * kg)), and
+        transformation matrix.
     """
-    # TODO fix spectroscpy so it does not require a mol file as input (should be coordinates, elements, and masses)
-    filename = unique_filename(['666'])
-    with open(f'{filename}.mol', 'w') as f:
-        f.write(molecule_input(molecule, Basis('dummy')))
-    energies, transformation_matrix, _ = get_vib_harm_freqs_and_eigvecs(fname_mol=f'{filename}.mol',
+    coordinates = molecule.coordinates / constants.bohr2angstroms
+    atomic_numbers = np.array([periodictable.to_atomic_number(element) for element in molecule.elements])
+    energies, transformation_matrix, _ = get_vib_harm_freqs_and_eigvecs(coords=coordinates,
+                                                                        charges=atomic_numbers,
+                                                                        masses=molecule.masses,
                                                                         hess=hessian,
                                                                         outproj=True,
                                                                         print_level=0)
-    os.remove(f'{filename}.mol')
-    frequencies = energies * constants.hartree2J * 1e-2 / (constants.h * constants.c)
+    vibrational_frequencies = energies * constants.hartree2wavenumbers
     ir_intensities = None
-    if dipole_gradient is not None:
-        ir_intensities = compute_ir_intensities(dipole_gradient, transformation_matrix)
+    if dipole_gradients is not None:
+        ir_intensities = compute_ir_intensities(dipole_gradients, transformation_matrix)
     raman_intensities = None
-    if polarizability_gradient is not None:
-        raman_intensities = compute_raman_intensities(polarizability_gradient, transformation_matrix, energies)
-    return VibrationalAnalysis(frequencies=frequencies,
+    if polarizability_gradients is not None:
+        raman_intensities = []
+        for gradients, frequency in zip(polarizability_gradients.values, polarizability_gradients.frequencies):
+            raman_intensities.append(
+                compute_raman_intensities(gradients, frequency, vibrational_frequencies, transformation_matrix))
+        raman_intensities = np.array(raman_intensities)
+    return VibrationalAnalysis(frequencies=vibrational_frequencies,
                                ir_intensities=ir_intensities,
                                raman_intensities=raman_intensities,
                                cartesian_displacements=transformation_matrix)
 
 
-def compute_ir_intensities(dipole_gradient: np.ndarray,
+def compute_ir_intensities(dipole_gradients: np.ndarray,
                            transformation_matrix: np.ndarray,
-                           linear: bool = False) -> np.ndarray:
-    """Compute infrared molar attenuation coefficient (Napierian) in km/mol.
+                           is_linear: bool = False) -> np.ndarray:
+    """Compute infrared molar decadic absorption coefficient in m^2 / (s * mol).
 
     Args:
-        dipole_gradient: Gradient of the dipole moment with respect to nuclear
-            displacements in Cartesian coordinates.
-        transformation_matrix: Transformation matrix to convert from Cartesian
-            to normal coordinates.
-        linear: Is molecule linear?
-
-    Returns:
-        IR intensities in km/mol.
-    """
-    normal_dipole_gradient = transformation_matrix.T @ dipole_gradient
-    if linear:
-        normal_dipole_gradient = normal_dipole_gradient[:-5]
-    else:
-        normal_dipole_gradient = normal_dipole_gradient[:-6]
-    normal_dipole_gradient.reshape(np.prod(normal_dipole_gradient.shape))
-    ir_intensities, *_ = get_ir_intensities(specifications=['IR: NIMAC, km/mol'],
-                                            dipole_gradient=normal_dipole_gradient,
-                                            print_level=0)
-    return np.array(ir_intensities)
-
-
-def compute_raman_intensities(polarizability_gradient: PolarizabilityGradient,
-                              transformation_matrix: np.ndarray,
-                              energies: np.ndarray,
-                              linear: bool = False) -> np.ndarray:
-    """Compute Raman scattering cross-section in C^4 * s^3 / (J * m^2 * kg).
-
-    Args:
-        polarizability_gradient: Gradient of the polarizability with respect to
+        dipole_gradients: Gradients of the dipole moment (au) with respect to
             nuclear displacements in Cartesian coordinates.
         transformation_matrix: Transformation matrix to convert from Cartesian
             to normal coordinates.
-        energies: Vibrational energies in Hartree.
-        linear: Is molecule linear?
+        is_linear: Indicate if molecule is linear.
 
     Returns:
-        Raman intensities in C^4 * s^3 / (J * m^2 * kg).
+        IR intensities in m^2 / (s * mol).
     """
-    normal_polar_gradient = np.zeros(polarizability_gradient.array.shape)
+    normal_dipole_gradients = transformation_matrix.T @ dipole_gradients
+    if is_linear:
+        normal_dipole_gradients = normal_dipole_gradients[:-5]
+    else:
+        normal_dipole_gradients = normal_dipole_gradients[:-6]
+    ir_intensities = []
+    normal_dipole_gradients_si = normal_dipole_gradients * constants.get('elementary charge') / np.sqrt(constants.me)
+    prefactor = np.pi * constants.na / (6.0 * np.log(10) * constants.e0 * constants.c)
+    for dipole_gradient in normal_dipole_gradients_si:
+        ir_intensities.append(prefactor * np.sum(dipole_gradient**2))
+    return np.array(ir_intensities)
+
+
+def compute_raman_intensities(polarizability_gradients: np.ndarray,
+                              polarizability_frequency: float,
+                              vibrational_frequencies: np.ndarray,
+                              transformation_matrix: np.ndarray,
+                              is_linear: bool = False) -> np.ndarray:
+    """Compute Raman differential scattering cross-section in C^4 * s^2 / (J * m^2 * kg).
+
+    Args:
+        polarizability_gradients: Gradients of the polarizability with respect
+            to nuclear displacements in Cartesian coordinates.
+        polarizability_frequency: Frequency of the incident light in au.
+        vibrational_frequencies: Vibrational frequencies in cm^-1.
+        transformation_matrix: Transformation matrix to convert from Cartesian
+            to normal coordinates.
+        is_linear: Indicate if molecule is linear.
+
+    Returns:
+        Raman intensities in C^4 * s^2 / (J * m^2 * kg).
+    """
+    normal_polar_gradient = np.zeros(polarizability_gradients.shape)
     for i in range(3):
-        normal_polar_gradient[:, :, i] = transformation_matrix.T @ polarizability_gradient.array[:, :, i]
-    if linear:
+        normal_polar_gradient[:, :, i] = transformation_matrix.T @ polarizability_gradients[:, :, i]
+    if is_linear:
         normal_polar_gradient = normal_polar_gradient[:-5, :, :]
     else:
         normal_polar_gradient = normal_polar_gradient[:-6, :, :]
+    vibrational_energies = vibrational_frequencies / constants.hartree2wavenumbers
     raman_intensities = get_raman_intensities(specifications=['Raman: SCS 45+7, SI arb units'],
-                                              au_incident_vibration_energy=polarizability_gradient.frequencies[1],
+                                              au_incident_vibration_energy=polarizability_frequency,
                                               au_polarizability_gradients=normal_polar_gradient,
-                                              au_vibrational_energies=energies,
+                                              au_vibrational_energies=vibrational_energies,
                                               print_level=0,
-                                              temperature=298)
+                                              temperature=298.15)
     return np.array(raman_intensities)

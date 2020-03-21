@@ -151,6 +151,8 @@ def test_molecule_init_exceptions():
         dp.Molecule(atoms=atoms)
     with pytest.raises(SyntaxError, match='Specify either atoms or xyz.'):
         dp.Molecule(atoms='O 0.0 0.0 0.0', xyz='test.xyz')
+    with pytest.raises(SyntaxError, match='Specify either atoms or xyz.'):
+        dp.Molecule()
 
 
 @pytest.mark.datafiles(pytest.DATADIR / 'water.xyz')
@@ -162,10 +164,9 @@ def test_molecule_xyz_file(datafiles):
         [0.758602, 0.000000, 0.504284],
         [0.758602, 0.000000, -0.504284],
     ]
-    molecule = dp.Molecule()
+    molecule = dp.Molecule(xyz=f'{datafiles}/water.xyz')
     assert isinstance(molecule.charge, int)
     assert molecule.charge == 0
-    molecule.xyz_reader(datafiles / 'water.xyz')
     assert isinstance(molecule.elements, list)
     for element in molecule.elements:
         assert isinstance(element, str)
@@ -181,9 +182,8 @@ def test_molecule_xyz_file(datafiles):
 
 
 def test_molecule_xyz_exception():
-    molecule = dp.Molecule()
     with pytest.raises(FileNotFoundError):
-        molecule.xyz_reader('test.xyz')
+        dp.Molecule(xyz='test.xyz')
 
 
 @pytest.mark.datafiles(pytest.DATADIR / 'water.xyz')

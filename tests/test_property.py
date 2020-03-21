@@ -6,21 +6,43 @@ import daltonproject as dp
 def test_property_init():
     properties = dp.Property(
         energy=True,
-        gradient=True,
+        gradients=True,
         hessian=True,
         geometry_optimization=True,
-        excitation_energy=True,
+        excitation_energies=True,
     )
     assert 'energy' in properties.settings
     assert properties.settings['energy']
-    assert 'gradient' in properties.settings
-    assert properties.settings['gradient'] == 'analytic'
+    assert 'gradients' in properties.settings
+    assert properties.settings['gradients'] == 'analytic'
     assert 'hessian' in properties.settings
     assert properties.settings['hessian'] == 'analytic'
     assert 'geometry_optimization' in properties.settings
     assert properties.settings['geometry_optimization'] == 'BFGS'
-    assert 'excitation_energy' in properties.settings
-    assert properties.settings['excitation_energy'] == [5]
+    assert 'excitation_energies' in properties.settings
+    assert properties.settings['excitation_energies'] == [5]
+    properties = dp.Property(gradients={'method': 'analytic'})
+    assert 'gradients' in properties.settings
+    assert properties.settings['gradients'] == 'analytic'
+    properties = dp.Property(hessian={'method': 'analytic'})
+    assert 'hessian' in properties.settings
+    assert properties.settings['hessian'] == 'analytic'
+    properties = dp.Property(geometry_optimization={'method': 'BFGS'})
+    assert 'geometry_optimization' in properties.settings
+    assert properties.settings['geometry_optimization'] == 'BFGS'
+    properties = dp.Property(excitation_energies={'states': 4, 'triplet': True})
+    assert 'excitation_energies' in properties.settings
+    assert properties.settings['excitation_energies'] == [4]
+    assert 'excitation_energies_triplet' in properties.settings
+    assert properties.settings['excitation_energies_triplet'] is True
+    properties = dp.Property(two_photon_absorption={'states': 4})
+    assert 'two_photon_absorption' in properties.settings
+    assert properties.settings['two_photon_absorption'] == [4]
+    properties = dp.Property(polarizability_gradients={'frequencies': [0.0, 0.01]})
+    assert 'polarizability_gradients' in properties.settings
+    assert properties.settings['polarizability_gradients'] is True
+    assert 'polarizability_gradients_frequencies' in properties.settings
+    assert properties.settings['polarizability_gradients_frequencies'] == [0.0, 0.01]
 
 
 def test_property_energy():
@@ -30,11 +52,11 @@ def test_property_energy():
     assert properties.settings['energy']
 
 
-def test_property_gradient():
+def test_property_gradients():
     properties = dp.Property()
-    properties.gradient(method='numeric')
-    assert 'gradient' in properties.settings
-    assert properties.settings['gradient'] == 'numeric'
+    properties.gradients(method='numeric')
+    assert 'gradients' in properties.settings
+    assert properties.settings['gradients'] == 'numeric'
 
 
 def test_property_hessian():
@@ -53,12 +75,12 @@ def test_property_geometry_optimization():
 
 def test_property_excitation_energies():
     properties = dp.Property()
-    properties.excitation_energy(states=2, triplet=True)
-    assert 'excitation_energy' in properties.settings
-    assert properties.settings['excitation_energy'] == [2]
-    assert properties.settings['excitation_energy_triplet']
-    properties.excitation_energy(states=[1, 2])
-    assert properties.settings['excitation_energy'] == [1, 2]
+    properties.excitation_energies(states=2, triplet=True)
+    assert 'excitation_energies' in properties.settings
+    assert properties.settings['excitation_energies'] == [2]
+    assert properties.settings['excitation_energies_triplet']
+    properties.excitation_energies(states=[1, 2])
+    assert properties.settings['excitation_energies'] == [1, 2]
 
 
 def test_property_two_photon_absorption():
@@ -70,32 +92,32 @@ def test_property_two_photon_absorption():
     assert properties.settings['two_photon_absorption'] == [1, 2]
 
 
-def test_hyperfine_coupling():
+def test_hyperfine_couplings():
     properties = dp.Property()
-    properties.hyperfine_coupling(atoms=[1])
-    assert 'hyperfine_coupling' in properties.settings
+    properties.hyperfine_couplings(atoms=[1])
+    assert 'hyperfine_couplings' in properties.settings
 
 
-def test_dipole_gradient():
+def test_dipole_gradients():
     properties = dp.Property()
-    properties.dipole_gradient()
-    assert 'dipole_gradient' in properties.settings
-    assert properties.settings['dipole_gradient']
+    properties.dipole_gradients()
+    assert 'dipole_gradients' in properties.settings
+    assert properties.settings['dipole_gradients']
 
 
-def test_polarizability_gradient():
-    properties = dp.Property(polarizability_gradient=True)
+def test_polarizability_gradients():
+    properties = dp.Property(polarizability_gradients=True)
     assert 'polarizability_gradients' in properties.settings
-    assert properties.settings['polarizability_gradient_frequencies'] == [0.0]
+    assert properties.settings['polarizability_gradients_frequencies'] == [0.0]
     properties.polarizability_gradients(frequencies=[0.0, 0.1])
     assert properties.settings['polarizability_gradients']
-    assert properties.settings['polarizability_gradient_frequencies'] == [0.0, 0.1]
+    assert properties.settings['polarizability_gradients_frequencies'] == [0.0, 0.1]
 
 
 def test_property_exceptions():
     properties = dp.Property()
     with pytest.raises(TypeError, match='Gradient type must be given as a string'):
-        properties.gradient(method=['analytic'])
+        properties.gradients(method=['analytic'])
     with pytest.raises(TypeError, match='Hessian type must be given as a string'):
         properties.hessian(method=2)
     with pytest.raises(TypeError, match='Optimization method must be given as a string'):
@@ -103,9 +125,9 @@ def test_property_exceptions():
     with pytest.raises(
             TypeError,
             match='Number of states must be given as an integer or list of integers if molecular symmetry is used'):
-        properties.excitation_energy(states=5.0)
+        properties.excitation_energies(states=5.0)
     with pytest.raises(TypeError, match='Triplet can be either True or False'):
-        properties.excitation_energy(triplet=1)
+        properties.excitation_energies(triplet=1)
     with pytest.raises(
             TypeError,
             match='Number of states must be given as an integer or list of integers if molecular symmetry is used'):
@@ -132,36 +154,46 @@ def test_property_exceptions():
         properties.two_photon_absorption(states=f)
     with pytest.raises(TypeError, match='Frequencies must be given as a float or a list of floats.'):
         properties.polarizability_gradients(frequencies=1)
-
-    properties.excitation_energy(triplet=True)
+    properties.excitation_energies(triplet=True)
     with pytest.raises(TypeError, match='Triplet excitations cannot be combined with two-photon absorption.'):
         properties.two_photon_absorption()
-
-    properties.excitation_energy(triplet=False)
+    properties.excitation_energies(triplet=False)
     properties.two_photon_absorption()
     with pytest.raises(TypeError, match='Triplet excitations cannot be combined with two-photon absorption.'):
-        properties.excitation_energy(triplet=True)
+        properties.excitation_energies(triplet=True)
+    with pytest.raises(TypeError, match='Wrong type:'):
+        dp.Property(gradients=['test'])
+    with pytest.raises(TypeError, match='Wrong type:'):
+        dp.Property(hessian=['test'])
+    with pytest.raises(TypeError, match='Wrong type:'):
+        dp.Property(geometry_optimization=['test'])
+    with pytest.raises(TypeError, match='Wrong type:'):
+        dp.Property(excitation_energies=['test'])
+    with pytest.raises(TypeError, match='Wrong type:'):
+        dp.Property(two_photon_absorption=['test'])
+    with pytest.raises(TypeError, match='Wrong type:'):
+        dp.Property(hyperfine_couplings=['test'])
+    with pytest.raises(TypeError, match='Wrong type:'):
+        dp.Property(polarizability_gradients=['test'])
 
 
 def test_property_repr():
     properties = dp.Property(
         energy=True,
-        gradient=True,
+        gradients=True,
         hessian=True,
         geometry_optimization=True,
-        excitation_energy=True,
+        excitation_energies=True,
     )
     ref_repr = """Property(energy: True,
-         gradient: analytic,
+         gradients: analytic,
          hessian: analytic,
          geometry_optimization: BFGS,
-         excitation_energy: [5])"""
+         excitation_energies: [5])"""
     assert repr(properties) == ref_repr
-
     properties = dp.Property(energy=True)
     ref_repr = 'Property(energy: True)'
     assert repr(properties) == ref_repr
-
     properties = dp.Property()
     ref_repr = 'Property()'
     assert repr(properties) == ref_repr

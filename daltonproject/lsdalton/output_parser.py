@@ -22,9 +22,9 @@ from typing import Dict, List, Union
 import numpy as np
 from qcelemental import PhysicalConstantsContext
 
-from ..program import HyperfineCoupling, NumBasisFunctions, NumOrbitals, OrbitalEnergies, OrbitalEnergy
+from ..program import HyperfineCouplings, NumBasisFunctions, NumOrbitals, OrbitalEnergies, OrbitalEnergy
 from ..program import OutputParser as AbstractOutputParser
-from ..program import PolarizabilityGradient
+from ..program import PolarizabilityGradients
 
 constants = PhysicalConstantsContext('CODATA2018')
 
@@ -112,7 +112,7 @@ class OutputParser(AbstractOutputParser):
         raise NotImplementedError
 
     @property
-    def gradient(self) -> np.ndarray:
+    def gradients(self) -> np.ndarray:
         raise NotImplementedError
 
     @property
@@ -129,37 +129,33 @@ class OutputParser(AbstractOutputParser):
         return hessian
 
     @property
-    def dipole_gradient(self) -> np.ndarray:
-        """Extract Cartesian dipole gradient from OpenRSP tensor file."""
+    def dipole_gradients(self) -> np.ndarray:
+        """Extract Cartesian dipole gradients from OpenRSP tensor file."""
         rsp_tensor = read_openrsp_tensor(self.filename)
         for prop in rsp_tensor['properties']:
             if prop['operators'] == ['GEO', 'EL']:
-                dipole_gradient = prop['values'][0]
+                dipole_gradients = prop['values'][0]
                 break
         else:
-            raise Exception('Dipole gradient not found.')
-        return dipole_gradient
+            raise Exception('Dipole gradients not found.')
+        return dipole_gradients
 
     @property
-    def polarizability_gradients(self) -> List[PolarizabilityGradient]:
+    def polarizability_gradients(self) -> PolarizabilityGradients:
         """Extract Cartesian polarizability gradients from OpenRSP tensor file."""
         rsp_tensor = read_openrsp_tensor(self.filename)
         for prop in rsp_tensor['properties']:
             if prop['operators'] == ['GEO', 'EL', 'EL']:
-                pol_grads = prop['values']
-                pol_freqs = prop['frequencies']
+                all_gradients = prop['values']
+                all_frequencies = prop['frequencies']
                 break
         else:
-            raise Exception('Polarizability gradient not found.')
-        polarizability_gradients = []
-        for pol_grad, pol_freq in zip(pol_grads, pol_freqs):
-            # TODO this will symmetrize the polarizability gradients but should
-            #      be OK because they are numerically symmetric.
-            for i in range(pol_grad.shape[0]):
-                pol_grad[i, :, :] = np.triu(pol_grad[i, :, :]) + np.tril(pol_grad[i, :, :].T, -1)
-            polarizability_gradient = PolarizabilityGradient(array=pol_grad, frequencies=pol_freq[1:])
-            polarizability_gradients.append(polarizability_gradient)
-        return polarizability_gradients
+            raise Exception('Polarizability gradients not found.')
+        frequencies = np.array([frequency[-1] for frequency in all_frequencies])
+        for gradients in all_gradients:
+            for i in range(gradients.shape[0]):
+                gradients[i, :, :] = np.triu(gradients[i, :, :]) + np.tril(gradients[i, :, :].T, -1)
+        return PolarizabilityGradients(frequencies=frequencies, values=np.array(all_gradients))
 
     @property
     def final_geometry(self) -> np.ndarray:
@@ -218,7 +214,7 @@ class OutputParser(AbstractOutputParser):
         raise NotImplementedError
 
     @property
-    def hyperfine_couplings(self) -> HyperfineCoupling:
+    def hyperfine_couplings(self) -> HyperfineCouplings:
         raise NotImplementedError
 
 
@@ -264,7 +260,7 @@ def read_openrsp_tensor(filename):
                 if f.readline().strip() != 'CONFIGURATION':
                     raise Exception('LSDalton / OpenRSP file is incomplete.')
                 rsp_tensor['properties'][i]['frequencies'].append([])
-                for k in range(order):
+                for _ in range(order):
                     rsp_tensor['properties'][i]['frequencies'][j].append(float(f.readline()))
             if f.readline().strip() != 'VALUES':
                 raise Exception('LSDalton / OpenRSP file is incomplete.')

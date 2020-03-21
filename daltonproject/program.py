@@ -102,15 +102,15 @@ class OscillatorStrengths(NamedTuple):
     oscillator_strengths_per_sym: Dict[str, np.ndarray]
 
 
-class HyperfineCoupling(NamedTuple):
+class HyperfineCouplings(NamedTuple):
     polarization: np.ndarray
     direct: np.ndarray
     total: np.ndarray
 
 
-class PolarizabilityGradient(NamedTuple):
-    frequencies: List[float]
-    array: np.ndarray
+class PolarizabilityGradients(NamedTuple):
+    frequencies: np.ndarray
+    values: np.ndarray
 
 
 class OutputParser(ABC):
@@ -197,8 +197,8 @@ class OutputParser(ABC):
 
     @property
     @abstractmethod
-    def gradient(self) -> np.ndarray:
-        """Gradient with respect to nuclear displacements in Cartesian coordinates."""
+    def gradients(self) -> np.ndarray:
+        """Gradients with respect to nuclear displacements in Cartesian coordinates."""
         pass
 
     @property
@@ -209,13 +209,13 @@ class OutputParser(ABC):
 
     @property
     @abstractmethod
-    def dipole_gradient(self) -> np.ndarray:
-        """Gradient of dipole moment with respect to nuclear displacements in Cartesian coordinates."""
+    def dipole_gradients(self) -> np.ndarray:
+        """Gradients of dipole moment with respect to nuclear displacements in Cartesian coordinates."""
         pass
 
     @property
     @abstractmethod
-    def polarizability_gradients(self) -> List[PolarizabilityGradient]:
+    def polarizability_gradients(self) -> PolarizabilityGradients:
         """Gradients of the polarizability with respect to nuclear displacements in Cartesian coordinates."""
         pass
 
@@ -251,7 +251,7 @@ class OutputParser(ABC):
 
     @property
     @abstractmethod
-    def hyperfine_couplings(self) -> HyperfineCoupling:
+    def hyperfine_couplings(self) -> HyperfineCouplings:
         pass
 
 

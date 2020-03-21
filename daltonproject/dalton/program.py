@@ -97,7 +97,7 @@ class Dalton(Program):
                 error_output = stderr.split('\n')
                 for line in error_output:
                     if 'Reason' in line:
-                        error_message = parse('Reason: {}.')
+                        error_message = parse('Reason: {}.', line)
                         break
                 else:
                     error_message = stderr
@@ -207,52 +207,52 @@ def molecule_input_symmetry(molecule: Molecule, atom_bases: List[str]) -> str:
         raise Exception(f'Unknown point group: {molecule.point_group}')
     # It is required for the molecule to be oriented correctly in order to make a Dalton generator input.
     molecule.coordinates = molecule.symmetry.rotate_molecule_pseudo_convention()
-    temp_coords = molecule.coordinates.tolist()
+    temp_coords = list(molecule.coordinates)
     temp_elements = list(molecule.elements)
     temp_basis = atom_bases
     unique_elements = []
     unique_coords = []
     unique_basis = []
-    for _ in range(0, len(temp_coords)):
+    for _ in range(len(temp_elements)):
         coords = temp_coords[0]
         unique_elements.append(temp_elements[0])
-        unique_coords.append(temp_coords[0])
+        unique_coords.append(list(temp_coords[0]))
         unique_basis.append(temp_basis[0])
-        for i in range(len(temp_coords) - 1, -1, -1):
-            coords_arr = np.array(temp_coords)
-            if np.all(np.abs(coords[:] - coords_arr[i, :]) < molecule.symmetry_threshold):
+        for i in range(len(temp_elements) - 1, -1, -1):
+            coords_arr = temp_coords[i]
+            if np.all(np.abs(coords - coords_arr) < molecule.symmetry_threshold):
                 temp_coords.pop(i)
                 temp_elements.pop(i)
                 temp_basis.pop(i)
-            elif np.all(np.abs(xyz1 * coords[:] - coords_arr[i, :]) < molecule.symmetry_threshold):
+            elif np.all(np.abs(xyz1*coords - coords_arr) < molecule.symmetry_threshold):
                 temp_coords.pop(i)
                 temp_elements.pop(i)
                 temp_basis.pop(i)
-            elif np.all(np.abs(xyz2 * coords[:] - coords_arr[i, :]) < molecule.symmetry_threshold):
+            elif np.all(np.abs(xyz2*coords - coords_arr) < molecule.symmetry_threshold):
                 temp_coords.pop(i)
                 temp_elements.pop(i)
                 temp_basis.pop(i)
-            elif np.all(np.abs(xyz1 * xyz2 * coords[:] - coords_arr[i, :]) < molecule.symmetry_threshold):
+            elif np.all(np.abs(xyz1*xyz2*coords - coords_arr) < molecule.symmetry_threshold):
                 temp_coords.pop(i)
                 temp_elements.pop(i)
                 temp_basis.pop(i)
-            elif np.all(np.abs(xyz3 * coords[:] - coords_arr[i, :]) < molecule.symmetry_threshold):
+            elif np.all(np.abs(xyz3*coords - coords_arr) < molecule.symmetry_threshold):
                 temp_coords.pop(i)
                 temp_elements.pop(i)
                 temp_basis.pop(i)
-            elif np.all(np.abs(xyz1 * xyz3 * coords[:] - coords_arr[i, :]) < molecule.symmetry_threshold):
+            elif np.all(np.abs(xyz1*xyz3*coords - coords_arr) < molecule.symmetry_threshold):
                 temp_coords.pop(i)
                 temp_elements.pop(i)
                 temp_basis.pop(i)
-            elif np.all(np.abs(xyz2 * xyz3 * coords[:] - coords_arr[i, :]) < molecule.symmetry_threshold):
+            elif np.all(np.abs(xyz2*xyz3*coords - coords_arr) < molecule.symmetry_threshold):
                 temp_coords.pop(i)
                 temp_elements.pop(i)
                 temp_basis.pop(i)
-            elif np.all(np.abs(xyz1 * xyz2 * xyz3 * coords[:] - coords_arr[i, :]) < molecule.symmetry_threshold):
+            elif np.all(np.abs(xyz1*xyz2*xyz3*coords - coords_arr) < molecule.symmetry_threshold):
                 temp_coords.pop(i)
                 temp_elements.pop(i)
                 temp_basis.pop(i)
-        if len(temp_coords) == 0:
+        if len(temp_elements) == 0:
             break
     unique_elements, unique_coords, unique_basis = zip(*sorted(zip(unique_elements, unique_coords, unique_basis)))
     atom_types = 0
@@ -325,10 +325,85 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
     sections = input_tree()
 
     # yapf: disable
+    sections['**DALTON INPUT']['.DIRECT']
     if 'orbitals' in qc_method.settings:
         punched_orbitals, deleted_orbitals = punch_orbitals(qc_method.settings['orbitals'])
         sections['**MOLORB'] = punched_orbitals
-    sections['**DALTON INPUT']['.DIRECT']
+    if qc_method.settings['qc_method'] == 'HF':
+        sections['**WAVE FUNCTIONS']['.HF']
+    elif qc_method.settings['qc_method'] == 'DFT':
+        sections['**WAVE FUNCTIONS']['.DFT'] = qc_method.settings['xc_functional']
+        if 'exact_exchange' in qc_method.settings:
+            raise NotImplementedError('Exact exchange cannot be changed for Dalton through Dalton Project')
+    elif qc_method.settings['qc_method'] == 'MP2':
+        sections['**WAVE FUNCTIONS']['.HF']
+        sections['**WAVE FUNCTIONS']['.MP2']
+    if qc_method.settings['qc_method'][:2] == 'CC':
+        sections['**WAVE FUNCTIONS']['.CC']
+        sections['**WAVE FUNCTIONS']['*CC INPUT'][f'.{qc_method.settings["qc_method"]}']
+        sections['**WAVE FUNCTIONS']['*CC INPUT']['.MAXRED'] = 300
+    elif qc_method.settings['qc_method'] == 'CASSCF':
+        if 'orbitals' not in qc_method.settings:
+            raise AttributeError('No orbitals were supplied for the CAS calculation.')
+        sections['**WAVE FUNCTIONS']['.MCSCF']
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = qc_method.settings['num_inactive_orbitals']  # noqa: E501
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = qc_method.settings['num_cas_orbitals']
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = qc_method.settings['num_active_electrons']  # noqa: E501
+        if 'state_number' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.STATE'] = qc_method.settings['state_number']
+        else:
+            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.STATE'] = '1'
+        if 'state_symmetry' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = qc_method.settings['state_symmetry']
+        else:
+            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = '1'
+        sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MACRO ITERATIONS'] = '100'
+        sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MICRO ITERATIONS'] = '100'
+    elif qc_method.settings['qc_method'] == 'HFSRDFT':
+        sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
+        sections['**INTEGRALS']['*TWOINT']['.ERF'] = qc_method.settings['range_separation_parameter']
+        sections['**WAVE FUNCTIONS']['.HFSRDFT']
+        sections['**WAVE FUNCTIONS']['.SRFUN'] = qc_method.settings['xc_functional']
+        if 'exact_exchange' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['.HFXFAC'] = qc_method.settings['exact_exchange']
+    elif qc_method.settings['qc_method'] == 'MP2SRDFT':
+        sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
+        sections['**INTEGRALS']['*TWOINT']['.ERF'] = qc_method.settings['range_separation_parameter']
+        sections['**WAVE FUNCTIONS']['.HFSRDFT']
+        sections['**WAVE FUNCTIONS']['.MP2']
+        sections['**WAVE FUNCTIONS']['.SRFUN'] = qc_method.settings['xc_functional']
+        if 'exact_exchange' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['.HFXFAC'] = qc_method.settings['exact_exchange']
+    elif qc_method.settings['qc_method'] == 'CASSRDFT':
+        if 'orbitals' not in qc_method.settings:
+            raise AttributeError('No orbitals were supplied for the CAS calculation.')
+        sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
+        sections['**INTEGRALS']['*TWOINT']['.ERF'] = qc_method.settings['range_separation_parameter']
+        sections['**WAVE FUNCTIONS']['.MCSRDFT']
+        sections['**WAVE FUNCTIONS']['.SRFUN'] = qc_method.settings['xc_functional']
+        if 'exact_exchange' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['.HFXFAC'] = qc_method.settings['exact_exchange']
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = qc_method.settings['num_inactive_orbitals']  # noqa: E501
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = qc_method.settings['num_cas_orbitals']
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = qc_method.settings['num_active_electrons']  # noqa: E501
+        if 'state_number' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.STATE'] = qc_method.settings['state_number']
+        else:
+            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.STATE'] = 1
+        if 'state_symmetry' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = qc_method.settings['state_symmetry']
+        else:
+            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = 1
+        sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MACRO ITERATIONS'] = 100
+        sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MICRO ITERATIONS'] = 100
+    if 'scf_threshold' in qc_method.settings:
+        sections['**WAVE FUNCTIONS']['*SCF INPUT']['.THRESH'] = qc_method.settings['scf_threshold']
+    if 'orbitals' in qc_method.settings:
+        punched_orbitals, deleted_orbitals = punch_orbitals(qc_method.settings['orbitals'])
+        sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.MOSTART'] = 'FORM18'
+        if np.sum(deleted_orbitals) != 0:
+            sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.DELETE'] = deleted_orbitals
+        sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.PUNCHINORBITALS']
     if 'energy' in properties.settings:
         sections['**DALTON INPUT']['.RUN WAVE FUNCTION']
     if 'dipole' in properties.settings:
@@ -340,112 +415,48 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
     if 'first_hyperpolarizability' in properties.settings:
         sections['**DALTON INPUT']['.RUN RESPONSE']
         sections['**RESPONSE']['*QUADRATIC']['.DIPLEN']
-    if 'gradient' in properties.settings:
+    if 'gradients' in properties.settings:
         sections['**DALTON INPUT']['.RUN PROPERTIES']
         sections['**PROPERTIES']['.MOLGRA']
     if 'geometry_optimization' in properties.settings:
         sections['**DALTON INPUT']['.OPTIMIZE']
-    if 'excitation_energy' in properties.settings \
-            and 'excitation_energy_tpa' not in properties.settings \
-            and not qc_method.settings['qc_method'][:2] == 'CC':
-        sections['**DALTON INPUT']['.RUN PROPERTIES']
-        sections['**PROPERTIES']['.EXCITA']
-        sections['**PROPERTIES']['*EXCITA']['.DIPSTR']
-        sections['**PROPERTIES']['*EXCITA']['.NEXCIT'] = f"{' '.join(map(str, properties.settings['excitation_energy']))}"  # noqa: E501
-        if 'excitation_energy_triplet' in properties.settings and properties.settings['excitation_energy_triplet']:
-            sections['**PROPERTIES']['*EXCITA']['.TRIPLET']
-    if qc_method.settings['qc_method'][:2] == 'CC':
-        sections['**WAVE FUNCTIONS']['.CC']
-        sections['**WAVE FUNCTIONS']['*CC INPUT'][f".{qc_method.settings['qc_method']}"]
-    if 'excitation_energy' in properties.settings and qc_method.settings['qc_method'][:2] == 'CC':
-        sections['**DALTON INPUT']['.RUN WAVE FUNCTION']
-        sections['**INTEGRALS']['.DIPLEN']
-        sections['**WAVE FUNCTIONS']['*CCEXCI']['.NCCEXC'] = f"{' '.join(map(str, properties.settings['excitation_energy']))}"  # noqa: E501
-        sections['**WAVE FUNCTIONS']['*CCOPA']['.DIPOLE']
-        if 'cvseparation' in properties.settings:
-            cvseparation = [f"{' '.join(map(str,line))}\n" for line in properties.settings['cvseparation']]
-            sections['**WAVE FUNCTIONS']['*CCEXCI']['.CVSEPARATION'] = f"{''.join(map(str, cvseparation))}"[:-1]
+    if 'excitation_energies' in properties.settings and 'excitation_energies_tpa' not in properties.settings:
+        if 'CC' in qc_method.settings['qc_method']:
+            sections['**DALTON INPUT']['.RUN WAVE FUNCTION']
+            sections['**INTEGRALS']['.DIPLEN']
+            sections['**WAVE FUNCTIONS']['*CCEXCI']['.NCCEXC'] = properties.settings['excitation_energies']
+            sections['**WAVE FUNCTIONS']['*CCOPA']['.DIPOLE']
+            if 'cvseparation' in properties.settings:
+                cvseparation = [[len(lst) for lst in properties.settings['cvseparation']]]
+                cvseparation.extend(properties.settings['cvseparation'])
+                cvs_lines = ''
+                for line in cvseparation:
+                    cvs_lines += f'{" ".join(map(str, line))}\n'
+                sections['**WAVE FUNCTIONS']['*CCEXCI']['.CVSEPARATION'] = cvs_lines[:-1]
+            if 'excitation_energies_triplet' in properties.settings and properties.settings['excitation_energies_triplet']:  # noqa: E501
+                raise NotImplementedError('Triplet excitations are currently not supported for CC wave functions.')
+        else:
+            sections['**DALTON INPUT']['.RUN PROPERTIES']
+            sections['**PROPERTIES']['.EXCITA']
+            sections['**PROPERTIES']['*EXCITA']['.DIPSTR']
+            sections['**PROPERTIES']['*EXCITA']['.NEXCIT'] = properties.settings['excitation_energies']
+            if 'excitation_energies_triplet' in properties.settings and properties.settings['excitation_energies_triplet']:  # noqa: E501
+                sections['**PROPERTIES']['*EXCITA']['.TRIPLET']
     if 'two_photon_absorption' in properties.settings:
         sections['**DALTON INPUT']['.RUN RESPONSE']
         sections['**RESPONSE']['*QUADRATIC']['.TWO-PHOTON']
-        sections['**RESPONSE']['*QUADRATIC']['.ROOTS'] = f"{' '.join(map(str, properties.settings['two_photon_absorption']))}"  # noqa: E501
-        sections['**RESPONSE']['*QUADRATIC']['.ROOTS'] = f"{' '.join(map(str, properties.settings['two_photon_absorption']))}"  # noqa: E501
-    if 'hyperfine_coupling' in properties.settings:
-        atoms = properties.settings['hyperfine_coupling']
+        sections['**RESPONSE']['*QUADRATIC']['.ROOTS'] = properties.settings['two_photon_absorption']
+        sections['**RESPONSE']['*QUADRATIC']['.ROOTS'] = properties.settings['two_photon_absorption']
+    if 'hyperfine_couplings' in properties.settings:
+        atoms = properties.settings['hyperfine_couplings']
         sections['**DALTON INPUT']['.RUN RESPONSE']
         sections['**INTEGRALS']['.FC']
         sections['**RESPONSE']['.TRPFLG']
-        sections['**RESPONSE']['*ESR']['.ATOMS'] = f"{len(atoms)}\n{' '.join(str(i) for i in atoms)}"
+        atoms_lines = ''
+        for line in [[len(atoms)], atoms]:
+            atoms_lines += f'{" ".join(map(str, line))}\n'
+        sections['**RESPONSE']['*ESR']['.ATOMS'] = atoms_lines[:-1]
         sections['**RESPONSE']['*ESR']['.FCCALC']
-    if qc_method.settings['qc_method'] == 'HF':
-        sections['**WAVE FUNCTIONS']['.HF']
-    elif qc_method.settings['qc_method'] == 'DFT':
-        sections['**WAVE FUNCTIONS']['.DFT'] = f"{qc_method.settings['xc_functional']}"
-        if 'exact_exchange' in qc_method.settings:
-            raise NotImplementedError('Exact exchange cannot be changed for Dalton through Dalton Project')
-    elif qc_method.settings['qc_method'] == 'MP2':
-        sections['**WAVE FUNCTIONS']['.HF']
-        sections['**WAVE FUNCTIONS']['.MP2']
-    elif qc_method.settings['qc_method'] == 'CASSCF':
-        if 'orbitals' not in qc_method.settings:
-            raise AttributeError('No orbitals were supplied for the CAS calculation.')
-        sections['**WAVE FUNCTIONS']['.MCSCF']
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"  # noqa: E501
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"  # noqa: E501
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"  # noqa: E501
-        if 'state_number' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.STATE'] = f"{qc_method.settings['state_number']}"
-        else:
-            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.STATE'] = '1'
-        if 'state_symmetry' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = f"{qc_method.settings['state_symmetry']}"  # noqa: E501
-        else:
-            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = '1'
-        sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MACRO ITERATIONS'] = '100'
-        sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MICRO ITERATIONS'] = '100'
-    elif qc_method.settings['qc_method'] == 'HFSRDFT':
-        sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
-        sections['**INTEGRALS']['*TWOINT']['.ERF'] = f"{qc_method.settings['range_separation_parameter']}"
-        sections['**WAVE FUNCTIONS']['.HFSRDFT']
-        sections['**WAVE FUNCTIONS']['.SRFUN'] = f"{qc_method.settings['xc_functional']}"
-        if 'exact_exchange' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['.HFXFAC'] = str(qc_method.settings['exact_exchange'])
-    elif qc_method.settings['qc_method'] == 'MP2SRDFT':
-        sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
-        sections['**INTEGRALS']['*TWOINT']['.ERF'] = f"{qc_method.settings['range_separation_parameter']}"
-        sections['**WAVE FUNCTIONS']['.HFSRDFT']
-        sections['**WAVE FUNCTIONS']['.MP2']
-        sections['**WAVE FUNCTIONS']['.SRFUN'] = f"{qc_method.settings['xc_functional']}"
-        if 'exact_exchange' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['.HFXFAC'] = str(qc_method.settings['exact_exchange'])
-    elif qc_method.settings['qc_method'] == 'CASSRDFT':
-        if 'orbitals' not in qc_method.settings:
-            raise AttributeError('No orbitals were supplied for the CAS calculation.')
-        sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
-        sections['**INTEGRALS']['*TWOINT']['.ERF'] = f"{qc_method.settings['range_separation_parameter']}"
-        sections['**WAVE FUNCTIONS']['.MCSRDFT']
-        sections['**WAVE FUNCTIONS']['.SRFUN'] = f"{qc_method.settings['xc_functional']}"
-        if 'exact_exchange' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['.HFXFAC'] = str(qc_method.settings['exact_exchange'])
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"  # noqa: E501
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"  # noqa: E501
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"  # noqa: E501
-        if 'state_number' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.STATE'] = f"{qc_method.settings['state_number']}"
-        else:
-            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.STATE'] = '1'
-        if 'state_symmetry' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = f"{qc_method.settings['state_symmetry']}"  # noqa: E501
-        else:
-            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = '1'
-        sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MACRO ITERATIONS'] = '100'
-        sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MICRO ITERATIONS'] = '100'
-    if 'orbitals' in qc_method.settings:
-        punched_orbitals, deleted_orbitals = punch_orbitals(qc_method.settings['orbitals'])
-        sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.MOSTART'] = 'FORM18'
-        if np.sum(deleted_orbitals) != 0:
-            sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.DELETE'] = f"{' '.join(map(str, deleted_orbitals))}"
-        sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.PUNCHINORBITALS']
     # Makes sure the orbital coefficients gets printed to the tar.gz
     sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.PUNCHOUTORBITALS']
     sections['**END OF DALTON INPUT']
@@ -468,10 +479,12 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         # sort keys such that "." comes before "*", otherwise leave them be.
         for key, value in sorted(section_tree.items(), key=lambda item: item[0][0], reverse=True):
             input_string += key + '\n'
-            if type(value) == defaultdict:
+            if isinstance(value, defaultdict):
                 input_string = parse_input_tree(value, input_string)
+            elif isinstance(value, list):
+                input_string += f'{" ".join(map(str, value))}\n'
             else:
-                input_string += value + '\n'
+                input_string += f'{value}\n'
         return input_string
 
     dal_input = parse_input_tree(sections)

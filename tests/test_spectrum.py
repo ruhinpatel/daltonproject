@@ -4,10 +4,16 @@ import pytest
 from daltonproject import spectrum
 
 
-def test_normalization():
+def test_gaussian_normalization():
     freq = np.linspace(0.0, 10.0, 20000)
-    gaussian = spectrum.gaussian(freq, 5.0, 0.6)
-    np.testing.assert_allclose(np.trapz(gaussian, freq), 1.0)
+    gaussian = spectrum.gaussian(x=freq, x0=5.0, broadening_factor=0.6)
+    np.testing.assert_allclose(np.trapz(y=gaussian, x=freq), 1.0)
+
+
+def test_lorentzian_normalization():
+    freq = np.linspace(0.0, 100.0, 200000)
+    lorentzian = spectrum.lorentzian(x=freq, x0=50.0, broadening_factor=0.001)
+    np.testing.assert_allclose(np.trapz(y=lorentzian, x=freq), 1.0, atol=2e-5)
 
 
 def test_opa_convolution():
@@ -36,33 +42,28 @@ def test_tpa_convolution():
     np.testing.assert_allclose(two_photon_cross_sections[0], ref_cross_sections, atol=1e-5)
 
 
-def test_ir_convolution():
+def test_vibrational_spectrum_convolution():
     frequencies = np.array([3774.187199, 3770.35119618, 1577.93730109, 1216.70365105, 1093.29384871, 168.67330713])
     ir_intensities = np.array(
-        [2.10071516e+02, 7.52553817e-04, 2.80414728e-07, 1.55368499e+02, 1.00028560e-07, 4.70322951e+02])
+        [1.71850995e+14, 6.15633785e+08, 2.29395927e+05, 1.27100673e+14, 8.18293119e+04, 3.84752149e+14])
     ref_spectrum = np.array([
-        0.015895411988528847, 0.45365550722307635, 0.008631619059150095, 0.0028239868902639716,
-        0.002003876788511048, 0.0038346984422719848, 0.5155908147589735, 0.004746604801380119,
-        0.001271468631916668, 0.0006562947827121876, 0.00043945697105137946, 0.0003432443869410713,
-        0.00030239744057617595, 0.00029901226309270027, 0.00033542440683816935, 0.0004373685212177042,
-        0.0006950404048936692, 0.0015067695724831935, 0.006673922440045344, 0.2971151706198134
+        0.4337464845278196, 12.379136922806959, 0.2355355384966658, 0.07705961859477761, 0.054680841953687206,
+        0.10463943705446163, 14.06919823699741, 0.12952310633224023, 0.034695234551524755, 0.01790866157584331,
+        0.011991693949708044, 0.00936629046913227, 0.008251678320423485, 0.008159305200247668, 0.0091529025570663,
+        0.011934705331784016, 0.018965933816206263, 0.041116015397002235, 0.1821148388042904, 8.107538241566763
     ])
     energy_range = np.arange(0.0, 4000.0, 200.0)
-    ir_spectrum = spectrum.convolute_ir_absorption(frequencies, ir_intensities, energy_range)
+    ir_spectrum = spectrum.convolute_vibrational_spectrum(frequencies, ir_intensities, energy_range)
     np.testing.assert_allclose(ir_spectrum, ref_spectrum)
-
-
-def test_raman_convolution():
-    frequencies = np.array([3774.187199, 3770.35119618, 1577.93730109, 1216.70365105, 1093.29384871, 168.67330713])
     raman_intensities = np.array(
         [6.78861941e-34, 1.89116350e-28, 7.86634131e-31, 1.22282130e-39, 1.03587278e-30, 7.50155206e-44])
     energy_range = np.arange(0.0, 4000.0, 200.0)
     ref_spectrum = np.array([
-        1.3833184976543463e-35, 1.5802295352312314e-35, 1.8497648714365704e-35, 2.2817821474785457e-35,
-        3.320782704190422e-35, 1.3931265777122326e-34, 1.194007275312175e-34, 6.637526201420848e-35,
-        1.557392900186455e-33, 6.372827928528889e-35, 6.304101094406833e-35, 7.598180863782217e-35,
-        9.7860105277087e-35, 1.330007610056157e-34, 1.9263876235071296e-34, 3.0495471173559185e-34,
-        5.556518919984158e-34, 1.3169883306505906e-33, 6.221580431084016e-33, 2.0335972093883548e-31
+        4.614253830409389e-46, 5.271078351248021e-46, 6.170151456700657e-46, 7.611205974629776e-46,
+        1.1076938780729507e-45, 4.646970063910785e-45, 3.982779564495169e-45, 2.2140404217309716e-45,
+        5.194903536187268e-44, 2.1257465818332532e-45, 2.1028217775934955e-45, 2.5344803249794295e-45,
+        3.264261747274744e-45, 4.4364278505503883e-45, 6.425737446360745e-45, 1.0172194249649605e-44,
+        1.8534552059959297e-44, 4.3930002089998933e-44, 2.0752958471970736e-43, 6.78335013147104e-42
     ])
-    raman_spectrum = spectrum.convolute_raman_scattering(frequencies, raman_intensities, energy_range)
+    raman_spectrum = spectrum.convolute_vibrational_spectrum(frequencies, raman_intensities, energy_range)
     np.testing.assert_allclose(raman_spectrum, ref_spectrum)

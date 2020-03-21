@@ -23,9 +23,9 @@ from typing import Dict, List, Union
 import numpy as np
 from qcelemental import PhysicalConstantsContext
 
-from ..program import HyperfineCoupling, NumBasisFunctions, NumOrbitals, OrbitalEnergies, OrbitalEnergy
+from ..program import HyperfineCouplings, NumBasisFunctions, NumOrbitals, OrbitalEnergies, OrbitalEnergy
 from ..program import OutputParser as AbstractOutputParser
-from ..program import PolarizabilityGradient
+from ..program import PolarizabilityGradients
 
 constants = PhysicalConstantsContext('CODATA2018')
 
@@ -47,7 +47,7 @@ class OutputParser(AbstractOutputParser):
         with open(f'{self.filename}.out', 'r') as output_file:
             match = re.search(pattern=r'\n@.*Final.*energy: +(.*)\n', string=output_file.read())
         if match is None:
-            raise Exception(f'energy not found in {self.filename}')
+            raise Exception(f'Energy not found in {self.filename}.')
         return float(match.group(1))
 
     @property
@@ -123,7 +123,7 @@ class OutputParser(AbstractOutputParser):
         with open(f'{self.filename}.out', 'r') as output_file:
             match = re.search(pattern=r'\n@.*Electronic energy: +(.*)\n', string=output_file.read())
         if match is None:
-            raise Exception(f'electronic energy not found in {self.filename}')
+            raise Exception(f'Electronic energy not found in {self.filename}.')
         return float(match.group(1))
 
     @property
@@ -132,7 +132,7 @@ class OutputParser(AbstractOutputParser):
         with open(f'{self.filename}.out', 'r') as output_file:
             match = re.search(pattern=r'\n@.*Nuclear repulsion: +(.*)\n', string=output_file.read())
         if match is None:
-            raise Exception(f'nuclear repulsion energy not found in {self.filename}')
+            raise Exception(f'Nuclear repulsion energy not found in {self.filename}.')
         return float(match.group(1))
 
     @property
@@ -141,7 +141,7 @@ class OutputParser(AbstractOutputParser):
         with open(f'{self.filename}.out', 'r') as output_file:
             match = re.search(pattern=r'\n.*Number of electrons : +(.*)\n', string=output_file.read())
         if match is None:
-            raise Exception(f'number of electrons not found in {self.filename}')
+            raise Exception(f'Number of electrons not found in {self.filename}.')
         return int(match.group(1))
 
     @property
@@ -158,7 +158,7 @@ class OutputParser(AbstractOutputParser):
                     found_num_orbitals = True
                     break
         if not found_num_orbitals:
-            raise Exception(f'number of orbitals not found in {self.filename}')
+            raise Exception(f'Number of orbitals not found in {self.filename}.')
         num_orbitals = sum(num_orbitals_per_sym)
         return NumOrbitals(tot_num_orbitals=num_orbitals, num_orbitals_per_sym=num_orbitals_per_sym)
 
@@ -173,7 +173,7 @@ class OutputParser(AbstractOutputParser):
                     found_num_basis_functions = True
                     break
         if not found_num_basis_functions:
-            raise Exception(f'number of basis functions not found in {self.filename}')
+            raise Exception(f'Number of basis functions not found in {self.filename}.')
         num_basis_functions = sum(num_basis_functions_per_sym)
         return NumBasisFunctions(tot_num_basis_functions=num_basis_functions,
                                  num_basis_functions_per_sym=num_basis_functions_per_sym)
@@ -204,7 +204,7 @@ class OutputParser(AbstractOutputParser):
                     # TODO fix "might be referenced before assignment"
                     mo_energies[current_symmetry].append(float(energy))
         if not found_energies:
-            raise Exception(f'could not find molecular orbital energies in {self.filename}')
+            raise Exception(f'Could not find molecular orbital energies in {self.filename}.')
         mo_energies_per_sym = {}
         for key, value in mo_energies.items():
             mo_energies_per_sym[key] = np.array(value)
@@ -226,7 +226,7 @@ class OutputParser(AbstractOutputParser):
                 symmetry = symmetry_species[int(line.split()[6].strip(')')) - 1]
                 break
         else:
-            raise Exception(f'could not find HOMO energy in {self.filename}')
+            raise Exception(f'Could not find HOMO energy in {self.filename}.')
         return OrbitalEnergy(orbital_energy=energy, symmetry=symmetry)
 
     @property
@@ -241,7 +241,7 @@ class OutputParser(AbstractOutputParser):
                 symmetry = symmetry_species[int(line.split()[5].strip(')')) - 1]
                 break
         else:
-            raise Exception(f'could not find LUMO energy in {self.filename}')
+            raise Exception(f'Could not find LUMO energy in {self.filename}.')
         return OrbitalEnergy(orbital_energy=energy, symmetry=symmetry)
 
     @property
@@ -321,7 +321,7 @@ class OutputParser(AbstractOutputParser):
             # TODO add message to exception
             raise NotImplementedError
         if not excitation_energies:
-            raise Exception(f'could not find excitation energies in {self.filename}')
+            raise Exception(f'Could not find excitation energies in {self.filename}.')
         return np.array(excitation_energies).astype(np.float64)
 
     @property
@@ -377,7 +377,7 @@ class OutputParser(AbstractOutputParser):
             oscillator_strengths_directional = np.array(oscillator_strengths_directional).reshape(-1, 3)
             oscillator_strengths = list(np.sum(oscillator_strengths_directional, axis=1))
         if not oscillator_strengths:
-            raise Exception(f'could not find oscillator strengths in {self.filename}')
+            raise Exception(f'Could not find oscillator strengths in {self.filename}.')
         return np.array(oscillator_strengths).astype(np.float64)
 
     @property
@@ -391,7 +391,7 @@ class OutputParser(AbstractOutputParser):
                     output_file.readline()
                     break
             else:
-                raise Exception(f'could not find two-photon matrix elements in {self.filename}')
+                raise Exception(f'Could not find two-photon matrix elements in {self.filename}.')
             for line in output_file:
                 if '----' in line:
                     break
@@ -423,7 +423,7 @@ class OutputParser(AbstractOutputParser):
                         two_photon_strengths.append(excitation[6])
                         excitation = output_file.readline().split()
         if not two_photon_strengths:
-            raise Exception(f'could not find two-photon strengths in {self.filename}')
+            raise Exception(f'Could not find two-photon strengths in {self.filename}.')
         return np.array(two_photon_strengths).astype(np.float64)
 
     @property
@@ -443,7 +443,7 @@ class OutputParser(AbstractOutputParser):
                         two_photon_strengths.append(excitation[7])
                         excitation = output_file.readline().split()
         if not two_photon_strengths:
-            raise Exception(f'could not find two-photon cross-sections in {self.filename}')
+            raise Exception(f'Could not find two-photon cross-sections in {self.filename}.')
         return np.array(two_photon_strengths).astype(np.float64)
 
     @property
@@ -456,10 +456,10 @@ class OutputParser(AbstractOutputParser):
         with tarfile.open(f'{self.filename}.tar.gz', 'r:gz') as tar_file:
             names = tar_file.getnames()
             if 'DALTON.MOPUN' not in names:
-                raise Exception(f'could not find orbital file (DALTON.MOPUN) in {self.filename}.tar.gz')
+                raise Exception(f'Could not find orbital file (DALTON.MOPUN) in {self.filename}.tar.gz.')
             with tar_file.extractfile(tar_file.getmember('DALTON.MOPUN')) as mopun_file:  # type: ignore
                 if mopun_file is None:
-                    raise Exception(f'orbital file (DALTON.MOPUN) in {self.filename}.tar.gz is empty')
+                    raise Exception(f'Orbital file (DALTON.MOPUN) in {self.filename}.tar.gz is empty.')
                 mopun_content = mopun_file.read().decode('utf-8')
         num_bf = self.num_basis_functions[1]
         mo_coefficients = {}
@@ -505,7 +505,7 @@ class OutputParser(AbstractOutputParser):
                 num_symmetries = int(line.split()[5])
                 break
         else:
-            raise Exception(f'could not find number of symmetry elements in {self.filename}')
+            raise Exception(f'Could not find number of symmetry elements in {self.filename}.')
         nat_occ_dict: Dict[int, List[float]] = {}
         for i in range(1, num_symmetries + 1):
             nat_occ_dict[i] = []
@@ -531,11 +531,11 @@ class OutputParser(AbstractOutputParser):
             if nat_occ_dict[key]:
                 break
         else:
-            raise Exception(f'could not find natural occupations in {self.filename}')
+            raise Exception(f'Could not find natural occupations in {self.filename}.')
         return {key: np.array(value) for key, value in nat_occ_dict.items()}
 
     @property
-    def hyperfine_couplings(self) -> HyperfineCoupling:
+    def hyperfine_couplings(self) -> HyperfineCouplings:
         """Extract hyperfine couplings from Dalton output file."""
         # TODO handle symmetry
         pattern = r'TRIPLET.* LAGRANGIAN:\s+(-?[\d.]+) AVERAGE:\s+(-?[\d.]+) TOTAL:\s+(-?[\d.]+)'
@@ -543,21 +543,21 @@ class OutputParser(AbstractOutputParser):
             content = f.read()
             matches = re.findall(pattern, content)
         if not matches:
-            raise Exception(f'hyperfine couplings not found in {self.filename}')
+            raise Exception(f'Hyperfine couplings not found in {self.filename}.')
         hfc_polarization = np.array([float(m[0]) for m in matches]).astype(np.float64)
         hfc_direct = np.array([float(m[1]) for m in matches]).astype(np.float64)
         hfc_total = np.array([float(m[2]) for m in matches]).astype(np.float64)
-        return HyperfineCoupling(polarization=hfc_polarization, direct=hfc_direct, total=hfc_total)
+        return HyperfineCouplings(polarization=hfc_polarization, direct=hfc_direct, total=hfc_total)
 
     @property
-    def gradient(self) -> np.ndarray:
+    def gradients(self) -> np.ndarray:
         """Extract molecular gradients from Dalton output file."""
         # TODO handle symmetry
         with open(f'{self.filename}.out', 'r') as f:
             lines = [line.strip() for line in f.readlines()]
         # Find point group.
         if '@    Point group: C1' not in lines:
-            raise Exception('extraction of molecular gradients from Dalton output file is only supported without '
+            raise Exception('Extraction of molecular gradients from Dalton output file is only supported without '
                             'use of symmetry.')
         # Find number of atoms.
         for line in lines:
@@ -565,28 +565,28 @@ class OutputParser(AbstractOutputParser):
                 num_atoms = int(line.split()[4])
                 break
         else:
-            raise Exception(f'number of atoms not found in {self.filename}')
-        gradient = np.zeros((num_atoms, 3))
+            raise Exception(f'Number of atoms not found in {self.filename}.')
+        gradients = np.zeros((num_atoms, 3))
         gradient_start = 0
         for i, line in enumerate(lines):
             if 'Molecular gradient (au)' in line:
                 gradient_start = i + 3
         if gradient_start == 0:
-            raise Exception(f'molecular gradient not found in {self.filename}')
+            raise Exception(f'Molecular gradients not found in {self.filename}.')
         for i, line in enumerate(lines[gradient_start:gradient_start + num_atoms]):
-            gradient[i, :] = np.array(line.split()[1:4]).astype(np.float64)
-        return gradient
+            gradients[i, :] = np.array(line.split()[1:4]).astype(np.float64)
+        return gradients
 
     @property
     def hessian(self) -> np.ndarray:
         raise NotImplementedError
 
     @property
-    def dipole_gradient(self) -> np.ndarray:
+    def dipole_gradients(self) -> np.ndarray:
         raise NotImplementedError
 
     @property
-    def polarizability_gradients(self) -> List[PolarizabilityGradient]:
+    def polarizability_gradients(self) -> PolarizabilityGradients:
         raise NotImplementedError
 
     @property
@@ -611,5 +611,5 @@ def extract_symmetry_species(filename: str) -> List[str]:
             species = lines[i + 1].split()[2:]
             break
     else:
-        raise Exception(f'could not find Abelian symmetry species in {filename}.out')
+        raise Exception(f'Could not find Abelian symmetry species in {filename}.out.')
     return species

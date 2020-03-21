@@ -238,7 +238,7 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
     use_openrsp = False
     if 'hessian' in properties.settings:
         use_openrsp = True
-    if 'dipole_gradient' in properties.settings:
+    if 'dipole_gradients' in properties.settings:
         use_openrsp = True
     if 'polarizability_gradients' in properties.settings:
         use_openrsp = True
@@ -252,35 +252,20 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
     response = ''
     molgra = ''
     tpa = ''
-    if 'gradient' in properties.settings:
+    if 'gradients' in properties.settings:
         if response == '':
             response += '**RESPONS\n'
         molgra += '*MOLGRA\n'
-    if 'excitation_energy' in properties.settings:
+    if 'excitation_energies' in properties.settings:
         if response == '':
             response += '**RESPONS\n'
         response += '.NEXCIT\n'
-        if len(properties.settings['excitation_energy']) == 1:
-            response += f"{' '.join(map(str, properties.settings['excitation_energy']))}\n"
+        if len(properties.settings['excitation_energies']) == 1:
+            response += f"{' '.join(map(str, properties.settings['excitation_energies']))}\n"
         else:
             raise ValueError('LSDalton does not support molecular symmetry. Number of states must be an integer.')
     if 'two_photon_absorption' in properties.settings:
         raise NotImplementedError('two-photon absorption not available for LSDalton')
-    # TODO
-    # JMHO this should be checked again
-    #       Simen: LSDalton took 15-20 times longer for a TPA calculation og LiH in STO-3G basis
-    #              and results seemed wrong compared to Dalton. Perhaps we should
-    #              rather try TPA with OpenRSP
-    #       if response == "":
-    #           response += "**RESPONS\n"
-    #       if "excitation_energy" not in properties.settings:
-    #            response += ".NEXCIT\n"
-    #            response += "5\n"
-    #       tpa += "*TPA\n"
-    #       For LSDalton this additionally requires a list of excited states to consider, eg. NEXCIT=4
-    #       EXSTATES=3, then it should be [1,2,3] for the first 3 states
-    #       tpa += ".EXSTATES\n"
-    #       tpa += f"{properties.settings['two_photon_absorption']}\n"
     dal_input += response + tpa
 
     # **OPTIMIZE
@@ -308,7 +293,7 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
         hessian += 'GEO\n'
         hessian += '.KN-RULE\n'
         hessian += '0\n'
-    if 'dipole_gradient' in properties.settings:
+    if 'dipole_gradients' in properties.settings:
         if openrsp == '':
             openrsp += '**OPENRSP\n'
             openrsp += '*RESPONSE FUNCTION\n'
@@ -330,7 +315,7 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
         pol_grad += 'EL\n'
         pol_grad += 'EL\n'
         pol_grad += '.FREQUENCY\n'
-        frequencies = properties.settings['polarizability_gradient_frequencies']
+        frequencies = properties.settings['polarizability_gradients_frequencies']
         pol_grad += f'{len(frequencies)}\n'
         for i in range(len(frequencies)):
             pol_grad += f'{frequencies[i]}\n'

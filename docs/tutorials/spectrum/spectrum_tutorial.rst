@@ -4,12 +4,19 @@
 Plotting of spectra
 ===================
 
-This tutorial explains how to run and plot spectra with the Dalton Project.
+This tutorial explains how to produce various types of spectra through the
+Dalton Project platform.
 
-One-photon spectrum (UV/vis)
-----------------------------
+*Note, that the quantum chemistry methods used in this tutorial may not be
+suitable for the particular problem that you want to solve. Moreover, the basis
+sets used here are minimal in order to allow you to progress fast through the
+tutorial and should under no circumstances be used in production calculations.*
 
-To create a one-photon spectrum, we need to obtain excitation energies and
+
+UV/vis spectrum
+---------------
+
+To create a UV/vis spectrum, we need to obtain excitation energies and
 oscillator strengths. First, we will need to specify our molecule and basis
 set:
 
@@ -19,13 +26,13 @@ set:
 The excitation energies and oscillator strengths can be obtained with any
 method of choice, for example HF, CASSCF, or CC, but for this example, we will
 obtain them using TD-DFT with the CAM-B3LYP functional. In this case, we
-include the 6 lowest excitation energies and associated oscillator strengths.
+include the six lowest excitation energies and associated oscillator strengths.
 
 .. literalinclude:: simple_tddft.py
    :lines: 8-16
 
 To visualize the resulting spectrum, we can use the built-in plotting
-functionalities from the spectrum module.
+functionality from the spectrum module.
 
 .. literalinclude:: simple_tddft.py
    :lines: 18-19
@@ -35,14 +42,15 @@ And the resulting spectrum looks like:
 .. image:: 1pa.svg
    :width: 480
 
-The plotting function returns a new axes object by default. An existing
-`matplotlib` axes object can also be passed to the plotting function with the
-`ax=` keyword argument. The frequencies at which the spectrum is by default
-selected based on the excitation energies, but can also be specified manually
-with the `frequencies=` keyword argument. Optional standard plotting arguments,
-such as color or line-style can be passed as additional keyword arguments, for
-example with `color='k'` to set a black line color.
-
+The plotting function returns a new `matplotlib <https://matplotlib.org/>`__
+`Axes <https://matplotlib.org/api/axes_api.html#matplotlib.axes.Axes>`__
+object by default. An existing Axes object can also be passed to the plotting
+function with the :python:`ax=` keyword argument. The frequencies at which the
+spectrum is by default selected based on the excitation energies, but can also
+be specified manually with the :python:`frequencies=` keyword argument.
+Optional standard plotting arguments, such as color or line-style can be passed
+as additional keyword arguments, for example with :python:`color='k'` to set a
+black line color.
 
 The complete Python script for this example is:
 
@@ -54,7 +62,8 @@ the following equation:
 
 .. math::
 
-    \varepsilon(\omega) = \frac{e^2\pi^2N_A}{\ln(10)2\pi\epsilon_0nm_ec}\sum_i\frac{\omega f_i}{\omega_i}g(\omega,\omega_i,\gamma_i)
+    \varepsilon(\omega) = \frac{e^2\pi^2N_A}{\ln(10)2\pi\epsilon_0nm_ec}\sum_i
+    \frac{\omega f_i}{\omega_i}g(\omega,\omega_i,\gamma_i)
 
 here :math:`N_a` is Avogadro’s constant, :math:`e` is the elementary charge,
 :math:`m_e` is the electron mass, :math:`c` is the speed of light,
@@ -67,31 +76,33 @@ It can be noted that another form is seen often in the literature:
 
 .. math::
 
-    \varepsilon(\omega) = \frac{e^2\pi^2N_A}{\ln(10)2\pi\epsilon_0nm_ec}\sum_if_ig(\omega,\omega_i,\gamma_i)
+    \varepsilon(\omega) = \frac{e^2\pi^2N_A}{\ln(10)2\pi\epsilon_0nm_ec}\sum_i
+    f_ig(\omega,\omega_i,\gamma_i)
 
-This form just corresponds to approximating :math:`\frac{\omega f_i}
-{\omega_i} \approx f_i`.
+This form just corresponds to approximating :math:`\frac{\omega f_i} {\omega_i}
+\approx f_i`.
 
-Two-photon spectrum
--------------------
 
-To create a two-photon spectrum, we need to obtain excitation energies and
-two-photon strengths. First, we will need to specify our molecule and basis
+Two-photon absorption spectrum
+------------------------------
+
+To create a two-photon absorption spectrum, we need to calculate excitation
+energies and two-photon strengths. First, we specify the molecule and basis
 set:
 
 .. literalinclude:: simple_tpa.py
    :lines: 1-6
 
-The excitation energies and two-photon strengths can be obtained with any
-method of choice, and for this example we will obtain them using TD-DFT with
-the CAM-B3LYP functional. In this case, we include the 3 lowest excitaion
-energies and associated oscillator strengths.
+The excitation energies and two-photon strengths can be calculated with many
+different methods, and for this example we will use TD-DFT with the CAM-B3LYP
+functional. In this case, we include the three lowest excitation energies and
+associated oscillator strengths.
 
 .. literalinclude:: simple_tpa.py
    :lines: 8-16
 
 To visualize the resulting spectrum, we can use the built-in plotting
-functionalities from the spectrum module.
+functionality from the spectrum module.
 
 .. literalinclude:: simple_tpa.py
    :lines: 18-19
@@ -118,31 +129,27 @@ such a spectrum for acetone:
    :lines: 1-9
 
 Here, we use symmetry, so the excitation energies have to be specified per
-irreducible representation (irrep). There are four in the case of acetone and
-we choose to have six excitations in the first symmetry and none in the other
-three:
+irreducible representation (irrep). Acetone has C2v symmetry and thus has four
+irreps. Here we choose to have six excitations in the first symmetry species
+and none in the other three:
 
 .. literalinclude:: cc_cvs.py
    :lines: 10
 
-Additionally, in the :python:`cvseparation` array, we choose to restrict the
+Additionally, in the :python:`cvseparation` list, we choose to restrict the
 excitation channels to specific orbitals in specific symmetries.
 
-The first subarray of :python:`cvseparation` specifies how many orbitals per
-irrep are going to be used in calculations and the following subarrays, one for
-for each irrep, specify the number of the orbitals belonging to that irrep that
-are active. Suppose we have :python:`cvseparation=[[4, 2, 2, 6], [1, 2, 3, 4],
-[2, 3], [3, 4], [1, 2, 3, 4, 5, 6]]`. This would read: use four orbitals from
-the first irrep, two in the second and third, and six from the fourth irrep;
-from the first irrep use orbitals number 1, 2, 3, and 4; from the second use
-orbitals number 2 and 3; from the third use orbitals number 3 and 4; and from
-the fourth irrep use orbitals number 1 to 6.
+The :python:`cvseparation` list specifies the active orbitals belonging to each
+irrep. Suppose we have :python:`cvseparation=[[1, 2, 3, 4], [2, 3], [3, 4],
+[1, 2, 3, 4, 5, 6]]`. This would read: from the first irrep use orbitals number
+1, 2, 3, and 4; from the second use orbitals number 2 and 3; from the third use
+orbitals number 3 and 4; and from the fourth irrep use orbitals number 1 to 6.
 
 If we want to calculate excitations from the lowest lying **s**-like orbital
-of oxygen in acetone, we thus enter :python:`cvseparation=[[1, 0, 0, 0], [1],
-[0], [0], [0]]`, as in the example above. Note that this requires prior
-analysis of the orbitals using the same symmetry as in excitation energy
-calculations in order to identify the orbitals of interest.
+of oxygen in acetone, we thus enter :python:`cvseparation=[[1], [0], [0],
+[0]]`, as in the example above. Note that this requires prior analysis of the
+orbitals using the same symmetry as in excitation energy calculations in order
+to identify the orbitals of interest.
 
 Now we can run the calculation:
 
@@ -154,7 +161,7 @@ and plot it:
 .. literalinclude:: cc_cvs.py
    :lines: 20-21
 
-.. image:: cc_cvs_plot.svg
+.. image:: cc_cvs.svg
    :width: 480
 
 The entire script to produce the plots is given below.

@@ -4,7 +4,7 @@ import daltonproject as dp
 
 hf = dp.QCMethod('HF')
 basis = dp.Basis(basis='pcseg-0')
-opa = dp.Property(excitation_energy=True)
+opa = dp.Property(excitation_energies=True)
 water = dp.Molecule(xyz='data/water.xyz', charge=0)
 result = dp.dalton.compute(water, basis, hf, opa)
 

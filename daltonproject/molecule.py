@@ -38,18 +38,25 @@ class Molecule:
         """
         if not isinstance(charge, int):
             raise TypeError('Charge must be an integer.')
-        self.charge = charge
+        self.charge: int = charge
         self.elements: List[str] = []
+        self.masses: np.ndarray = np.array([])
         self.labels: List[str] = []
-        self._coordinates = np.ndarray([])
-        self.symmetry_threshold = 1e-3
-        self.point_group = 'C1'
+        self.symmetry_threshold: float = 1e-3
+        self.point_group: str = 'C1'
+        self._coordinates: np.ndarray = np.array([])
         if atoms is not None and xyz is not None:
+            raise SyntaxError('Specify either atoms or xyz.')
+        if atoms is None and xyz is None:
             raise SyntaxError('Specify either atoms or xyz.')
         if xyz is not None:
             self.xyz_reader(xyz)
         if atoms is not None:
             self.atoms(atoms)
+        self.symmetry: SymmetryAnalysis = SymmetryAnalysis(self.elements,
+                                                           self.coordinates,
+                                                           symmetry_threshold=self.symmetry_threshold,
+                                                           labels=self.labels)
         if symmetry:
             self.analyse_symmetry()
 
@@ -70,8 +77,8 @@ class Molecule:
         else:
             # Assume it is a single atom.
             lines = [atoms]
-
         elements = []
+        masses = []
         labels = []
         coordinates = []
         for line in lines:
@@ -80,12 +87,14 @@ class Molecule:
             if element not in periodictable.E:
                 raise ValueError(f'Unknown element: {element}.')
             elements.append(element)
+            masses.append(periodictable.to_mass(element))
             coordinates.append(np.array([float(value) for value in atom[1:4]]))
             if len(atom) == 5:
                 labels.append(atom[4].strip())
             else:
                 labels.append(atom[0].strip())
         self.elements = elements
+        self.masses = np.array(masses)
         self.labels = labels
         self.coordinates = np.array(coordinates)
 
@@ -129,6 +138,7 @@ class Molecule:
 
     @property
     def coordinates(self) -> np.ndarray:
+        """Atomic coordinates."""
         return self._coordinates
 
     @coordinates.setter
@@ -142,6 +152,7 @@ class Molecule:
 
     @property
     def num_atoms(self) -> int:
+        """Number of atoms in molecule."""
         return len(self.elements)
 
     def analyse_symmetry(self) -> None:

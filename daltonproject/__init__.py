@@ -23,7 +23,7 @@ from .mol_reader import mol_reader
 from .molecule import Molecule
 from .property import Property
 from .qcmethod import QCMethod
-from .vibrational_analysis import vibrational_analysis
+from .vibrational_analysis import compute_ir_intensities, compute_raman_intensities, vibrational_analysis
 
 __all__ = (
     'Molecule',
@@ -36,6 +36,8 @@ __all__ = (
     'natural_occupation',
     'spectrum',
     'vibrational_analysis',
+    'compute_ir_intensities',
+    'compute_raman_intensities',
 )
 
 __version__ = '0.0.1a1'

@@ -59,7 +59,7 @@ def test_orbital_coefficients(datafiles):
     pytest.DATADIR / 'empty.tar.gz', )
 def test_orbital_coefficients_exceptions(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'empty')
-    with pytest.raises(Exception, match=f'could not find orbital file'):
+    with pytest.raises(Exception, match=f'Could not find orbital file'):
         output.orbital_coefficients
 
 
@@ -203,11 +203,11 @@ def test_natural_occupations(datafiles):
 def test_natural_occupation_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find number of symmetry elements in'):
+    with pytest.raises(Exception, match=f'Could not find number of symmetry elements in'):
         output.natural_occupations
     filename = (datafiles / 'nat_occ_trigger_no_nat_occs')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find natural occupations in'):
+    with pytest.raises(Exception, match=f'Could not find natural occupations in'):
         output.natural_occupations
 
 
@@ -370,7 +370,7 @@ def test_casscf_deleted_orbitals(datafiles):
 def test_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'energy not found in'):
+    with pytest.raises(Exception, match=f'Energy not found in'):
         output.energy
 
 
@@ -387,7 +387,7 @@ def test_electronic_energy(datafiles):
 def test_electronic_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'electronic energy not found in'):
+    with pytest.raises(Exception, match=f'Electronic energy not found in'):
         output.electronic_energy
 
 
@@ -404,7 +404,7 @@ def test_nuclear_repulsion_energy(datafiles):
 def test_nuclear_repulsion_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'nuclear repulsion energy not found in'):
+    with pytest.raises(Exception, match=f'Nuclear repulsion energy not found in'):
         output.nuclear_repulsion_energy
 
 
@@ -420,7 +420,7 @@ def test_num_electrons(datafiles):
 def test_num_electrons_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'number of electrons not found in'):
+    with pytest.raises(Exception, match=f'Number of electrons not found in'):
         output.num_electrons
 
 
@@ -429,7 +429,7 @@ def test_num_electrons_exceptions(datafiles):
 def test_num_orbitals_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'number of orbitals not found in'):
+    with pytest.raises(Exception, match=f'Number of orbitals not found in'):
         output.num_orbitals
 
 
@@ -438,7 +438,7 @@ def test_num_orbitals_exceptions(datafiles):
 def test_num_basis_functions_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'number of basis functions not found in'):
+    with pytest.raises(Exception, match=f'Number of basis functions not found in'):
         output.num_basis_functions
 
 
@@ -453,7 +453,7 @@ def test_excitation_energies_exceptions(datafiles):
         output.excitation_energies
     filename = (datafiles / 'exc_energy_trigger_no_exc_energy')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find excitation energies in'):
+    with pytest.raises(Exception, match=f'Could not find excitation energies in'):
         output.excitation_energies
 
 
@@ -471,7 +471,7 @@ def test_oscillator_strengths(datafiles):
 def test_oscillator_strengths_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find oscillator strengths in'):
+    with pytest.raises(Exception, match=f'Could not find oscillator strengths in'):
         output.oscillator_strengths
 
 
@@ -480,7 +480,7 @@ def test_oscillator_strengths_exceptions(datafiles):
 def test_two_photon_strengths_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find two-photon strengths in'):
+    with pytest.raises(Exception, match=f'Could not find two-photon strengths in'):
         output.two_photon_strengths
 
 
@@ -489,16 +489,16 @@ def test_two_photon_strengths_exceptions(datafiles):
 def test_two_photon_cross_sections_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find two-photon cross-sections in'):
+    with pytest.raises(Exception, match=f'Could not find two-photon cross-sections in'):
         output.two_photon_cross_sections
 
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
-def test_hyperfine_coupling_exceptions(datafiles):
+def test_hyperfine_couplings_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'hyperfine couplings not found in'):
+    with pytest.raises(Exception, match=f'Hyperfine couplings not found in'):
         output.hyperfine_couplings
 
 
@@ -510,13 +510,13 @@ def test_one_photon_excitation_input(datafiles):
     with open((datafiles / 'singlet_excitation.dal'), 'r') as file:
         reference = file.read()
     prop = dp.Property()
-    prop.excitation_energy(states=[1, 2, 3, 4])
+    prop.excitation_energies(states=[1, 2, 3, 4])
     input_file = dp.dalton.program.dalton_input(dp.QCMethod('HF'), prop)
     assert input_file == reference
     with open((datafiles / 'triplet_excitation_nosym.dal'), 'r') as file:
         reference = file.read()
     prop = dp.Property()
-    prop.excitation_energy(states=5, triplet=True)
+    prop.excitation_energies(states=5, triplet=True)
     input_file = dp.dalton.program.dalton_input(dp.QCMethod('HF'), prop)
     assert input_file == reference
 
@@ -526,15 +526,15 @@ def test_one_photon_excitation_input(datafiles):
 def test_cvs_excitation_input(datafiles):
     with open((datafiles / 'cvs_excitation.dal'), 'r') as file:
         reference = file.read()
-    prop = dp.Property(excitation_energy=True)
-    prop.excitation_energy(states=[4, 4, 4, 4], cvseparation=[[1, 2, 3, 4], [1], [2, 3], [4, 5, 6], [7, 8, 9, 10]])
+    prop = dp.Property(excitation_energies=True)
+    prop.excitation_energies(states=[4, 4, 4, 4], cvseparation=[[1], [2, 3], [4, 5, 6], [7, 8, 9, 10]])
     input_file = dp.dalton.program.dalton_input(dp.QCMethod('CCSD'), prop)
     assert input_file == reference
 
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'he_triplet.out', )
-def test_triplet_excitation_energy(datafiles):
+def test_triplet_excitation_energies(datafiles):
     reference = np.array([25.750206, 44.047101, 44.047101, 44.047101, 120.867627])
     output = dp.dalton.OutputParser(datafiles / 'he_triplet')
     np.testing.assert_allclose(output.excitation_energies, reference)
@@ -564,7 +564,7 @@ def test_two_photon_excitation_input(datafiles):
 def test_two_photon_tensor_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find two-photon matrix elements in'):
+    with pytest.raises(Exception, match=f'Could not find two-photon matrix elements in'):
         output.two_photon_tensors
 
 
@@ -621,11 +621,11 @@ def test_mo_energies(datafiles):
 def test_mo_energies_exceptions(datafiles):
     filename = (datafiles / 'mo_energy_trigger_no_orb_energy')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find molecular orbital energies in'):
+    with pytest.raises(Exception, match=f'Could not find molecular orbital energies in'):
         output.mo_energies
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find Abelian symmetry species in'):
+    with pytest.raises(Exception, match=f'Could not find Abelian symmetry species in'):
         output.mo_energies
 
 
@@ -643,7 +643,7 @@ def test_lumo_energy(datafiles):
 def test_lumo_energy_exceptions(datafiles):
     filename = (datafiles / 'mo_energy_trigger_no_orb_energy')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find LUMO energy in'):
+    with pytest.raises(Exception, match=f'Could not find LUMO energy in'):
         output.lumo_energy
 
 
@@ -661,27 +661,27 @@ def test_homo_energy(datafiles):
 def test_homo_energy_exceptions(datafiles):
     filename = (datafiles / 'mo_energy_trigger_no_orb_energy')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'could not find HOMO energy in'):
+    with pytest.raises(Exception, match=f'Could not find HOMO energy in'):
         output.homo_energy
 
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'molgrad.dal', )
-def test_molecular_gradient_input(datafiles):
+def test_molecular_gradients_input(datafiles):
     with open((datafiles / 'molgrad.dal'), 'r') as file:
         reference = file.read()
-    input_file = dp.dalton.program.dalton_input(dp.QCMethod('HF'), dp.Property(gradient=True))
+    input_file = dp.dalton.program.dalton_input(dp.QCMethod('HF'), dp.Property(gradients=True))
     assert input_file == reference
 
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'molgrad.out', )
-def test_molecular_gradient(datafiles):
+def test_molecular_gradients(datafiles):
     reference = np.array([[0.0383576457, -0.0000000000,
                            0.0000000000], [-0.0191788228, 0.0000000000, -0.1423599474],
                           [-0.0191788228, 0.0000000000, 0.1423599474]])
     output = dp.dalton.OutputParser(datafiles / 'molgrad')
-    np.testing.assert_allclose(output.gradient, reference)
+    np.testing.assert_allclose(output.gradients, reference)
 
 
 @pytest.mark.datafiles(
@@ -689,20 +689,20 @@ def test_molecular_gradient(datafiles):
     pytest.DATADIR / 'molgrad_trigger_no_molgrad.out',
     pytest.DATADIR / 'molgrad_sym.out',
 )
-def test_molecular_gradient_exceptions(datafiles):
+def test_molecular_gradients_exceptions(datafiles):
     filename = (datafiles / 'molgrad_trigger_num_atoms')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'number of atoms not found in'):
-        output.gradient
+    with pytest.raises(Exception, match=f'Number of atoms not found in'):
+        output.gradients
     filename = (datafiles / 'molgrad_trigger_no_molgrad')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'molecular gradient not found in'):
-        output.gradient
+    with pytest.raises(Exception, match=f'Molecular gradients not found in'):
+        output.gradients
     output = dp.dalton.OutputParser(datafiles / 'molgrad_sym')
     with pytest.raises(Exception,
-                       match='extraction of molecular gradients from Dalton output file is only '
-                       'supported without use of symmetry.'):
-        output.gradient
+                       match='Extraction of molecular gradients from Dalton output file is only'
+                       ' supported without use of symmetry.'):
+        output.gradients
 
 
 @pytest.mark.datafiles(
@@ -718,7 +718,7 @@ def test_final_geometry_exceptions(datafiles):
     'method, properties, expected',
     [
         (
-            ('HF', ),
+            {'qc_method': 'HF', 'scf_threshold': 1e-6},
             {'energy': True},
             textwrap.dedent("""\
                 **DALTON INPUT
@@ -726,13 +726,16 @@ def test_final_geometry_exceptions(datafiles):
                 .RUN WAVE FUNCTION
                 **WAVE FUNCTIONS
                 .HF
+                *SCF INPUT
+                .THRESH
+                1e-06
                 *ORBITAL INPUT
                 .PUNCHOUTORBITALS
                 **END OF DALTON INPUT
                 """),
         ),
         (
-            ('DFT', 'B3LYP'),
+            {'qc_method': 'DFT', 'xc_functional': 'B3LYP'},
             {'energy': True},
             textwrap.dedent("""\
                 **DALTON INPUT
@@ -747,12 +750,17 @@ def test_final_geometry_exceptions(datafiles):
                 """),
         ),
         (
-            ('DFT', 'BP86'),
-            {'hyperfine_coupling': [1, 4]},
+            {'qc_method': 'DFT', 'xc_functional': 'BP86'},
+            {'hyperfine_couplings': {'atoms': [1, 4]}},
             textwrap.dedent("""\
                 **DALTON INPUT
                 .DIRECT
                 .RUN RESPONSE
+                **WAVE FUNCTIONS
+                .DFT
+                BP86
+                *ORBITAL INPUT
+                .PUNCHOUTORBITALS
                 **INTEGRALS
                 .FC
                 **RESPONSE
@@ -762,16 +770,11 @@ def test_final_geometry_exceptions(datafiles):
                 2
                 1 4
                 .FCCALC
-                **WAVE FUNCTIONS
-                .DFT
-                BP86
-                *ORBITAL INPUT
-                .PUNCHOUTORBITALS
                 **END OF DALTON INPUT
                 """),
         ),
         (
-            ('MP2', ),
+            {'qc_method': 'MP2'},
             {'energy': True},
             textwrap.dedent("""\
                 **DALTON INPUT
@@ -786,10 +789,10 @@ def test_final_geometry_exceptions(datafiles):
                 """),
         ),
     ],
-    ids=['hf-energy', 'dft-energy', 'dft-hyperfine_coupling', 'mp2-energy'],
+    ids=['hf-energy', 'dft-energy', 'dft-hyperfine_couplings', 'mp2-energy'],
 )
 def test_dalton_input(method, properties, expected):
-    generated = dp.dalton.program.dalton_input(dp.qcmethod.QCMethod(*method), dp.property.Property(**properties))
+    generated = dp.dalton.program.dalton_input(dp.qcmethod.QCMethod(**method), dp.property.Property(**properties))
     assert generated == expected
 
 
@@ -825,7 +828,7 @@ def test_notimplementederror(datafiles):
     with pytest.raises(NotImplementedError):
         output.hessian
     with pytest.raises(NotImplementedError):
-        output.dipole_gradient
+        output.dipole_gradients
     with pytest.raises(NotImplementedError):
         output.polarizability_gradients
     with pytest.raises(NotImplementedError):

@@ -19,3 +19,4 @@ def test_spectrum_tutorial():
     runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/simple_tpa.py'))
     runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/cc_cvs.py'))
     os.remove('water.xyz')
+    os.remove('acetone.xyz')

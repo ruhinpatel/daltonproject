@@ -13,9 +13,9 @@ print('Excitation energies =', result.excitation_energies)
 # Excitation energies = [ 7.70898022 10.45777647 11.63157226]
 
 print('Two-photon cross-sections =', result.two_photon_cross_sections)
-# Two-photon cross-sections  = [0.139 0.776 0.585]
+# Two-photon cross-sections = [0.139 0.776 0.585]
 
-ax = dp.spectrum.plot_two_photon_absorption(result, color='k')
+ax = dp.spectrum.plot_two_photon_spectrum(result, color='k')
 plt.savefig('2pa.svg')
 
 if True:

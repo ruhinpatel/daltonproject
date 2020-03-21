@@ -37,7 +37,7 @@ def test_dalton_tpa(datafiles):
         or np.allclose(result_1.two_photon_tensors[4], -elements_s5)
     with pytest.raises(ValueError, match='One-photon oscillator strengths not available from TPA calculation.'):
         result_1.oscillator_strengths
-    excita = dp.Property(excitation_energy=True)
+    excita = dp.Property(excitation_energies=True)
     result_2 = dp.dalton.compute(water, basis, hf, excita)
     np.testing.assert_allclose(result_1.excitation_energies, result_2.excitation_energies, atol=1e-5)
     os.remove(f'{result_1.filename}.dal')
@@ -110,12 +110,12 @@ def test_dalton_hfc():
                                                F    -0.878417  1.521463   0.000000
                                                F    -0.878417 -1.521463   0.000000"""))
     basis = dp.Basis(basis='STO-3G')
-    prop = dp.Property(energy=True, hyperfine_coupling=[1, 2])
+    prop = dp.Property(energy=True, hyperfine_couplings={'atoms': [1, 2]})
     result = dp.dalton.compute(mol, basis, dft, prop)
     np.testing.assert_allclose(result.energy, -1136.250771376731)
-    np.testing.assert_allclose(result.hyperfine_couplings[0], [0.395462, -0.006226], atol=1e-5)
-    np.testing.assert_allclose(result.hyperfine_couplings[1], [14.941623, 0.318802], atol=1e-5)
-    np.testing.assert_allclose(result.hyperfine_couplings[2], [15.337085, 0.312577], atol=1e-5)
+    np.testing.assert_allclose(result.hyperfine_couplings.polarization, [0.395462, -0.006226], atol=1e-5)
+    np.testing.assert_allclose(result.hyperfine_couplings.direct, [14.941623, 0.318802], atol=1e-5)
+    np.testing.assert_allclose(result.hyperfine_couplings.total, [15.337085, 0.312577], atol=1e-5)
     os.remove(f'{result.filename}.dal')
     os.remove(f'{result.filename}.mol')
     os.remove(f'{result.filename}.out')
@@ -144,7 +144,7 @@ def test_lsdalton_program(datafiles):
     os.remove(f'{result.filename}.molecule_out.xyz')
     os.remove(f'{result.filename}.tar.gz')
     # Excitation energies
-    exci = dp.Property(excitation_energy=True)
+    exci = dp.Property(excitation_energies=True)
     result = dp.lsdalton.compute(water, basis, b3lyp, exci)
     ref_excitation_energies = [6.93845695, 9.14764001, 9.18248964, 11.51374869, 13.67039309]
     ref_oscillator_strengths = [0.00557589, 0.00000000, 0.08327072, 0.08157904, 0.38883407]
@@ -260,7 +260,7 @@ def test_pylsdalton_2el(datafiles):
     water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
     ref_coulomb = np.load(f'{datafiles}/lspy_coulomb.npy')
     ref_exchange = np.load(f'{datafiles}/lspy_exchange.npy')
-    ref_exchange_correlation = np.load((f'{datafiles}/lspy_exchange_correlation.npy'))
+    ref_exchange_correlation = np.load(f'{datafiles}/lspy_exchange_correlation.npy')
     ref_fock = np.load(f'{datafiles}/lspy_fock.npy')
     density = np.load(f'{datafiles}/lspy_h1density.npy')
     kinetic = np.load(f'{datafiles}/lspy_kinetic.npy')
@@ -280,6 +280,7 @@ def test_pylsdalton_2el(datafiles):
     os.remove('pcseg-0')
     os.remove('def2-universal-JKFIT')
     os.remove('admm-1')
+    os.remove('XC_GRID_FORMATTED')
 
 
 @pytest.mark.datafiles(
@@ -345,7 +346,7 @@ def test_ir_raman(datafiles):
           0.03396619490607261, -1.6057232978767714e-11, -0.03471796024134734,
           -0.21581406171548217, -1.5372206506243435e-11, 0.38517809626515165]]
     )
-    ref_dipole_gradient = np.array(
+    ref_dipole_gradients = np.array(
         [[0.4171292002495422, 2.003412481902576e-11, -3.596821735699057e-14],
          [2.6866043499501784e-10, 0.9154224965231719, 3.779864280820223e-18],
          [4.3231545188322784e-15, 1.4866940618719938e-11, 0.5518838782963273],
@@ -356,7 +357,7 @@ def test_ir_raman(datafiles):
          [-1.34330205294736e-10, -0.4577112482615918, 1.1625058606871043e-10],
          [-0.07733194628562891, -3.8784952535241054e-11, -0.2759419391481804]]
     )
-    ref_polarizability_gradient = np.array(
+    ref_polarizability_gradients = np.array(
         [[[6.130330194817337, 1.4398652977853871e-10, 1.085337900201567e-13],
           [1.4398652977853871e-10, -0.5067981296877658, 2.3522135143666447e-16],
           [1.085337900201567e-13, 2.3522135143666447e-16, 6.154145466646408]],
@@ -389,14 +390,14 @@ def test_ir_raman(datafiles):
     hf = dp.QCMethod('HF')
     hf.scf_threshold(threshold=1e-8)
     basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
-    prop = dp.Property(hessian=True, dipole_gradient=True, polarizability_gradient=True)
+    prop = dp.Property(hessian=True, dipole_gradients=True, polarizability_gradients=True)
     prop.polarizability_gradients(frequencies=[0.01])
     water = dp.Molecule(xyz=(datafiles / 'water_opt.xyz'))
     result = dp.lsdalton.compute(water, basis, hf, prop)
     np.testing.assert_allclose(result.hessian, ref_hessian, atol=1e-8)
-    np.testing.assert_allclose(result.dipole_gradient, ref_dipole_gradient, atol=1e-8)
-    np.testing.assert_allclose(result.polarizability_gradients[0].array, ref_polarizability_gradient, atol=1e-8)
-    assert result.polarizability_gradients[0].frequencies == [-0.01, 0.01]
+    np.testing.assert_allclose(result.dipole_gradients, ref_dipole_gradients, atol=1e-8)
+    np.testing.assert_allclose(result.polarizability_gradients.values[0], ref_polarizability_gradients, atol=1e-8)
+    assert result.polarizability_gradients.frequencies[0] == 0.01
     os.remove(f'{result.filename}.mol')
     os.remove(f'{result.filename}.dal')
     os.remove(f'{result.filename}.out')

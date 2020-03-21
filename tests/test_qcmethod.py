@@ -134,3 +134,20 @@ def test_exact_exchange():
     test = dp.QCMethod('HF')
     with pytest.raises(TypeError, match='Specifying Hartree-Fock-like exchange is only valid for DFT methods'):
         test.exact_exchange(0.2)
+
+
+def test_qcmethod_repr():
+    qc_method = dp.QCMethod(
+        qc_method='DFT',
+        xc_functional='B3LYP',
+        coulomb='DF',
+        exchange='ADMM',
+    )
+    ref_repr = """QCMethod(qc_method: DFT,
+         xc_functional: B3LYP,
+         coulomb: DF,
+         exchange: ADMM)"""
+    assert repr(qc_method) == ref_repr
+    qc_method = dp.QCMethod(qc_method='HF')
+    ref_repr = 'QCMethod(qc_method: HF)'
+    assert repr(qc_method) == ref_repr

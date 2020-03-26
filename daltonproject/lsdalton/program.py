@@ -207,7 +207,7 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
         wave_function += '.HF\n'
     elif qc_method.settings['qc_method'] == 'DFT':
         if 'exact_exchange' in qc_method.settings:
-            raise NotImplementedError('Exact exchange cannot be changed for LSDalton through Dalton Project')
+            raise NotImplementedError('Exact exchange cannot be changed for LSDalton through Dalton Project.')
         wave_function += '.DFT\n'
         wave_function += f'{qc_method.settings["xc_functional"]}\n'
     if 'scf_threshold' in qc_method.settings:
@@ -226,12 +226,12 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
     # **INTEGRALS
     integrals = ''
     if 'coulomb' in qc_method.settings:
-        if qc_method.settings['coulomb'] == 'dfJ':
+        if qc_method.settings['coulomb'] == 'DF':
             if integrals == '':
                 integrals += '**INTEGRALS\n'
             integrals += '.DENSFIT\n'
     if 'exchange' in qc_method.settings:
-        if qc_method.settings['exchange'] == 'admm':
+        if qc_method.settings['exchange'] == 'ADMM':
             if integrals == '':
                 integrals += '**INTEGRALS\n'
             integrals += '.ADMM\n'
@@ -265,8 +265,8 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
         else:
             raise ValueError('LSDalton does not support molecular symmetry. Number of states must be an integer.')
     if 'two_photon_absorption' in properties.settings:
-        raise NotImplementedError('two-photon absorption not available for LSDalton')
-    dal_input += response + tpa
+        raise NotImplementedError('Two-photon absorption not available for LSDalton.')
+    dal_input += response + molgra + tpa
 
     # **OPTIMIZE
     geometry_optimize = ''

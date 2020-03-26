@@ -28,7 +28,8 @@ class QCMethod:
                  xc_functional: str = None,
                  exchange: str = None,
                  coulomb: str = None,
-                 scf_threshold: float = None) -> None:
+                 scf_threshold: float = None,
+                 exact_exchange: float = None) -> None:
         """Initialize QCMethod instance.
 
         Args:
@@ -48,6 +49,8 @@ class QCMethod:
             self.exchange(exchange)
         if scf_threshold is not None:
             self.scf_threshold(scf_threshold)
+        if exact_exchange is not None:
+            self.exact_exchange(exact_exchange)
 
     def __repr__(self):
         # use list avoid doing string +=, since it scales quadratically in the number of elements
@@ -110,7 +113,7 @@ class QCMethod:
         Args:
             coulomb: Name of approximation to use for the Coulomb contribution.
         """
-        self.settings.update({'coulomb': coulomb})
+        self.settings.update({'coulomb': coulomb.upper()})
 
     def exchange(self, exchange: str) -> None:
         """Specify name of exchange approximation.
@@ -118,7 +121,7 @@ class QCMethod:
         Args:
             exchange: Name of approximation to use for the exchange contribution.
         """
-        self.settings.update({'exchange': exchange})
+        self.settings.update({'exchange': exchange.upper()})
 
     def complete_active_space(
             self,
@@ -209,7 +212,7 @@ class QCMethod:
         """Specify amount of Hartree-Fock-like exchange in DFT calculation.
 
         Args:
-            exchange_exchange: Coefficient specifying amount of Hartree-Fock-like exchange,
+            exact_exchange: Coefficient specifying amount of Hartree-Fock-like exchange,
                 where 0.0 is only DFT exchange and 1.0 is only Hartree-Fock-like exchange.
         """
         if not isinstance(exact_exchange, float):

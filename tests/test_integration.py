@@ -126,17 +126,16 @@ def test_dalton_hfc():
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water.xyz', )
 def test_lsdalton_program(datafiles):
-    b3lyp = dp.QCMethod('DFT', 'B3LYP')
+    b3lyp = dp.QCMethod(qc_method='DFT', xc_functional='B3LYP', coulomb='DF', exchange='ADMM')
     basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
     # Geometry optimization
     geo = dp.Property(geometry_optimization=True)
     water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
     result = dp.lsdalton.compute(water, basis, b3lyp, geo)
-    ref_geometry = np.array([[1.00963577e-01, -0.00000000e00, 6.40000000e-15],
-                             [7.08120212e-01, -0.00000000e00, 7.95314526e-01],
-                             [7.08120212e-01, -0.00000000e00, -7.95314526e-01]])
-    np.testing.assert_allclose(result.energy, -76.143249869196)
-    np.testing.assert_allclose(result.final_geometry, ref_geometry, atol=1e-8)
+    ref_geometry = np.array([[0.1006425273649375, -0.0, -4.62e-14], [0.7082807363175291, -0.0, 0.7948045550166909],
+                             [0.7082807363175332, -0.0, -0.7948045550166447]])
+    np.testing.assert_allclose(result.energy, -76.143018932617, atol=1e-8)
+    np.testing.assert_allclose(result.final_geometry, ref_geometry, atol=1e-5)
     water.coordinates = result.final_geometry
     os.remove(f'{result.filename}.dal')
     os.remove(f'{result.filename}.mol')
@@ -146,8 +145,8 @@ def test_lsdalton_program(datafiles):
     # Excitation energies
     exci = dp.Property(excitation_energies=True)
     result = dp.lsdalton.compute(water, basis, b3lyp, exci)
-    ref_excitation_energies = [6.93845695, 9.14764001, 9.18248964, 11.51374869, 13.67039309]
-    ref_oscillator_strengths = [0.00557589, 0.00000000, 0.08327072, 0.08157904, 0.38883407]
+    ref_excitation_energies = [6.9031199755, 9.1249065328, 9.1885716527, 11.5216193097, 13.6848461475]
+    ref_oscillator_strengths = [0.00561954, 0.0, 0.08407087, 0.08261734, 0.38885365]
     np.testing.assert_allclose(result.excitation_energies, ref_excitation_energies)
     np.testing.assert_allclose(result.oscillator_strengths, ref_oscillator_strengths)
     os.remove(f'{result.filename}.dal')
@@ -268,7 +267,7 @@ def test_pylsdalton_2el(datafiles):
     one_el = kinetic + nucel
     coulomb = dp.lsdalton.coulomb_matrix(density, water, basis, b3lyp)
     exchange = dp.lsdalton.exchange_matrix(density, water, basis, b3lyp)
-    xc_energy, xc_matrix = dp.lsdalton.exchange_correlation_matrix(density, water, basis, b3lyp)
+    xc_energy, xc_matrix = dp.lsdalton.exchange_correlation(density, water, basis, b3lyp)
     fock = dp.lsdalton.fock_matrix(density, water, basis, b3lyp)
     alt_fock = one_el + 2.0*coulomb - exchange + xc_matrix
     np.testing.assert_allclose(coulomb, ref_coulomb, atol=1e-12)

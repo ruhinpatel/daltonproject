@@ -1,5 +1,6 @@
 import os
 import shutil
+import textwrap
 from pathlib import Path
 
 import numpy as np
@@ -164,7 +165,7 @@ def test_pylsdalton_exceptions(datafiles):
     with pytest.raises(Exception, match='PyLSDalton is not available.'):
         dp.lsdalton.exchange_matrix(density, water, basis, hf)
     with pytest.raises(Exception, match='PyLSDalton is not available.'):
-        dp.lsdalton.exchange_correlation_matrix(density, water, basis, hf)
+        dp.lsdalton.exchange_correlation(density, water, basis, hf)
     with pytest.raises(Exception, match='PyLSDalton is not available.'):
         dp.lsdalton.fock_matrix(density, water, basis, hf)
     with pytest.raises(Exception, match='PyLSDalton is not available.'):
@@ -328,32 +329,166 @@ def test_polarizability_gradients(datafiles):
     assert result.polarizability_gradients.frequencies[1] == 0.1
 
 
-def test_lsdalton_input():
+@pytest.mark.parametrize(
+    'method, properties, expected',
+    [
+        (
+            {'qc_method': 'HF', 'scf_threshold': 1e-6},
+            {'energy': True},
+            textwrap.dedent("""\
+                **GENERAL
+                .NOGCBASIS
+                .TIME
+                **WAVE FUNCTION
+                .HF
+                *DENSOPT
+                .VanLenthe
+                .CONVTHR
+                1e-06
+                *END OF INPUT
+            """),
+        ),
+        (
+            {'qc_method': 'DFT', 'xc_functional': 'B3LYP'},
+            {'geometry_optimization': True},
+            textwrap.dedent("""\
+                **GENERAL
+                .NOGCBASIS
+                .TIME
+                **WAVE FUNCTION
+                .DFT
+                B3LYP
+                *DENSOPT
+                .VanLenthe
+                .RESTART
+                **OPTIMIZE
+                .NOHOPE
+                *END OF INPUT
+            """),
+        ),
+        (
+            {'qc_method': 'DFT', 'xc_functional': 'B3LYP'},
+            {'excitation_energies': {'states': 10}},
+            textwrap.dedent("""\
+                **GENERAL
+                .NOGCBASIS
+                .TIME
+                **WAVE FUNCTION
+                .DFT
+                B3LYP
+                *DENSOPT
+                .VanLenthe
+                **RESPONS
+                .NEXCIT
+                10
+                *END OF INPUT
+            """),
+        ),
+        (
+            {'qc_method': 'DFT', 'xc_functional': 'CAM-B3LYP', 'coulomb': 'DF', 'exchange': 'ADMM'},
+            {'gradients': True},
+            textwrap.dedent("""\
+                **GENERAL
+                .NOGCBASIS
+                .TIME
+                **WAVE FUNCTION
+                .DFT
+                CAM-B3LYP
+                *DENSOPT
+                .VanLenthe
+                **INTEGRALS
+                .DENSFIT
+                .ADMM
+                **RESPONS
+                *MOLGRA
+                *END OF INPUT
+            """),
+        ),
+        (
+            {'qc_method': 'DFT', 'xc_functional': 'PBE0'},
+            {'hessian': True, 'dipole_gradients': True, 'polarizability_gradients': {'frequencies': [0.0, 0.1]}},
+            textwrap.dedent("""\
+                **GENERAL
+                .NOGCBASIS
+                .TIME
+                **WAVE FUNCTION
+                .DFT
+                PBE0
+                *DENSOPT
+                .VanLenthe
+                **INTEGRALS
+                .NOFAMILY
+                **OPENRSP
+                *RESPONSE FUNCTION
+                $PROPERTY
+                .PERTURBATION
+                2
+                GEO
+                GEO
+                .KN-RULE
+                0
+                $PROPERTY
+                .PERTURBATION
+                2
+                GEO
+                EL
+                .KN-RULE
+                0
+                $PROPERTY
+                .PERTURBATION
+                3
+                GEO
+                EL
+                EL
+                .FREQUENCY
+                2
+                0.0
+                0.1
+                .KN-RULE
+                0
+                *END OF INPUT
+            """),
+        ),
+    ],
+    ids=[
+        'hf-energy', 'dft-geometry_optimization', 'dft-excitation_energies', 'dft-jkfit-gradients', 'dft-openrsp'
+    ],
+)
+def test_lsdalton_input(method, properties, expected):
     """Testing what will be written to the dal file."""
-    hf = dp.QCMethod('HF')
-    prop = dp.Property(hessian=True)
-    ref_lsdalton_input = ('**GENERAL\n' + '.NOGCBASIS\n' + '.TIME\n' + '**WAVE FUNCTION\n' + '.HF\n' + '*DENSOPT\n'
-                          + '.VanLenthe\n' + '**INTEGRALS\n' + '.NOFAMILY\n' + '**OPENRSP\n'
-                          + '*RESPONSE FUNCTION\n' + '$PROPERTY\n' + '.PERTURBATION\n' + '2\n' + 'GEO\n' + 'GEO\n'
-                          + '.KN-RULE\n' + '0\n' + '*END OF INPUT\n')
-    lsdalton_input = dp.lsdalton.program.lsdalton_input(hf, prop)
-    assert lsdalton_input == ref_lsdalton_input
-    prop = dp.Property(dipole_gradients=True)
-    ref_lsdalton_input = ('**GENERAL\n' + '.NOGCBASIS\n' + '.TIME\n' + '**WAVE FUNCTION\n' + '.HF\n' + '*DENSOPT\n'
-                          + '.VanLenthe\n' + '**INTEGRALS\n' + '.NOFAMILY\n' + '**OPENRSP\n'
-                          + '*RESPONSE FUNCTION\n' + '$PROPERTY\n' + '.PERTURBATION\n' + '2\n' + 'GEO\n' + 'EL\n'
-                          + '.KN-RULE\n' + '0\n' + '*END OF INPUT\n')
-    lsdalton_input = dp.lsdalton.program.lsdalton_input(hf, prop)
-    assert lsdalton_input == ref_lsdalton_input
-    prop = dp.Property()
-    prop.polarizability_gradients(frequencies=[0.0, 0.1])
-    ref_lsdalton_input = ('**GENERAL\n' + '.NOGCBASIS\n' + '.TIME\n' + '**WAVE FUNCTION\n' + '.HF\n' + '*DENSOPT\n'
-                          + '.VanLenthe\n' + '**INTEGRALS\n' + '.NOFAMILY\n' + '**OPENRSP\n'
-                          + '*RESPONSE FUNCTION\n' + '$PROPERTY\n' + '.PERTURBATION\n' + '3\n' + 'GEO\n' + 'EL\n'
-                          + 'EL\n' + '.FREQUENCY\n' + '2\n' + '0.0\n' + '0.1\n' + '.KN-RULE\n' + '0\n'
-                          '*END OF INPUT\n')
-    lsdalton_input = dp.lsdalton.program.lsdalton_input(hf, prop)
-    assert lsdalton_input == ref_lsdalton_input
+    generated = dp.lsdalton.program.lsdalton_input(dp.qcmethod.QCMethod(**method),
+                                                   dp.property.Property(**properties))
+    assert generated == expected
+
+
+@pytest.mark.parametrize(
+    'method, properties, exception, message',
+    [
+        (
+            {'qc_method': 'DFT', 'xc_functional': 'B3LYP', 'exact_exchange': 0.4},
+            {'energy': True},
+            NotImplementedError,
+            'Exact exchange cannot be changed for LSDalton through Dalton Project.',
+        ),
+        (
+            {'qc_method': 'DFT', 'xc_functional': 'B3LYP'},
+            {'excitation_energies': {'states': [3, 4]}},
+            ValueError,
+            'LSDalton does not support molecular symmetry. Number of states must be an integer.',
+        ),
+        (
+            {'qc_method': 'DFT', 'xc_functional': 'CAM-B3LYP', 'coulomb': 'DF', 'exchange': 'ADMM'},
+            {'two_photon_absorption': True},
+            NotImplementedError,
+            'Two-photon absorption not available for LSDalton.',
+        ),
+    ],
+    ids=['exact_exchange', 'symmetry', 'two_photon_absorption'],
+)
+def test_lsdalton_input_exceptions(method, properties, exception, message):
+    """Testing what will be written to the dal file."""
+    with pytest.raises(exception, match=message):
+        dp.lsdalton.program.lsdalton_input(dp.qcmethod.QCMethod(**method), dp.property.Property(**properties))
 
 
 def test_dft_exceptions(datafiles):

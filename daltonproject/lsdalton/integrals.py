@@ -45,7 +45,7 @@ __all__ = (
     'nuclear_electron_attraction_matrix',
     'coulomb_matrix',
     'exchange_matrix',
-    'exchange_correlation_matrix',
+    'exchange_correlation',
     'fock_matrix',
     'eri',
     'eri4',
@@ -214,9 +214,9 @@ def exchange_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis
     return -pyls.exchange_matrix(density_matrix, dsym=True, testElectrons=False)
 
 
-def exchange_correlation_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis,
-                                qc_method: QCMethod) -> Tuple[float, np.ndarray]:
-    """Calculate the exchange-correlation matrix.
+def exchange_correlation(density_matrix: np.ndarray, molecule: Molecule, basis: Basis,
+                         qc_method: QCMethod) -> Tuple[float, np.ndarray]:
+    """Calculate the exchange-correlation energy and matrix.
 
     Args:
         density_matrix: Density matrix.

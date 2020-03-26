@@ -2,8 +2,8 @@ import matplotlib.pyplot as plt
 
 import daltonproject as dp
 
-hf = dp.QCMethod('HF')
-basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
+hf = dp.QCMethod(qc_method='HF')
+basis = dp.Basis(basis='pcseg-0')
 geo_opt = dp.Property(geometry_optimization=True)
 props = dp.Property(hessian=True, dipole_gradients=True, polarizability_gradients={'frequencies': [0.07198]})
 h2o2 = dp.Molecule(xyz='data/H2O2.xyz')

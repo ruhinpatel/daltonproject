@@ -23,14 +23,14 @@ from typing import Dict, List, Union
 import numpy as np
 from qcelemental import PhysicalConstantsContext
 
-from ..program import HyperfineCouplings, NumBasisFunctions, NumOrbitals, OrbitalEnergies, OrbitalEnergy
-from ..program import OutputParser as AbstractOutputParser
-from ..program import PolarizabilityGradients
+from .. import program
+from ..program import (HyperfineCouplings, NumBasisFunctions, NumOrbitals, OrbitalEnergies, OrbitalEnergy,
+                       PolarizabilityGradients)
 
 constants = PhysicalConstantsContext('CODATA2018')
 
 
-class OutputParser(AbstractOutputParser):
+class OutputParser(program.OutputParser):
     """Parse Dalton output files."""
 
     def __init__(self, filename: str) -> None:

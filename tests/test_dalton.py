@@ -14,7 +14,7 @@ def test_compute_exceptions(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='3-21G')
     energy = dp.Property(energy=True)
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
+    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
     with pytest.raises(TypeError):
         dp.dalton.compute(water, basis, basis, energy)
     with pytest.raises(TypeError):
@@ -154,8 +154,8 @@ def test_no_rerun(datafiles):
         file.write('\n@    Final HF energy:              -2.855160477243\n')
     with open(f'{filename}.tar.gz', 'w') as file:
         file.write('\n\n')
-    with pytest.warns(UserWarning, match='output files already exist and will be reused.'):
-        output = dp.dalton.compute(dp.Molecule(xyz=(datafiles / 'He.xyz')), dp.Basis(basis='3-21G'),
+    with pytest.warns(UserWarning, match='Output files already exist and will be reused.'):
+        output = dp.dalton.compute(dp.Molecule(input_file=(datafiles / 'He.xyz')), dp.Basis(basis='3-21G'),
                                    dp.QCMethod('HF'), dp.Property(energy=True))
     assert output.energy == pytest.approx(-2.855160477243)
     os.remove(f'{filename}.out')

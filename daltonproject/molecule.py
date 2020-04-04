@@ -15,6 +15,7 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
+import os
 import warnings
 from typing import List, Union
 
@@ -27,13 +28,15 @@ from .symmetry import SymmetryAnalysis
 class Molecule:
     """Molecule class."""
 
-    def __init__(self, atoms: str = None, charge: int = 0, xyz: str = None, symmetry: bool = False) -> None:
+    supported_filetypes = ('.xyz', )
+
+    def __init__(self, atoms: str = None, charge: int = 0, input_file: str = None, symmetry: bool = False) -> None:
         """Initialize Molecule instance.
 
         Args:
             atoms: Atoms specified with elements and coordinates (and optionally labels).
             charge: Total charge of molecule.
-            xyz: Path to xyz file containing atoms and coordinates (and optionally labels in a 5th column).
+            input_file: Input file containing atoms and coordinates (and optionally labels).
             symmetry: Use symmetry detection.
         """
         if not isinstance(charge, int):
@@ -45,12 +48,22 @@ class Molecule:
         self.symmetry_threshold: float = 1e-3
         self.point_group: str = 'C1'
         self._coordinates: np.ndarray = np.array([])
-        if atoms is not None and xyz is not None:
-            raise SyntaxError('Specify either atoms or xyz.')
-        if atoms is None and xyz is None:
-            raise SyntaxError('Specify either atoms or xyz.')
-        if xyz is not None:
-            self.xyz_reader(xyz)
+        if atoms is not None and input_file is not None:
+            raise SyntaxError('Specify either atoms or input_file.')
+        if atoms is None and input_file is None:
+            raise SyntaxError('Specify either atoms or input_file.')
+        if input_file is not None:
+            if not os.path.isfile(input_file):
+                raise FileNotFoundError(f'{input_file} not found.')
+            file_name, file_ext = os.path.splitext(input_file)
+            # check if file type is supported, i.e. is there a method corresponding to the file extension
+            if hasattr(self, file_ext.strip('.')):
+                # call method corresponding to file extension, e.g. if input_file has file extension '.xyz' then
+                # this calls self.xyz(input_file)
+                getattr(self, file_ext.strip('.'))(input_file)
+            else:
+                raise NotImplementedError(f'File type "{file_ext}" is not supported. Available file types are:\n'
+                                          f'{self.supported_filetypes}')
         if atoms is not None:
             self.atoms(atoms)
         self.symmetry: SymmetryAnalysis = SymmetryAnalysis(self.elements,
@@ -67,7 +80,10 @@ class Molecule:
             atoms: Atoms specified with elements and coordinates (and optionally labels).
         """
         if not isinstance(atoms, str):
-            raise TypeError("Atoms are given as a string using either '\\n' or ';' to separate atoms.")
+            raise TypeError('Atoms are given as a string using either "\\n" or ";" to separate atoms.')
+        # get rid of final new line if present
+        if atoms[-1:] == '\n':
+            atoms = atoms[:-1]
         if ';' in atoms:
             lines = atoms.split(';')
         elif '\n' in atoms:
@@ -77,6 +93,8 @@ class Molecule:
         else:
             # Assume it is a single atom.
             lines = [atoms]
+        if lines[-1:] == ['']:
+            lines = lines[:-1]
         elements = []
         masses = []
         labels = []
@@ -98,7 +116,7 @@ class Molecule:
         self.labels = labels
         self.coordinates = np.array(coordinates)
 
-    def xyz_reader(self, filename: str) -> None:
+    def xyz(self, filename: str) -> None:
         """Read xyz file.
 
         Args:
@@ -133,7 +151,7 @@ class Molecule:
                 raise TypeError(f'Cannot read coordinates from line:\n{line}')
             # Add five values in case there are atom labels but remove the rest (if present).
             atom_lines += ' '.join(coordinate_line[0:5]) + '\n'
-        # The -1 is to remove the trailing "\n".
+        # The slice is to remove the last new-line character.
         self.atoms(atom_lines[:-1])
 
     @property

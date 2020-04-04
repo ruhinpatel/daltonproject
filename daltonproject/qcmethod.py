@@ -37,7 +37,7 @@ class QCMethod:
             xc_functional: Name of exchange-correlation functional.
             exchange: Name of approximation to use for the exchange contribution.
             coulomb: Name of approximation to use for the Coulomb contribution.
-            scf_threshold: SCF convergence threshold
+            scf_threshold: SCF convergence threshold.
         """
         self.settings: Dict[str, Any] = {}
         self.qc_method(qc_method=qc_method)

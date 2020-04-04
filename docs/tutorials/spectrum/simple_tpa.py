@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 
 import daltonproject as dp
 
-molecule = dp.Molecule(xyz='water.xyz')
+molecule = dp.Molecule(input_file='water.xyz')
 basis = dp.Basis(basis='cc-pVDZ')
 
 dft = dp.QCMethod('DFT', 'CAMB3LYP')

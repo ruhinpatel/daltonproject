@@ -78,7 +78,7 @@ def test_vibrational_analysis(datafiles):
                                            [6.60136661808862e-07, -0.34962236373596256, -2.0677804141219666e-06],
                                            [-2.4030306919250126, -2.0677804141219666e-06, 5.855825049457615]]]])
     # yapf: enable
-    water = dp.Molecule(xyz=datafiles / 'water_opt.xyz')
+    water = dp.Molecule(input_file=datafiles / 'water_opt.xyz')
     polarizability_gradients = PolarizabilityGradients(frequencies=np.array([0.0]),
                                                        values=polarizability_gradients)
     vib_ana = dp.vibrational_analysis(molecule=water,

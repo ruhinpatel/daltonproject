@@ -2,7 +2,7 @@ import daltonproject as dp
 
 # First we setup all the basic objects, i.e., molecule,basis sets, QC methods,
 # and properties.
-water = dp.Molecule(xyz='./data/water.xyz')
+water = dp.Molecule(input_file='./data/water.xyz')
 small_basis = dp.Basis(basis='pcseg-0')
 larger_basis = dp.Basis(basis='pcseg-1')
 augmented_basis = dp.Basis(basis='aug-pcseg-1')

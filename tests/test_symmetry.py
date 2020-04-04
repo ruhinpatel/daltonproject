@@ -59,7 +59,7 @@ def test_multiple_writes(datafiles):
     """Test that the written files are identical if two files are written.
     Test made after a bug where the elements of the molecule would change when writing the mol-file.
     """
-    mol = dp.Molecule(xyz=(datafiles / 'Hypochloric_Acid.xyz'), symmetry=True)
+    mol = dp.Molecule(input_file=(datafiles / 'Hypochloric_Acid.xyz'), symmetry=True)
     dp.dalton.program.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
     molecule, basis = dp.mol_reader('tmp.mol')
     dp.dalton.program.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp2')
@@ -79,19 +79,19 @@ def test_multiple_writes(datafiles):
 def test_c2v_different_orientations(datafiles):
     """Test that different initial orientations of water leads to the same input.
     """
-    mol = dp.Molecule(xyz=(datafiles / 'water_orientation1.xyz'), symmetry=True)
+    mol = dp.Molecule(input_file=(datafiles / 'water_orientation1.xyz'), symmetry=True)
     dp.dalton.program.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
     molecule, basis = dp.mol_reader('tmp.mol')
     ref_molecule, ref_basis = dp.mol_reader(datafiles / 'water_orientation1.mol')
     assert check_if_molecule_is_same(molecule.coordinates, ref_molecule.coordinates, molecule.labels,
                                      ref_molecule.labels)
-    mol = dp.Molecule(xyz=(datafiles / 'water_orientation2.xyz'), symmetry=True)
+    mol = dp.Molecule(input_file=(datafiles / 'water_orientation2.xyz'), symmetry=True)
     dp.dalton.program.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
     molecule, basis = dp.mol_reader('tmp.mol')
     ref_molecule, ref_basis = dp.mol_reader(datafiles / 'water_orientation1.mol')
     assert check_if_molecule_is_same(molecule.coordinates, ref_molecule.coordinates, molecule.labels,
                                      ref_molecule.labels)
-    mol = dp.Molecule(xyz=(datafiles / 'water_orientation3.xyz'), symmetry=True)
+    mol = dp.Molecule(input_file=(datafiles / 'water_orientation3.xyz'), symmetry=True)
     dp.dalton.program.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
     molecule, basis = dp.mol_reader('tmp.mol')
     ref_molecule, ref_basis = dp.mol_reader(datafiles / 'water_orientation1.mol')
@@ -199,7 +199,7 @@ args = [
     ],
 )
 def test_point_group(molname, group, dump_mol):
-    mol = dp.Molecule(xyz=(pytest.DATADIR / f'{molname}.xyz'), symmetry=True)
+    mol = dp.Molecule(input_file=(pytest.DATADIR / f'{molname}.xyz'), symmetry=True)
     assert mol.point_group == group
     if dump_mol:
         dp.dalton.program.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
@@ -215,7 +215,7 @@ def test_point_group(molname, group, dump_mol):
     pytest.DATADIR / 'staggered-Ferrocene.mol',
 )
 def test_d5d_point_group(datafiles):
-    mol = dp.Molecule(xyz=(datafiles / 'staggered-Ferrocene.xyz'), symmetry=True)
+    mol = dp.Molecule(input_file=(datafiles / 'staggered-Ferrocene.xyz'), symmetry=True)
     assert mol.point_group == 'D5d'
     dp.dalton.program.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
     molecule, basis = dp.mol_reader('tmp.mol')
@@ -233,7 +233,7 @@ def test_d5d_point_group(datafiles):
     pytest.DATADIR / 'staggered-Bis(benzene)chromium.mol',
 )
 def test_d6d_point_group(datafiles):
-    mol = dp.Molecule(xyz=(datafiles / 'staggered-Bis(benzene)chromium.xyz'), symmetry=True)
+    mol = dp.Molecule(input_file=(datafiles / 'staggered-Bis(benzene)chromium.xyz'), symmetry=True)
     assert mol.point_group == 'D6d'
     dp.dalton.program.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
     molecule, basis = dp.mol_reader('tmp.mol')

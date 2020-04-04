@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 
 import daltonproject as dp
 
-acetone = dp.Molecule(xyz='acetone.xyz', symmetry=True)
+acetone = dp.Molecule(input_file='acetone.xyz', symmetry=True)
 small_basis = dp.Basis('STO-3G')
 
 cc = dp.QCMethod('CC2')

@@ -15,7 +15,7 @@ def test_compute_exceptions(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='3-21G')
     energy = dp.Property(energy=True)
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
+    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
     with pytest.raises(TypeError):
         dp.lsdalton.compute(water, basis, basis, energy)
     with pytest.raises(TypeError):
@@ -124,7 +124,7 @@ def test_notimplementederror(datafiles):
 def test_set_lsdalton_state(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='3-21G')
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
+    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
     dp.lsdalton.integrals.pyls = True
     with pytest.raises(TypeError):
         dp.lsdalton.integrals._set_lsdalton_state(basis, basis, hf)
@@ -140,7 +140,7 @@ def test_set_lsdalton_state(datafiles):
 def test_pylsdalton_exceptions(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='3-21G')
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
+    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
     density = np.zeros(shape=(2, 2))
     hamiltonian = np.zeros(shape=(2, 2))
     metric = np.zeros(shape=(2, 2))
@@ -190,7 +190,7 @@ def test_no_rerun(datafiles):
     with Path(f'{filename}.tar.gz').open('w') as f:
         f.write('\n\n')
     with pytest.warns(UserWarning, match='Output files already exist and will be reused.'):
-        output = dp.lsdalton.compute(dp.Molecule(xyz=(datafiles / 'He.xyz')), dp.Basis(basis='3-21G'),
+        output = dp.lsdalton.compute(dp.Molecule(input_file=(datafiles / 'He.xyz')), dp.Basis(basis='3-21G'),
                                      dp.QCMethod('HF'), dp.Property(energy=True))
     assert output.energy == pytest.approx(-2.855160477243)
     os.remove(f'{filename}.out')

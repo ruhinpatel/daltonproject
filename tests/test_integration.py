@@ -13,7 +13,7 @@ def test_dalton_tpa(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='pcseg-0')
     energy = dp.Property(energy=True, two_photon_absorption=True)
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
+    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
     result_1 = dp.dalton.compute(water, basis, hf, energy)
     np.testing.assert_allclose(result_1.energy, -75.702096519278)
     np.testing.assert_allclose(result_1.excitation_energies,
@@ -57,7 +57,7 @@ def test_dalton_dipole(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='pcseg-0')
     prop = dp.Property(dipole=True)
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
+    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
     result = dp.dalton.compute(water, basis, hf, prop)
     np.testing.assert_allclose(result.dipole, [1.17001531, 0., 0.])
     os.remove(f'{result.filename}.dal')
@@ -73,7 +73,7 @@ def test_dalton_polarizability(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='pcseg-0')
     prop = dp.Property(polarizability=True)
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
+    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
     result = dp.dalton.compute(water, basis, hf, prop)
     ref_alpha = np.array([[5.48684006e+00, 0., 0.], [0., 1.47177553e+00, 0.], [0., 0., 4.40273540e+00]])
     np.testing.assert_allclose(result.polarizability, ref_alpha, atol=1e-8)
@@ -90,7 +90,7 @@ def test_dalton_first_hyperpolarizability(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='pcseg-0')
     prop = dp.Property(first_hyperpolarizability=True)
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
+    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
     result = dp.dalton.compute(water, basis, hf, prop)
     ref_beta = np.array([[[0., 0., 0.], [-0., -1.23851149, -0.], [0., -0., -18.90903982]],
                          [[0., -1.2385114, -0.], [-1.2385114, -0., 0.], [-0., 0., -0.]],
@@ -130,7 +130,7 @@ def test_lsdalton_program(datafiles):
     basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
     # Geometry optimization
     geo = dp.Property(geometry_optimization=True)
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
+    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
     result = dp.lsdalton.compute(water, basis, b3lyp, geo)
     ref_geometry = np.array([[0.1006425273649375, -0.0, -4.62e-14], [0.7082807363175291, -0.0, 0.7948045550166909],
                              [0.7082807363175332, -0.0, -0.7948045550166447]])
@@ -164,7 +164,7 @@ def test_pylsdalton_dimensions(datafiles):
     """Dimensions."""
     b3lyp = dp.QCMethod('DFT', 'B3LYP')
     basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
+    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
     num_atom = dp.lsdalton.num_atoms(water, basis, b3lyp)
     num_electrons = dp.lsdalton.num_electrons(water, basis, b3lyp)
     num_basis = dp.lsdalton.num_basis_functions(water, basis, b3lyp)
@@ -198,7 +198,7 @@ def test_pylsdalton_1el(datafiles):
     """
     b3lyp = dp.QCMethod('DFT', 'B3LYP')
     basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
+    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
     overlap = dp.lsdalton.overlap_matrix(water, basis, b3lyp)
     kinetic = dp.lsdalton.kinetic_energy_matrix(water, basis, b3lyp)
     nucel = dp.lsdalton.nuclear_electron_attraction_matrix(water, basis, b3lyp)
@@ -229,7 +229,7 @@ def test_pylsdalton_diag(datafiles):
     """
     b3lyp = dp.QCMethod('DFT', 'B3LYP')
     basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
+    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
     density_ref = np.load(f'{datafiles}/lspy_h1density.npy')
     overlap = np.load(f'{datafiles}/lspy_overlap.npy')
     kinetic = np.load(f'{datafiles}/lspy_kinetic.npy')
@@ -256,7 +256,7 @@ def test_pylsdalton_2el(datafiles):
     """Two-electron matrices."""
     b3lyp = dp.QCMethod('DFT', 'B3LYP')
     basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
-    water = dp.Molecule(xyz=(datafiles / 'water.xyz'))
+    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
     ref_coulomb = np.load(f'{datafiles}/lspy_coulomb.npy')
     ref_exchange = np.load(f'{datafiles}/lspy_exchange.npy')
     ref_exchange_correlation = np.load(f'{datafiles}/lspy_exchange_correlation.npy')
@@ -291,7 +291,7 @@ def test_pylsdalton_2el(datafiles):
 def test_pylsdalton_integrals(datafiles):
     """Integrals."""
     b3lyp = dp.QCMethod('DFT', 'B3LYP')
-    h2 = dp.Molecule(xyz=(datafiles / 'Hydrogen.xyz'))
+    h2 = dp.Molecule(input_file=(datafiles / 'Hydrogen.xyz'))
     b2 = dp.Basis(basis='pcseg-0', ri='pcseg-1', admm='admm-1')
     ref_eri4 = np.load(f'{datafiles}/lspy_eri4.npy')
     ref_ri3 = np.load(f'{datafiles}/lspy_ri3.npy')
@@ -391,7 +391,7 @@ def test_ir_raman(datafiles):
     basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
     prop = dp.Property(hessian=True, dipole_gradients=True, polarizability_gradients=True)
     prop.polarizability_gradients(frequencies=[0.01])
-    water = dp.Molecule(xyz=(datafiles / 'water_opt.xyz'))
+    water = dp.Molecule(input_file=(datafiles / 'water_opt.xyz'))
     result = dp.lsdalton.compute(water, basis, hf, prop)
     np.testing.assert_allclose(result.hessian, ref_hessian, atol=1e-8)
     np.testing.assert_allclose(result.dipole_gradients, ref_dipole_gradients, atol=1e-8)

@@ -6,7 +6,7 @@ hf = dp.QCMethod(qc_method='HF')
 basis = dp.Basis(basis='pcseg-0')
 geo_opt = dp.Property(geometry_optimization=True)
 props = dp.Property(hessian=True, dipole_gradients=True, polarizability_gradients={'frequencies': [0.07198]})
-h2o2 = dp.Molecule(xyz='data/H2O2.xyz')
+h2o2 = dp.Molecule(input_file='data/H2O2.xyz')
 
 # First we optimize the geometry
 opt_output = dp.lsdalton.compute(h2o2, basis, hf, geo_opt)

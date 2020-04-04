@@ -5,7 +5,7 @@ import daltonproject as dp
 hf = dp.QCMethod('HF')
 basis = dp.Basis(basis='pcseg-0')
 tpa = dp.Property(two_photon_absorption=True)
-water = dp.Molecule(xyz='data/water.xyz', charge=0)
+water = dp.Molecule(input_file='data/water.xyz', charge=0)
 result = dp.dalton.compute(water, basis, hf, tpa)
 
 frequencies = np.linspace(0.0, 10.0, 1000)

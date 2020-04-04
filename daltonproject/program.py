@@ -1,4 +1,4 @@
-"""Classes related to interfaces to executable programs.
+"""Classes and functions related to interfaces to executable programs.
 
 Defines methods that are required for interfaces to external programs that will
 run as executables and produce output that will be parsed."""
@@ -256,7 +256,7 @@ class OutputParser(ABC):
 
 
 class Program(ABC):
-    """Executable program interfaces."""
+    """Abstract executable program interface."""
 
     @staticmethod
     @abstractmethod
@@ -265,7 +265,26 @@ class Program(ABC):
                 qc_method: QCMethod,
                 properties: Property,
                 filename: str = None,
-                force_rerun: bool = False) -> OutputParser:
-        """The implementation of this method writes input files, executes a
-        calculation, and returns an instance of OutputParser type."""
+                force_recompute: bool = False) -> OutputParser:
+        """Compute method.
+
+        The implementation of this method writes input files, executes a
+        calculation, and returns an instance of OutputParser type.
+        """
         pass
+
+
+def validate_compute_args(molecule, basis, qc_method, properties, filename, force_recompute):
+    """Check that arguments to __init__ are correct type."""
+    if not isinstance(molecule, Molecule):
+        raise TypeError('Argument molecule must be an instance of the Molecule class.')
+    if not isinstance(basis, Basis):
+        raise TypeError('Argument basis must be an instance of the Basis class.')
+    if not isinstance(qc_method, QCMethod):
+        raise TypeError('Argument qc_method must be a instance of the QCMethod class.')
+    if not isinstance(properties, Property):
+        raise TypeError('Argument properties must be an instance of the Property class.')
+    if filename and not isinstance(filename, str):
+        raise TypeError('Argument filename must be of type str.')
+    if force_recompute and not isinstance(force_recompute, bool):
+        raise TypeError('Argument force_recompute must be of type bool.')

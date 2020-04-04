@@ -25,7 +25,7 @@ from ..molecule import Molecule
 from ..program import unique_filename
 from ..property import Property
 from ..qcmethod import QCMethod
-from .program import lsdalton_input, molecule_input, write_lsdalton_input, write_molecule_input
+from .program import lsdalton_input, molecule_input
 
 try:
     import pylsdalton as pyls
@@ -420,6 +420,8 @@ def _set_lsdalton_state(molecule: Molecule, basis: Basis, qc_method: QCMethod) -
         if _STATE is not None:
             pyls.destroy()
         _STATE = filename
-        write_molecule_input(molecule, basis, filename)
-        write_lsdalton_input(qc_method, properties, filename)
+        with open(f'{filename}.mol', 'w') as mol_file:
+            mol_file.write(mol_input)
+        with open(f'{filename}.dal', 'w') as dal_file:
+            dal_file.write(dal_input)
         pyls.create(dalfile=f'{filename}.dal', molfile=f'{filename}.mol')

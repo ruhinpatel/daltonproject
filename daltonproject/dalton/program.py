@@ -28,7 +28,7 @@ from qcelemental import periodictable
 
 from ..basis import Basis, get_atom_basis
 from ..molecule import Molecule
-from ..program import Program, run, unique_filename
+from ..program import Program, run, unique_filename, validate_compute_args
 from ..property import Property
 from ..qcmethod import QCMethod
 from ..symmetry import SUPERGROUPS
@@ -44,7 +44,7 @@ class Dalton(Program):
                 qc_method: QCMethod,
                 properties: Property,
                 filename: str = None,
-                force_rerun: bool = False) -> OutputParser:
+                force_recompute: bool = False) -> OutputParser:
         """Run calculation with specified options.
 
         Args:
@@ -53,37 +53,33 @@ class Dalton(Program):
             qc_method: QCMethod object.
             properties: Property object.
             filename: User specified filename. If not specified a name will be generated as a hash of the input files.
-            force_rerun: Force the program to rerun the calculation even if the output files already exist.
+            force_recompute: Recompute even if the output files already exist.
 
         Returns:
             OutputParser object.
         """
-        if not isinstance(molecule, Molecule):
-            raise TypeError('molecule must be an instance of the Molecule class')
-        if not isinstance(basis, Basis):
-            raise TypeError('basis must be an instance of the Basis class')
-        if not isinstance(qc_method, QCMethod):
-            raise TypeError('qc_method must be a instance of the QCMethod class')
-        if not isinstance(properties, Property):
-            raise TypeError('properties must be an instance of the Property class')
-        # create a filename as a hash based on the content of the input files.
-        if filename is None:
-            dal_input = dalton_input(qc_method, properties)
-            mol_input = molecule_input(molecule, basis)
-            filename = unique_filename([dal_input, mol_input])
-        file_exist = False
+        program_name: str = 'dalton'
+        validate_compute_args(molecule, basis, qc_method, properties, filename, force_recompute)
+        mol_input = molecule_input(molecule, basis)
+        dal_input = dalton_input(qc_method, properties)
+        if not filename:
+            input_list: List[str] = [dal_input, mol_input]
+            filename = unique_filename(input_list)
+        output_exists: bool = False
         if os.path.isfile(f'{filename}.out') and os.path.isfile(f'{filename}.tar.gz'):
-            file_exist = True
-        if file_exist and not force_rerun:
-            warnings.warn('output files already exist and will be reused.')
-        if force_rerun or not file_exist:
-            if shutil.which(cmd='dalton') is None:
-                raise FileNotFoundError('dalton script was not found or is not executable.')
-            write_molecule_input(molecule, basis, filename)
+            output_exists = True
+        if output_exists and not force_recompute:
+            warnings.warn('Output files already exist and will be reused.')
+        if force_recompute or not output_exists:
+            if shutil.which(cmd=program_name) is None:
+                raise FileNotFoundError(f'The {program_name} script was not found or is not executable.')
+            with open(f'{filename}.mol', 'w') as mol_file:
+                mol_file.write(mol_input)
             basis.write()
-            write_dalton_input(qc_method, properties, filename)
-            command = [
-                'dalton',
+            with open(f'{filename}.dal', 'w') as dal_file:
+                dal_file.write(dal_input)
+            command: List[str] = [
+                program_name,
                 '-nobackup',
                 '-mol',
                 f'{filename}.mol',
@@ -114,13 +110,13 @@ def molecule_input(molecule: Molecule, basis: Basis) -> str:
     """
     atom_bases = get_atom_basis(basis.basis, molecule.num_atoms, molecule.labels)
     if molecule.point_group in SUPERGROUPS['C1']:
-        mol_input = molecule_input_nosymmetry(molecule, atom_bases)
+        mol_input = molecule_input_nosym(molecule, atom_bases)
     else:
-        mol_input = molecule_input_symmetry(molecule, atom_bases)
+        mol_input = molecule_input_sym(molecule, atom_bases)
     return mol_input
 
 
-def molecule_input_nosymmetry(molecule: Molecule, atom_bases: List[str]) -> str:
+def molecule_input_nosym(molecule: Molecule, atom_bases: List[str]) -> str:
     """Generate Dalton molecule input without using molecular symmetry.
 
     Args:
@@ -160,7 +156,7 @@ def molecule_input_nosymmetry(molecule: Molecule, atom_bases: List[str]) -> str:
     return mol_input
 
 
-def molecule_input_symmetry(molecule: Molecule, atom_bases: List[str]) -> str:
+def molecule_input_sym(molecule: Molecule, atom_bases: List[str]) -> str:
     """Generate Dalton molecule input using molecular symmetry.
 
     Args:

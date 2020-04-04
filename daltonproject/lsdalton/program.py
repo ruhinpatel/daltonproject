@@ -19,12 +19,13 @@
 import os
 import shutil
 import warnings
+from typing import List
 
 from qcelemental import periodictable
 
 from ..basis import Basis, get_atom_basis
 from ..molecule import Molecule
-from ..program import Program, run, unique_filename
+from ..program import Program, run, unique_filename, validate_compute_args
 from ..property import Property
 from ..qcmethod import QCMethod
 from .output_parser import OutputParser
@@ -39,7 +40,7 @@ class LSDalton(Program):
                 qc_method: QCMethod,
                 properties: Property,
                 filename: str = None,
-                force_rerun: bool = False) -> OutputParser:
+                force_recompute: bool = False) -> OutputParser:
         """Run calculation with specified options.
 
         Args:
@@ -48,38 +49,33 @@ class LSDalton(Program):
             qc_method: QCMethod object.
             properties: Property object.
             filename: User specified filename. If not specified a name will be generated as a hash of the input files.
-            force_rerun: Force the program to rerun the calculation even if the output files already exist.
+            force_recompute: Recompute even if the output files already exist.
 
         Returns:
             OutputParser object.
         """
-        if not isinstance(molecule, Molecule):
-            raise TypeError('molecule must be an instance of the Molecule class')
-        if not isinstance(basis, Basis):
-            raise TypeError('basis must be an instance of the Basis class')
-        if not isinstance(qc_method, QCMethod):
-            raise TypeError('qc_method must be a instance of the QCMethod class')
-        if not isinstance(properties, Property):
-            raise TypeError('properties must be an instance of the Property class')
-        # create a filename as a hash based on the content of the input files.
-        if filename is None:
-            dal_input = lsdalton_input(qc_method, properties)
-            mol_input = molecule_input(molecule, basis)
-            filename = unique_filename([dal_input, mol_input])
-        # TODO what about the other files, i.e. molecule_out.xyz and rsp_tensor?
-        files_exist = False
+        program_name: str = 'lsdalton'
+        validate_compute_args(molecule, basis, qc_method, properties, filename, force_recompute)
+        mol_input = molecule_input(molecule, basis)
+        dal_input = lsdalton_input(qc_method, properties)
+        if not filename:
+            input_list: List[str] = [dal_input, mol_input]
+            filename = unique_filename(input_list)
+        output_exists: bool = False
         if os.path.isfile(f'{filename}.out') and os.path.isfile(f'{filename}.tar.gz'):
-            files_exist = True
-        if files_exist and not force_rerun:
+            output_exists = True
+        if output_exists and not force_recompute:
             warnings.warn('Output files already exist and will be reused.')
-        if force_rerun or not files_exist:
-            if shutil.which(cmd='lsdalton') is None:
-                raise FileNotFoundError('lsdalton script was not found or is not executable.')
-            write_molecule_input(molecule, basis, filename)
+        if force_recompute or not output_exists:
+            if shutil.which(cmd=program_name) is None:
+                raise FileNotFoundError(f'The {program_name} script was not found or is not executable.')
+            with open(f'{filename}.mol', 'w') as mol_file:
+                mol_file.write(mol_input)
             basis.write()
-            write_lsdalton_input(qc_method, properties, filename)
-            command = [
-                'lsdalton',
+            with open(f'{filename}.dal', 'w') as dal_file:
+                dal_file.write(dal_input)
+            command: List[str] = [
+                program_name,
                 '-nobackup',
                 '-mol',
                 f'{filename}.mol',
@@ -88,7 +84,7 @@ class LSDalton(Program):
                 '-o',
                 f'{filename}.out',
             ]
-            get_files = []
+            get_files: List[str] = []
             if '**OPTIMIZE' in dal_input:
                 get_files.append('molecule_out.xyz')
             if '**OPENRSP' in dal_input:

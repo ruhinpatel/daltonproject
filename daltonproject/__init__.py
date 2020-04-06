@@ -40,7 +40,7 @@ __all__ = (
     'compute_raman_intensities',
 )
 
-__version__ = '0.0.1a1'
+__version__ = '0.1a0'
 __author__ = 'The Dalton Project Developers'
 __copyright__ = 'Copyright (C)  The Dalton Project Developers'
 __license__ = 'GPLv3+'

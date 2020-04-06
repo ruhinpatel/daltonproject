@@ -147,8 +147,8 @@ def test_lsdalton_program(datafiles):
     result = dp.lsdalton.compute(water, basis, b3lyp, exci)
     ref_excitation_energies = [6.9031199755, 9.1249065328, 9.1885716527, 11.5216193097, 13.6848461475]
     ref_oscillator_strengths = [0.00561954, 0.0, 0.08407087, 0.08261734, 0.38885365]
-    np.testing.assert_allclose(result.excitation_energies, ref_excitation_energies)
-    np.testing.assert_allclose(result.oscillator_strengths, ref_oscillator_strengths)
+    np.testing.assert_allclose(result.excitation_energies, ref_excitation_energies, atol=2e-4)
+    np.testing.assert_allclose(result.oscillator_strengths, ref_oscillator_strengths, atol=2e-4)
     os.remove(f'{result.filename}.dal')
     os.remove(f'{result.filename}.mol')
     os.remove(f'{result.filename}.out')

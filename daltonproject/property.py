@@ -15,7 +15,7 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
-from typing import Any, Dict, List, Union
+from typing import Any, Dict, List, Optional, Union
 
 
 class Property:
@@ -171,7 +171,7 @@ class Property:
     def excitation_energies(self,
                             states: Union[int, List[int]] = 5,
                             triplet: bool = False,
-                            cvseparation: List[List[int]] = None) -> None:
+                            cvseparation: Optional[Union[List[int], List[List[int]]]] = None) -> None:
         """Compute excitation energies.
 
         Args:
@@ -189,11 +189,22 @@ class Property:
             states = [states]
         if not isinstance(states, list):
             raise TypeError('Number of states must be given as an integer '
-                            'or list of integers if molecular symmetry is used')
+                            'or list of integers if molecular symmetry is used.')
         if not isinstance(triplet, bool):
-            raise TypeError('Triplet can be either True or False')
+            raise TypeError('Triplet can be either True or False.')
         if cvseparation:
-            self.settings.update({'cvseparation': cvseparation})
+            if not isinstance(cvseparation, list):
+                raise TypeError('Core-valence separation (cvseparation) must be given as a list of integers or a '
+                                'list with lists of integers if molecular symmetry is used.')
+            cvseparation_has_ints = [isinstance(element, int) for element in cvseparation]
+            cvseparation_has_lists = [isinstance(element, list) for element in cvseparation]
+            if not all(cvseparation_has_ints) and not all(cvseparation_has_lists):
+                raise TypeError('Core-valence separation (cvseparation) must be given as a list of integers or a '
+                                'list with lists of integers if molecular symmetry is used.')
+            if all(cvseparation_has_ints):
+                self.settings.update({'cvseparation': [cvseparation]})
+            else:
+                self.settings.update({'cvseparation': cvseparation})
         self.settings.update({'excitation_energies': states})
         if triplet or 'excitation_energies_triplet' in self.settings:
             if 'two_photon_absorption' in self.settings:

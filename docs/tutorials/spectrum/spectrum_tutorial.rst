@@ -123,33 +123,30 @@ X-ray absorption spectroscopy using coupled-cluster methods
 
 Using CC methods, you have the option to employ the core-valence separation
 approximation to produce X-ray absorption spectra. Suppose we want to obtain
-such a spectrum for acetone:
+such a spectrum for acrolein:
 
 .. literalinclude:: cc_cvs.py
    :lines: 1-9
 
-Here, we use symmetry, so the excitation energies have to be specified per
-irreducible representation (irrep). Acetone has C2v symmetry and thus has four
-irreps. Here we choose to have six excitations in the first symmetry species
-and none in the other three:
+Here we choose to include six transitions, restricting the excitation channels
+to specific core orbitals specified in the :python:`cvseparation` list:
 
 .. literalinclude:: cc_cvs.py
    :lines: 10
 
-Additionally, in the :python:`cvseparation` list, we choose to restrict the
-excitation channels to specific orbitals in specific symmetries.
+The :python:`cvseparation` list specifies the active orbitals. In general, they
+are specified for each irreducible representation (irrep). Suppose we have
+:python:`cvseparation=[[1, 2, 3, 4], [2, 3], [3, 4], [1, 2, 3, 4, 5, 6]]`. This
+would read: from the first irrep use orbitals number 1, 2, 3, and 4; from the
+second use orbitals number 2 and 3; from the third use orbitals number 3 and 4;
+and from the fourth irrep use orbitals number 1 to 6. Note that this requires
+prior analysis of the orbitals using the same symmetry as in excitation energy
+calculations in order to identify the orbitals of interest.
 
-The :python:`cvseparation` list specifies the active orbitals belonging to each
-irrep. Suppose we have :python:`cvseparation=[[1, 2, 3, 4], [2, 3], [3, 4],
-[1, 2, 3, 4, 5, 6]]`. This would read: from the first irrep use orbitals number
-1, 2, 3, and 4; from the second use orbitals number 2 and 3; from the third use
-orbitals number 3 and 4; and from the fourth irrep use orbitals number 1 to 6.
-
-If we want to calculate excitations from the lowest lying **s**-like orbital
-of oxygen in acetone, we thus enter :python:`cvseparation=[[1], [0], [0],
-[0]]`, as in the example above. Note that this requires prior analysis of the
-orbitals using the same symmetry as in excitation energy calculations in order
-to identify the orbitals of interest.
+If we want to include excitations from the lowest lying **s**-like orbitals of
+the carbons in acrolein, we thus enter :python:`cvseparation=[2, 3, 4]`, as
+shown in the example above, skipping the first orbital which belongs to the
+oxygen.
 
 Now we can run the calculation:
 

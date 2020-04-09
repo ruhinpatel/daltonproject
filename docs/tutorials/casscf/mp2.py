@@ -13,5 +13,6 @@ print('MP2 energy =', mp2_result.energy)
 
 if True:  # To keep test imports from going to the top of the file.
     import numpy as np
-assert mp2_result.filename == 'a2c67ee100bfc492491618113ecb3b303a4cf623'
-np.testing.assert_allclose(mp2_result.energy, -243.637999873329)  # Kekwait this is just the Hartee-Fock energy!!
+    import pathlib
+assert pathlib.Path(mp2_result.filename).name == 'a2c67ee100bfc492491618113ecb3b303a4cf623'
+np.testing.assert_allclose(mp2_result.energy, -243.637999873329)  # Kekwait this is just the Hartree-Fock energy!!

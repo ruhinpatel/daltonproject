@@ -40,6 +40,7 @@ setup(
         'matplotlib>=3,<4',
         'numpy>=1,<2',
         'parse>=1,<2',
+        'psutil>=5,<6',
         'qcelemental==0.14.*',
         'spectroscpy==0.1.0',
     ],

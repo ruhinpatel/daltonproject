@@ -22,9 +22,9 @@ import numpy as np
 
 from ..basis import Basis
 from ..molecule import Molecule
-from ..program import unique_filename
 from ..property import Property
 from ..qcmethod import QCMethod
+from ..utilities import unique_filename
 from .program import lsdalton_input, molecule_input
 
 try:

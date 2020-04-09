@@ -118,21 +118,18 @@ The complete Python script for this example is:
    :lines: 1-19
 
 
-X-ray absorption spectroscopy using coupled-cluster methods
+X-ray absorption spectroscopy using coupled cluster methods
 -----------------------------------------------------------
 
 Using CC methods, you have the option to employ the core-valence separation
 approximation to produce X-ray absorption spectra. Suppose we want to obtain
-such a spectrum for acrolein:
+such a spectrum for acrolein using the CC2 method:
 
 .. literalinclude:: cc_cvs.py
    :lines: 1-9
 
 Here we choose to include six transitions, restricting the excitation channels
-to specific core orbitals specified in the :python:`cvseparation` list:
-
-.. literalinclude:: cc_cvs.py
-   :lines: 10
+to specific core orbitals specified in the :python:`cvseparation` list.
 
 The :python:`cvseparation` list specifies the active orbitals. In general, they
 are specified for each irreducible representation (irrep). Suppose we have
@@ -148,15 +145,23 @@ the carbons in acrolein, we thus enter :python:`cvseparation=[2, 3, 4]`, as
 shown in the example above, skipping the first orbital which belongs to the
 oxygen.
 
+Dalton Project will by default use any available CPU cores, and since Dalton is
+only uses MPI parallelization, it will set the number of MPI processes equal to
+number of CPU cores. However, CC in Dalton is not parallelized so we need to
+override the default settings:
+
+.. literalinclude:: cc_cvs.py
+   :lines: 11
+
 Now we can run the calculation:
 
 .. literalinclude:: cc_cvs.py
-   :lines: 11-18
+   :lines: 13-19
 
 and plot it:
 
 .. literalinclude:: cc_cvs.py
-   :lines: 20-21
+   :lines: 21-22
 
 .. image:: cc_cvs.svg
    :width: 480
@@ -164,4 +169,4 @@ and plot it:
 The entire script to produce the plots is given below.
 
 .. literalinclude:: cc_cvs.py
-   :lines: 1-21
+   :lines: 1-22

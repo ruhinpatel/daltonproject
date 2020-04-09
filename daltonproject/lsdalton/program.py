@@ -16,6 +16,7 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
+import logging
 import os
 import shutil
 import warnings
@@ -25,9 +26,10 @@ from qcelemental import periodictable
 
 from ..basis import Basis, get_atom_basis
 from ..molecule import Molecule
-from ..program import Program, run, unique_filename, validate_compute_args
+from ..program import ComputeSettings, Program, validate_compute_args
 from ..property import Property
 from ..qcmethod import QCMethod
+from ..utilities import run, unique_filename
 from .output_parser import OutputParser
 
 
@@ -39,6 +41,7 @@ class LSDalton(Program):
                 basis: Basis,
                 qc_method: QCMethod,
                 properties: Property,
+                compute_settings: ComputeSettings = None,
                 filename: str = None,
                 force_recompute: bool = False) -> OutputParser:
         """Run calculation with specified options.
@@ -48,14 +51,21 @@ class LSDalton(Program):
             basis: Basis object.
             qc_method: QCMethod object.
             properties: Property object.
-            filename: User specified filename. If not specified a name will be generated as a hash of the input files.
+            compute_settings: ComputeSettings object. If not specified,
+                defaults will be used.
+            filename: User specified filename. If not specified, a name will be
+                generated as a hash of the input files.
             force_recompute: Recompute even if the output files already exist.
 
         Returns:
             OutputParser object.
         """
         program_name: str = 'lsdalton'
-        validate_compute_args(molecule, basis, qc_method, properties, filename, force_recompute)
+        validate_compute_args(molecule, basis, qc_method, properties, compute_settings, filename, force_recompute)
+        if compute_settings is None:
+            compute_settings = ComputeSettings()
+        old_pwd = os.getcwd()
+        os.chdir(compute_settings.work_dir)
         mol_input = molecule_input(molecule, basis)
         dal_input = lsdalton_input(qc_method, properties)
         if not filename:
@@ -71,12 +81,14 @@ class LSDalton(Program):
                 raise FileNotFoundError(f'The {program_name} script was not found or is not executable.')
             with open(f'{filename}.mol', 'w') as mol_file:
                 mol_file.write(mol_input)
-            basis.write()
             with open(f'{filename}.dal', 'w') as dal_file:
                 dal_file.write(dal_input)
+            basis.write()
             command: List[str] = [
                 program_name,
                 '-nobackup',
+                '-t',
+                f'{compute_settings.scratch_dir}',
                 '-mol',
                 f'{filename}.mol',
                 '-dal',
@@ -90,11 +102,25 @@ class LSDalton(Program):
             if '**OPENRSP' in dal_input:
                 get_files.append('rsp_tensor')
             command.extend(['-get', ' '.join(get_files)])
+            if 'LSDALTON_LAUNCHER' in os.environ:
+                predefined_launcher = True
+                logging.info('Using predefined LSDALTON_LAUNCHER environment variable.')
+            else:
+                predefined_launcher = False
+                if 'DP_MPI_CMD' in os.environ:
+                    mpi_command = os.environ['DP_MPI_CMD']
+                else:
+                    mpi_command = 'mpirun -np'
+                os.environ['LSDALTON_LAUNCHER'] = f'env OMP_NUM_THREADS={compute_settings.omp_num_threads}' \
+                                                  f' {mpi_command} {compute_settings.mpi_num_procs}'
             stdout, stderr, return_code = run(command)
+            if not predefined_launcher:
+                os.environ.pop('LSDALTON_LAUNCHER')
             if return_code != 0:
                 # TODO perform error checking
                 raise Exception(f'LSDalton exited with non-zero return code. Error message:\n{stderr}')
-        return OutputParser(filename)
+        os.chdir(old_pwd)
+        return OutputParser(os.path.join(compute_settings.work_dir, filename))
 
 
 def molecule_input(molecule: Molecule, basis: Basis) -> str:

@@ -15,21 +15,26 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
+import logging
 import pydoc
 
 from . import dalton, lsdalton, natural_occupation, spectrum
 from .basis import Basis
 from .mol_reader import mol_reader
 from .molecule import Molecule
+from .program import ComputeSettings
 from .property import Property
 from .qcmethod import QCMethod
 from .vibrational_analysis import compute_ir_intensities, compute_raman_intensities, vibrational_analysis
+
+logging.basicConfig(format='%(levelname)s: %(message)s', level=logging.INFO)
 
 __all__ = (
     'Molecule',
     'Basis',
     'QCMethod',
     'Property',
+    'ComputeSettings',
     'dalton',
     'lsdalton',
     'mol_reader',

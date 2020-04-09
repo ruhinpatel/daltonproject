@@ -15,7 +15,7 @@
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
-
+import logging
 import os
 import shutil
 import warnings
@@ -23,15 +23,17 @@ from collections import defaultdict, namedtuple
 from typing import Dict, List, Tuple, Union
 
 import numpy as np
-from parse import parse
+import parse
+import psutil
 from qcelemental import periodictable
 
 from ..basis import Basis, get_atom_basis
 from ..molecule import Molecule
-from ..program import Program, run, unique_filename, validate_compute_args
+from ..program import ComputeSettings, Program, validate_compute_args
 from ..property import Property
 from ..qcmethod import QCMethod
 from ..symmetry import SUPERGROUPS
+from ..utilities import run, unique_filename
 from .output_parser import OutputParser
 
 
@@ -43,6 +45,7 @@ class Dalton(Program):
                 basis: Basis,
                 qc_method: QCMethod,
                 properties: Property,
+                compute_settings: ComputeSettings = None,
                 filename: str = None,
                 force_recompute: bool = False) -> OutputParser:
         """Run calculation with specified options.
@@ -52,14 +55,21 @@ class Dalton(Program):
             basis: Basis object.
             qc_method: QCMethod object.
             properties: Property object.
-            filename: User specified filename. If not specified a name will be generated as a hash of the input files.
+            compute_settings: ComputeSettings object. If not specified,
+                defaults will be used.
+            filename: User specified filename. If not specified a name will be
+                generated as a hash of the input files.
             force_recompute: Recompute even if the output files already exist.
 
         Returns:
             OutputParser object.
         """
         program_name: str = 'dalton'
-        validate_compute_args(molecule, basis, qc_method, properties, filename, force_recompute)
+        validate_compute_args(molecule, basis, qc_method, properties, compute_settings, filename, force_recompute)
+        if compute_settings is None:
+            compute_settings = ComputeSettings(mpi_num_procs=psutil.cpu_count(logical=False))
+        old_pwd = os.getcwd()
+        os.chdir(compute_settings.work_dir)
         mol_input = molecule_input(molecule, basis)
         dal_input = dalton_input(qc_method, properties)
         if not filename:
@@ -81,6 +91,10 @@ class Dalton(Program):
             command: List[str] = [
                 program_name,
                 '-nobackup',
+                '-t',
+                f'{compute_settings.scratch_dir}',
+                '-mb',
+                f'{compute_settings.memory // compute_settings.mpi_num_procs}',
                 '-mol',
                 f'{filename}.mol',
                 '-dal',
@@ -88,17 +102,29 @@ class Dalton(Program):
                 '-o',
                 f'{filename}.out',
             ]
-            stdout, stderr, return_code = run(command)
-            if return_code != 0:
-                error_output = stderr.split('\n')
-                for line in error_output:
-                    if 'Reason' in line:
-                        error_message = parse('Reason: {}.', line)
-                        break
+            if 'DALTON_LAUNCHER' in os.environ:
+                predefined_launcher = True
+                logging.info('Using predefined DALTON_LAUNCHER environment variable.')
+            else:
+                predefined_launcher = False
+                if 'DP_MPI_CMD' in os.environ:
+                    mpi_command = os.environ['DP_MPI_CMD']
                 else:
+                    mpi_command = 'mpirun -np'
+                os.environ['DALTON_LAUNCHER'] = f'env OMP_NUM_THREADS={compute_settings.omp_num_threads}' \
+                                                f' {mpi_command} {compute_settings.mpi_num_procs}'
+            stdout, stderr, return_code = run(command)
+            if not predefined_launcher:
+                os.environ.pop('DALTON_LAUNCHER')
+            if return_code != 0:
+                result = parse.search('Reason: {}\n', stderr)
+                if result is None:
                     error_message = stderr
+                else:
+                    error_message = result[0]
                 raise Exception(f'Dalton exited with non-zero return code. Error message:\n{error_message}')
-        return OutputParser(filename)
+        os.chdir(old_pwd)
+        return OutputParser(os.path.join(compute_settings.work_dir, filename))
 
 
 def molecule_input(molecule: Molecule, basis: Basis) -> str:

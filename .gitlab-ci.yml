@@ -35,7 +35,7 @@ python-3.8:
     - export PYTHONPATH=/builds/daltonproject:$PYTHONPATH
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    - pytest -k 'not (test_integration or test_tutorial)'
+    - pytest -k 'not (test_integration or test_tutorial or test_integrals)'
       --cov-report=term
       --cov-report=xml
       --cov=daltonproject
@@ -51,7 +51,7 @@ python-3.7:
     - pip install --upgrade pip
     - pip install -r requirements.txt
     - pip install .
-    - pytest -k 'not (test_integration or test_tutorial)'
+    - pytest -k 'not (test_integration or test_tutorial or test_integrals)'
 
 python-3.6:
   stage: test
@@ -60,7 +60,7 @@ python-3.6:
     - pip install --upgrade pip
     - pip install -r requirements.txt
     - pip install .
-    - pytest -k 'not (test_integration or test_tutorial)'
+    - pytest -k 'not (test_integration or test_tutorial or test_integrals)'
 
 windows:
   extends:
@@ -73,11 +73,13 @@ windows:
     - py -m pip install --upgrade pip
     - py -m pip install -r requirements.txt
     - py -m pip install .
-    - py -m pytest -k 'not (test_integration or test_tutorial)'
+    - py -m pytest -k 'not (test_integration or test_tutorial or test_integrals)'
 
 integration:
   stage: test
   image: registry.gitlab.com/daltonproject/docker:stable
+  variables:
+    DP_MPI_CMD: "mpirun --allow-run-as-root -np"
   script:
     - pip install --upgrade pip
     - pip install -r requirements.txt
@@ -91,15 +93,38 @@ integration:
     paths:
       - integration.xml
 
-documentation:
+integrals:
   stage: test
   image: registry.gitlab.com/daltonproject/docker:stable
   script:
     - pip install --upgrade pip
     - pip install -r requirements.txt
     - pip install .
+    - pytest -k 'test_integrals and not test_pylsdalton_ri'
+      --cov-report=term
+      --cov-report=xml
+      --cov=daltonproject
+    - pytest -k 'test_pylsdalton_ri'
+      --cov-report=term
+      --cov-report=xml
+      --cov-append
+      --cov=daltonproject
+    - mv coverage.xml integrals.xml
+  artifacts:
+    paths:
+      - integrals.xml
+
+documentation:
+  stage: test
+  image: registry.gitlab.com/daltonproject/docker:stable
+  variables:
+    DP_MPI_CMD: "mpirun --allow-run-as-root -np"
+  script:
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+    - pip install .
     - sphinx-build -W docs test_docs
-    - pytest -k test_tutorial
+    - pytest -k 'test_tutorial'
       --doctest-glob='*.md'
       --doctest-glob='*.rst'
 
@@ -111,3 +136,4 @@ codecov:
     - pip install coverage
     - bash <(curl -s https://codecov.io/bash) -t e47aa15c-e57f-46ce-93a1-c39c49119261 -Z -f unittests.xml -F unittests
     - bash <(curl -s https://codecov.io/bash) -t e47aa15c-e57f-46ce-93a1-c39c49119261 -Z -f integration.xml -F integration
+    - bash <(curl -s https://codecov.io/bash) -t e47aa15c-e57f-46ce-93a1-c39c49119261 -Z -f integrals.xml -F integration

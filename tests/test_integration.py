@@ -14,7 +14,8 @@ def test_dalton_tpa(datafiles):
     basis = dp.Basis(basis='pcseg-0')
     energy = dp.Property(energy=True, two_photon_absorption=True)
     water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
-    result_1 = dp.dalton.compute(water, basis, hf, energy)
+    settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
+    result_1 = dp.dalton.compute(water, basis, hf, energy, settings)
     np.testing.assert_allclose(result_1.energy, -75.702096519278)
     np.testing.assert_allclose(result_1.excitation_energies,
                                [9.21080934, 12.0584537, 12.58553825, 13.41155621, 16.55956801])
@@ -38,7 +39,7 @@ def test_dalton_tpa(datafiles):
     with pytest.raises(ValueError, match='One-photon oscillator strengths not available from TPA calculation.'):
         result_1.oscillator_strengths
     excita = dp.Property(excitation_energies=True)
-    result_2 = dp.dalton.compute(water, basis, hf, excita)
+    result_2 = dp.dalton.compute(water, basis, hf, excita, settings)
     np.testing.assert_allclose(result_1.excitation_energies, result_2.excitation_energies, atol=1e-5)
     os.remove(f'{result_1.filename}.dal')
     os.remove(f'{result_1.filename}.mol')
@@ -58,7 +59,8 @@ def test_dalton_dipole(datafiles):
     basis = dp.Basis(basis='pcseg-0')
     prop = dp.Property(dipole=True)
     water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
-    result = dp.dalton.compute(water, basis, hf, prop)
+    settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
+    result = dp.dalton.compute(water, basis, hf, prop, settings)
     np.testing.assert_allclose(result.dipole, [1.17001531, 0., 0.])
     os.remove(f'{result.filename}.dal')
     os.remove(f'{result.filename}.mol')
@@ -74,7 +76,8 @@ def test_dalton_polarizability(datafiles):
     basis = dp.Basis(basis='pcseg-0')
     prop = dp.Property(polarizability=True)
     water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
-    result = dp.dalton.compute(water, basis, hf, prop)
+    settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
+    result = dp.dalton.compute(water, basis, hf, prop, settings)
     ref_alpha = np.array([[5.48684006e+00, 0., 0.], [0., 1.47177553e+00, 0.], [0., 0., 4.40273540e+00]])
     np.testing.assert_allclose(result.polarizability, ref_alpha, atol=1e-8)
     os.remove(f'{result.filename}.dal')
@@ -91,7 +94,8 @@ def test_dalton_first_hyperpolarizability(datafiles):
     basis = dp.Basis(basis='pcseg-0')
     prop = dp.Property(first_hyperpolarizability=True)
     water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
-    result = dp.dalton.compute(water, basis, hf, prop)
+    settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
+    result = dp.dalton.compute(water, basis, hf, prop, settings)
     ref_beta = np.array([[[0., 0., 0.], [-0., -1.23851149, -0.], [0., -0., -18.90903982]],
                          [[0., -1.2385114, -0.], [-1.2385114, -0., 0.], [-0., 0., -0.]],
                          [[0., -0., -18.90903981], [-0., 0., -0.], [-18.90903981, -0., 0.]]])
@@ -111,7 +115,8 @@ def test_dalton_hfc():
                                                F    -0.878417 -1.521463   0.000000"""))
     basis = dp.Basis(basis='STO-3G')
     prop = dp.Property(energy=True, hyperfine_couplings={'atoms': [1, 2]})
-    result = dp.dalton.compute(mol, basis, dft, prop)
+    settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
+    result = dp.dalton.compute(mol, basis, dft, prop, settings)
     np.testing.assert_allclose(result.energy, -1136.250771376731)
     np.testing.assert_allclose(result.hyperfine_couplings.polarization, [0.395462, -0.006226], atol=1e-5)
     np.testing.assert_allclose(result.hyperfine_couplings.direct, [14.941623, 0.318802], atol=1e-5)
@@ -160,8 +165,8 @@ def test_lsdalton_program(datafiles):
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water_opt.xyz', )
-def test_ir_raman(datafiles):
-    """IR and Raman calculation"""
+def test_lsdalton_openrsp(datafiles):
+    """LSDalton/OpenRSP Hessian and dipole & polarizability gradients."""
     # yapf: disable
     ref_hessian = np.array(
         [[0.4179979608391009, 4.597240269481922e-11, -1.787207132763513e-16,

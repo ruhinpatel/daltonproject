@@ -111,8 +111,10 @@ class Dalton(Program):
                     mpi_command = os.environ['DP_MPI_CMD']
                 else:
                     mpi_command = 'mpirun -np'
-                os.environ['DALTON_LAUNCHER'] = f'env OMP_NUM_THREADS={compute_settings.omp_num_threads}' \
-                                                f' {mpi_command} {compute_settings.mpi_num_procs}'
+                dalton_launcher = f'env OMP_NUM_THREADS={compute_settings.omp_num_threads}'
+                if compute_settings.mpi_num_procs > 1:
+                    dalton_launcher += f' {mpi_command} {compute_settings.mpi_num_procs}'
+                os.environ['DALTON_LAUNCHER'] = dalton_launcher
             stdout, stderr, return_code = run(command)
             if not predefined_launcher:
                 os.environ.pop('DALTON_LAUNCHER')

@@ -243,7 +243,8 @@ class ComputeSettings:
             work_dir: Work directory in which the input and output files are
                 written. Default is to use current working directory.
             scratch_dir: Scratch directory used by the programs for temporary
-                storage. Default is to use the directory returned by the
+                storage. Default is to first check DALTON_TMPDIR, then SCRATCH,
+                and lastly use the system's temporary directory returned by the
                 tempfile module.
             mpi_num_procs: Number of MPI processes to use for a single compute
                 job. Defaults to the value of SLURM_NTASKS (if defined) or to
@@ -269,7 +270,12 @@ class ComputeSettings:
             work_dir = os.getcwd()
         self.work_dir = work_dir
         if scratch_dir is None:
-            scratch_dir = tempfile.gettempdir()
+            if 'DALTON_TMPDIR' in os.environ:
+                scratch_dir = os.environ['DALTON_TMPDIR']
+            elif 'SCRATCH' in os.environ:
+                scratch_dir = os.environ['SCRATCH']
+            else:
+                scratch_dir = tempfile.gettempdir()
         self.scratch_dir = scratch_dir
         if mpi_num_procs is None:
             if 'SLURM_NTASKS' in os.environ:
@@ -294,14 +300,14 @@ class ComputeSettings:
                 with open(os.environ['PBS_NODEFILE']) as node_file:
                     nodelist = node_file.read().splitlines()
             elif 'SLURM_NODELIST' in os.environ:
-                command = 'scontrol show hostname $SLURM_NODELIST'
+                command = f'scontrol show hostname {os.environ["SLURM_NODELIST"]}'
                 stdout, stderr, return_code = run(command.split())
                 if return_code != 0:
                     raise Exception(f'Error fetching nodelist from Slurm. Error message:\n{stderr}')
                 nodelist = stdout.split()
             else:
                 nodelist = [socket.gethostname()]
-        self.nodelist = list(set(nodelist))
+        self.nodelist = nodelist
 
     def __repr__(self):
         repr_str = f'ComputeSettings(work_dir={self.work_dir},' \
@@ -337,7 +343,7 @@ class ComputeSettings:
 
     @mpi_num_procs.setter
     def mpi_num_procs(self, mpi_num_procs: int) -> None:
-        self._mpi_num_procs = mpi_num_procs
+        self._mpi_num_procs = int(mpi_num_procs)
 
     @property
     def omp_num_threads(self) -> int:
@@ -346,7 +352,7 @@ class ComputeSettings:
 
     @omp_num_threads.setter
     def omp_num_threads(self, omp_num_threads: int) -> None:
-        self._omp_num_threads = omp_num_threads
+        self._omp_num_threads = int(omp_num_threads)
 
     @property
     def memory(self) -> int:
@@ -355,7 +361,7 @@ class ComputeSettings:
 
     @memory.setter
     def memory(self, memory: int) -> None:
-        self._memory = memory
+        self._memory = int(memory)
 
     @property
     def nodelist(self) -> List[str]:
@@ -364,7 +370,7 @@ class ComputeSettings:
 
     @nodelist.setter
     def nodelist(self, nodelist: List[str]) -> None:
-        self._nodelist = nodelist
+        self._nodelist = list(set(nodelist))
 
 
 class Program(ABC):

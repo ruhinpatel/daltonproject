@@ -125,7 +125,7 @@ Using CC methods, you have the option to employ the core-valence separation
 approximation to produce X-ray absorption spectra. Suppose we want to obtain
 such a spectrum for acrolein using the CC2 method:
 
-.. literalinclude:: cc_cvs.py
+.. literalinclude:: cvs_cc.py
    :lines: 1-9
 
 Here we choose to include six transitions, restricting the excitation channels
@@ -150,23 +150,23 @@ only uses MPI parallelization, it will set the number of MPI processes equal to
 number of CPU cores. However, CC in Dalton is not parallelized so we need to
 override the default settings:
 
-.. literalinclude:: cc_cvs.py
+.. literalinclude:: cvs_cc.py
    :lines: 11
 
 Now we can run the calculation:
 
-.. literalinclude:: cc_cvs.py
+.. literalinclude:: cvs_cc.py
    :lines: 13-19
 
 and plot it:
 
-.. literalinclude:: cc_cvs.py
+.. literalinclude:: cvs_cc.py
    :lines: 21-22
 
-.. image:: cc_cvs.svg
+.. image:: cvs_cc.svg
    :width: 480
 
 The entire script to produce the plots is given below.
 
-.. literalinclude:: cc_cvs.py
+.. literalinclude:: cvs_cc.py
    :lines: 1-22

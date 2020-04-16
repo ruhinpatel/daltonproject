@@ -809,10 +809,10 @@ def test_response_parsing(datafiles):
 
 
 @pytest.mark.datafiles(
-    pytest.DATADIR / 'cc_cvs.out', )
+    pytest.DATADIR / 'cvs_cc.out', )
 @pytest.mark.filterwarnings('ignore::UserWarning')
-def test_cc_cvs_parsing(datafiles):
-    filename = (datafiles / 'cc_cvs')
+def test_cvs_cc_parsing(datafiles):
+    filename = (datafiles / 'cvs_cc')
     result = dp.dalton.OutputParser(filename)
     np.testing.assert_allclose(np.array([14.92878, 18.43781, 29.79227, 30.24133, 32.37882]),
                                result.excitation_energies)

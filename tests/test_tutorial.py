@@ -17,6 +17,6 @@ def test_spectrum_tutorial():
     copyfile(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/acrolein.xyz'), 'acrolein.xyz')
     runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/simple_tddft.py'))
     runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/simple_tpa.py'))
-    runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/cc_cvs.py'))
+    runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/cvs_cc.py'))
     os.remove('water.xyz')
     os.remove('acrolein.xyz')

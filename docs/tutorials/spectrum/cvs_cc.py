@@ -19,7 +19,7 @@ print('Oscillator strengths  =', result.oscillator_strengths)
 # Oscillator strengths  = [0.06045523 0.0547764  0.0606439  0.01915189 0.00328921 0.01109897]
 
 ax = dp.spectrum.plot_one_photon_spectrum(result, color='k')
-plt.savefig('cc_cvs.svg')
+plt.savefig('cvs_cc.svg')
 
 if True:
     import numpy as np
@@ -36,4 +36,4 @@ os.remove(f'{result.filename}.mol')
 os.remove(f'{result.filename}.dal')
 os.remove(f'{result.filename}.tar.gz')
 os.remove('STO-3G')
-os.remove('cc_cvs.svg')
+os.remove('cvs_cc.svg')

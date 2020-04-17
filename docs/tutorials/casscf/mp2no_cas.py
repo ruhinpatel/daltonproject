@@ -16,16 +16,7 @@ print('CASSCF energy =', casscf_result.energy)
 
 if True:  # To keep test imports from going to the top of the file.
     import numpy as np
-    import os
 assert electrons == 4
 assert cas == [0, 2, 0, 2]
 assert inactive == [11, 1, 7, 0]
 np.testing.assert_allclose(casscf_result.energy, -243.699847108852)
-os.remove(f'{mp2_output.filename}.out')
-os.remove(f'{mp2_output.filename}.mol')
-os.remove(f'{mp2_output.filename}.dal')
-os.remove(f'{mp2_output.filename}.tar.gz')
-os.remove(f'{casscf_result.filename}.out')
-os.remove(f'{casscf_result.filename}.mol')
-os.remove(f'{casscf_result.filename}.dal')
-os.remove(f'{casscf_result.filename}.tar.gz')

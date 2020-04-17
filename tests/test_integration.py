@@ -1,21 +1,22 @@
-import os
 import textwrap
 
 import numpy as np
 import pytest
 
 import daltonproject as dp
+from daltonproject.utilities import chdir
 
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water.xyz', )
 def test_dalton_tpa(datafiles):
-    hf = dp.QCMethod('HF')
-    basis = dp.Basis(basis='pcseg-0')
-    energy = dp.Property(energy=True, two_photon_absorption=True)
-    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
-    settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
-    result_1 = dp.dalton.compute(water, basis, hf, energy, settings)
+    with chdir(datafiles):
+        hf = dp.QCMethod('HF')
+        basis = dp.Basis(basis='pcseg-0')
+        energy = dp.Property(energy=True, two_photon_absorption=True)
+        water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
+        settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
+        result_1 = dp.dalton.compute(water, basis, hf, energy, settings)
     np.testing.assert_allclose(result_1.energy, -75.702096519278)
     np.testing.assert_allclose(result_1.excitation_energies,
                                [9.21080934, 12.0584537, 12.58553825, 13.41155621, 16.55956801])
@@ -38,129 +39,95 @@ def test_dalton_tpa(datafiles):
         or np.allclose(result_1.two_photon_tensors[4], -elements_s5)
     with pytest.raises(ValueError, match='One-photon oscillator strengths not available from TPA calculation.'):
         result_1.oscillator_strengths
-    excita = dp.Property(excitation_energies=True)
-    result_2 = dp.dalton.compute(water, basis, hf, excita, settings)
+    with chdir(datafiles):
+        excita = dp.Property(excitation_energies=True)
+        result_2 = dp.dalton.compute(water, basis, hf, excita, settings)
     np.testing.assert_allclose(result_1.excitation_energies, result_2.excitation_energies, atol=1e-5)
-    os.remove(f'{result_1.filename}.dal')
-    os.remove(f'{result_1.filename}.mol')
-    os.remove(f'{result_1.filename}.out')
-    os.remove(f'{result_1.filename}.tar.gz')
-    os.remove(f'{result_2.filename}.dal')
-    os.remove(f'{result_2.filename}.mol')
-    os.remove(f'{result_2.filename}.out')
-    os.remove(f'{result_2.filename}.tar.gz')
-    os.remove('pcseg-0')
 
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water.xyz', )
 def test_dalton_dipole(datafiles):
-    hf = dp.QCMethod('HF')
-    basis = dp.Basis(basis='pcseg-0')
-    prop = dp.Property(dipole=True)
-    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
-    settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
-    result = dp.dalton.compute(water, basis, hf, prop, settings)
+    with chdir(datafiles):
+        hf = dp.QCMethod('HF')
+        basis = dp.Basis(basis='pcseg-0')
+        prop = dp.Property(dipole=True)
+        water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
+        settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
+        result = dp.dalton.compute(water, basis, hf, prop, settings)
     np.testing.assert_allclose(result.dipole, [1.17001531, 0., 0.])
-    os.remove(f'{result.filename}.dal')
-    os.remove(f'{result.filename}.mol')
-    os.remove(f'{result.filename}.out')
-    os.remove(f'{result.filename}.tar.gz')
-    os.remove('pcseg-0')
 
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water.xyz', )
 def test_dalton_polarizability(datafiles):
-    hf = dp.QCMethod('HF')
-    basis = dp.Basis(basis='pcseg-0')
-    prop = dp.Property(polarizability=True)
-    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
-    settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
-    result = dp.dalton.compute(water, basis, hf, prop, settings)
+    with chdir(datafiles):
+        hf = dp.QCMethod('HF')
+        basis = dp.Basis(basis='pcseg-0')
+        prop = dp.Property(polarizability=True)
+        water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
+        settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
+        result = dp.dalton.compute(water, basis, hf, prop, settings)
     ref_alpha = np.array([[5.48684006e+00, 0., 0.], [0., 1.47177553e+00, 0.], [0., 0., 4.40273540e+00]])
     np.testing.assert_allclose(result.polarizability, ref_alpha, atol=1e-8)
-    os.remove(f'{result.filename}.dal')
-    os.remove(f'{result.filename}.mol')
-    os.remove(f'{result.filename}.out')
-    os.remove(f'{result.filename}.tar.gz')
-    os.remove('pcseg-0')
 
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water.xyz', )
 def test_dalton_first_hyperpolarizability(datafiles):
-    hf = dp.QCMethod('HF')
-    basis = dp.Basis(basis='pcseg-0')
-    prop = dp.Property(first_hyperpolarizability=True)
-    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
-    settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
-    result = dp.dalton.compute(water, basis, hf, prop, settings)
+    with chdir(datafiles):
+        hf = dp.QCMethod('HF')
+        basis = dp.Basis(basis='pcseg-0')
+        prop = dp.Property(first_hyperpolarizability=True)
+        water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
+        settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
+        result = dp.dalton.compute(water, basis, hf, prop, settings)
     ref_beta = np.array([[[0., 0., 0.], [-0., -1.23851149, -0.], [0., -0., -18.90903982]],
                          [[0., -1.2385114, -0.], [-1.2385114, -0., 0.], [-0., 0., -0.]],
                          [[0., -0., -18.90903981], [-0., 0., -0.], [-18.90903981, -0., 0.]]])
     np.testing.assert_allclose(result.first_hyperpolarizability, ref_beta)
-    os.remove(f'{result.filename}.dal')
-    os.remove(f'{result.filename}.mol')
-    os.remove(f'{result.filename}.out')
-    os.remove(f'{result.filename}.tar.gz')
-    os.remove('pcseg-0')
 
 
-def test_dalton_hfc():
-    dft = dp.QCMethod('DFT', 'BP86')
-    mol = dp.Molecule(atoms=textwrap.dedent("""Ti    0.000000  0.000000   0.000000
-                                               F     1.756834  0.000000   0.000000
-                                               F    -0.878417  1.521463   0.000000
-                                               F    -0.878417 -1.521463   0.000000"""))
-    basis = dp.Basis(basis='STO-3G')
-    prop = dp.Property(energy=True, hyperfine_couplings={'atoms': [1, 2]})
-    settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
-    result = dp.dalton.compute(mol, basis, dft, prop, settings)
+def test_dalton_hfc(tmpdir):
+    with chdir(tmpdir):
+        dft = dp.QCMethod('DFT', 'BP86')
+        mol = dp.Molecule(atoms=textwrap.dedent("""Ti    0.000000  0.000000   0.000000
+                                                   F     1.756834  0.000000   0.000000
+                                                   F    -0.878417  1.521463   0.000000
+                                                   F    -0.878417 -1.521463   0.000000"""))
+        basis = dp.Basis(basis='STO-3G')
+        prop = dp.Property(energy=True, hyperfine_couplings={'atoms': [1, 2]})
+        settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
+        result = dp.dalton.compute(mol, basis, dft, prop, settings)
     np.testing.assert_allclose(result.energy, -1136.250771376731)
     np.testing.assert_allclose(result.hyperfine_couplings.polarization, [0.395462, -0.006226], atol=1e-5)
     np.testing.assert_allclose(result.hyperfine_couplings.direct, [14.941623, 0.318802], atol=1e-5)
     np.testing.assert_allclose(result.hyperfine_couplings.total, [15.337085, 0.312577], atol=1e-5)
-    os.remove(f'{result.filename}.dal')
-    os.remove(f'{result.filename}.mol')
-    os.remove(f'{result.filename}.out')
-    os.remove(f'{result.filename}.tar.gz')
-    os.remove('STO-3G')
 
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'water.xyz', )
 def test_lsdalton_program(datafiles):
-    b3lyp = dp.QCMethod(qc_method='DFT', xc_functional='B3LYP', coulomb='DF', exchange='ADMM')
-    basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
-    # Geometry optimization
-    geo = dp.Property(geometry_optimization=True)
-    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
-    result = dp.lsdalton.compute(water, basis, b3lyp, geo)
+    with chdir(datafiles):
+        b3lyp = dp.QCMethod(qc_method='DFT', xc_functional='B3LYP', coulomb='DF', exchange='ADMM')
+        basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
+        # Geometry optimization
+        geo = dp.Property(geometry_optimization=True)
+        water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
+        result = dp.lsdalton.compute(water, basis, b3lyp, geo)
     ref_geometry = np.array([[0.1006425273649375, -0.0, -4.62e-14], [0.7082807363175291, -0.0, 0.7948045550166909],
                              [0.7082807363175332, -0.0, -0.7948045550166447]])
     np.testing.assert_allclose(result.energy, -76.143018932617, atol=1e-8)
     np.testing.assert_allclose(result.final_geometry, ref_geometry, atol=1e-5)
     water.coordinates = result.final_geometry
-    os.remove(f'{result.filename}.dal')
-    os.remove(f'{result.filename}.mol')
-    os.remove(f'{result.filename}.out')
-    os.remove(f'{result.filename}.molecule_out.xyz')
-    os.remove(f'{result.filename}.tar.gz')
-    # Excitation energies
-    exci = dp.Property(excitation_energies=True)
-    result = dp.lsdalton.compute(water, basis, b3lyp, exci)
+    with chdir(datafiles):
+        # Excitation energies
+        exci = dp.Property(excitation_energies=True)
+        result = dp.lsdalton.compute(water, basis, b3lyp, exci)
     ref_excitation_energies = [6.9031199755, 9.1249065328, 9.1885716527, 11.5216193097, 13.6848461475]
     ref_oscillator_strengths = [0.00561954, 0.0, 0.08407087, 0.08261734, 0.38885365]
     np.testing.assert_allclose(result.excitation_energies, ref_excitation_energies, atol=2e-4)
     np.testing.assert_allclose(result.oscillator_strengths, ref_oscillator_strengths, atol=2e-4)
-    os.remove(f'{result.filename}.dal')
-    os.remove(f'{result.filename}.mol')
-    os.remove(f'{result.filename}.out')
-    os.remove(f'{result.filename}.tar.gz')
-    os.remove('pcseg-0')
-    os.remove('def2-universal-JKFIT')
-    os.remove('admm-1')
 
 
 @pytest.mark.datafiles(
@@ -238,22 +205,15 @@ def test_lsdalton_openrsp(datafiles):
           [-2.403049277272231, -4.0764516074382043e-10, 5.855866924712902]]]
     )
     # yapf: enable
-    hf = dp.QCMethod('HF')
-    hf.scf_threshold(threshold=1e-8)
-    basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
-    prop = dp.Property(hessian=True, dipole_gradients=True, polarizability_gradients=True)
-    prop.polarizability_gradients(frequencies=[0.01])
-    water = dp.Molecule(input_file=(datafiles / 'water_opt.xyz'))
-    result = dp.lsdalton.compute(water, basis, hf, prop)
+    with chdir(datafiles):
+        hf = dp.QCMethod('HF')
+        hf.scf_threshold(threshold=1e-8)
+        basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
+        prop = dp.Property(hessian=True, dipole_gradients=True, polarizability_gradients=True)
+        prop.polarizability_gradients(frequencies=[0.01])
+        water = dp.Molecule(input_file=(datafiles / 'water_opt.xyz'))
+        result = dp.lsdalton.compute(water, basis, hf, prop)
     np.testing.assert_allclose(result.hessian, ref_hessian, atol=1e-8)
     np.testing.assert_allclose(result.dipole_gradients, ref_dipole_gradients, atol=1e-8)
     np.testing.assert_allclose(result.polarizability_gradients.values[0], ref_polarizability_gradients, atol=1e-8)
     assert result.polarizability_gradients.frequencies[0] == 0.01
-    os.remove(f'{result.filename}.mol')
-    os.remove(f'{result.filename}.dal')
-    os.remove(f'{result.filename}.out')
-    os.remove(f'{result.filename}.tar.gz')
-    os.remove(f'{result.filename}.rsp_tensor')
-    os.remove('pcseg-0')
-    os.remove('def2-universal-JKFIT')
-    os.remove('admm-1')

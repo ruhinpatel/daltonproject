@@ -18,12 +18,25 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
+import contextlib
 import hashlib
+import os
 import platform
 import subprocess as sp
-from typing import List, Tuple
+from typing import Generator, List, Tuple
 
 import parse
+
+
+@contextlib.contextmanager
+def chdir(path: str) -> Generator:
+    """Change directory with-statement context."""
+    old_cwd = os.getcwd()
+    os.chdir(path)
+    try:
+        yield
+    finally:
+        os.chdir(old_cwd)
 
 
 def run(command: List[str]) -> Tuple[str, str, int]:

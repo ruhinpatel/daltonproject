@@ -23,17 +23,9 @@ plt.savefig('cvs_cc.svg')
 
 if True:
     import numpy as np
-    import os
-
 np.testing.assert_allclose(result.excitation_energies,
                            [288.23439, 288.37014, 289.96145, 293.82649, 294.58115, 296.95772],
                            atol=1e-5)
 np.testing.assert_allclose(result.oscillator_strengths,
                            [0.060455, 0.054776, 0.060644, 0.019152, 0.003289, 0.011099],
                            atol=1e-6)
-os.remove(f'{result.filename}.out')
-os.remove(f'{result.filename}.mol')
-os.remove(f'{result.filename}.dal')
-os.remove(f'{result.filename}.tar.gz')
-os.remove('STO-3G')
-os.remove('cvs_cc.svg')

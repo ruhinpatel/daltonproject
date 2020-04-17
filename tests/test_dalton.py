@@ -1,4 +1,3 @@
-import os
 import shutil
 import textwrap
 
@@ -6,6 +5,7 @@ import numpy as np
 import pytest
 
 import daltonproject as dp
+from daltonproject.utilities import chdir
 
 
 @pytest.mark.datafiles(
@@ -147,19 +147,17 @@ def test_mp2srdft_input(datafiles):
 @pytest.mark.datafiles(
     pytest.DATADIR / 'He.xyz', )
 def test_no_rerun(datafiles):
-    """Testing that a calculation will not rerun if the output file exist.
-    """
-    filename = '0923278479ed976b987e04ed96fc83bef456f1ad'
-    with open(f'{filename}.out', 'w') as file:
-        file.write('\n@    Final HF energy:              -2.855160477243\n')
-    with open(f'{filename}.tar.gz', 'w') as file:
-        file.write('\n\n')
-    with pytest.warns(UserWarning, match='Output files already exist and will be reused.'):
-        output = dp.dalton.compute(dp.Molecule(input_file=(datafiles / 'He.xyz')), dp.Basis(basis='3-21G'),
-                                   dp.QCMethod('HF'), dp.Property(energy=True))
+    """Testing that a calculation will not rerun if the output file exist."""
+    with chdir(datafiles):
+        filename = '0923278479ed976b987e04ed96fc83bef456f1ad'
+        with open(f'{filename}.out', 'w') as file:
+            file.write('\n@    Final HF energy:              -2.855160477243\n')
+        with open(f'{filename}.tar.gz', 'w') as file:
+            file.write('\n\n')
+        with pytest.warns(UserWarning, match='Output files already exist and will be reused.'):
+            output = dp.dalton.compute(dp.Molecule(input_file=(datafiles / 'He.xyz')), dp.Basis(basis='3-21G'),
+                                       dp.QCMethod('HF'), dp.Property(energy=True))
     assert output.energy == pytest.approx(-2.855160477243)
-    os.remove(f'{filename}.out')
-    os.remove(f'{filename}.tar.gz')
 
 
 @pytest.mark.datafiles(

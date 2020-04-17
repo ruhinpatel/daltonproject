@@ -1,9 +1,9 @@
 import filecmp
-import os
 
 import pytest
 
 import daltonproject as dp
+from daltonproject.utilities import chdir
 
 
 def test_basis_str():
@@ -60,7 +60,7 @@ def test_get_atom_basis_exceptions():
 @pytest.mark.datafiles(
     pytest.DATADIR / '5-21G.ref', )
 def test_basis_write(datafiles):
-    basis = dp.Basis(basis='5-21G')
-    basis.write()
-    assert filecmp.cmp('5-21G', datafiles / '5-21G.ref')
-    os.remove('5-21G')
+    with chdir(datafiles):
+        basis = dp.Basis(basis='5-21G')
+        basis.write()
+        assert filecmp.cmp('5-21G', datafiles / '5-21G.ref')

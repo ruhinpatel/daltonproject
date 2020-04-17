@@ -20,13 +20,5 @@ plt.savefig('2pa.svg')
 
 if True:
     import numpy as np
-    import os
-
 assert np.allclose(result.excitation_energies, [7.70898022, 10.45777647, 11.63157226])
 assert np.allclose(result.two_photon_cross_sections, [0.139, 0.776, 0.585])
-os.remove(f'{result.filename}.out')
-os.remove(f'{result.filename}.mol')
-os.remove(f'{result.filename}.dal')
-os.remove(f'{result.filename}.tar.gz')
-os.remove('2pa.svg')
-os.remove('cc-pVDZ')

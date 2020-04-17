@@ -1,4 +1,3 @@
-import os
 import shutil
 import textwrap
 from pathlib import Path
@@ -7,6 +6,7 @@ import numpy as np
 import pytest
 
 import daltonproject as dp
+from daltonproject.utilities import chdir
 
 
 @pytest.mark.datafiles(
@@ -184,17 +184,16 @@ def test_pylsdalton_exceptions(datafiles):
     pytest.DATADIR / 'He.xyz', )
 def test_no_rerun(datafiles):
     """Testing that a calculation will not rerun if the output file exist."""
-    filename = '60dbaf163ffc67b55392e46b3bf8daeafed82838'
-    with Path(f'{filename}.out').open('w') as f:
-        f.write('\n@    Final HF energy:              -2.855160477243\n')
-    with Path(f'{filename}.tar.gz').open('w') as f:
-        f.write('\n\n')
-    with pytest.warns(UserWarning, match='Output files already exist and will be reused.'):
-        output = dp.lsdalton.compute(dp.Molecule(input_file=(datafiles / 'He.xyz')), dp.Basis(basis='3-21G'),
-                                     dp.QCMethod('HF'), dp.Property(energy=True))
+    with chdir(datafiles):
+        filename = '60dbaf163ffc67b55392e46b3bf8daeafed82838'
+        with Path(f'{filename}.out').open('w') as f:
+            f.write('\n@    Final HF energy:              -2.855160477243\n')
+        with Path(f'{filename}.tar.gz').open('w') as f:
+            f.write('\n\n')
+        with pytest.warns(UserWarning, match='Output files already exist and will be reused.'):
+            output = dp.lsdalton.compute(dp.Molecule(input_file=(datafiles / 'He.xyz')), dp.Basis(basis='3-21G'),
+                                         dp.QCMethod('HF'), dp.Property(energy=True))
     assert output.energy == pytest.approx(-2.855160477243)
-    os.remove(f'{filename}.out')
-    os.remove(f'{filename}.tar.gz')
 
 
 @pytest.mark.datafiles(

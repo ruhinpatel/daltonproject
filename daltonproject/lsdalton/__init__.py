@@ -22,9 +22,11 @@ from .output_parser import OutputParser
 from .program import LSDalton
 
 compute = LSDalton.compute
+compute_farm = LSDalton.compute_farm
 
 __all__ = (
     'compute',
+    'compute_farm',
     'OutputParser',
     'num_atoms',
     'num_electrons',

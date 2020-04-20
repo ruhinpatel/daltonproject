@@ -190,9 +190,8 @@ def test_no_rerun(datafiles):
             f.write('\n@    Final HF energy:              -2.855160477243\n')
         with Path(f'{filename}.tar.gz').open('w') as f:
             f.write('\n\n')
-        with pytest.warns(UserWarning, match='Output files already exist and will be reused.'):
-            output = dp.lsdalton.compute(dp.Molecule(input_file=(datafiles / 'He.xyz')), dp.Basis(basis='3-21G'),
-                                         dp.QCMethod('HF'), dp.Property(energy=True))
+        output = dp.lsdalton.compute(dp.Molecule(input_file=(datafiles / 'He.xyz')), dp.Basis(basis='3-21G'),
+                                     dp.QCMethod('HF'), dp.Property(energy=True))
     assert output.energy == pytest.approx(-2.855160477243)
 
 

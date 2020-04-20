@@ -14,6 +14,7 @@
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
+"""Dalton Project is a platform for molecular- and electronic-structure simulations of complex systems."""
 
 import logging
 import pydoc

@@ -19,5 +19,6 @@ from .output_parser import OutputParser
 from .program import Dalton
 
 compute = Dalton.compute
+compute_farm = Dalton.compute_farm
 
-__all__ = ('compute', 'OutputParser')
+__all__ = ('compute', 'compute_farm', 'OutputParser')

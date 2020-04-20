@@ -20,113 +20,198 @@ import os
 import shutil
 import warnings
 from collections import defaultdict, namedtuple
-from typing import Dict, List, Tuple, Union
+from typing import Dict, List, Optional, Tuple, Union
 
 import numpy as np
 import parse
-import psutil
 from qcelemental import periodictable
 
 from ..basis import Basis, get_atom_basis
 from ..molecule import Molecule
-from ..program import ComputeSettings, Program, validate_compute_args
+from ..program import ComputeSettings, Program
 from ..property import Property
 from ..qcmethod import QCMethod
 from ..symmetry import SUPERGROUPS
-from ..utilities import run, unique_filename
+from ..utilities import chdir, job_farm, num_cpu_cores, run, unique_filename
 from .output_parser import OutputParser
 
 
 class Dalton(Program):
-    """Implements Dalton compute method."""
+    """Interface to the Dalton program."""
 
-    @staticmethod
-    def compute(molecule: Molecule,
+    program_name: str = 'dalton'
+
+    @classmethod
+    def compute(cls,
+                molecule: Molecule,
                 basis: Basis,
                 qc_method: QCMethod,
                 properties: Property,
-                compute_settings: ComputeSettings = None,
-                filename: str = None,
-                force_recompute: bool = False) -> OutputParser:
-        """Run calculation with specified options.
+                compute_settings: Optional[ComputeSettings] = None,
+                filename: Optional[str] = None,
+                force_recompute: Optional[bool] = False) -> OutputParser:
+        """Run a calculation using the Dalton program.
 
         Args:
-            molecule: Molecule object.
-            basis: Basis object.
-            qc_method: QCMethod object.
-            properties: Property object.
-            compute_settings: ComputeSettings object. If not specified,
-                defaults will be used.
-            filename: User specified filename. If not specified a name will be
-                generated as a hash of the input files.
+            molecule: Molecule on which a calculations is performed. This can
+                also be an atom, a fragment, or any collection of atoms.
+            basis: Basis set to use in the calculation.
+            qc_method: Quantum chemistry method, e.g., HF, DFT, or CC, and
+                associated settings.
+            properties: Properties of molecule to be calculated, geometry
+                optimization, excitation energies, etc.
+            compute_settings: Settings for the calculation, e.g., number of MPI
+                processes and OpenMP threads, work and scratch directory, etc.
+            filename: Optional user-specified filename that will be used for
+                input and output files. If not specified a name will be
+                generated as a hash of the input.
             force_recompute: Recompute even if the output files already exist.
 
         Returns:
-            OutputParser object.
+            OutputParser instance that contains the filename of the output
+            produced in the calculation and can be used to extract results from
+            the output.
         """
-        program_name: str = 'dalton'
-        validate_compute_args(molecule, basis, qc_method, properties, compute_settings, filename, force_recompute)
-        if compute_settings is None:
-            compute_settings = ComputeSettings(mpi_num_procs=psutil.cpu_count(logical=False))
-        old_pwd = os.getcwd()
-        os.chdir(compute_settings.work_dir)
+        Program._validate_compute_args(molecule, basis, qc_method, properties, compute_settings, filename,
+                                       force_recompute)
         mol_input = molecule_input(molecule, basis)
         dal_input = dalton_input(qc_method, properties)
+        if compute_settings is None:
+            if '.CC' in dal_input:
+                mpi_num_procs = 1
+            else:
+                mpi_num_procs = num_cpu_cores()
+            compute_settings = ComputeSettings(mpi_num_procs=mpi_num_procs)
         if not filename:
-            input_list: List[str] = [dal_input, mol_input]
+            input_list = [dal_input, mol_input]
             filename = unique_filename(input_list)
-        output_exists: bool = False
-        if os.path.isfile(f'{filename}.out') and os.path.isfile(f'{filename}.tar.gz'):
-            output_exists = True
-        if output_exists and not force_recompute:
-            warnings.warn('Output files already exist and will be reused.')
-        if force_recompute or not output_exists:
-            if shutil.which(cmd=program_name) is None:
-                raise FileNotFoundError(f'The {program_name} script was not found or is not executable.')
+        filepath = os.path.join(compute_settings.work_dir, filename)
+        if os.path.isfile(f'{filepath}.out') and os.path.isfile(f'{filepath}.tar.gz') and not force_recompute:
+            logging.info('Output files already exist and will be reused.')
+            return OutputParser(filepath)
+        if shutil.which(cmd=cls.program_name) is None:
+            raise FileNotFoundError(f'The {cls.program_name} script was not found or is not executable.')
+        if 'DALTON_LAUNCHER' in os.environ:
+            dalton_launcher = os.environ['DALTON_LAUNCHER']
+        elif compute_settings.launcher is not None:
+            dalton_launcher = compute_settings.launcher
+        else:
+            dalton_launcher = f'env OMP_NUM_THREADS={compute_settings.omp_num_threads}'
+            if compute_settings.mpi_num_procs > 1:
+                dalton_launcher += f' {compute_settings.mpi_command} {compute_settings.mpi_num_procs}'
+        with chdir(compute_settings.work_dir):
             with open(f'{filename}.mol', 'w') as mol_file:
                 mol_file.write(mol_input)
-            basis.write()
             with open(f'{filename}.dal', 'w') as dal_file:
                 dal_file.write(dal_input)
-            command: List[str] = [
-                program_name,
-                '-nobackup',
-                '-t',
-                f'{compute_settings.scratch_dir}',
-                '-mb',
-                f'{compute_settings.memory // compute_settings.mpi_num_procs}',
-                '-mol',
-                f'{filename}.mol',
-                '-dal',
-                f'{filename}.dal',
-                '-o',
-                f'{filename}.out',
-            ]
-            if 'DALTON_LAUNCHER' in os.environ:
-                predefined_launcher = True
-                logging.info('Using predefined DALTON_LAUNCHER environment variable.')
-            else:
-                predefined_launcher = False
-                if 'DP_MPI_CMD' in os.environ:
-                    mpi_command = os.environ['DP_MPI_CMD']
-                else:
-                    mpi_command = 'mpirun -np'
-                dalton_launcher = f'env OMP_NUM_THREADS={compute_settings.omp_num_threads}'
-                if compute_settings.mpi_num_procs > 1:
-                    dalton_launcher += f' {mpi_command} {compute_settings.mpi_num_procs}'
-                os.environ['DALTON_LAUNCHER'] = dalton_launcher
+            basis.write()
+            command = (f'env DALTON_LAUNCHER="{dalton_launcher}"'
+                       f' {cls.program_name}'
+                       f' -nobackup'
+                       f' -t {compute_settings.scratch_dir}'
+                       f' -mb {compute_settings.memory // compute_settings.mpi_num_procs}'
+                       f' -mol {filename}.mol'
+                       f' -dal {filename}.dal'
+                       f' -o {filename}.out')
             stdout, stderr, return_code = run(command)
-            if not predefined_launcher:
-                os.environ.pop('DALTON_LAUNCHER')
-            if return_code != 0:
-                result = parse.search('Reason: {}\n', stderr)
-                if result is None:
-                    error_message = stderr
-                else:
-                    error_message = result[0]
-                raise Exception(f'Dalton exited with non-zero return code. Error message:\n{error_message}')
-        os.chdir(old_pwd)
-        return OutputParser(os.path.join(compute_settings.work_dir, filename))
+        if return_code != 0:
+            result = parse.search('Reason: {}\n', stderr)
+            if result is None:
+                error_message = stderr
+            else:
+                error_message = result[0]
+            raise Exception(f'Dalton exited with non-zero return code. Error message:\n{error_message}')
+        return OutputParser(filepath)
+
+    @classmethod
+    def compute_farm(cls,
+                     molecules: List[Molecule],
+                     basis: Basis,
+                     qc_method: QCMethod,
+                     properties: Property,
+                     compute_settings: ComputeSettings = None,
+                     filenames: List[str] = None,
+                     force_recompute: bool = False) -> List[OutputParser]:
+        """Run a series of calculations using the Dalton program.
+
+        Args:
+            molecules: List of molecules on which calculations are performed.
+            basis: Basis set to use in the calculations.
+            qc_method: Quantum chemistry method, e.g., HF, DFT, or CC, and
+                associated settings used for all calculations.
+            properties: Properties of molecule to be calculated, geometry
+                optimization, excitation energies, etc., computed for all
+                molecules.
+            compute_settings: Settings for the calculations, e.g., number of
+                MPI processes and OpenMP threads, work and scratch directory,
+                and more.
+            filenames: Optional list of user-specified filenames that will be
+                used for input and output files. If not specified names will be
+                generated as a hash of the individual inputs.
+            force_recompute: Recompute even if the output files already exist.
+
+        Returns:
+            List of OutputParser instances each of which contains the filename
+            of the output produced in the calculation and can be used to
+            extract results from the output.
+        """
+        mol_inputs = [molecule_input(molecule, basis) for molecule in molecules]
+        dal_input = dalton_input(qc_method, properties)
+        if compute_settings is None:
+            if '.CC' in dal_input:
+                mpi_num_procs = 1
+            else:
+                mpi_num_procs = num_cpu_cores()
+            compute_settings = ComputeSettings(mpi_num_procs=mpi_num_procs)
+        if not filenames:
+            input_lists = [[dal_input, mol_input] for mol_input in mol_inputs]
+            filenames = [unique_filename(input_list) for input_list in input_lists]
+        if 'DALTON_LAUNCHER' in os.environ:
+            dalton_launcher = os.environ['DALTON_LAUNCHER']
+        elif compute_settings.launcher is not None:
+            dalton_launcher = compute_settings.launcher
+        else:
+            dalton_launcher = f'env OMP_NUM_THREADS={compute_settings.omp_num_threads}'
+            if compute_settings.mpi_num_procs > 1:
+                mpi_procs_per_job = compute_settings.mpi_num_procs // (compute_settings.jobs_per_node
+                                                                       * compute_settings.num_nodes)
+                dalton_launcher += f' {compute_settings.mpi_command} {mpi_procs_per_job}'
+        os.environ['DP_VARIABLES'] = f'DALTON_LAUNCHER="{dalton_launcher}"'
+        with chdir(compute_settings.work_dir):
+            commands = []
+            output_parsers = []
+            for filename, mol_input in zip(filenames, mol_inputs):
+                output_parsers.append(OutputParser(os.path.join(compute_settings.work_dir, filename)))
+                if os.path.isfile(f'{filename}.out') and os.path.isfile(f'{filename}.tar.gz') and not force_recompute:
+                    continue
+                if shutil.which(cmd=cls.program_name) is None:
+                    raise FileNotFoundError(f'The {cls.program_name} script was not found or is not executable.')
+                with open(f'{filename}.mol', 'w') as mol_file:
+                    mol_file.write(mol_input)
+                with open(f'{filename}.dal', 'w') as dal_file:
+                    dal_file.write(dal_input)
+                basis.write()
+                mpi_procs_per_node = compute_settings.mpi_num_procs // len(compute_settings.node_list)
+                command = (f'{cls.program_name}'
+                           f' -nobackup'
+                           f' -t {compute_settings.scratch_dir}'
+                           f' -mb {compute_settings.memory // mpi_procs_per_node}'
+                           f' -mol {filename}.mol'
+                           f' -dal {filename}.dal'
+                           f' -o {filename}.out')
+                commands.append(command)
+            results = job_farm(commands, compute_settings.node_list, compute_settings.jobs_per_node,
+                               compute_settings.comm_port)
+            for stdout, stderr, return_code in results:
+                if return_code != 0:
+                    result = parse.search('Reason: {}\n', stderr)
+                    if result is None:
+                        error_message = stderr
+                    else:
+                        error_message = result[0]
+                    warnings.warn(f'Dalton exited with non-zero return code. Error message:\n{error_message}')
+        os.environ.pop('DP_VARIABLES')
+        return output_parsers
 
 
 def molecule_input(molecule: Molecule, basis: Basis) -> str:

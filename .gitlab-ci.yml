@@ -35,7 +35,7 @@ python-3.8:
     - export PYTHONPATH=/builds/daltonproject:$PYTHONPATH
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    - pytest -k 'not (test_integration or test_tutorial or test_integrals)'
+    - pytest -k 'not (test_integration or test_tutorial or test_integrals or test_job_farm)'
       --cov-report=term
       --cov-report=xml
       --cov=daltonproject
@@ -51,7 +51,7 @@ python-3.7:
     - pip install --upgrade pip
     - pip install -r requirements.txt
     - pip install .
-    - pytest -k 'not (test_integration or test_tutorial or test_integrals)'
+    - pytest -k 'not (test_integration or test_tutorial or test_integrals or test_job_farm)'
 
 python-3.6:
   stage: test
@@ -60,7 +60,7 @@ python-3.6:
     - pip install --upgrade pip
     - pip install -r requirements.txt
     - pip install .
-    - pytest -k 'not (test_integration or test_tutorial or test_integrals)'
+    - pytest -k 'not (test_integration or test_tutorial or test_integrals or test_job_farm)'
 
 windows:
   extends:
@@ -73,18 +73,18 @@ windows:
     - py -m pip install --upgrade pip
     - py -m pip install -r requirements.txt
     - py -m pip install .
-    - py -m pytest -k 'not (test_integration or test_tutorial or test_integrals)'
+    - py -m pytest -k 'not (test_integration or test_tutorial or test_integrals or test_job_farm)'
 
 integration:
   stage: test
   image: registry.gitlab.com/daltonproject/docker:stable
   variables:
-    DP_MPI_CMD: "mpirun --allow-run-as-root -np"
+    DP_MPI_COMMAND: "mpirun --allow-run-as-root -np"
   script:
     - pip install --upgrade pip
     - pip install -r requirements.txt
     - pip install .
-    - pytest -k 'test_integration'
+    - pytest -k 'test_integration and not compute_farm'
       --cov-report=term
       --cov-report=xml
       --cov=daltonproject
@@ -118,7 +118,7 @@ documentation:
   stage: test
   image: registry.gitlab.com/daltonproject/docker:stable
   variables:
-    DP_MPI_CMD: "mpirun --allow-run-as-root -np"
+    DP_MPI_COMMAND: "mpirun --allow-run-as-root -np"
   script:
     - pip install --upgrade pip
     - pip install -r requirements.txt

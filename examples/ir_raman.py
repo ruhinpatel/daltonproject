@@ -4,15 +4,16 @@ import daltonproject as dp
 
 hf = dp.QCMethod(qc_method='HF')
 basis = dp.Basis(basis='pcseg-0')
-geo_opt = dp.Property(geometry_optimization=True)
-props = dp.Property(hessian=True, dipole_gradients=True, polarizability_gradients={'frequencies': [0.07198]})
 h2o2 = dp.Molecule(input_file='data/H2O2.xyz')
+
+geo_opt = dp.Property(geometry_optimization=True)
 
 # First we optimize the geometry
 opt_output = dp.lsdalton.compute(h2o2, basis, hf, geo_opt)
 h2o2.coordinates = opt_output.final_geometry
 
 # Then we compute the Hessian as well as dipole and polarizability gradients
+props = dp.Property(hessian=True, dipole_gradients=True, polarizability_gradients={'frequencies': [0.07198]})
 prop_output = dp.lsdalton.compute(h2o2, basis, hf, props)
 
 # Perform a vibrational analysis

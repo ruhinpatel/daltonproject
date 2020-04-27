@@ -170,3 +170,65 @@ The entire script to produce the plots is given below.
 
 .. literalinclude:: cvs_cc.py
    :lines: 1-22
+
+
+Vibrational IR and/or Raman spectrum
+------------------------------------
+
+To simulate vibrational IR and Raman spectra, we need vibrational frequencies
+and corresponding IR/Raman intensities. The vibrational frequencies are
+obtained from the molecular Hessian, i.e., the matrix containing second-
+derivatives with respect to nuclear displacements, while the dipole and
+polarizability gradients are needed to compute IR and Raman intensities,
+respectively. This is a two-step procedure where the basic properties are
+calculated first and subsequently used to derive the final quantities needed
+to plot the spectra. To proceed, we first of all specify the molecule and
+level of theory:
+
+.. literalinclude:: ir_raman_spectroscopy.py
+   :lines: 1-7
+
+The properties should be evaluated at the equilibrium geometry so we therefore
+start by optimizing the geometry using LSDalton:
+
+.. literalinclude:: ir_raman_spectroscopy.py
+   :lines: 9-11
+
+Using the optimized geometry, we can proceed to calculate the Hessian, needed
+to derive vibrational frequencies, and dipole and polarizability gradients,
+from which the IR and Raman intensities are obtained. Raman intensities also
+depend on the frequency of the incident light so we may choose to compute
+the polarizability at this frequency (specified in hartree). The default is
+to compute static polarizability (i.e. freuquency of 0.0 hartree). Here we
+assume a light source with a wavelength of 633 nm corresponding to 0.07198
+hartree:
+
+.. literalinclude:: ir_raman_spectroscopy.py
+   :lines: 13-14
+
+After the properties have been calculated, a vibrational analysis can be
+performed, which involves mass-weigthing and diagonalizing the Hessian as well
+as projecting out translational and rotational degrees of freedom. Through
+this we obtain the frequencies and the transformation matrix allowing us to
+transform quantities from Cartesian to normal coordinates. If supplied, the
+dipole and polarizability gradients are immediately transformed and used to
+compute IR and Raman intensities:
+
+.. literalinclude:: ir_raman_spectroscopy.py
+   :lines: 16-19
+
+The results can be used to plot spectra through the :python:`spectrum` module.
+Since it uses Matplotlib, we can take advantage of its great flexibility. Here
+we are interested in comparing the IR and Raman spectra and therefore want to
+plot both in the same spectrum, which can be done as follows:
+
+.. literalinclude:: ir_raman_spectroscopy.py
+   :lines: 21-26
+
+.. image:: ir_raman.svg
+   :width: 480
+
+The complete Python script for this example is:
+
+.. literalinclude:: ir_raman_spectroscopy.py
+   :lines: 1-36

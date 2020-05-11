@@ -185,13 +185,13 @@ calculated first and subsequently used to derive the final quantities needed
 to plot the spectra. To proceed, we first of all specify the molecule and
 level of theory:
 
-.. literalinclude:: ir_raman_spectroscopy.py
+.. literalinclude:: ir_raman.py
    :lines: 1-7
 
 The properties should be evaluated at the equilibrium geometry so we therefore
 start by optimizing the geometry using LSDalton:
 
-.. literalinclude:: ir_raman_spectroscopy.py
+.. literalinclude:: ir_raman.py
    :lines: 9-11
 
 Using the optimized geometry, we can proceed to calculate the Hessian, needed
@@ -203,7 +203,7 @@ to compute static polarizability (i.e. freuquency of 0.0 hartree). Here we
 assume a light source with a wavelength of 633 nm corresponding to 0.07198
 hartree:
 
-.. literalinclude:: ir_raman_spectroscopy.py
+.. literalinclude:: ir_raman.py
    :lines: 13-14
 
 After the properties have been calculated, a vibrational analysis can be
@@ -214,7 +214,7 @@ transform quantities from Cartesian to normal coordinates. If supplied, the
 dipole and polarizability gradients are immediately transformed and used to
 compute IR and Raman intensities:
 
-.. literalinclude:: ir_raman_spectroscopy.py
+.. literalinclude:: ir_raman.py
    :lines: 16-19
 
 The results can be used to plot spectra through the :python:`spectrum` module.
@@ -222,7 +222,7 @@ Since it uses Matplotlib, we can take advantage of its great flexibility. Here
 we are interested in comparing the IR and Raman spectra and therefore want to
 plot both in the same spectrum, which can be done as follows:
 
-.. literalinclude:: ir_raman_spectroscopy.py
+.. literalinclude:: ir_raman.py
    :lines: 21-26
 
 .. image:: ir_raman.svg
@@ -230,5 +230,5 @@ plot both in the same spectrum, which can be done as follows:
 
 The complete Python script for this example is:
 
-.. literalinclude:: ir_raman_spectroscopy.py
-   :lines: 1-36
+.. literalinclude:: ir_raman.py
+   :lines: 1-26

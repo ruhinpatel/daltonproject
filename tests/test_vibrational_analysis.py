@@ -9,7 +9,7 @@ from daltonproject.program import PolarizabilityGradients
     pytest.DATADIR / 'water_opt.xyz', )
 def test_vibrational_analysis(datafiles):
     ref_frequencies = np.array([3874.8520809525658, 3768.055097973146, 1726.7614804061748])
-    ref_ir_intensities = np.array([46195761588325.81, 4376683375791.404, 82610686981785.58])
+    ref_ir_intensities = np.array([7352283806676.761, 696570793605.3253, 13147899185368.465])
     ref_raman_intensities = np.array([[2.0333172374221143e-30, 3.7426736269689085e-30, 6.340255041532608e-33]])
     # yapf: disable
     hessian = np.array(
@@ -91,7 +91,7 @@ def test_vibrational_analysis(datafiles):
 
 
 def test_ir_intensities(datafiles):
-    ref_ir_intensities = np.array([46195783540791.195, 4376683372476.0825, 82610689283122.47])
+    ref_ir_intensities = np.array([7352287300520.14, 696570793077.6755, 13147899551637.605])
     # yapf: disable
     transformation_matrix = np.array(
         [[-1.4195427458087495e-09, 0.0010446078635162317, -0.0016574542279507408,

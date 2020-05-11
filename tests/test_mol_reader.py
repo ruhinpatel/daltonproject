@@ -60,7 +60,7 @@ def check_if_molecule_is_same(xyz_original: np.ndarray,
     pytest.DATADIR / 'MnO4_generator.mol',
 )
 def test_atombasis(datafiles):
-    # Reference is converted to Angstrom to match output from DaltonProject.
+    # Reference is converted to Angstrom to match output from daltonproject.
     ref_coordinates = np.array([
         [0.00000000, 0.00000000, 0.00000000],
         [1.7314309298043, 1.7314309298043, -1.7314309298043],

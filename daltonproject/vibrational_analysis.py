@@ -88,7 +88,7 @@ def compute_ir_intensities(dipole_gradients: np.ndarray,
         normal_dipole_gradients = normal_dipole_gradients[:-6]
     ir_intensities = []
     normal_dipole_gradients_si = normal_dipole_gradients * constants.get('elementary charge') / np.sqrt(constants.me)
-    prefactor = np.pi * constants.na / (6.0 * np.log(10) * constants.e0 * constants.c)
+    prefactor = constants.na / (12.0 * np.log(10) * constants.e0 * constants.c)
     for dipole_gradient in normal_dipole_gradients_si:
         ir_intensities.append(prefactor * np.sum(dipole_gradient**2))
     return np.array(ir_intensities)

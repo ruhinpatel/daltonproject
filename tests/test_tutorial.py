@@ -19,6 +19,8 @@ def test_spectrum_tutorial(tmpdir):
         copyfile(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/water.xyz'), 'water.xyz')
         copyfile(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/acrolein.xyz'),
                  'acrolein.xyz')
+        copyfile(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/H2O2.xyz'), 'H2O2.xyz')
         runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/simple_tddft.py'))
         runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/simple_tpa.py'))
         runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/cvs_cc.py'))
+        runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/spectrum/ir_raman.py'))

@@ -12,7 +12,7 @@ description = 'Dalton Project: A Python platform for molecular- and' \
               ' electronic-structure simulations of complex systems'
 
 setup(
-    name='DaltonProject',
+    name='daltonproject',
     version=dp.__version__,
     description=description,
     long_description=long_description,

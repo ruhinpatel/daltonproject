@@ -42,7 +42,7 @@ def test_energy(datafiles):
 def test_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.lsdalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'Energy not found in'):
+    with pytest.raises(Exception, match='Energy not found in'):
         output.energy
 
 
@@ -59,7 +59,7 @@ def test_electronic_energy(datafiles):
 def test_electronic_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.lsdalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'Electronic energy not found in'):
+    with pytest.raises(Exception, match='Electronic energy not found in'):
         output.electronic_energy
 
 
@@ -76,7 +76,7 @@ def test_nuclear_repulsion_energy(datafiles):
 def test_nuclear_repulsion_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.lsdalton.OutputParser(filename)
-    with pytest.raises(Exception, match=f'Nuclear repulsion energy not found in'):
+    with pytest.raises(Exception, match='Nuclear repulsion energy not found in'):
         output.nuclear_repulsion_energy
 
 

@@ -140,13 +140,13 @@ def scan_occupations(natural_occupations: Dict[int, np.ndarray],
                           f'{strong_occupation-strong_previous_occupation:14.4f}{2-strong_occupation:14.4f}   '
             strong_previous_occupation = strong_occupation
         else:
-            out_string += f'---------------------------------------------------'
+            out_string += '---------------------------------------------------'
         if weak_occupation >= weak_threshold:
             out_string += f'{weak_symmetry:10}{weak_occupation:16.4f}' \
                           f'{weak_previous_occupation-weak_occupation:14.4f}'
             weak_previous_occupation = weak_occupation
         else:
-            out_string += f'--------------------------------------------'
+            out_string += '--------------------------------------------'
         orbital_counter += 1
         out_string += '\n'
         if orbital_counter == max_orbitals:

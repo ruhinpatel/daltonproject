@@ -124,10 +124,10 @@ class QCMethod:
         self.settings.update({'exchange': exchange.upper()})
 
     def complete_active_space(
-            self,
-            num_active_electrons: int,
-            num_cas_orbitals: Union[List[int], int],
-            num_inactive_orbitals: Union[List[int], int],
+        self,
+        num_active_electrons: int,
+        num_cas_orbitals: Union[List[int], int],
+        num_inactive_orbitals: Union[List[int], int],
     ) -> None:
         """Specify complete active space.
 

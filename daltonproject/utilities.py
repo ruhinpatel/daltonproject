@@ -197,10 +197,10 @@ def start_clients(script_name: str, node_list: List[str], jobs_per_node: int, co
     """
     create_client_script(script_name, jobs_per_node, comm_port, auth_key)
     for node in node_list:
-        remote_command = f'env'
+        remote_command = 'env'
         if 'PYTHONPATH' in os.environ:
             remote_command += f' PYTHONPATH={os.environ["PYTHONPATH"]}'
-        remote_command += f' bash -l -c'
+        remote_command += ' bash -l -c'
         remote_command += f' "cd {os.getcwd()}; nohup {sys.executable} {script_name} &> {node}.out &"'
         command = f'ssh {node} \'{remote_command}\''
         _, stderr, return_code = run(command)
@@ -222,7 +222,7 @@ def create_client_script(script_name: str, jobs_per_node: int, comm_port: int, a
         comm_port: Port used for server-client communication.
         auth_key: Authentication key used to validate connection to server.
     """
-    client_script = string.Template(f"""import multiprocessing as mp
+    client_script = string.Template("""import multiprocessing as mp
 from multiprocessing.managers import BaseManager
 import queue
 import subprocess as sp

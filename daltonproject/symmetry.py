@@ -390,9 +390,9 @@ class SymmetryAnalysis:
         unique_axes = np.zeros((self.allocation_size, 3))
         unique_axes_idx = 0
         for group in self.atom_groups:
-            for i, coordinate_i in enumerate(self.atom_groups[group][1:], 1):
-                for coordinate_j in self.atom_groups[group][:i]:
-                    axis = (coordinate_i+coordinate_j) / 2
+            for a, coordinate_a in enumerate(self.atom_groups[group][1:], 1):
+                for coordinate_b in self.atom_groups[group][:a]:
+                    axis = (coordinate_a+coordinate_b) / 2
                     if np.max(np.abs(axis)) < self.same_axis_threshold:
                         # The midpoint cannot be in origin.
                         continue
@@ -419,19 +419,19 @@ class SymmetryAnalysis:
             unique_axes = np.zeros((self.allocation_size, 3))
             unique_axes_idx = 0
             for group in self.atom_groups:
-                for i, coordinate_i in enumerate(self.atom_groups[group][2:], 2):
-                    for j, coordinate_j in enumerate(self.atom_groups[group][1:i], 1):
-                        dist_ij = np.linalg.norm(coordinate_i - coordinate_j)
-                        for coordinate_k in self.atom_groups[group][0:j]:
-                            dist_ik = np.linalg.norm(coordinate_i - coordinate_k)
-                            if abs(dist_ij - dist_ik) > self.symmetry_threshold:
+                for a, coordinate_a in enumerate(self.atom_groups[group][2:], 2):
+                    for b, coordinate_b in enumerate(self.atom_groups[group][1:a], 1):
+                        dist_ab = np.linalg.norm(coordinate_a - coordinate_b)
+                        for coordinate_c in self.atom_groups[group][0:b]:
+                            dist_ac = np.linalg.norm(coordinate_a - coordinate_c)
+                            if abs(dist_ab - dist_ac) > self.symmetry_threshold:
                                 # The sides of the triangle spanned by the three points must be even-sided.
                                 continue
-                            dist_jk = np.linalg.norm(coordinate_j - coordinate_k)
-                            if abs(dist_ij - dist_jk) > self.symmetry_threshold:
+                            dist_bc = np.linalg.norm(coordinate_b - coordinate_c)
+                            if abs(dist_ab - dist_bc) > self.symmetry_threshold:
                                 # The sides of the triangle spanned by the three points must be even-sided.
                                 continue
-                            axis = (coordinate_i+coordinate_j+coordinate_k) / 3
+                            axis = (coordinate_a+coordinate_b+coordinate_c) / 3
                             if np.max(np.abs(axis)) < self.same_axis_threshold:
                                 # The midpoint cannot be in origin.
                                 continue
@@ -465,53 +465,53 @@ class SymmetryAnalysis:
                 unique_axes = np.zeros((self.allocation_size, 3))
                 unique_axes_idx = 0
                 for group in self.atom_groups:
-                    for i, coordinate_i in enumerate(self.atom_groups[group][4:], 4):
-                        for j, coordinate_j in enumerate(self.atom_groups[group][3:i], 3):
-                            dist_ij = np.linalg.norm(coordinate_i - coordinate_j)
+                    for a, coordinate_a in enumerate(self.atom_groups[group][4:], 4):
+                        for b, coordinate_b in enumerate(self.atom_groups[group][3:a], 3):
+                            dist_ab = np.linalg.norm(coordinate_a - coordinate_b)
                             # max_dist is the diagonal distance of a regular pentagon.
                             # (1 + np.sqrt(5)) / 2 = 1.618033988749895
-                            max_dist = 1.618033988749895 * dist_ij
-                            for k, coordinate_k in enumerate(self.atom_groups[group][2:j], 2):
-                                dist_ik = np.linalg.norm(coordinate_i - coordinate_k)
-                                if dist_ik > max_dist:
+                            max_dist = 1.618033988749895 * dist_ab
+                            for c, coordinate_c in enumerate(self.atom_groups[group][2:b], 2):
+                                dist_ac = np.linalg.norm(coordinate_a - coordinate_c)
+                                if dist_ac > max_dist:
                                     continue
-                                dist_jk = np.linalg.norm(coordinate_j - coordinate_k)
-                                if dist_jk > max_dist:
+                                dist_bc = np.linalg.norm(coordinate_b - coordinate_c)
+                                if dist_bc > max_dist:
                                     continue
                                 # When three points are known, the three diagonal
                                 # and the height can be determined from the side length.
-                                side_lenght = np.min([dist_ij, dist_ik, dist_jk])
+                                side_length = np.min([dist_ab, dist_ac, dist_bc])
                                 # diagonal = (1 + np.sqrt(5)) / 2 * side_length
                                 #          = 1.618033988749895 * side_length
                                 # height = np.sqrt(5 + 2 * np.sqrt(5)) / 2 * side_length
                                 #        = 1.5388417685876268 * side_length
                                 valid_distances = np.array([
-                                    side_lenght, 1.618033988749895 * side_lenght, 1.5388417685876268 * side_lenght
+                                    side_length, 1.618033988749895 * side_length, 1.5388417685876268 * side_length
                                 ])
-                                for l, coordinate_l in enumerate(self.atom_groups[group][1:k], 1):
-                                    dist_il = np.linalg.norm(coordinate_i - coordinate_l)
-                                    if np.min(np.abs(valid_distances - dist_il) > self.symmetry_threshold):
+                                for d, coordinate_d in enumerate(self.atom_groups[group][1:c], 1):
+                                    dist_ad = np.linalg.norm(coordinate_a - coordinate_d)
+                                    if np.min(np.abs(valid_distances - dist_ad) > self.symmetry_threshold):
                                         continue
-                                    dist_jl = np.linalg.norm(coordinate_j - coordinate_l)
-                                    if np.min(np.abs(valid_distances - dist_jl) > self.symmetry_threshold):
+                                    dist_bd = np.linalg.norm(coordinate_b - coordinate_d)
+                                    if np.min(np.abs(valid_distances - dist_bd) > self.symmetry_threshold):
                                         continue
-                                    dist_kl = np.linalg.norm(coordinate_k - coordinate_l)
-                                    if np.min(np.abs(valid_distances - dist_kl) > self.symmetry_threshold):
+                                    dist_cd = np.linalg.norm(coordinate_c - coordinate_d)
+                                    if np.min(np.abs(valid_distances - dist_cd) > self.symmetry_threshold):
                                         continue
-                                    for coordinate_m in self.atom_groups[group][0:l]:
-                                        dist_im = np.linalg.norm(coordinate_i - coordinate_m)
-                                        if np.min(np.abs(valid_distances - dist_im) > self.symmetry_threshold):
+                                    for coordinate_e in self.atom_groups[group][0:d]:
+                                        dist_ae = np.linalg.norm(coordinate_a - coordinate_e)
+                                        if np.min(np.abs(valid_distances - dist_ae) > self.symmetry_threshold):
                                             continue
-                                        dist_jm = np.linalg.norm(coordinate_j - coordinate_m)
-                                        if np.min(np.abs(valid_distances - dist_jm) > self.symmetry_threshold):
+                                        dist_be = np.linalg.norm(coordinate_b - coordinate_e)
+                                        if np.min(np.abs(valid_distances - dist_be) > self.symmetry_threshold):
                                             continue
-                                        dist_km = np.linalg.norm(coordinate_k - coordinate_m)
-                                        if np.min(np.abs(valid_distances - dist_km) > self.symmetry_threshold):
+                                        dist_ce = np.linalg.norm(coordinate_c - coordinate_e)
+                                        if np.min(np.abs(valid_distances - dist_ce) > self.symmetry_threshold):
                                             continue
-                                        dist_lm = np.linalg.norm(coordinate_l - coordinate_m)
-                                        if np.min(np.abs(valid_distances - dist_lm) > self.symmetry_threshold):
+                                        dist_de = np.linalg.norm(coordinate_d - coordinate_e)
+                                        if np.min(np.abs(valid_distances - dist_de) > self.symmetry_threshold):
                                             continue
-                                        axis = (coordinate_i+coordinate_j+coordinate_k+coordinate_l+coordinate_m) / 5
+                                        axis = (coordinate_a+coordinate_b+coordinate_c+coordinate_d+coordinate_e) / 5
                                         if np.max(np.abs(axis)) < self.same_axis_threshold:
                                             continue
                                         axis = axis / np.linalg.norm(axis)

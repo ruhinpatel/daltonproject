@@ -249,6 +249,36 @@ def test_casscf_input(datafiles):
 
 
 @pytest.mark.datafiles(
+    pytest.DATADIR / 'casci.dal',
+    pytest.DATADIR / 'mp2srdft_Be.out',
+    pytest.DATADIR / 'mp2srdft_Be.tar.gz',
+    pytest.DATADIR / 'casci_state2.dal',
+)
+@pytest.mark.filterwarnings('ignore::UserWarning')
+def test_casci_input(datafiles):
+    with open((datafiles / 'casci.dal'), 'r') as file:
+        reference = file.read()
+    # Can just use the output from an mp2srdft calculation for this test.
+    mp2_output = dp.dalton.OutputParser(datafiles / 'mp2srdft_Be')
+    electrons, cas, inactive = dp.natural_occupation.pick_cas_by_thresholds(mp2_output.natural_occupations, 1.97,
+                                                                            0.01)
+    casscf = dp.QCMethod('CASCI')
+    casscf.complete_active_space(electrons, cas, inactive)
+    casscf.input_orbital_coefficients(mp2_output.orbital_coefficients)
+    input_file = dp.dalton.program.dalton_input(casscf, dp.Property(energy=True))
+    assert input_file == reference
+    # Test for another target state and another symmetry of target state
+    with open((datafiles / 'casci_state2.dal'), 'r') as file:
+        reference = file.read()
+    casscf = dp.QCMethod('CASCI')
+    casscf.complete_active_space(2, 2, 2)
+    casscf.input_orbital_coefficients(np.array([[2.0, 0.0], [-2.0, 0.0]]))
+    casscf.target_state(2, symmetry=2)
+    input_file = dp.dalton.program.dalton_input(casscf, dp.Property(energy=True))
+    assert input_file == reference
+
+
+@pytest.mark.datafiles(
     pytest.DATADIR / 'mp2srdft_Be.out', )
 def test_casscf_exceptions(datafiles):
     mp2_output = dp.dalton.OutputParser(datafiles / 'mp2srdft_Be')
@@ -309,6 +339,27 @@ def test_cassrdft_input(datafiles):
     cassrdft.range_separation_parameter(0.4)
     cassrdft.scf_threshold(1e-4)
     cassrdft.input_orbital_coefficients(np.array([[2.0, 0.0], [-2.0, 0.0]]))
+    input_file = dp.dalton.program.dalton_input(cassrdft, dp.Property(energy=True))
+    assert input_file == reference
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'cascisrdft.dal',
+    pytest.DATADIR / 'mp2srdft_Be.out',
+    pytest.DATADIR / 'mp2srdft_Be.tar.gz',
+)
+@pytest.mark.filterwarnings('ignore::UserWarning')
+def test_cascisrdft_input(datafiles):
+    with open((datafiles / 'cascisrdft.dal'), 'r') as file:
+        reference = file.read()
+    # Can just use the output from an mp2srdft calculation for this test.
+    mp2_output = dp.dalton.OutputParser(datafiles / 'mp2srdft_Be')
+    electrons, cas, inactive = dp.natural_occupation.pick_cas_by_thresholds(mp2_output.natural_occupations, 1.97,
+                                                                            0.01)
+    cassrdft = dp.QCMethod('CASCIsrDFT', 'SRXPBEGWS SRCPBEGWS')
+    cassrdft.range_separation_parameter(0.4)
+    cassrdft.complete_active_space(electrons, cas, inactive)
+    cassrdft.input_orbital_coefficients(mp2_output.orbital_coefficients)
     input_file = dp.dalton.program.dalton_input(cassrdft, dp.Property(energy=True))
     assert input_file == reference
 

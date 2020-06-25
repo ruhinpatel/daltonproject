@@ -93,7 +93,7 @@ class QCMethod:
         """
         if not isinstance(xc_functional, str):
             raise TypeError('XC functional must be given as a string.')
-        if self.settings['qc_method'] not in ['DFT', 'HFSRDFT', 'MP2SRDFT', 'CASSRDFT']:
+        if self.settings['qc_method'] not in ['DFT', 'HFSRDFT', 'MP2SRDFT', 'CASSRDFT', 'CASCISRDFT']:
             raise TypeError('Specifying XC functional is only valid together with DFT methods.')
         self.settings.update({'xc_functional': xc_functional.upper()})
 
@@ -155,7 +155,7 @@ class QCMethod:
             raise ValueError('Dimension of num_inactive_orbitals and num_cas_orbitals must be the same.')
         if num_active_electrons > np.sum(num_cas_orbitals) * 2:
             raise ValueError('Too many active electrons for the number of CAS orbitals.')
-        if self.settings['qc_method'] not in ['CASSCF', 'HFSRDFT', 'CASSRDFT']:  #
+        if self.settings['qc_method'] not in ['CASSCF', 'CASCI', 'CASSRDFT', 'CASCISRDFT']:
             raise TypeError('Specifying CAS is only valid for range multi-configurational methods.')
         self.settings.update({'num_inactive_orbitals': num_inactive_orbitals})
         self.settings.update({'num_cas_orbitals': num_cas_orbitals})
@@ -178,6 +178,7 @@ class QCMethod:
                 'HFSRDFT',
                 'MP2SRDFT',
                 'CASSRDFT',
+                'CASCISRDFT',
         ]:
             raise TypeError('Specifying range separation parameter is only valid for range separated methods.')
         self.settings.update({'range_separation_parameter': mu})
@@ -203,7 +204,7 @@ class QCMethod:
             raise TypeError('state must be specified as an integer.')
         if not isinstance(symmetry, int):
             raise TypeError('symmetry must be specified as an integer.')
-        if self.settings['qc_method'] not in ['CASSCF', 'CASSRDFT']:
+        if self.settings['qc_method'] not in ['CASSCF', 'CASCI', 'CASSRDFT', 'CASCISRDFT']:
             raise TypeError('Specifying target state is only valid for state-specific methods.')
         self.settings.update({'state_number': state})
         self.settings.update({'state_symmetry': symmetry})

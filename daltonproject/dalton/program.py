@@ -431,6 +431,89 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         """
         return defaultdict(input_tree)
 
+    # yapf: disable
+    def scf_input(qc_method, sections):
+        """Add standard SCF settings.
+
+        Args:
+            qc_method: QCMethod object.
+
+        Returns:
+            Sections of settings.
+        """
+        if 'scf_threshold' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*SCF INPUT']['.THRESH'] = qc_method.settings['scf_threshold']
+        return sections
+
+    def mcscf_input(qc_method, sections):
+        """Add standard MCSCF settings.
+
+        Args:
+            qc_method: QCMethod object.
+
+        Returns:
+            Sections of settings.
+        """
+        if 'orbitals' not in qc_method.settings:
+            raise AttributeError('No orbitals were supplied for the CAS calculation.')
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"  # noqa: E501
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"  # noqa: E501
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"  # noqa: E501
+        if 'state_number' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.STATE'] = f"{qc_method.settings['state_number']}"
+        else:
+            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.STATE'] = '1'
+        if 'state_symmetry' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = f"{qc_method.settings['state_symmetry']}"  # noqa: E501
+        else:
+            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = '1'
+        sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MACRO ITERATIONS'] = '100'
+        sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MICRO ITERATIONS'] = '100'
+        if 'scf_threshold' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.THRESH'] = qc_method.settings['scf_threshold']
+        return sections
+
+    def ci_input(qc_method, sections):
+        """Add standard CI settings.
+
+        Args:
+            qc_method: QCMethod object.
+
+        Returns:
+            Sections of settings.
+        """
+        if 'orbitals' not in qc_method.settings:
+            raise AttributeError('No orbitals were supplied for the CAS calculation.')
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = f"{' '.join(map(str, qc_method.settings['num_inactive_orbitals']))}"  # noqa: E501
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = f"{' '.join(map(str, qc_method.settings['num_cas_orbitals']))}"  # noqa: E501
+        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = f"{qc_method.settings['num_active_electrons']}"  # noqa: E501
+        if 'state_number' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.STATE'] = f"{qc_method.settings['state_number']}"
+        else:
+            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.STATE'] = '1'
+        if 'state_symmetry' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = f"{qc_method.settings['state_symmetry']}"  # noqa: E501
+        else:
+            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = '1'
+        return sections
+
+    def srdft_input(qc_method, sections):
+        """Add standard srDFT settings.
+
+        Args:
+            qc_method: QCMethod object.
+
+        Returns:
+            Sections of settings.
+        """
+        sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
+        sections['**INTEGRALS']['*TWOINT']['.ERF'] = f"{qc_method.settings['range_separation_parameter']}"
+        sections['**WAVE FUNCTIONS']['.SRFUN'] = f"{qc_method.settings['xc_functional']}"
+        if 'exact_exchange' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['.HFXFAC'] = qc_method.settings['exact_exchange']
+        return sections
+    # yapf: enable
+
     sections = input_tree()
 
     # yapf: disable
@@ -440,85 +523,43 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**MOLORB'] = punched_orbitals
     if qc_method.settings['qc_method'] == 'HF':
         sections['**WAVE FUNCTIONS']['.HF']
-        if 'scf_threshold' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['*SCF INPUT']['.THRESH'] = qc_method.settings['scf_threshold']
+        sections = scf_input(qc_method, sections)
     elif qc_method.settings['qc_method'] == 'DFT':
         sections['**WAVE FUNCTIONS']['.DFT'] = qc_method.settings['xc_functional']
+        sections = scf_input(qc_method, sections)
         if 'exact_exchange' in qc_method.settings:
             raise NotImplementedError('Exact exchange cannot be changed for Dalton through Dalton Project')
-        if 'scf_threshold' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['*SCF INPUT']['.THRESH'] = qc_method.settings['scf_threshold']
     elif qc_method.settings['qc_method'] == 'MP2':
         sections['**WAVE FUNCTIONS']['.HF']
         sections['**WAVE FUNCTIONS']['.MP2']
-        if 'scf_threshold' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['*SCF INPUT']['.THRESH'] = qc_method.settings['scf_threshold']
+        sections = scf_input(qc_method, sections)
     if qc_method.settings['qc_method'][:2] == 'CC':
         sections['**WAVE FUNCTIONS']['.CC']
         sections['**WAVE FUNCTIONS']['*CC INPUT'][f'.{qc_method.settings["qc_method"]}']
         sections['**WAVE FUNCTIONS']['*CC INPUT']['.MAXRED'] = 300
     elif qc_method.settings['qc_method'] == 'CASSCF':
-        if 'orbitals' not in qc_method.settings:
-            raise AttributeError('No orbitals were supplied for the CAS calculation.')
         sections['**WAVE FUNCTIONS']['.MCSCF']
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = qc_method.settings['num_inactive_orbitals']  # noqa: E501
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = qc_method.settings['num_cas_orbitals']
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = qc_method.settings['num_active_electrons']  # noqa: E501
-        if 'state_number' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.STATE'] = qc_method.settings['state_number']
-        else:
-            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.STATE'] = '1'
-        if 'state_symmetry' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = qc_method.settings['state_symmetry']
-        else:
-            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = '1'
-        sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MACRO ITERATIONS'] = '100'
-        sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MICRO ITERATIONS'] = '100'
-        if 'scf_threshold' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.THRESH'] = qc_method.settings['scf_threshold']
+        sections = mcscf_input(qc_method, sections)
+    elif qc_method.settings['qc_method'] == 'CASCI':
+        sections['**WAVE FUNCTIONS']['.CI']
+        sections = ci_input(qc_method, sections)
     elif qc_method.settings['qc_method'] == 'HFSRDFT':
-        sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
-        sections['**INTEGRALS']['*TWOINT']['.ERF'] = qc_method.settings['range_separation_parameter']
         sections['**WAVE FUNCTIONS']['.HFSRDFT']
-        sections['**WAVE FUNCTIONS']['.SRFUN'] = qc_method.settings['xc_functional']
-        if 'exact_exchange' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['.HFXFAC'] = qc_method.settings['exact_exchange']
-        if 'scf_threshold' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['*SCF INPUT']['.THRESH'] = qc_method.settings['scf_threshold']
+        sections = scf_input(qc_method, sections)
+        sections = srdft_input(qc_method, sections)
     elif qc_method.settings['qc_method'] == 'MP2SRDFT':
-        sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
-        sections['**INTEGRALS']['*TWOINT']['.ERF'] = qc_method.settings['range_separation_parameter']
         sections['**WAVE FUNCTIONS']['.HFSRDFT']
         sections['**WAVE FUNCTIONS']['.MP2']
-        sections['**WAVE FUNCTIONS']['.SRFUN'] = qc_method.settings['xc_functional']
-        if 'exact_exchange' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['.HFXFAC'] = qc_method.settings['exact_exchange']
-        if 'scf_threshold' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['*SCF INPUT']['.THRESH'] = qc_method.settings['scf_threshold']
+        sections = scf_input(qc_method, sections)
+        sections = srdft_input(qc_method, sections)
     elif qc_method.settings['qc_method'] == 'CASSRDFT':
-        if 'orbitals' not in qc_method.settings:
-            raise AttributeError('No orbitals were supplied for the CAS calculation.')
-        sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
-        sections['**INTEGRALS']['*TWOINT']['.ERF'] = qc_method.settings['range_separation_parameter']
         sections['**WAVE FUNCTIONS']['.MCSRDFT']
-        sections['**WAVE FUNCTIONS']['.SRFUN'] = qc_method.settings['xc_functional']
-        if 'exact_exchange' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['.HFXFAC'] = qc_method.settings['exact_exchange']
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.INACTIVE'] = qc_method.settings['num_inactive_orbitals']  # noqa: E501
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.CAS SPACE'] = qc_method.settings['num_cas_orbitals']
-        sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.ELECTRONS'] = qc_method.settings['num_active_electrons']  # noqa: E501
-        if 'state_number' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.STATE'] = qc_method.settings['state_number']
-        else:
-            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.STATE'] = 1
-        if 'state_symmetry' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = qc_method.settings['state_symmetry']
-        else:
-            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = 1
-        sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MACRO ITERATIONS'] = 100
-        sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MICRO ITERATIONS'] = 100
-        if 'scf_threshold' in qc_method.settings:
-            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.THRESH'] = qc_method.settings['scf_threshold']
+        sections = srdft_input(qc_method, sections)
+        sections = mcscf_input(qc_method, sections)
+    elif qc_method.settings['qc_method'] == 'CASCISRDFT':
+        sections['**WAVE FUNCTIONS']['.CISRDFT']
+        sections = srdft_input(qc_method, sections)
+        sections = ci_input(qc_method, sections)
     if 'orbitals' in qc_method.settings:
         punched_orbitals, deleted_orbitals = punch_orbitals(qc_method.settings['orbitals'])
         sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.MOSTART'] = 'FORM18'

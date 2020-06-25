@@ -440,13 +440,19 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**MOLORB'] = punched_orbitals
     if qc_method.settings['qc_method'] == 'HF':
         sections['**WAVE FUNCTIONS']['.HF']
+        if 'scf_threshold' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*SCF INPUT']['.THRESH'] = qc_method.settings['scf_threshold']
     elif qc_method.settings['qc_method'] == 'DFT':
         sections['**WAVE FUNCTIONS']['.DFT'] = qc_method.settings['xc_functional']
         if 'exact_exchange' in qc_method.settings:
             raise NotImplementedError('Exact exchange cannot be changed for Dalton through Dalton Project')
+        if 'scf_threshold' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*SCF INPUT']['.THRESH'] = qc_method.settings['scf_threshold']
     elif qc_method.settings['qc_method'] == 'MP2':
         sections['**WAVE FUNCTIONS']['.HF']
         sections['**WAVE FUNCTIONS']['.MP2']
+        if 'scf_threshold' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*SCF INPUT']['.THRESH'] = qc_method.settings['scf_threshold']
     if qc_method.settings['qc_method'][:2] == 'CC':
         sections['**WAVE FUNCTIONS']['.CC']
         sections['**WAVE FUNCTIONS']['*CC INPUT'][f'.{qc_method.settings["qc_method"]}']
@@ -468,6 +474,8 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
             sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = '1'
         sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MACRO ITERATIONS'] = '100'
         sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MICRO ITERATIONS'] = '100'
+        if 'scf_threshold' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.THRESH'] = qc_method.settings['scf_threshold']
     elif qc_method.settings['qc_method'] == 'HFSRDFT':
         sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
         sections['**INTEGRALS']['*TWOINT']['.ERF'] = qc_method.settings['range_separation_parameter']
@@ -475,6 +483,8 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**WAVE FUNCTIONS']['.SRFUN'] = qc_method.settings['xc_functional']
         if 'exact_exchange' in qc_method.settings:
             sections['**WAVE FUNCTIONS']['.HFXFAC'] = qc_method.settings['exact_exchange']
+        if 'scf_threshold' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*SCF INPUT']['.THRESH'] = qc_method.settings['scf_threshold']
     elif qc_method.settings['qc_method'] == 'MP2SRDFT':
         sections['**INTEGRALS']['*TWOINT']['.DOSRINTEGRALS']
         sections['**INTEGRALS']['*TWOINT']['.ERF'] = qc_method.settings['range_separation_parameter']
@@ -483,6 +493,8 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**WAVE FUNCTIONS']['.SRFUN'] = qc_method.settings['xc_functional']
         if 'exact_exchange' in qc_method.settings:
             sections['**WAVE FUNCTIONS']['.HFXFAC'] = qc_method.settings['exact_exchange']
+        if 'scf_threshold' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*SCF INPUT']['.THRESH'] = qc_method.settings['scf_threshold']
     elif qc_method.settings['qc_method'] == 'CASSRDFT':
         if 'orbitals' not in qc_method.settings:
             raise AttributeError('No orbitals were supplied for the CAS calculation.')
@@ -505,8 +517,8 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
             sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = 1
         sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MACRO ITERATIONS'] = 100
         sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MICRO ITERATIONS'] = 100
-    if 'scf_threshold' in qc_method.settings:
-        sections['**WAVE FUNCTIONS']['*SCF INPUT']['.THRESH'] = qc_method.settings['scf_threshold']
+        if 'scf_threshold' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.THRESH'] = qc_method.settings['scf_threshold']
     if 'orbitals' in qc_method.settings:
         punched_orbitals, deleted_orbitals = punch_orbitals(qc_method.settings['orbitals'])
         sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.MOSTART'] = 'FORM18'

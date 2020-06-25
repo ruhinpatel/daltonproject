@@ -213,6 +213,7 @@ def test_natural_occupation_exceptions(datafiles):
     pytest.DATADIR / 'mp2srdft_Be.out',
     pytest.DATADIR / 'mp2srdft_Be.tar.gz',
     pytest.DATADIR / 'casscf_state2.dal',
+    pytest.DATADIR / 'casscf_threshold.dal',
 )
 def test_casscf_input(datafiles):
     with open((datafiles / 'casscf.dal'), 'r') as file:
@@ -235,6 +236,16 @@ def test_casscf_input(datafiles):
     casscf.target_state(2, symmetry=2)
     input_file = dp.dalton.program.dalton_input(casscf, dp.Property(energy=True))
     assert input_file == reference
+    # Test setting threshold
+    with open((datafiles / 'casscf_threshold.dal'), 'r') as file:
+        reference = file.read()
+    casscf = dp.QCMethod('CASSCF')
+    casscf.complete_active_space(2, 2, 2)
+    casscf.input_orbital_coefficients(np.array([[2.0, 0.0], [-2.0, 0.0]]))
+    casscf.target_state(1, symmetry=1)
+    casscf.scf_threshold(1e-4)
+    input_file = dp.dalton.program.dalton_input(casscf, dp.Property(energy=True))
+    assert input_file == reference
 
 
 @pytest.mark.datafiles(
@@ -255,6 +266,7 @@ def test_casscf_exceptions(datafiles):
     pytest.DATADIR / 'mp2srdft_Be.tar.gz',
     pytest.DATADIR / 'cassrdft_state2.dal',
     pytest.DATADIR / 'cassrdft_hfxfac.dal',
+    pytest.DATADIR / 'cassrdft_threshold.dal',
 )
 def test_cassrdft_input(datafiles):
     with open((datafiles / 'cassrdft.dal'), 'r') as file:
@@ -286,6 +298,16 @@ def test_cassrdft_input(datafiles):
     cassrdft.complete_active_space(2, 2, 2)
     cassrdft.range_separation_parameter(0.4)
     cassrdft.exact_exchange(0.2)
+    cassrdft.input_orbital_coefficients(np.array([[2.0, 0.0], [-2.0, 0.0]]))
+    input_file = dp.dalton.program.dalton_input(cassrdft, dp.Property(energy=True))
+    assert input_file == reference
+    # Test setting threshold
+    with open((datafiles / 'cassrdft_threshold.dal'), 'r') as file:
+        reference = file.read()
+    cassrdft = dp.QCMethod('CASSRDFT', 'SRXPBEGWS SRCPBEGWS')
+    cassrdft.complete_active_space(2, 2, 2)
+    cassrdft.range_separation_parameter(0.4)
+    cassrdft.scf_threshold(1e-4)
     cassrdft.input_orbital_coefficients(np.array([[2.0, 0.0], [-2.0, 0.0]]))
     input_file = dp.dalton.program.dalton_input(cassrdft, dp.Property(energy=True))
     assert input_file == reference

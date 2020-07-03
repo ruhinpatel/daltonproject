@@ -532,6 +532,7 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
     elif qc_method.settings['qc_method'] == 'MP2':
         sections['**WAVE FUNCTIONS']['.HF']
         sections['**WAVE FUNCTIONS']['.MP2']
+        sections['**DALTON INPUT']['.FCKTRA']
         sections = scf_input(qc_method, sections)
     if qc_method.settings['qc_method'][:2] == 'CC':
         sections['**WAVE FUNCTIONS']['.CC']
@@ -539,9 +540,11 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
         sections['**WAVE FUNCTIONS']['*CC INPUT']['.MAXRED'] = 300
     elif qc_method.settings['qc_method'] == 'CASSCF':
         sections['**WAVE FUNCTIONS']['.MCSCF']
+        sections['**DALTON INPUT']['.FCKTRA']
         sections = mcscf_input(qc_method, sections)
     elif qc_method.settings['qc_method'] == 'CASCI':
         sections['**WAVE FUNCTIONS']['.CI']
+        sections['**DALTON INPUT']['.FCKTRA']
         sections = ci_input(qc_method, sections)
     elif qc_method.settings['qc_method'] == 'HFSRDFT':
         sections['**WAVE FUNCTIONS']['.HFSRDFT']
@@ -550,6 +553,7 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
     elif qc_method.settings['qc_method'] == 'MP2SRDFT':
         sections['**WAVE FUNCTIONS']['.HFSRDFT']
         sections['**WAVE FUNCTIONS']['.MP2']
+        sections['**DALTON INPUT']['.FCKTRA']
         sections = scf_input(qc_method, sections)
         sections = srdft_input(qc_method, sections)
     elif qc_method.settings['qc_method'] == 'CASSRDFT':

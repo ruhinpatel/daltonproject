@@ -849,6 +849,7 @@ def test_final_geometry_exceptions(datafiles):
             textwrap.dedent("""\
                 **DALTON INPUT
                 .DIRECT
+                .FCKTRA
                 .RUN WAVE FUNCTION
                 **WAVE FUNCTIONS
                 .HF

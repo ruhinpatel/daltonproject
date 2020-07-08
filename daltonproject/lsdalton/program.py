@@ -435,18 +435,3 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
     # *END OF INPUT
     dal_input += '*END OF INPUT\n'
     return dal_input
-
-
-def write_lsdalton_input(qc_method: QCMethod, properties: Property, filename: str) -> None:
-    """Write LSDalton input to file.
-
-    The string for the file is generated in dalton_input, this is to ease
-    testing of correct Dalton input generation.
-
-    Args:
-      qc_method: Class object for QC method.
-      properties: Class object for properties.
-      filename: Name of LSDalton input file without the file extension.
-    """
-    with open(f'{filename}.dal', 'w') as dal_file:
-        dal_file.write(lsdalton_input(qc_method, properties))

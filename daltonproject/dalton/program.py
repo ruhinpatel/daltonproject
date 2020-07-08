@@ -703,18 +703,3 @@ def punch_orbitals(orbitals: Union[np.ndarray, Dict[int, np.ndarray]]) -> Tuple[
     orbitals_string = orbitals_string[:-1]
     output = namedtuple('Orbitals', ['str_of_orbitals', 'num_deleted_orbitals'])
     return output(orbitals_string, deleted_orbitals)
-
-
-def write_dalton_input(qc_method: QCMethod, properties: Property, filename: str) -> None:
-    """Write Dalton input to file.
-
-    The string for the file is generated in dalton_input, this is to ease
-    testing of correct Dalton input generation.
-
-    Args:
-      qc_method: QCMethod object.
-      properties: Property object.
-      filename: Name of Dalton input file without the file extension.
-    """
-    with open(f'{filename}.dal', 'w') as dal_file:
-        dal_file.write(dalton_input(qc_method, properties))

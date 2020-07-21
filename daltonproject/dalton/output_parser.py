@@ -44,11 +44,23 @@ class OutputParser(program.OutputParser):
     @property
     def energy(self) -> float:
         """Extract the final energy from Dalton output file."""
+        scf = r'\n@.*Final.*energy: +(.*)\n'
+        mp2 = r'\n@.*second.*order.*energy.*: +(.*)\n'
+        cc = r'\n.*Total.*CC.*energy: +(.*)\n'
         with open(f'{self.filename}.out', 'r') as output_file:
-            match = re.search(pattern=r'\n@.*Final.*energy: +(.*)\n', string=output_file.read())
-        if match is None:
+            matches = re.findall(pattern=f'{scf}|{mp2}|{cc}', string=output_file.read())
+        if matches == []:
             raise Exception(f'Energy not found in {self.filename}.')
-        return float(match.group(1))
+        scf_energies = [match[0] for match in matches]
+        mp2_energies = [match[1] for match in matches]
+        cc_energies = [match[2] for match in matches]
+        if any(cc_energies):
+            energy = float([energy for energy in cc_energies if energy][-1])
+        elif any(mp2_energies):
+            energy = float([energy for energy in mp2_energies if energy][-1])
+        elif any(scf_energies):
+            energy = float([energy for energy in scf_energies if energy][-1])
+        return energy
 
     @property
     def dipole(self) -> np.ndarray:
@@ -120,20 +132,18 @@ class OutputParser(program.OutputParser):
     @property
     def electronic_energy(self) -> float:
         """Extract the electronic energy from Dalton output file."""
-        with open(f'{self.filename}.out', 'r') as output_file:
-            match = re.search(pattern=r'\n@.*Electronic energy: +(.*)\n', string=output_file.read())
-        if match is None:
-            raise Exception(f'Electronic energy not found in {self.filename}.')
-        return float(match.group(1))
+        return self.energy - self.nuclear_repulsion_energy
 
     @property
     def nuclear_repulsion_energy(self) -> float:
         """Extract the nuclear repulsion energy from Dalton output file."""
         with open(f'{self.filename}.out', 'r') as output_file:
-            match = re.search(pattern=r'\n@.*Nuclear repulsion: +(.*)\n', string=output_file.read())
-        if match is None:
+            matches = re.findall(pattern=r'\n@.*Nuclear repulsion: +(.*)\n', string=output_file.read())
+        if matches == []:
             raise Exception(f'Nuclear repulsion energy not found in {self.filename}.')
-        return float(match.group(1))
+        energies = [match[0] for match in matches]
+        energy = float([energy for energy in energies if energy][-1])
+        return energy
 
     @property
     def num_electrons(self) -> int:

@@ -436,6 +436,14 @@ def test_casscf_deleted_orbitals(datafiles):
 
 
 @pytest.mark.datafiles(
+    pytest.DATADIR / 'cc2_energy.out', )
+def test_energy(datafiles):
+    output = dp.dalton.OutputParser(datafiles / 'cc2_energy')
+    reference = -243.9903563569
+    assert abs(output.energy - reference) < 1e-9
+
+
+@pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
 def test_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
@@ -450,15 +458,6 @@ def test_electronic_energy(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'input_He_nosym')
     reference = -2.855160477243
     assert abs(output.electronic_energy - reference) < 1e-11
-
-
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'empty_file.out', )
-def test_electronic_energy_exceptions(datafiles):
-    filename = (datafiles / 'empty_file')
-    output = dp.dalton.OutputParser(filename)
-    with pytest.raises(Exception, match='Electronic energy not found in'):
-        output.electronic_energy
 
 
 @pytest.mark.datafiles(

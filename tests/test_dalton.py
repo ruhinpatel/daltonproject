@@ -735,39 +735,38 @@ def test_homo_energy_exceptions(datafiles):
 
 
 @pytest.mark.datafiles(
-    pytest.DATADIR / 'molgrad.dal', )
+    pytest.DATADIR / 'molgrad_dalton.dal', )
 def test_molecular_gradients_input(datafiles):
-    with open((datafiles / 'molgrad.dal'), 'r') as file:
+    with open((datafiles / 'molgrad_dalton.dal'), 'r') as file:
         reference = file.read()
     input_file = dp.dalton.program.dalton_input(dp.QCMethod('HF'), dp.Property(gradients=True))
     assert input_file == reference
 
 
 @pytest.mark.datafiles(
-    pytest.DATADIR / 'molgrad.out', )
+    pytest.DATADIR / 'molgrad_dalton.out', )
 def test_molecular_gradients(datafiles):
-    reference = np.array([[0.0383576457, -0.0000000000,
-                           0.0000000000], [-0.0191788228, 0.0000000000, -0.1423599474],
-                          [-0.0191788228, 0.0000000000, 0.1423599474]])
-    output = dp.dalton.OutputParser(datafiles / 'molgrad')
+    reference = np.array([[0.0383576457, -0.0, 0.0], [-0.0191788228, 0.0, -0.1423599474],
+                          [-0.0191788228, 0.0, 0.1423599474]])
+    output = dp.dalton.OutputParser(datafiles / 'molgrad_dalton')
     np.testing.assert_allclose(output.gradients, reference)
 
 
 @pytest.mark.datafiles(
-    pytest.DATADIR / 'molgrad_trigger_num_atoms.out',
-    pytest.DATADIR / 'molgrad_trigger_no_molgrad.out',
-    pytest.DATADIR / 'molgrad_sym.out',
+    pytest.DATADIR / 'molgrad_trigger_no_num_atoms_dalton.out',
+    pytest.DATADIR / 'molgrad_trigger_no_molgrad_dalton.out',
+    pytest.DATADIR / 'molgrad_sym_dalton.out',
 )
 def test_molecular_gradients_exceptions(datafiles):
-    filename = (datafiles / 'molgrad_trigger_num_atoms')
+    filename = (datafiles / 'molgrad_trigger_no_num_atoms_dalton')
     output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match='Number of atoms not found in'):
         output.gradients
-    filename = (datafiles / 'molgrad_trigger_no_molgrad')
+    filename = (datafiles / 'molgrad_trigger_no_molgrad_dalton')
     output = dp.dalton.OutputParser(filename)
     with pytest.raises(Exception, match='Molecular gradients not found in'):
         output.gradients
-    output = dp.dalton.OutputParser(datafiles / 'molgrad_sym')
+    output = dp.dalton.OutputParser(datafiles / 'molgrad_sym_dalton')
     with pytest.raises(Exception,
                        match='Extraction of molecular gradients from Dalton output file is only'
                        ' supported without use of symmetry.'):

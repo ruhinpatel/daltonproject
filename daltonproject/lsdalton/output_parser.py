@@ -113,7 +113,25 @@ class OutputParser(program.OutputParser):
 
     @property
     def gradients(self) -> np.ndarray:
-        raise NotImplementedError
+        """Extract molecular gradient from LSDalton output file."""
+        with open(f'{self.filename}.out', 'r') as output_file:
+            lines = output_file.readlines()
+        for line in lines:
+            if 'Total number of atoms        :' in line:
+                num_atoms = int(line.split()[5])
+                break
+        else:
+            raise Exception(f'Number of atoms not found in {self.filename}.')
+        gradients = np.zeros((num_atoms, 3))
+        gradient_start = 0
+        for i, line in enumerate(lines):
+            if 'Molecular gradient (au)' in line:
+                gradient_start = i + 3
+        if gradient_start == 0:
+            raise Exception(f'Molecular gradients not found in {self.filename}.')
+        for i, line in enumerate(lines[gradient_start:gradient_start + num_atoms]):
+            gradients[i, :] = np.array(line.split()[-3:]).astype(np.float64)
+        return gradients
 
     @property
     def hessian(self) -> np.ndarray:

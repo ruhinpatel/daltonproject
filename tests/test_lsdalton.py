@@ -108,8 +108,6 @@ def test_notimplementederror(datafiles):
     with pytest.raises(NotImplementedError):
         output.natural_occupations
     with pytest.raises(NotImplementedError):
-        output.gradients
-    with pytest.raises(NotImplementedError):
         output.two_photon_tensors
     with pytest.raises(NotImplementedError):
         output.two_photon_strengths
@@ -193,6 +191,39 @@ def test_no_rerun(datafiles):
         output = dp.lsdalton.compute(dp.Molecule(input_file=(datafiles / 'He.xyz')), dp.Basis(basis='3-21G'),
                                      dp.QCMethod('HF'), dp.Property(energy=True))
     assert output.energy == pytest.approx(-2.855160477243)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'molgrad_lsdalton.dal', )
+def test_molecular_gradients_input(datafiles):
+    with open((datafiles / 'molgrad_lsdalton.dal'), 'r') as file:
+        reference = file.read()
+    input_file = dp.lsdalton.program.lsdalton_input(dp.QCMethod('HF'), dp.Property(gradients=True))
+    assert input_file == reference
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'molgrad_lsdalton.out', )
+def test_molecular_gradients(datafiles):
+    reference = np.array([[0.0000003277, 0.0, 0.0], [-0.0000137883, 0.0, -0.0000054546],
+                          [-0.0000137883, 0.0, 0.0000054546]])
+    output = dp.lsdalton.OutputParser(datafiles / 'molgrad_lsdalton')
+    np.testing.assert_allclose(output.gradients, reference)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'molgrad_trigger_no_num_atoms_lsdalton.out',
+    pytest.DATADIR / 'molgrad_trigger_no_molgrad_lsdalton.out',
+)
+def test_molecular_gradients_exceptions(datafiles):
+    filename = (datafiles / 'molgrad_trigger_no_num_atoms_lsdalton')
+    output = dp.lsdalton.OutputParser(filename)
+    with pytest.raises(Exception, match='Number of atoms not found in'):
+        output.gradients
+    filename = (datafiles / 'molgrad_trigger_no_molgrad_lsdalton')
+    output = dp.lsdalton.OutputParser(filename)
+    with pytest.raises(Exception, match='Molecular gradients not found in'):
+        output.gradients
 
 
 @pytest.mark.datafiles(

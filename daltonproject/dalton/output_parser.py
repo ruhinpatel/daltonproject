@@ -49,7 +49,7 @@ class OutputParser(program.OutputParser):
         cc = r'\n.*Total.*CC.*energy: +(.*)\n'
         with open(f'{self.filename}.out', 'r') as output_file:
             matches = re.findall(pattern=f'{scf}|{mp2}|{cc}', string=output_file.read())
-        if matches == []:
+        if not matches:
             raise Exception(f'Energy not found in {self.filename}.')
         scf_energies = [match[0] for match in matches]
         mp2_energies = [match[1] for match in matches]
@@ -60,6 +60,8 @@ class OutputParser(program.OutputParser):
             energy = float([energy for energy in mp2_energies if energy][-1])
         elif any(scf_energies):
             energy = float([energy for energy in scf_energies if energy][-1])
+        else:
+            raise Exception(f'Neither SCF, MP2, nor CC energy found in {self.filename}.')
         return energy
 
     @property
@@ -565,13 +567,11 @@ class OutputParser(program.OutputParser):
         # TODO handle symmetry
         with open(f'{self.filename}.out', 'r') as f:
             lines = [line.strip() for line in f.readlines()]
-        # Find point group.
         if '@    Point group: C1' not in lines:
             raise Exception('Extraction of molecular gradients from Dalton output file is only supported without '
                             'use of symmetry.')
-        # Find number of atoms.
         for line in lines:
-            if 'Total number of atoms' in line:
+            if 'Total number of atoms:' in line:
                 num_atoms = int(line.split()[4])
                 break
         else:
@@ -584,7 +584,7 @@ class OutputParser(program.OutputParser):
         if gradient_start == 0:
             raise Exception(f'Molecular gradients not found in {self.filename}.')
         for i, line in enumerate(lines[gradient_start:gradient_start + num_atoms]):
-            gradients[i, :] = np.array(line.split()[1:4]).astype(np.float64)
+            gradients[i, :] = np.array(line.split()[-3:]).astype(np.float64)
         return gradients
 
     @property

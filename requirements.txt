@@ -1,9 +1,11 @@
 basis_set_exchange==0.8.12
+loprop==0.2.4
 matplotlib==3.3.0
-numpy==1.19.0
-parse==1.15.0
+numpy==1.19.1
+parse==1.16.0
 pre-commit==2.6.0
 psutil==5.7.2
+pyframe==0.3.0
 pytest==5.4.3
 pytest-cov==2.10.0
 pytest-datafiles==2.0

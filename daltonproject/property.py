@@ -31,7 +31,7 @@ class Property:
                  geometry_optimization: Union[bool, dict] = False,
                  excitation_energies: Union[bool, dict] = False,
                  two_photon_absorption: Union[bool, dict] = False,
-                 hyperfine_couplings: dict = None,
+                 hyperfine_couplings: Optional[dict] = None,
                  dipole_gradients: bool = False,
                  polarizability_gradients: Union[bool, dict] = False) -> None:
         """Initialize Property instance.
@@ -61,35 +61,35 @@ class Property:
         elif gradients is True:
             self.gradients()
         elif gradients is not False:
-            raise TypeError(f'Wrong type: gradients={gradients}.')
+            raise TypeError(f'Wrong type: gradients={type(gradients).__name__}.')
         if isinstance(hessian, dict):
             self.hessian(**hessian)
         elif hessian is True:
             self.hessian()
         elif hessian is not False:
-            raise TypeError(f'Wrong type: hessian={hessian}.')
+            raise TypeError(f'Wrong type: hessian={type(hessian).__name__}.')
         if isinstance(geometry_optimization, dict):
             self.geometry_optimization(**geometry_optimization)
         elif geometry_optimization is True:
             self.geometry_optimization()
         elif geometry_optimization is not False:
-            raise TypeError(f'Wrong type: geometry_optimization={geometry_optimization}.')
+            raise TypeError(f'Wrong type: geometry_optimization={type(geometry_optimization).__name__}.')
         if isinstance(excitation_energies, dict):
             self.excitation_energies(**excitation_energies)
         elif excitation_energies is True:
             self.excitation_energies()
         elif excitation_energies is not False:
-            raise TypeError(f'Wrong type: excitation_energies={excitation_energies}.')
+            raise TypeError(f'Wrong type: excitation_energies={type(excitation_energies).__name__}.')
         if isinstance(two_photon_absorption, dict):
             self.two_photon_absorption(**two_photon_absorption)
         elif two_photon_absorption is True:
             self.two_photon_absorption()
         elif two_photon_absorption is not False:
-            raise TypeError(f'Wrong type: two_photon_absorption={two_photon_absorption}.')
+            raise TypeError(f'Wrong type: two_photon_absorption={type(two_photon_absorption).__name__}.')
         if isinstance(hyperfine_couplings, dict):
             self.hyperfine_couplings(**hyperfine_couplings)
         elif hyperfine_couplings is not None:
-            raise TypeError(f'Wrong type: hyperfine_couplings={hyperfine_couplings}.')
+            raise TypeError(f'Wrong type: hyperfine_couplings={type(hyperfine_couplings).__name__}.')
         if dipole_gradients:
             self.dipole_gradients()
         if isinstance(polarizability_gradients, dict):
@@ -97,7 +97,7 @@ class Property:
         elif polarizability_gradients is True:
             self.polarizability_gradients()
         elif polarizability_gradients is not False:
-            raise TypeError(f'Wrong type: polarizability_gradients={polarizability_gradients}.')
+            raise TypeError(f'Wrong type: polarizability_gradients={type(polarizability_gradients).__name__}.')
 
     def __repr__(self):
         # use list avoid doing string +=, since it scales quadratically in the number of elements

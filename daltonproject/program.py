@@ -30,6 +30,7 @@ import numpy as np
 import psutil
 
 from .basis import Basis
+from .environment import Environment
 from .molecule import Molecule
 from .property import Property
 from .qcmethod import QCMethod
@@ -471,9 +472,10 @@ class Program(ABC):
                 basis: Basis,
                 qc_method: QCMethod,
                 properties: Property,
+                environment: Optional[Environment] = None,
                 compute_settings: Optional[ComputeSettings] = None,
                 filename: Optional[str] = None,
-                force_recompute: Optional[bool] = False) -> OutputParser:
+                force_recompute: bool = False) -> OutputParser:
         """
         Args:
             molecule: Molecule on which a calculations is performed. This can
@@ -483,6 +485,7 @@ class Program(ABC):
                 associated settings.
             properties: Properties of molecule to be calculated, geometry
                 optimization, excitation energies, etc.
+            environment: TODO....
             compute_settings: Settings for the calculation, e.g., number of MPI
                 processes and OpenMP threads, work and scratch directory, etc.
             filename: Optional user-specified filename that will be used for
@@ -497,21 +500,32 @@ class Program(ABC):
         pass
 
     @staticmethod
-    def _validate_compute_args(molecule: Molecule, basis: Basis, qc_method: QCMethod, properties: Property,
-                               compute_settings: Optional[ComputeSettings], filename: Optional[str],
-                               force_recompute: Optional[bool]) -> None:
+    def _validate_compute_args(molecule: Molecule,
+                               basis: Basis,
+                               qc_method: QCMethod,
+                               properties: Property,
+                               environment: Optional[Environment] = None,
+                               compute_settings: Optional[ComputeSettings] = None,
+                               filename: Optional[str] = None,
+                               force_recompute: Optional[bool] = None) -> None:
         """Check that arguments to Program.compute.__init__ are correct type."""
         if not isinstance(molecule, Molecule):
-            raise TypeError('Argument molecule must be an instance of the Molecule class.')
+            raise TypeError('Argument "molecule" must be an instance of the Molecule class.')
         if not isinstance(basis, Basis):
-            raise TypeError('Argument basis must be an instance of the Basis class.')
+            raise TypeError('Argument "basis" must be an instance of the Basis class.')
         if not isinstance(qc_method, QCMethod):
-            raise TypeError('Argument qc_method must be a instance of the QCMethod class.')
+            raise TypeError('Argument "qc_method" must be a instance of the QCMethod class.')
         if not isinstance(properties, Property):
-            raise TypeError('Argument properties must be an instance of the Property class.')
-        if compute_settings and not isinstance(compute_settings, ComputeSettings):
-            raise TypeError('Argument compute_settings must be an instance of ComputeSettings.')
-        if filename and not isinstance(filename, str):
-            raise TypeError('Argument filename must be of type str.')
-        if force_recompute and not isinstance(force_recompute, bool):
-            raise TypeError('Argument force_recompute must be of type bool.')
+            raise TypeError('Argument "properties" must be an instance of the Property class.')
+        if environment:
+            if not isinstance(environment, Environment):
+                raise TypeError('Argument "environment" must be an instance of the Environment class.')
+        if compute_settings:
+            if not isinstance(compute_settings, ComputeSettings):
+                raise TypeError('Argument "compute_settings" must be an instance of ComputeSettings.')
+        if filename:
+            if not isinstance(filename, str):
+                raise TypeError('Argument "filename" must be of type str.')
+        if force_recompute:
+            if not isinstance(force_recompute, bool):
+                raise TypeError('Argument "force_recompute" must be of type bool.')

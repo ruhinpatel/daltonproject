@@ -19,7 +19,7 @@
 import logging
 import pydoc
 
-from . import dalton, lsdalton, natural_occupation, spectrum
+from . import dalton, lsdalton, natural_occupation, pyframe_ifc, spectrum
 from .basis import Basis
 from .mol_reader import mol_reader
 from .molecule import Molecule
@@ -28,7 +28,13 @@ from .property import Property
 from .qcmethod import QCMethod
 from .vibrational_analysis import compute_ir_intensities, compute_raman_intensities, vibrational_analysis
 
-logging.basicConfig(format='%(levelname)s: %(message)s', level=logging.INFO)
+logger = logging.getLogger(__name__)
+logger.setLevel(level=logging.INFO)
+log_handler = logging.StreamHandler()
+log_handler.setLevel(level=logging.INFO)
+log_format = logging.Formatter('%(asctime)s - %(levelname)s: %(message)s', datefmt='%Y-%m-%d %H:%M:%S %Z')
+log_handler.setFormatter(log_format)
+logger.addHandler(log_handler)
 
 __all__ = (
     'Molecule',
@@ -38,6 +44,7 @@ __all__ = (
     'ComputeSettings',
     'dalton',
     'lsdalton',
+    'pyframe_ifc',
     'mol_reader',
     'natural_occupation',
     'spectrum',

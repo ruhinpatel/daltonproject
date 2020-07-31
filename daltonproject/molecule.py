@@ -17,7 +17,7 @@
 
 import os
 import warnings
-from typing import List, Union
+from typing import List, Optional, Union
 
 import numpy as np
 from qcelemental import periodictable
@@ -30,7 +30,11 @@ class Molecule:
 
     supported_filetypes = ('.xyz', )
 
-    def __init__(self, atoms: str = None, charge: int = 0, input_file: str = None, symmetry: bool = False) -> None:
+    def __init__(self,
+                 atoms: Optional[str] = None,
+                 input_file: Optional[str] = None,
+                 charge: int = 0,
+                 symmetry: bool = False) -> None:
         """Initialize Molecule instance.
 
         Args:
@@ -73,6 +77,32 @@ class Molecule:
         if symmetry:
             self.analyse_symmetry()
 
+    def __repr__(self):
+        repr_str = (f'Molecule(num_atoms={self.num_atoms},'
+                    f' charge={self.charge},'
+                    f' point_group={self.point_group},'
+                    f' elements={self.elements},'
+                    f' coordinates={self.coordinates.tolist()},'
+                    f' labels={self.labels},'
+                    f' masses={self.masses.tolist()})')
+        return repr_str
+
+    # In Python >=3.7 one can import:
+    # from __future__ import annotations
+    # and then:
+    # def __add__(self, other: Molecule) -> Molecule:
+    def __add__(self, other: object) -> object:
+        if not isinstance(other, Molecule):
+            raise TypeError(f'Cannot add "{type(self).__name__}" and "{type(other).__name__}" types.')
+        new_charge = self.charge + other.charge
+        new_atoms = ''
+        for element, coordinate, label in zip(self.elements, self.coordinates, self.labels):
+            new_atoms += f' {element} {coordinate[0]} {coordinate[1]} {coordinate[2]} {label};'
+        for element, coordinate, label in zip(other.elements, other.coordinates, other.labels):
+            new_atoms += f' {element} {coordinate[0]} {coordinate[1]} {coordinate[2]} {label}; '
+        new_molecule = Molecule(atoms=new_atoms, charge=new_charge)
+        return new_molecule
+
     def atoms(self, atoms: str) -> None:
         """Specify atoms.
 
@@ -101,6 +131,8 @@ class Molecule:
         coordinates = []
         for line in lines:
             atom = line.split()
+            if not atom:
+                continue
             element = atom[0].strip().title()
             if element not in periodictable.E:
                 raise ValueError(f'Unknown element: {element}.')

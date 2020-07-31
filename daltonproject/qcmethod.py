@@ -15,7 +15,7 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
-from typing import Any, Dict, List, Union
+from typing import Any, Dict, List, Optional, Union
 
 import numpy as np
 
@@ -25,11 +25,12 @@ class QCMethod:
 
     def __init__(self,
                  qc_method: str,
-                 xc_functional: str = None,
-                 exchange: str = None,
-                 coulomb: str = None,
-                 scf_threshold: float = None,
-                 exact_exchange: float = None) -> None:
+                 xc_functional: Optional[str] = None,
+                 exchange: Optional[str] = None,
+                 coulomb: Optional[str] = None,
+                 scf_threshold: Optional[float] = None,
+                 exact_exchange: Optional[float] = None,
+                 environment: Optional[str] = None) -> None:
         """Initialize QCMethod instance.
 
         Args:
@@ -38,6 +39,7 @@ class QCMethod:
             exchange: Name of approximation to use for the exchange contribution.
             coulomb: Name of approximation to use for the Coulomb contribution.
             scf_threshold: SCF convergence threshold.
+            environment: Name of the environment model.
         """
         self.settings: Dict[str, Any] = {}
         self.qc_method(qc_method=qc_method)
@@ -51,6 +53,8 @@ class QCMethod:
             self.scf_threshold(scf_threshold)
         if exact_exchange is not None:
             self.exact_exchange(exact_exchange)
+        if environment is not None:
+            self.environment(environment)
 
     def __repr__(self):
         # use list avoid doing string +=, since it scales quadratically in the number of elements
@@ -122,6 +126,14 @@ class QCMethod:
             exchange: Name of approximation to use for the exchange contribution.
         """
         self.settings.update({'exchange': exchange.upper()})
+
+    def environment(self, environment):
+        """Specify the environment model.
+
+        Args:
+            environment: Name of the environment model.
+        """
+        self.settings.update({'environment': environment})
 
     def complete_active_space(
         self,

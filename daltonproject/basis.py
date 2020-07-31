@@ -15,8 +15,7 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
-import os
-from typing import Dict, List, Union
+from typing import Dict, List, Optional, Union
 
 import basis_set_exchange as bse
 
@@ -26,8 +25,8 @@ class Basis:
 
     def __init__(self,
                  basis: Union[Dict[str, str], str],
-                 ri: Union[Dict[str, str], str] = None,
-                 admm: Union[Dict[str, str], str] = None) -> None:
+                 ri: Optional[Union[Dict[str, str], str]] = None,
+                 admm: Optional[Union[Dict[str, str], str]] = None) -> None:
         """Initialize Basis instance.
 
         Args:
@@ -48,6 +47,11 @@ class Basis:
         self.admm = admm
 
     def write(self, basis_format: str = 'dalton') -> None:
+        """Write basis set to file.
+
+        Args:
+            basis_format: Format of the basis set file.
+        """
         for basis_set in (self.basis, self.ri, self.admm):
             # ri and admm sets can be empty
             if not basis_set:
@@ -59,8 +63,6 @@ class Basis:
             else:
                 basis_dict = basis_set
             for basis in basis_dict.values():
-                if os.path.isfile(basis):
-                    continue
                 bse_basis = bse.get_basis(name=basis)
                 bse.write_formatted_basis_file(basis_dict=bse_basis, outfile_path=basis, basis_fmt=basis_format)
 
@@ -69,7 +71,7 @@ def validate_basis(basis: Union[Dict[str, str], str]) -> None:
     """Validate basis set input.
 
     Args:
-        basis: Basis set (str or dict)
+        basis: Basis set.
     """
     if not isinstance(basis, str) and not isinstance(basis, dict):
         raise TypeError(f'Unsupported basis set type: {type(basis)}.')

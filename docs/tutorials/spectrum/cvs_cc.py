@@ -10,7 +10,13 @@ exc = dp.Property(excitation_energies={'states': 6, 'cvseparation': [2, 3, 4]})
 
 settings = dp.ComputeSettings(mpi_num_procs=1)
 
-result = dp.dalton.compute(acrolein, basis, cc, exc, settings)
+result = dp.dalton.compute(
+    molecule=acrolein,
+    basis=basis,
+    qc_method=cc,
+    properties=exc,
+    compute_settings=settings,
+)
 
 print('Excitation energies =', result.excitation_energies)
 # Excitation energies = [288.23439 288.37014 289.96145 293.82649 294.58115 296.95772]

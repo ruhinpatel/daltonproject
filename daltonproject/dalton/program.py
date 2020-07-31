@@ -27,6 +27,7 @@ import parse
 from qcelemental import periodictable
 
 from ..basis import Basis, get_atom_basis
+from ..environment import Environment
 from ..molecule import Molecule
 from ..program import ComputeSettings, Program
 from ..property import Property
@@ -34,6 +35,8 @@ from ..qcmethod import QCMethod
 from ..symmetry import SUPERGROUPS
 from ..utilities import chdir, job_farm, num_cpu_cores, run, unique_filename
 from .output_parser import OutputParser
+
+logger = logging.getLogger('daltonproject')
 
 
 class Dalton(Program):
@@ -47,6 +50,7 @@ class Dalton(Program):
                 basis: Basis,
                 qc_method: QCMethod,
                 properties: Property,
+                environment: Optional[Environment] = None,
                 compute_settings: Optional[ComputeSettings] = None,
                 filename: Optional[str] = None,
                 force_recompute: Optional[bool] = False) -> OutputParser:
@@ -60,6 +64,7 @@ class Dalton(Program):
                 associated settings.
             properties: Properties of molecule to be calculated, geometry
                 optimization, excitation energies, etc.
+            environment: TODO: Environment ...
             compute_settings: Settings for the calculation, e.g., number of MPI
                 processes and OpenMP threads, work and scratch directory, etc.
             filename: Optional user-specified filename that will be used for
@@ -72,10 +77,13 @@ class Dalton(Program):
             produced in the calculation and can be used to extract results from
             the output.
         """
-        Program._validate_compute_args(molecule, basis, qc_method, properties, compute_settings, filename,
-                                       force_recompute)
+        Program._validate_compute_args(molecule, basis, qc_method, properties, environment, compute_settings,
+                                       filename, force_recompute)
         mol_input = molecule_input(molecule, basis)
-        dal_input = dalton_input(qc_method, properties)
+        dal_input = dalton_input(qc_method, properties, environment)
+        env_input = ''
+        if environment:
+            env_input = environment.get_input_string(input_format='dalton')
         if compute_settings is None:
             if '.CC' in dal_input:
                 mpi_num_procs = 1
@@ -83,11 +91,11 @@ class Dalton(Program):
                 mpi_num_procs = num_cpu_cores()
             compute_settings = ComputeSettings(mpi_num_procs=mpi_num_procs)
         if not filename:
-            input_list = [dal_input, mol_input]
+            input_list = [dal_input, mol_input, env_input]
             filename = unique_filename(input_list)
         filepath = os.path.join(compute_settings.work_dir, filename)
         if os.path.isfile(f'{filepath}.out') and os.path.isfile(f'{filepath}.tar.gz') and not force_recompute:
-            logging.info('Output files already exist and will be reused.')
+            logger.info('Output files already exist and will be reused.')
             return OutputParser(filepath)
         if shutil.which(cmd=cls.program_name) is None:
             raise FileNotFoundError(f'The {cls.program_name} script was not found or is not executable.')
@@ -105,6 +113,8 @@ class Dalton(Program):
             with open(f'{filename}.dal', 'w') as dal_file:
                 dal_file.write(dal_input)
             basis.write()
+            if environment:
+                environment.write_input_files(filename=filename, input_format='dalton')
             command = (f'env DALTON_LAUNCHER="{dalton_launcher}"'
                        f' {cls.program_name}'
                        f' -nobackup'
@@ -113,6 +123,9 @@ class Dalton(Program):
                        f' -mol {filename}.mol'
                        f' -dal {filename}.dal'
                        f' -o {filename}.out')
+            if environment:
+                if environment.model in ('PE', 'PDE'):
+                    command += f' -pot {filename}.pot'
             stdout, stderr, return_code = run(command)
         if return_code != 0:
             result = parse.search('Reason: {}\n', stderr)
@@ -409,12 +422,13 @@ def write_molecule_input(molecule: Molecule, basis: Basis, filename: str) -> Non
         mol_file.write(molecule_input(molecule, basis))
 
 
-def dalton_input(qc_method: QCMethod, properties: Property) -> str:
+def dalton_input(qc_method: QCMethod, properties: Property, environment: Optional[Environment] = None) -> str:
     """Generate Dalton input as a string.
 
     Args:
         qc_method: QCMethod object.
         properties: Property object.
+        environment: Environment object.
 
     Returns:
         String of Dalton input.
@@ -518,6 +532,12 @@ def dalton_input(qc_method: QCMethod, properties: Property) -> str:
 
     # yapf: disable
     sections['**DALTON INPUT']['.DIRECT']
+    if environment is not None:
+        if environment.model in ('PE', 'PDE'):
+            sections['**DALTON INPUT']['.PELIB']
+            sections['*PELIB']['.EEF']
+            if environment.model == 'PDE':
+                sections['*PELIB']['.PDE']
     if 'orbitals' in qc_method.settings:
         punched_orbitals, deleted_orbitals = punch_orbitals(qc_method.settings['orbitals'])
         sections['**MOLORB'] = punched_orbitals

@@ -25,12 +25,15 @@ from typing import List, Optional
 from qcelemental import periodictable
 
 from ..basis import Basis, get_atom_basis
+from ..environment import Environment
 from ..molecule import Molecule
 from ..program import ComputeSettings, Program
 from ..property import Property
 from ..qcmethod import QCMethod
 from ..utilities import chdir, job_farm, run, unique_filename
 from .output_parser import OutputParser
+
+logger = logging.getLogger('daltonproject')
 
 
 class LSDalton(Program):
@@ -44,6 +47,7 @@ class LSDalton(Program):
                 basis: Basis,
                 qc_method: QCMethod,
                 properties: Property,
+                environment: Optional[Environment] = None,
                 compute_settings: Optional[ComputeSettings] = None,
                 filename: Optional[str] = None,
                 force_recompute: Optional[bool] = False) -> OutputParser:
@@ -57,6 +61,7 @@ class LSDalton(Program):
                 associated settings.
             properties: Properties of molecule to be calculated, geometry
                 optimization, excitation energies, etc.
+            environment: TODO Environment...
             compute_settings: Settings for the calculation, e.g., number of MPI
                 processes and OpenMP threads, work and scratch directory, etc.
             filename: Optional user-specified filename that will be used for
@@ -69,18 +74,20 @@ class LSDalton(Program):
             produced in the calculation and can be used to extract results from
             the output.
         """
-        Program._validate_compute_args(molecule, basis, qc_method, properties, compute_settings, filename,
-                                       force_recompute)
+        Program._validate_compute_args(molecule, basis, qc_method, properties, environment, compute_settings,
+                                       filename, force_recompute)
         if compute_settings is None:
             compute_settings = ComputeSettings()
         mol_input = molecule_input(molecule, basis)
         dal_input = lsdalton_input(qc_method, properties)
+        if environment:
+            raise NotImplementedError('No environments implemented for LSDalton.')
         if not filename:
             input_list: List[str] = [dal_input, mol_input]
             filename = unique_filename(input_list)
         filepath = os.path.join(compute_settings.work_dir, filename)
         if os.path.isfile(f'{filepath}.out') and os.path.isfile(f'{filepath}.tar.gz') and not force_recompute:
-            logging.info('Output files already exist and will be reused.')
+            logger.info('Output files already exist and will be reused.')
             return OutputParser(filepath)
         if shutil.which(cmd=cls.program_name) is None:
             raise FileNotFoundError(f'The {cls.program_name} script was not found or is not executable.')

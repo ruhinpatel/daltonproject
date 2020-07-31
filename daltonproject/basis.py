@@ -15,6 +15,7 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
+import os
 from typing import Dict, List, Union
 
 import basis_set_exchange as bse
@@ -58,6 +59,8 @@ class Basis:
             else:
                 basis_dict = basis_set
             for basis in basis_dict.values():
+                if os.path.isfile(basis):
+                    continue
                 bse_basis = bse.get_basis(name=basis)
                 bse.write_formatted_basis_file(basis_dict=bse_basis, outfile_path=basis, basis_fmt=basis_format)
 

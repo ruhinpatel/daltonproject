@@ -123,14 +123,14 @@ def test_set_lsdalton_state(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='3-21G')
     water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
-    dp.lsdalton.integrals.pyls = True
+    dp.lsdalton.integrals.pylsdalton = True
     with pytest.raises(TypeError):
         dp.lsdalton.integrals._set_lsdalton_state(basis, basis, hf)
     with pytest.raises(TypeError):
         dp.lsdalton.integrals._set_lsdalton_state(water, water, hf)
     with pytest.raises(TypeError):
         dp.lsdalton.integrals._set_lsdalton_state(water, basis, basis)
-    dp.lsdalton.integrals.pyls = None
+    dp.lsdalton.integrals.pylsdalton = None
 
 
 @pytest.mark.datafiles(
@@ -143,7 +143,7 @@ def test_pylsdalton_exceptions(datafiles):
     hamiltonian = np.zeros(shape=(2, 2))
     metric = np.zeros(shape=(2, 2))
     specs = 'CRRRR'
-    dp.lsdalton.integrals.pyls = None
+    dp.lsdalton.integrals.pylsdalton = None
     with pytest.raises(Exception, match='PyLSDalton is not available.'):
         dp.lsdalton.num_atoms(water, basis, hf)
     with pytest.raises(Exception, match='PyLSDalton is not available.'):

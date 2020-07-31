@@ -28,9 +28,9 @@ from ..utilities import unique_filename
 from .program import lsdalton_input, molecule_input
 
 try:
-    import pylsdalton as pyls
+    import pylsdalton
 except ImportError:
-    pyls = None
+    pylsdalton = None
 else:
     # TODO perform some sanity checks, like test version compatibility?
     pass
@@ -68,10 +68,10 @@ def num_atoms(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> int:
     Returns:
         Number of atoms
     """
-    if not pyls:
+    if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return pyls.number_atoms()
+    return pylsdalton.number_atoms()
 
 
 def num_electrons(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> int:
@@ -85,10 +85,10 @@ def num_electrons(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> int:
     Returns:
         Number of electrons
     """
-    if not pyls:
+    if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return pyls.number_electrons()
+    return pylsdalton.number_electrons()
 
 
 def num_basis_functions(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> int:
@@ -102,10 +102,10 @@ def num_basis_functions(molecule: Molecule, basis: Basis, qc_method: QCMethod) -
     Returns:
         Number of basis functions
     """
-    if not pyls:
+    if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return pyls.number_basis()
+    return pylsdalton.number_basis()
 
 
 def num_ri_basis_functions(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> int:
@@ -119,10 +119,10 @@ def num_ri_basis_functions(molecule: Molecule, basis: Basis, qc_method: QCMethod
     Returns:
         Number of auxiliary (RI) basis functions
     """
-    if not pyls:
+    if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return pyls.number_aux()
+    return pylsdalton.number_aux()
 
 
 def overlap_matrix(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:
@@ -136,10 +136,10 @@ def overlap_matrix(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.
     Returns:
         Overlap matrix
     """
-    if not pyls:
+    if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return pyls.overlap_matrix()
+    return pylsdalton.overlap_matrix()
 
 
 def kinetic_energy_matrix(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:
@@ -153,10 +153,10 @@ def kinetic_energy_matrix(molecule: Molecule, basis: Basis, qc_method: QCMethod)
     Returns:
         Kinetic energy matrix
     """
-    if not pyls:
+    if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return pyls.kinetic_energy_matrix()
+    return pylsdalton.kinetic_energy_matrix()
 
 
 def nuclear_electron_attraction_matrix(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:
@@ -170,10 +170,10 @@ def nuclear_electron_attraction_matrix(molecule: Molecule, basis: Basis, qc_meth
     Returns:
         Nuclear-electron attraction matrix
     """
-    if not pyls:
+    if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return pyls.nuclear_electron_attraction_matrix()
+    return pylsdalton.nuclear_electron_attraction_matrix()
 
 
 def coulomb_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis,
@@ -189,10 +189,10 @@ def coulomb_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis,
     Returns:
         Coulomb matrix
     """
-    if not pyls:
+    if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return pyls.coulomb_matrix(density_matrix)
+    return pylsdalton.coulomb_matrix(density_matrix)
 
 
 def exchange_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis,
@@ -208,10 +208,10 @@ def exchange_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis
     Returns:
         Exchange matrix
     """
-    if not pyls:
+    if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return -pyls.exchange_matrix(density_matrix, dsym=True, testElectrons=False)
+    return -pylsdalton.exchange_matrix(density_matrix, dsym=True, testElectrons=False)
 
 
 def exchange_correlation(density_matrix: np.ndarray, molecule: Molecule, basis: Basis,
@@ -227,10 +227,10 @@ def exchange_correlation(density_matrix: np.ndarray, molecule: Molecule, basis: 
     Returns:
         Exchange-correlation energy and matrix
     """
-    if not pyls:
+    if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return pyls.exchange_correlation_matrix(density_matrix, testElectrons=False)
+    return pylsdalton.exchange_correlation_matrix(density_matrix, testElectrons=False)
 
 
 def fock_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:
@@ -245,10 +245,10 @@ def fock_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis, qc
     Returns:
         Fock/KS matrix
     """
-    if not pyls:
+    if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return pyls.fock_matrix(density_matrix, testElectrons=False)
+    return pylsdalton.fock_matrix(density_matrix, testElectrons=False)
 
 
 def eri(specs: str, molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:
@@ -288,11 +288,11 @@ def eri(specs: str, molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np
     Returns:
         Electron-repulsion integral tensor.
     """
-    if not pyls:
+    if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
     specs_fortran = specs[::-1]
-    return pyls.eri(specs_fortran)
+    return pylsdalton.eri(specs_fortran)
 
 
 def eri4(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:
@@ -314,7 +314,7 @@ def eri4(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:
     Returns:
         Four-center electron-repulsion integral tensor.
     """
-    if not pyls:
+    if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     return eri('CRRRR', molecule, basis, qc_method)
 
@@ -338,7 +338,7 @@ def ri3(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:
     Returns:
         Three-center RI integrals
     """
-    if not pyls:
+    if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     return eri('CRRDE', molecule, basis, qc_method)
 
@@ -364,7 +364,7 @@ def ri2(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:
     Returns:
         Two-center RI integrals
     """
-    if not pyls:
+    if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     return eri('CDEDE', molecule, basis, qc_method)
 
@@ -383,10 +383,10 @@ def diagonal_density(hamiltonian: np.ndarray, metric: np.ndarray, molecule: Mole
     Returns:
         Density matrix
     """
-    if not pyls:
+    if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return pyls.diagonal_density(hamiltonian, metric)
+    return pylsdalton.diagonal_density(hamiltonian, metric)
 
 
 def _set_lsdalton_state(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> None:
@@ -400,7 +400,7 @@ def _set_lsdalton_state(molecule: Molecule, basis: Basis, qc_method: QCMethod) -
         basis: Basis object.
         qc_method: QCMethod object.
     """
-    if not pyls:
+    if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     global _STATE
     if not isinstance(molecule, Molecule):
@@ -418,10 +418,10 @@ def _set_lsdalton_state(molecule: Molecule, basis: Basis, qc_method: QCMethod) -
     filename = unique_filename([dal_input, mol_input])
     if _STATE != filename:
         if _STATE is not None:
-            pyls.destroy()
+            pylsdalton.destroy()
         _STATE = filename
         with open(f'{filename}.mol', 'w') as mol_file:
             mol_file.write(mol_input)
         with open(f'{filename}.dal', 'w') as dal_file:
             dal_file.write(dal_input)
-        pyls.create(dalfile=f'{filename}.dal', molfile=f'{filename}.mol')
+        pylsdalton.create(dalfile=f'{filename}.dal', molfile=f'{filename}.mol')

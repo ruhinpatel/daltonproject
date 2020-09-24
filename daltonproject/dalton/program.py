@@ -115,11 +115,12 @@ class Dalton(Program):
             basis.write()
             if environment:
                 environment.write_input_files(filename=filename, input_format='dalton')
+            mpi_procs_per_node = compute_settings.mpi_num_procs // len(compute_settings.node_list)
             command = (f'env DALTON_LAUNCHER="{dalton_launcher}"'
                        f' {cls.program_name}'
                        f' -nobackup'
                        f' -t {compute_settings.scratch_dir}'
-                       f' -mb {compute_settings.memory // compute_settings.mpi_num_procs}'
+                       f' -mb {compute_settings.memory // mpi_procs_per_node}'
                        f' -mol {filename}.mol'
                        f' -dal {filename}.dal'
                        f' -o {filename}.out')

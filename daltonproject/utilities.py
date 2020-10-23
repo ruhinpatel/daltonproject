@@ -20,6 +20,7 @@
 
 import contextlib
 import hashlib
+import logging
 import os
 import platform
 import queue
@@ -32,6 +33,8 @@ from typing import Generator, List, Tuple
 
 import parse
 import psutil
+
+logger = logging.getLogger('daltonproject')
 
 
 @contextlib.contextmanager
@@ -80,6 +83,9 @@ def num_numa_nodes() -> int:
         if return_code != 0:
             raise Exception(f'Failed attempt to run {command}. Error message:\n{stderr}')
         result = parse.search('NUMA node(s): {num_numa_nodes:>d}', stdout)
+        if result is None:
+            result = parse.search('Socket(s): {num_numa_nodes:>d}', stdout)
+            logger.warning('Unable to detect number of NUMA nodes. Using number of sockets as fallback.')
         if result is None:
             raise Exception('Unable to detect number of NUMA nodes.')
         num_nodes = result.named['num_numa_nodes']

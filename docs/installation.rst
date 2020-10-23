@@ -21,16 +21,16 @@ Note that the export command can be added to **~/.bashrc** to automatically be
 run whenever a new terminal is opened.
 
 
-Dalton
-------
+Dalton program
+--------------
 
 The `Dalton program <https://daltonprogram.org/>`__ can be downloaded from
 `here <https://gitlab.com/dalton/dalton/>`__. See the README for download and
 install instructions.
 
 
-LSDalton
---------
+LSDalton Program
+----------------
 
 The `LSDalton program <https://daltonprogram.org/>`__ can be downloaded from
 `here <https://gitlab.com/dalton/lsdalton/>`__. See the README for download and

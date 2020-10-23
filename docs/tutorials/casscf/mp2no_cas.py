@@ -1,7 +1,7 @@
 import daltonproject as dp
 
 molecule, basis = dp.mol_reader('pyridine.mol')
-molecule.analyse_symmetry()
+molecule.analyze_symmetry()
 mp2_output = dp.dalton.OutputParser('52c2525a4e1901f5a77a81991e7cf92e2aeaf79e')
 
 casscf = dp.QCMethod('CASSCF')
@@ -14,8 +14,8 @@ casscf_result = dp.dalton.compute(molecule, basis, casscf, prop)
 print('CASSCF energy =', casscf_result.energy)
 # CASSCF energy = -243.699847108852
 
-if True:  # To keep test imports from going to the top of the file.
-    import numpy as np
+import numpy as np  # noqa
+
 assert electrons == 4
 assert cas == [0, 2, 0, 2]
 assert inactive == [11, 1, 7, 0]

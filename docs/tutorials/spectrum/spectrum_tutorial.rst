@@ -1,7 +1,7 @@
 .. role:: python(code)
    :language: python
 
-Plotting of spectra
+Plotting of Spectra
 ===================
 
 This tutorial explains how to produce various types of spectra through the
@@ -13,7 +13,7 @@ sets used here are minimal in order to allow you to progress fast through the
 tutorial and should under no circumstances be used in production calculations.*
 
 
-UV/vis spectrum
+UV/vis Spectrum
 ---------------
 
 To create a UV/vis spectrum, we need to obtain excitation energies and
@@ -83,7 +83,7 @@ This form just corresponds to approximating :math:`\frac{\omega f_i} {\omega_i}
 \approx f_i`.
 
 
-Two-photon absorption spectrum
+Two-Photon Absorption Spectrum
 ------------------------------
 
 To create a two-photon absorption spectrum, we need to calculate excitation
@@ -118,7 +118,7 @@ The complete Python script for this example is:
    :lines: 1-19
 
 
-X-ray absorption spectroscopy using coupled cluster methods
+X-ray Absorption Spectroscopy using Coupled-Cluster methods
 -----------------------------------------------------------
 
 Using CC methods, you have the option to employ the core-valence separation
@@ -172,7 +172,7 @@ The entire script to produce the plots is given below.
    :lines: 1-22
 
 
-Vibrational IR and/or Raman spectrum
+Vibrational IR and/or Raman Spectrum
 ------------------------------------
 
 To simulate vibrational IR and Raman spectra, we need vibrational frequencies
@@ -182,13 +182,13 @@ derivatives with respect to nuclear displacements, while the dipole and
 polarizability gradients are needed to compute IR and Raman intensities,
 respectively. This is a two-step procedure where the basic properties are
 calculated first and subsequently used to derive the final quantities needed
-to plot the spectra. To proceed, we first of all specify the molecule and
+to plot the spectra. To proceed, we specify the molecule and
 level of theory:
 
 .. literalinclude:: ir_raman.py
    :lines: 1-7
 
-The properties should be evaluated at the equilibrium geometry so we therefore
+The properties should be evaluated at the equilibrium geometry. Therefore, we
 start by optimizing the geometry using LSDalton:
 
 .. literalinclude:: ir_raman.py
@@ -197,9 +197,9 @@ start by optimizing the geometry using LSDalton:
 Using the optimized geometry, we can proceed to calculate the Hessian, needed
 to derive vibrational frequencies, and dipole and polarizability gradients,
 from which the IR and Raman intensities are obtained. Raman intensities also
-depend on the frequency of the incident light so we may choose to compute
-the polarizability at this frequency (specified in hartree). The default is
-to compute static polarizability (i.e. freuquency of 0.0 hartree). Here we
+depend on the frequency of the incident light. We may choose to compute the
+polarizability at this frequency (specified in hartree). The default is to
+compute static polarizability (i.e., a frequency of 0.0 hartree). Here we
 assume a light source with a wavelength of 633 nm corresponding to 0.07198
 hartree:
 
@@ -207,12 +207,12 @@ hartree:
    :lines: 13-14
 
 After the properties have been calculated, a vibrational analysis can be
-performed, which involves mass-weigthing and diagonalizing the Hessian as well
+performed, which involves mass-weighting and diagonalizing the Hessian as well
 as projecting out translational and rotational degrees of freedom. Through
-this we obtain the frequencies and the transformation matrix allowing us to
-transform quantities from Cartesian to normal coordinates. If supplied, the
-dipole and polarizability gradients are immediately transformed and used to
-compute IR and Raman intensities:
+this, we obtain the frequencies and the transformation matrix, allowing us to
+transform quantities from Cartesian coordinates to normal coordinates. If
+supplied, the dipole and polarizability gradients are immediately transformed
+and used to compute IR and Raman intensities, respectively:
 
 .. literalinclude:: ir_raman.py
    :lines: 16-19

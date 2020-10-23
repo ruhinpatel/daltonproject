@@ -75,7 +75,7 @@ class Molecule:
                                                            symmetry_threshold=self.symmetry_threshold,
                                                            labels=self.labels)
         if symmetry:
-            self.analyse_symmetry()
+            self.analyze_symmetry()
 
     def __repr__(self):
         repr_str = (f'Molecule(num_atoms={self.num_atoms},'
@@ -205,8 +205,8 @@ class Molecule:
         """Number of atoms in molecule."""
         return len(self.elements)
 
-    def analyse_symmetry(self) -> None:
-        """Analyse the molecular symmetry. Note that this translates the molecules center of mass to the origin."""
+    def analyze_symmetry(self) -> None:
+        """Analyze the molecular symmetry. Note that this translates the molecules center of mass to the origin."""
         self.symmetry = SymmetryAnalysis(self.elements,
                                          self.coordinates,
                                          symmetry_threshold=self.symmetry_threshold,

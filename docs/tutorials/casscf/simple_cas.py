@@ -18,8 +18,8 @@ casscf_result = dp.dalton.compute(molecule, basis, casscf, prop)
 print('CASSCF energy =', casscf_result.energy)
 # CASSCF energy = -243.642555771886
 
-if True:  # To keep test imports from going to the top of the file.
-    import numpy as np
+import numpy as np  # noqa
+
 assert hf_result.num_electrons == 42
 np.testing.assert_allclose(hf_result.energy, -243.637999873274)
 np.testing.assert_allclose(casscf_result.energy, -243.642555771886)

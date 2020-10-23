@@ -25,8 +25,8 @@ ax2 = dp.spectrum.plot_raman_spectrum(vib_ana, ax=ax2, color='red', label='Raman
 fig.legend(loc='center')
 fig.savefig('ir_raman.svg')
 
-if True:
-    import numpy as np
+import numpy as np  # noqa
+
 assert np.allclose(vib_ana.frequencies,
                    [3774.18714494, 3770.35045183, 1577.93727375, 1216.70363359, 1093.29385969, 168.67330482])
 assert np.allclose(vib_ana.ir_intensities, [

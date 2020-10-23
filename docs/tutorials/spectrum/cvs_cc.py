@@ -27,8 +27,8 @@ print('Oscillator strengths  =', result.oscillator_strengths)
 ax = dp.spectrum.plot_one_photon_spectrum(result, color='k')
 plt.savefig('cvs_cc.svg')
 
-if True:
-    import numpy as np
+import numpy as np  # noqa
+
 np.testing.assert_allclose(result.excitation_energies,
                            [288.23439, 288.37014, 289.96145, 293.82649, 294.58115, 296.95772],
                            atol=1e-5)

@@ -18,7 +18,7 @@ print('Two-photon cross-sections =', result.two_photon_cross_sections)
 ax = dp.spectrum.plot_two_photon_spectrum(result, color='k')
 plt.savefig('2pa.svg')
 
-if True:
-    import numpy as np
+import numpy as np  # noqa
+
 assert np.allclose(result.excitation_energies, [7.70898022, 10.45777647, 11.63157226])
 assert np.allclose(result.two_photon_cross_sections, [0.139, 0.776, 0.585])

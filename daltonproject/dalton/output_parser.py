@@ -105,6 +105,21 @@ class OutputParser(program.OutputParser):
         return polarizability
 
     @property
+    def nmr_shieldings(self) -> np.ndarray:
+        nmr_shieldings = []
+        with open(f'{self.filename}.out', 'r') as output_file:
+            for line in output_file:
+                if '@2 atom   shielding' in line:
+                    break
+            output_file.readline()
+            line = output_file.readline()
+            while '@' in line:
+                split = line.split()
+                nmr_shieldings.append(float(split[2]))
+                line = output_file.readline()
+        return np.array(nmr_shieldings)
+
+    @property
     def first_hyperpolarizability(self) -> np.ndarray:
         beta = np.zeros((3, 3, 3))
         lab2idx = {'X': 0, 'Y': 1, 'Z': 2}

@@ -644,6 +644,10 @@ def dalton_input(qc_method: QCMethod, properties: Property, environment: Optiona
             atoms_lines += f'{" ".join(map(str, line))}\n'
         sections['**RESPONSE']['*ESR']['.ATOMS'] = atoms_lines[:-1]
         sections['**RESPONSE']['*ESR']['.FCCALC']
+    if 'nmr_shieldings' in properties.settings:
+        sections['**DALTON INPUT']['.RUN PROPERTIES']
+        sections['**PROPERTIES']['.SHIELD']
+
     # Makes sure the orbital coefficients gets printed to the tar.gz
     sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.PUNCHOUTORBITALS']
     sections['**END OF DALTON INPUT']

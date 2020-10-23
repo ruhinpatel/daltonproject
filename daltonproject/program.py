@@ -224,6 +224,11 @@ class OutputParser(ABC):
     def hyperfine_couplings(self) -> HyperfineCouplings:
         pass
 
+    @property
+    @abstractmethod
+    def nmr_shieldings(self) -> np.ndarray:
+        pass
+
 
 class ComputeSettings:
     """Compute settings to be used by Program.compute() implementations.

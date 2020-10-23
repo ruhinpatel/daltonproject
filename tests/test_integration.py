@@ -108,6 +108,24 @@ def test_dalton_first_hyperpolarizability(datafiles):
     np.testing.assert_allclose(result.first_hyperpolarizability, ref_beta)
 
 
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water.xyz', )
+def test_dalton_nmr_shieldings(datafiles):
+    hf = dp.QCMethod('HF')
+    basis = dp.Basis(basis='pcseg-0')
+    prop = dp.Property(nmr_shieldings=True)
+    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
+    with chdir(datafiles):
+        settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
+        result = dp.dalton.compute(molecule=water,
+                                   basis=basis,
+                                   qc_method=hf,
+                                   properties=prop,
+                                   compute_settings=settings)
+    ref_nmr_shieldings = [401.1008, 37.0742, 37.0742]
+    np.testing.assert_allclose(result.nmr_shieldings, ref_nmr_shieldings)
+
+
 def test_dalton_hfc(tmpdir):
     dft = dp.QCMethod('DFT', 'BP86')
     mol = dp.Molecule(atoms=textwrap.dedent("""Ti    0.000000  0.000000   0.000000

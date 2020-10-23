@@ -12,6 +12,7 @@ Dalton Project
    :caption: Tutorials
 
    tutorials/spectrum/spectrum_tutorial.rst
+   tutorials/nmr/nmr_tutorial.rst
    tutorials/casscf/cas_tutorial.rst
    tutorials/srdft/srdft_tutorial.rst
 

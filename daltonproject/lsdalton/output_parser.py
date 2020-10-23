@@ -58,6 +58,10 @@ class OutputParser(program.OutputParser):
         raise NotImplementedError
 
     @property
+    def nmr_shieldings(self) -> np.ndarray:
+        raise NotImplementedError
+
+    @property
     def first_hyperpolarizability(self) -> np.ndarray:
         raise NotImplementedError
 

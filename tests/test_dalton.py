@@ -890,6 +890,14 @@ def test_cvs_cc_parsing(datafiles):
 
 
 @pytest.mark.datafiles(
+    pytest.DATADIR / 'nmr_shieldings.out', )
+def test_nmr_shielding_parsing(datafiles):
+    filename = (datafiles / 'nmr_shieldings')
+    result = dp.dalton.OutputParser(filename)
+    np.testing.assert_allclose(np.array([401.1008, 37.0742, 37.0742]), result.nmr_shieldings)
+
+
+@pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
 def test_notimplementederror(datafiles):
     filename = (datafiles / 'empty_file')

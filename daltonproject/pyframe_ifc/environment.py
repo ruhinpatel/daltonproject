@@ -127,13 +127,17 @@ class PolarizableEmbedding(Embedding, Environment):
         pot_file = Path(f'./{self._system.name}/{self._system.name}.pot')
         shutil.copyfile(src=pot_file, dst=f'{filename}.pot')
 
-    def compute_potential_parameters(
-        self,
-        qc_method: QCMethod = QCMethod('DFT', 'CAM-B3LYP'),
-        basis: Basis = Basis('loprop-6-31+G*'),
-        compute_settings: ComputeSettings = ComputeSettings()
-    ) -> None:
+    def compute_potential_parameters(self,
+                                     qc_method: Optional[QCMethod] = None,
+                                     basis: Optional[Basis] = None,
+                                     compute_settings: Optional[ComputeSettings] = None) -> None:
         """Compute embedding potential parameters."""
+        if qc_method is None:
+            qc_method = QCMethod('DFT', 'CAM-B3LYP')
+        if basis is None:
+            basis = Basis('loprop-6-31+G*')
+        if compute_settings is None:
+            compute_settings = ComputeSettings()
         method = qc_method.settings['qc_method']
         if method == 'DFT':
             xc_fun = qc_method.settings['xc_functional']
@@ -195,15 +199,19 @@ class PolarizableDensityEmbedding(Embedding, Environment):
         # shutil.copyfile(src=pot_file, dst=f'{filename}.pot')
         # shutil.copyfile(src=h5_file, dst=f'{filename}.h5')
 
-    def compute_potential_parameters(
-        self,
-        core_region: Molecule,
-        core_basis: Basis,
-        qc_method: QCMethod = QCMethod('DFT', 'CAM-B3LYP'),
-        basis: Basis = Basis('loprop-6-31+G*'),
-        compute_settings: ComputeSettings = ComputeSettings()
-    ) -> None:
+    def compute_potential_parameters(self,
+                                     core_region: Molecule,
+                                     core_basis: Basis,
+                                     qc_method: Optional[QCMethod] = None,
+                                     basis: Optional[Basis] = None,
+                                     compute_settings: Optional[ComputeSettings] = None) -> None:
         """Compute embedding potential parameters."""
+        if qc_method is None:
+            qc_method = QCMethod('DFT', 'CAM-B3LYP')
+        if basis is None:
+            basis = Basis('loprop-6-31+G*')
+        if compute_settings is None:
+            compute_settings = ComputeSettings()
         method = qc_method.settings['qc_method']
         if method == 'DFT':
             xc_fun = qc_method.settings['xc_functional']

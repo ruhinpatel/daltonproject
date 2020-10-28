@@ -144,14 +144,6 @@ def test_property_exceptions():
             TypeError,
             match='Number of states must be given as an integer or list of integers if molecular symmetry is used'):
         properties.two_photon_absorption(states={5: 5})
-    with pytest.raises(
-            TypeError,
-            match='Number of states must be given as an integer or list of integers if molecular symmetry is used'):
-
-        def f():
-            return 5
-
-        properties.two_photon_absorption(states=f)
     with pytest.raises(TypeError, match='Frequencies must be given as a float or a list of floats.'):
         properties.polarizability_gradients(frequencies=1)
     properties.excitation_energies(triplet=True)
@@ -175,6 +167,12 @@ def test_property_exceptions():
         dp.Property(hyperfine_couplings=['test'])
     with pytest.raises(TypeError, match='Wrong type:'):
         dp.Property(polarizability_gradients=['test'])
+    with pytest.raises(TypeError, match='Core-valence separation'):
+        prop = dp.Property()
+        prop.excitation_energies(states=5, cvseparation=[1.2, 3, 4])
+    with pytest.raises(TypeError, match='Core-valence separation'):
+        prop = dp.Property()
+        prop.excitation_energies(states=5, cvseparation=5)
 
 
 def test_property_repr():

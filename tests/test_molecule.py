@@ -130,7 +130,8 @@ def test_molecule_init_xyz_file(datafiles):
         assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
 
 
-def test_molecule_init_exceptions():
+@pytest.mark.datafiles(pytest.DATADIR / 'test.extension')
+def test_molecule_init_exceptions(datafiles):
     with pytest.raises(TypeError, match='Charge must be an integer.'):
         dp.Molecule(charge=0.0)
     with pytest.raises(ValueError,
@@ -153,6 +154,8 @@ def test_molecule_init_exceptions():
         dp.Molecule(atoms='O 0.0 0.0 0.0', input_file='test.xyz')
     with pytest.raises(SyntaxError, match='Specify either atoms or input_file.'):
         dp.Molecule()
+    with pytest.raises(NotImplementedError, match='is not supported. Available file'):
+        dp.Molecule(input_file=f'{datafiles}/test.extension')
 
 
 @pytest.mark.datafiles(pytest.DATADIR / 'water.xyz')

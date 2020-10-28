@@ -249,6 +249,18 @@ def test_casscf_input(datafiles):
 
 
 @pytest.mark.datafiles(
+    pytest.DATADIR / 'mp2srdft_Be.out', )
+def test_casci_exceptions(datafiles):
+    mp2_output = dp.dalton.OutputParser(datafiles / 'mp2srdft_Be')
+    electrons, cas, inactive = dp.natural_occupation.pick_cas_by_thresholds(mp2_output.natural_occupations, 1.97,
+                                                                            0.01)
+    casscf = dp.QCMethod('CASCI')
+    casscf.complete_active_space(electrons, cas, inactive)
+    with pytest.raises(AttributeError, match='No orbitals were supplied for the CAS calculation.'):
+        dp.dalton.program.dalton_input(casscf, dp.Property(energy=True))
+
+
+@pytest.mark.datafiles(
     pytest.DATADIR / 'casci.dal',
     pytest.DATADIR / 'mp2srdft_Be.out',
     pytest.DATADIR / 'mp2srdft_Be.tar.gz',
@@ -436,18 +448,22 @@ def test_casscf_deleted_orbitals(datafiles):
 
 
 @pytest.mark.datafiles(
-    pytest.DATADIR / 'cc2_energy.out', )
+    pytest.DATADIR / 'cc2_energy.out',
+    pytest.DATADIR / 'mp2_He.out',
+)
 def test_energy(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'cc2_energy')
     reference = -243.9903563569
     assert abs(output.energy - reference) < 1e-9
+    output = dp.dalton.OutputParser(datafiles / 'mp2_He')
+    reference = -2.8809888169
+    assert abs(output.energy - reference) < 1e-11
 
 
 @pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
 def test_energy_exceptions(datafiles):
-    filename = (datafiles / 'empty_file')
-    output = dp.dalton.OutputParser(filename)
+    output = dp.dalton.OutputParser(datafiles / 'empty_file')
     with pytest.raises(Exception, match='Energy not found in'):
         output.energy
 
@@ -591,7 +607,9 @@ def test_one_photon_excitation_input(datafiles):
 
 
 @pytest.mark.datafiles(
-    pytest.DATADIR / 'cvs_excitation.dal', )
+    pytest.DATADIR / 'cvs_excitation.dal',
+    pytest.DATADIR / 'cvs_excitation_nosym.dal',
+)
 def test_cvs_excitation_input(datafiles):
     with open((datafiles / 'cvs_excitation.dal'), 'r') as file:
         reference = file.read()
@@ -599,6 +617,21 @@ def test_cvs_excitation_input(datafiles):
     prop.excitation_energies(states=[4, 4, 4, 4], cvseparation=[[1], [2, 3], [4, 5, 6], [7, 8, 9, 10]])
     input_file = dp.dalton.program.dalton_input(dp.QCMethod('CCSD'), prop)
     assert input_file == reference
+    with open((datafiles / 'cvs_excitation_nosym.dal'), 'r') as file:
+        reference = file.read()
+    prop = dp.Property(excitation_energies=True)
+    prop.excitation_energies(states=16, cvseparation=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    input_file = dp.dalton.program.dalton_input(dp.QCMethod('CCSD'), prop)
+    assert input_file == reference
+
+
+def test_cvs_excitation_input_exceptions():
+    prop = dp.Property(excitation_energies=True)
+    prop.excitation_energies(states=[4, 4, 4, 4],
+                             cvseparation=[[1], [2, 3], [4, 5, 6], [7, 8, 9, 10]],
+                             triplet=True)
+    with pytest.raises(Exception, match='Triplet excitations are currently not supported for CC wave functions'):
+        dp.dalton.program.dalton_input(dp.QCMethod('CCSD'), prop)
 
 
 @pytest.mark.datafiles(
@@ -857,8 +890,22 @@ def test_final_geometry_exceptions(datafiles):
                 **END OF DALTON INPUT
                 """),
         ),
+        (
+            {'qc_method': 'HF'},
+            {'geometry_optimization': True},
+            textwrap.dedent("""\
+                **DALTON INPUT
+                .DIRECT
+                .OPTIMIZE
+                **WAVE FUNCTIONS
+                .HF
+                *ORBITAL INPUT
+                .PUNCHOUTORBITALS
+                **END OF DALTON INPUT
+                """),
+        ),
     ],
-    ids=['hf-energy', 'dft-energy', 'dft-hyperfine_couplings', 'mp2-energy'],
+    ids=['hf-energy', 'dft-energy', 'dft-hyperfine_couplings', 'mp2-energy', 'hf-geoopt'],
 )
 def test_dalton_input(method, properties, expected):
     generated = dp.dalton.program.dalton_input(dp.qcmethod.QCMethod(**method), dp.property.Property(**properties))

@@ -60,8 +60,6 @@ class OutputParser(program.OutputParser):
             energy = float([energy for energy in mp2_energies if energy][-1])
         elif any(scf_energies):
             energy = float([energy for energy in scf_energies if energy][-1])
-        else:
-            raise Exception(f'Neither SCF, MP2, nor CC energy found in {self.filename}.')
         return energy
 
     @property

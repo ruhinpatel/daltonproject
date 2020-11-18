@@ -22,6 +22,7 @@ variables:
 precommit:
   stage: lint
   image: python:3.8
+  interruptible: true
   script:
     - pip install --upgrade pip
     - pip install -r requirements.txt
@@ -31,6 +32,7 @@ precommit:
 python-3.8:
   stage: test
   image: python:3.8
+  interruptible: true
   script:
     - export PYTHONPATH=/builds/daltonproject:$PYTHONPATH
     - pip install --upgrade pip
@@ -47,6 +49,7 @@ python-3.8:
 python-3.7:
   stage: test
   image: python:3.7
+  interruptible: true
   script:
     - pip install --upgrade pip
     - pip install -r requirements.txt
@@ -56,6 +59,7 @@ python-3.7:
 python-3.6:
   stage: test
   image: python:3.6
+  interruptible: true
   script:
     - pip install --upgrade pip
     - pip install -r requirements.txt
@@ -66,6 +70,7 @@ windows:
   extends:
   - .shared_windows_runners
   stage: test
+  interruptible: true
   script:
     - choco install -y python --version=3.8.6
     - curl -o get-pip.py https://bootstrap.pypa.io/get-pip.py
@@ -80,6 +85,7 @@ integration:
   image: registry.gitlab.com/daltonproject/docker:stable
   variables:
     DP_MPI_COMMAND: "mpirun --allow-run-as-root -np"
+  interruptible: true
   script:
     - pip install --upgrade pip
     - pip install -r requirements.txt
@@ -96,6 +102,7 @@ integration:
 integrals:
   stage: test
   image: registry.gitlab.com/daltonproject/docker:stable
+  interruptible: true
   script:
     - pip install --upgrade pip
     - pip install -r requirements.txt
@@ -124,6 +131,7 @@ documentation:
   image: registry.gitlab.com/daltonproject/docker:stable
   variables:
     DP_MPI_COMMAND: "mpirun --allow-run-as-root -np"
+  interruptible: true
   script:
     - pip install --upgrade pip
     - pip install -r requirements.txt

@@ -29,6 +29,7 @@ class QCMethod:
                  exchange: Optional[str] = None,
                  coulomb: Optional[str] = None,
                  scf_threshold: Optional[float] = None,
+                 integral_family: Optional[bool] = None,
                  exact_exchange: Optional[float] = None,
                  environment: Optional[str] = None) -> None:
         """Initialize QCMethod instance.
@@ -39,6 +40,7 @@ class QCMethod:
             exchange: Name of approximation to use for the exchange contribution.
             coulomb: Name of approximation to use for the Coulomb contribution.
             scf_threshold: SCF convergence threshold.
+            integral_family: Specify if internal integral intermediates should be reused for family basis sets.
             environment: Name of the environment model.
         """
         self.settings: Dict[str, Any] = {}
@@ -53,6 +55,8 @@ class QCMethod:
             self.scf_threshold(scf_threshold)
         if exact_exchange is not None:
             self.exact_exchange(exact_exchange)
+        if integral_family is not None:
+            self.integral_family(integral_family)
         if environment is not None:
             self.environment(environment)
 
@@ -126,6 +130,14 @@ class QCMethod:
             exchange: Name of approximation to use for the exchange contribution.
         """
         self.settings.update({'exchange': exchange.upper()})
+
+    def integral_family(self, integral_family: bool) -> None:
+        """Specify if internal integral intermediates should be reused for integral_family basis sets.
+
+        Args:
+            integral_family: Reuse internal integral intermediates for shared-exponent angular blocks.
+        """
+        self.settings.update({'integral_family': integral_family})
 
     def environment(self, environment):
         """Specify the environment model.

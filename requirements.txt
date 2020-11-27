@@ -10,6 +10,7 @@ pytest==5.4.3
 pytest-cov==2.10.0
 pytest-datafiles==2.0
 qcelemental==0.15.1
+scipy==1.5.4
 setuptools==49.2.0
 spectroscpy==0.1.0
 sphinx==3.1.2

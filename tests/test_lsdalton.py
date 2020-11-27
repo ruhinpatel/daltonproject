@@ -183,7 +183,7 @@ def test_pylsdalton_exceptions(datafiles):
 def test_no_rerun(datafiles):
     """Testing that a calculation will not rerun if the output file exist."""
     with chdir(datafiles):
-        filename = '60dbaf163ffc67b55392e46b3bf8daeafed82838'
+        filename = '291300b17d65e33c56fa219fc9805722757ff3f1'
         with Path(f'{filename}.out').open('w') as f:
             f.write('\n@    Final HF energy:              -2.855160477243\n')
         with Path(f'{filename}.tar.gz').open('w') as f:
@@ -374,6 +374,8 @@ def test_polarizability_gradients(datafiles):
                 .VanLenthe
                 .CONVTHR
                 1e-06
+                **INTEGRALS
+                .NOFAMILY
                 *END OF INPUT
             """),
         ),
@@ -390,6 +392,8 @@ def test_polarizability_gradients(datafiles):
                 *DENSOPT
                 .VanLenthe
                 .RESTART
+                **INTEGRALS
+                .NOFAMILY
                 **OPTIMIZE
                 .NOHOPE
                 *END OF INPUT
@@ -407,6 +411,8 @@ def test_polarizability_gradients(datafiles):
                 B3LYP
                 *DENSOPT
                 .VanLenthe
+                **INTEGRALS
+                .NOFAMILY
                 **RESPONS
                 .NEXCIT
                 10
@@ -428,6 +434,7 @@ def test_polarizability_gradients(datafiles):
                 **INTEGRALS
                 .DENSFIT
                 .ADMM
+                .NOFAMILY
                 **RESPONS
                 *MOLGRA
                 *END OF INPUT

@@ -44,6 +44,7 @@ setup(
         'psutil>=5,<6',
         'qcelemental==0.15.*',
         'spectroscpy==0.1.0',
+        'scipy>=0.12<2',
     ],
     python_requires='>=3.6',
     packages=find_packages(include=['daltonproject', 'daltonproject.*']),

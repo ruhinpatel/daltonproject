@@ -353,7 +353,7 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
         use_openrsp = True
     if 'polarizability_gradients' in properties.settings:
         use_openrsp = True
-    if use_openrsp:
+    if qc_method.integral_family or use_openrsp:
         if integrals == '':
             integrals += '**INTEGRALS\n'
         integrals += '.NOFAMILY\n'

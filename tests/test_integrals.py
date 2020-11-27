@@ -133,6 +133,113 @@ def test_pylsdalton_ri(datafiles):
         eri4 = dp.lsdalton.eri4(h2, b2, b3lyp)
         ri3 = dp.lsdalton.ri3(h2, b2, b3lyp)
         ri2 = dp.lsdalton.ri2(h2, b2, b3lyp)
-    np.testing.assert_allclose(eri4, ref_eri4)
-    np.testing.assert_allclose(ri3, ref_ri3)
-    np.testing.assert_allclose(ri2, ref_ri2)
+    np.testing.assert_allclose(eri4, ref_eri4, atol=1e-12)
+    np.testing.assert_allclose(ri3, ref_ri3, atol=1e-12)
+    np.testing.assert_allclose(ri2, ref_ri2, atol=1e-12)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water.xyz', )
+def test_pylsdalton_nuclear_energy(datafiles):
+    with chdir(datafiles):
+        water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
+        nuclear_energy = dp.lsdalton.nuclear_energy(water)
+    assert abs(nuclear_energy - 9.81947650946695) < 1e-14
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water.xyz',
+    pytest.DATADIR / 'ep_points.npy',
+    pytest.DATADIR / 'lspy_h1density.npy',
+    pytest.DATADIR / 'electronic_ep.npy',
+)
+def test_pylsdalton_electronic_electrostatic_potential(datafiles):
+    with chdir(datafiles):
+        b3lyp = dp.QCMethod('DFT', 'B3LYP')
+        basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
+        water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
+        points = np.load(f'{datafiles}/ep_points.npy')
+        density = np.load(f'{datafiles}/lspy_h1density.npy')
+        ep_ref = np.load(f'{datafiles}/electronic_ep.npy')
+        ep = dp.lsdalton.electronic_electrostatic_potential(density,
+                                                            points,
+                                                            water,
+                                                            basis,
+                                                            b3lyp,
+                                                            ep_derivative_order=(0, 1))
+    np.testing.assert_allclose(ep, ep_ref, atol=1e-12)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water.xyz',
+    pytest.DATADIR / 'ep_points.npy',
+    pytest.DATADIR / 'nuclear_ep.npy',
+)
+def test_pylsdalton_nuclear_electrostatic_potential(datafiles):
+    with chdir(datafiles):
+        water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
+        points = np.load(f'{datafiles}/ep_points.npy')
+        ep_ref = np.load(f'{datafiles}/nuclear_ep.npy')
+        ep = dp.lsdalton.nuclear_electrostatic_potential(points, water, ep_derivative_order=(0, 0))
+    np.testing.assert_allclose(ep, ep_ref, atol=1e-12)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water.xyz',
+    pytest.DATADIR / 'ep_points.npy',
+    pytest.DATADIR / 'lspy_h1density.npy',
+    pytest.DATADIR / 'ep.npy',
+)
+def test_pylsdalton_electrostatic_potential(datafiles):
+    with chdir(datafiles):
+        b3lyp = dp.QCMethod('DFT', 'B3LYP')
+        basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
+        water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
+        points = np.load(f'{datafiles}/ep_points.npy')
+        density = np.load(f'{datafiles}/lspy_h1density.npy')
+        ep_ref = np.load(f'{datafiles}/ep.npy')
+        ep = dp.lsdalton.electrostatic_potential(density, points, water, basis, b3lyp, ep_derivative_order=(0, 0))
+    np.testing.assert_allclose(ep, ep_ref, atol=1e-12)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water.xyz',
+    pytest.DATADIR / 'ep_points.npy',
+    pytest.DATADIR / 'electronic_ep.npy',
+    pytest.DATADIR / 'ep_mat.npy',
+)
+def test_pylsdalton_multipole_interaction_matrix(datafiles):
+    with chdir(datafiles):
+        b3lyp = dp.QCMethod('DFT', 'B3LYP')
+        basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
+        water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
+        points = np.load(f'{datafiles}/ep_points.npy')
+        moments = np.load(f'{datafiles}/electronic_ep.npy')
+        ep_mat_ref = np.load(f'{datafiles}/ep_mat.npy')
+        ep_mat = dp.lsdalton.multipole_interaction_matrix(moments,
+                                                          points,
+                                                          water,
+                                                          basis,
+                                                          b3lyp,
+                                                          multipole_orders=(0, 1))
+    np.testing.assert_allclose(ep_mat, ep_mat_ref, atol=1e-12)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'He.xyz',
+    pytest.DATADIR / 'ep_points.npy',
+    pytest.DATADIR / 'ep_int.npy',
+)
+def test_pylsdalton_electrostatic_potential_integrals(datafiles):
+    with chdir(datafiles):
+        b3lyp = dp.QCMethod('DFT', 'B3LYP')
+        basis = dp.Basis(basis='pcseg-0')
+        he = dp.Molecule(input_file=(datafiles / 'He.xyz'))
+        points = np.load(f'{datafiles}/ep_points.npy')
+        ep_int_ref = np.load(f'{datafiles}/ep_int.npy')
+        ep_int = dp.lsdalton.electrostatic_potential_integrals(points,
+                                                               he,
+                                                               basis,
+                                                               b3lyp,
+                                                               ep_derivative_order=(0, 1))
+    np.testing.assert_allclose(ep_int, ep_int_ref, atol=1e-12)

@@ -68,8 +68,9 @@ def unique_filename(input_strings: List[str]) -> str:
 def num_numa_nodes() -> int:
     """Number of NUMA nodes.
 
-    Works on most Linux distributions but may fail on MacOS and give wrong
-    value on Windows.
+    Works on most Linux distributions but may give wrong
+    value on Windows. For MacOS numa nodes are currently not supported,
+    and will therefore simply return 1.
     """
     if platform.system() == 'Windows':
         command = 'wmic cpu list brief'
@@ -77,6 +78,8 @@ def num_numa_nodes() -> int:
         if return_code != 0:
             raise Exception(f'Failed attempt to run {command}. Error message:\n{stderr}')
         num_nodes = len(stdout.split()) - 1
+    elif platform.system() == 'Darwin':
+        num_nodes = 1
     else:
         command = 'lscpu'
         stdout, stderr, return_code = run(command)
@@ -100,6 +103,15 @@ def num_cpu_cores() -> int:
     """
     if platform.system() == 'Windows':
         num_cores = psutil.cpu_count(logical=False)
+    elif platform.system() == 'Darwin':
+        command = 'system_profiler SPHardwareDataType'
+        stdout, stderr, return_code = run(command)
+        if return_code != 0:
+            raise Exception(f'Failed attempt to run {command}. Error message:\n{stderr}')
+        result = parse.search('Total Number of Cores: {num_cores:>d}', stdout)
+        if result is None:
+            raise Exception('Unable to detect number of CPU cores.')
+        num_cores = result.named['num_cores']
     else:
         command = 'lscpu'
         stdout, stderr, return_code = run(command)

@@ -15,9 +15,14 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
-from .integrals import (coulomb_matrix, diagonal_density, eri, eri4, exchange_correlation, exchange_matrix,
-                        fock_matrix, kinetic_energy_matrix, nuclear_electron_attraction_matrix, num_atoms,
-                        num_basis_functions, num_electrons, num_ri_basis_functions, overlap_matrix, ri2, ri3)
+# yapf: disable
+from .integrals import (coulomb_matrix, diagonal_density, electronic_electrostatic_potential,
+                        electrostatic_potential, electrostatic_potential_integrals, eri, eri4,
+                        exchange_correlation, exchange_matrix, fock_matrix, kinetic_energy_matrix,
+                        multipole_interaction_matrix, nuclear_electron_attraction_matrix,
+                        nuclear_electrostatic_potential, nuclear_energy, num_atoms, num_basis_functions,
+                        num_electrons, num_ri_basis_functions, overlap_matrix, ri2, ri3)
+# yapf: enable
 from .output_parser import OutputParser
 from .program import LSDalton
 
@@ -39,6 +44,12 @@ __all__ = (
     'exchange_matrix',
     'exchange_correlation',
     'fock_matrix',
+    'nuclear_energy',
+    'multipole_interaction_matrix',
+    'electrostatic_potential',
+    'electrostatic_potential_integrals',
+    'electronic_electrostatic_potential',
+    'nuclear_electrostatic_potential',
     'eri',
     'eri4',
     'ri3',

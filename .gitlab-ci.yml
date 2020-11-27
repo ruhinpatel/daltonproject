@@ -100,11 +100,16 @@ integrals:
     - pip install --upgrade pip
     - pip install -r requirements.txt
     - pip install .
-    - pytest -k 'test_integrals and not test_pylsdalton_ri'
+    - pytest -k 'test_integrals and not test_pylsdalton_ri and not test_pylsdalton_electrostatic_potential_integrals'
       --cov-report=term
       --cov-report=xml
       --cov=daltonproject
     - pytest -k 'test_pylsdalton_ri'
+      --cov-report=term
+      --cov-report=xml
+      --cov-append
+      --cov=daltonproject
+    - pytest -k 'test_pylsdalton_electrostatic_potential_integrals'
       --cov-report=term
       --cov-report=xml
       --cov-append

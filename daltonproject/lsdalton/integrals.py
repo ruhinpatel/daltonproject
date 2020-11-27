@@ -19,6 +19,8 @@ import os
 from typing import Optional, Tuple
 
 import numpy as np
+import scipy.special
+from qcelemental import PhysicalConstantsContext, periodictable
 
 from ..basis import Basis
 from ..molecule import Molecule
@@ -26,6 +28,8 @@ from ..property import Property
 from ..qcmethod import QCMethod
 from ..utilities import unique_filename
 from .program import lsdalton_input, molecule_input
+
+constants = PhysicalConstantsContext('CODATA2018')
 
 try:
     import pylsdalton
@@ -47,6 +51,12 @@ __all__ = (
     'exchange_matrix',
     'exchange_correlation',
     'fock_matrix',
+    'nuclear_energy',
+    'multipole_interaction_matrix',
+    'electrostatic_potential',
+    'electrostatic_potential_integrals',
+    'electronic_electrostatic_potential',
+    'nuclear_electrostatic_potential',
     'eri',
     'eri4',
     'ri3',
@@ -125,13 +135,19 @@ def num_ri_basis_functions(molecule: Molecule, basis: Basis, qc_method: QCMethod
     return pylsdalton.number_aux()
 
 
-def overlap_matrix(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:
+def overlap_matrix(molecule: Molecule,
+                   basis: Basis,
+                   qc_method: QCMethod,
+                   geometric_derivative_order: int = 0,
+                   magnetic_derivative_order: int = 0) -> np.ndarray:
     """Calculate the overlap matrix.
 
     Args:
         molecule: Molecule object.
         basis: Basis object.
         qc_method: QCMethod object.
+        geometric_derivative_order: Order of the derivative with respect to nuclear displacements.
+        magnetic_derivative_order: Order of the derivative with respect to magnetic field.
 
     Returns:
         Overlap matrix
@@ -139,16 +155,22 @@ def overlap_matrix(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.
     if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return pylsdalton.overlap_matrix()
+    return pylsdalton.overlap_matrix(geoOrder=geometric_derivative_order, magOrder=magnetic_derivative_order)
 
 
-def kinetic_energy_matrix(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:
+def kinetic_energy_matrix(molecule: Molecule,
+                          basis: Basis,
+                          qc_method: QCMethod,
+                          geometric_derivative_order: int = 0,
+                          magnetic_derivative_order: int = 0) -> np.ndarray:
     """Calculate the kinetic energy matrix.
 
     Args:
         molecule: Molecule object.
         basis: Basis object.
         qc_method: QCMethod object.
+        geometric_derivative_order: Order of the derivative with respect to nuclear displacements.
+        magnetic_derivative_order: Order of the derivative with respect to magnetic field.
 
     Returns:
         Kinetic energy matrix
@@ -156,16 +178,23 @@ def kinetic_energy_matrix(molecule: Molecule, basis: Basis, qc_method: QCMethod)
     if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return pylsdalton.kinetic_energy_matrix()
+    return pylsdalton.kinetic_energy_matrix(geoOrder=geometric_derivative_order,
+                                            magOrder=magnetic_derivative_order)
 
 
-def nuclear_electron_attraction_matrix(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:
+def nuclear_electron_attraction_matrix(molecule: Molecule,
+                                       basis: Basis,
+                                       qc_method: QCMethod,
+                                       geometric_derivative_order: int = 0,
+                                       magnetic_derivative_order: int = 0) -> np.ndarray:
     """Calculate the nuclear-electron attraction matrix.
 
     Args:
         molecule: Molecule object.
         basis: Basis object.
         qc_method: QCMethod object.
+        geometric_derivative_order: Order of the derivative with respect to nuclear displacements.
+        magnetic_derivative_order: Order of the derivative with respect to magnetic field.
 
     Returns:
         Nuclear-electron attraction matrix
@@ -173,11 +202,16 @@ def nuclear_electron_attraction_matrix(molecule: Molecule, basis: Basis, qc_meth
     if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return pylsdalton.nuclear_electron_attraction_matrix()
+    return pylsdalton.nuclear_electron_attraction_matrix(geoOrder=geometric_derivative_order,
+                                                         magOrder=magnetic_derivative_order)
 
 
-def coulomb_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis,
-                   qc_method: QCMethod) -> np.ndarray:
+def coulomb_matrix(density_matrix: np.ndarray,
+                   molecule: Molecule,
+                   basis: Basis,
+                   qc_method: QCMethod,
+                   geometric_derivative_order: int = 0,
+                   magnetic_derivative_order: int = 0) -> np.ndarray:
     """Calculate the Coulomb matrix.
 
     Args:
@@ -185,6 +219,8 @@ def coulomb_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis,
         molecule: Molecule object.
         basis: Basis object.
         qc_method: QCMethod object.
+        geometric_derivative_order: Order of the derivative with respect to nuclear displacements.
+        magnetic_derivative_order: Order of the derivative with respect to magnetic field.
 
     Returns:
         Coulomb matrix
@@ -192,11 +228,17 @@ def coulomb_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis,
     if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return pylsdalton.coulomb_matrix(density_matrix)
+    return pylsdalton.coulomb_matrix(density_matrix,
+                                     geoOrder=geometric_derivative_order,
+                                     magOrder=magnetic_derivative_order)
 
 
-def exchange_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis,
-                    qc_method: QCMethod) -> np.ndarray:
+def exchange_matrix(density_matrix: np.ndarray,
+                    molecule: Molecule,
+                    basis: Basis,
+                    qc_method: QCMethod,
+                    geometric_derivative_order: int = 0,
+                    magnetic_derivative_order: int = 0) -> np.ndarray:
     """Calculate the exchange matrix.
 
     Args:
@@ -204,6 +246,8 @@ def exchange_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis
         molecule: Molecule object.
         basis: Basis object.
         qc_method: QCMethod object.
+        geometric_derivative_order: Order of the derivative with respect to nuclear displacements.
+        magnetic_derivative_order: Order of the derivative with respect to magnetic field.
 
     Returns:
         Exchange matrix
@@ -211,11 +255,16 @@ def exchange_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis
     if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return -pylsdalton.exchange_matrix(density_matrix, dsym=True, testElectrons=False)
+    return -pylsdalton.exchange_matrix(
+        density_matrix, geoOrder=geometric_derivative_order, magOrder=magnetic_derivative_order)
 
 
-def exchange_correlation(density_matrix: np.ndarray, molecule: Molecule, basis: Basis,
-                         qc_method: QCMethod) -> Tuple[float, np.ndarray]:
+def exchange_correlation(density_matrix: np.ndarray,
+                         molecule: Molecule,
+                         basis: Basis,
+                         qc_method: QCMethod,
+                         geometric_derivative_order: int = 0,
+                         magnetic_derivative_order: int = 0) -> Tuple[float, np.ndarray]:
     """Calculate the exchange-correlation energy and matrix.
 
     Args:
@@ -223,6 +272,8 @@ def exchange_correlation(density_matrix: np.ndarray, molecule: Molecule, basis: 
         molecule: Molecule object.
         basis: Basis object.
         qc_method: QCMethod object.
+        geometric_derivative_order: Order of the derivative with respect to nuclear displacements.
+        magnetic_derivative_order: Order of the derivative with respect to magnetic field.
 
     Returns:
         Exchange-correlation energy and matrix
@@ -230,10 +281,18 @@ def exchange_correlation(density_matrix: np.ndarray, molecule: Molecule, basis: 
     if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return pylsdalton.exchange_correlation_matrix(density_matrix, testElectrons=False)
+    return pylsdalton.exchange_correlation_matrix(density_matrix,
+                                                  geoOrder=geometric_derivative_order,
+                                                  magOrder=magnetic_derivative_order,
+                                                  testElectrons=False)
 
 
-def fock_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:
+def fock_matrix(density_matrix: np.ndarray,
+                molecule: Molecule,
+                basis: Basis,
+                qc_method: QCMethod,
+                geometric_derivative_order: int = 0,
+                magnetic_derivative_order: int = 0) -> np.ndarray:
     """Calculate the Fock/KS matrix.
 
     Args:
@@ -241,6 +300,8 @@ def fock_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis, qc
         molecule: Molecule object.
         basis: Basis object.
         qc_method: QCMethod object.
+        geometric_derivative_order: Order of the derivative with respect to nuclear displacements.
+        magnetic_derivative_order: Order of the derivative with respect to magnetic field.
 
     Returns:
         Fock/KS matrix
@@ -248,10 +309,257 @@ def fock_matrix(density_matrix: np.ndarray, molecule: Molecule, basis: Basis, qc
     if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
-    return pylsdalton.fock_matrix(density_matrix, testElectrons=False)
+    return pylsdalton.fock_matrix(density_matrix,
+                                  geoOrder=geometric_derivative_order,
+                                  magOrder=magnetic_derivative_order,
+                                  testElectrons=False)
 
 
-def eri(specs: str, molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:
+def electrostatic_potential(density_matrix: np.ndarray,
+                            points: np.ndarray,
+                            molecule: Molecule,
+                            basis: Basis,
+                            qc_method: QCMethod,
+                            ep_derivative_order: Tuple[int, int] = (0, 0),
+                            geometric_derivative_order: int = 0,
+                            magnetic_derivative_order: int = 0) -> np.ndarray:
+    """Calculate the molecular electrostatic potential at a set of points.
+
+    Derivatives of the electrostatic potential can be calculated using
+    the ep_derivative_order argument, e.g., ep_derivative_order = (0, 1)
+    will calculate both the zeroth- and first-order derivatives while
+    ep_derivative_order = (1, 1) will calculate first-order derivatives only.
+
+    Args:
+        density_matrix: Density matrix.
+        points: Set of points where the electrostatic potential will be evaluated.
+        molecule: Molecule object.
+        basis: Basis object.
+        qc_method: QCMethod object.
+        ep_derivative_order: Range of orders of the derivative of the electrostatic potential.
+        geometric_derivative_order: Order of the derivative with respect to nuclear displacements.
+        magnetic_derivative_order: Order of the derivative with respect to magnetic field.
+
+    Returns:
+        Point-wise electronic multipol-moment potential
+    """
+    if not pylsdalton:
+        raise Exception('PyLSDalton is not available.')
+    _set_lsdalton_state(molecule, basis, qc_method)
+    electronic_ep = electronic_electrostatic_potential(density_matrix, points, molecule, basis, qc_method,
+                                                       ep_derivative_order, geometric_derivative_order,
+                                                       magnetic_derivative_order)
+    nuclear_ep = nuclear_electrostatic_potential(points, molecule, ep_derivative_order, geometric_derivative_order,
+                                                 magnetic_derivative_order)
+    return electronic_ep + nuclear_ep
+
+
+def electronic_electrostatic_potential(density_matrix: np.ndarray,
+                                       points: np.ndarray,
+                                       molecule: Molecule,
+                                       basis: Basis,
+                                       qc_method: QCMethod,
+                                       ep_derivative_order: Tuple[int, int] = (0, 0),
+                                       geometric_derivative_order: int = 0,
+                                       magnetic_derivative_order: int = 0) -> np.ndarray:
+    """Calculate the electronic electrostatic potential at a set of points.
+
+    Derivatives of the electrostatic potential can be calculated using
+    the ep_derivative_order argument, e.g., ep_derivative_order = (0, 1)
+    will calculate both the zeroth- and first-order derivatives while
+    ep_derivative_order = (1, 1) will calculate first-order derivatives only.
+
+    Args:
+        density_matrix: Density matrix.
+        points: Set of points where the electrostatic potential will be evaluated.
+        molecule: Molecule object.
+        basis: Basis object.
+        qc_method: QCMethod object.
+        ep_derivative_order: Range of orders of the derivative of the electrostatic potential.
+        geometric_derivative_order: Order of the derivative with respect to nuclear displacements.
+        magnetic_derivative_order: Order of the derivative with respect to magnetic field.
+
+    Returns:
+        Electronic electrostatic potential
+    """
+    if not pylsdalton:
+        raise Exception('PyLSDalton is not available.')
+    _set_lsdalton_state(molecule, basis, qc_method)
+    return pylsdalton.electrostatic_potential_vector(density_matrix,
+                                                     points,
+                                                     epOrder=ep_derivative_order,
+                                                     geoOrder=geometric_derivative_order,
+                                                     magOrder=magnetic_derivative_order)
+
+
+def nuclear_electrostatic_potential(points: np.ndarray,
+                                    molecule: Molecule,
+                                    ep_derivative_order: Tuple[int, int] = (0, 0),
+                                    geometric_derivative_order: int = 0,
+                                    magnetic_derivative_order: int = 0) -> np.ndarray:
+    """Calculate the nuclear electrostatic potential at a set of points.
+
+    Derivatives of the electrostatic potential can be calculated using
+    the ep_derivative_order argument, e.g., ep_derivative_order = (0, 1)
+    will calculate both the zeroth- and first-order derivatives while
+    ep_derivative_order = (1, 1) will calculate first-order derivatives only.
+
+    Args:
+        points: Set of points where the electrostatic potential will be evaluated.
+        molecule: Molecule object.
+        ep_derivative_order: Range of orders of the derivative of the electrostatic potential.
+        geometric_derivative_order: Order of the derivative with respect to nuclear displacements.
+        magnetic_derivative_order: Order of the derivative with respect to magnetic field.
+
+    Returns:
+        Nuclear electrostatic potential
+    """
+    if geometric_derivative_order > 0:
+        raise NotImplementedError('Geometric derivatives are not implemented for '
+                                  'nuclear electrostatic potentials.')
+    if ep_derivative_order[0] < 0:
+        raise ValueError('Lower limit of ep_derivative_order cannot be negative.')
+    if ep_derivative_order[1] > 0:
+        raise ValueError('Upper limit of ep_derivative_order is currently limited to 0.')
+    ep0 = ep_derivative_order[0]
+    ep1 = ep_derivative_order[1]
+    num_ep_comp = int(scipy.special.binom(3 + ep1, ep1) - scipy.special.binom(3 + ep0, ep0 - 1))
+    num_atoms = molecule.num_atoms
+    num_mag = int(scipy.special.binom(3 + magnetic_derivative_order - 1, magnetic_derivative_order))
+    num_geo = int(scipy.special.binom(3*num_atoms + geometric_derivative_order - 1, geometric_derivative_order))
+    num_deriv = num_mag * num_geo
+    num_points = points.shape[0]
+    nuclear_ep = np.zeros(shape=(num_ep_comp, num_deriv, num_points), dtype=np.float64)
+    if magnetic_derivative_order == 0:
+        for i, point in enumerate(points):
+            v: float = 0.0
+            for element, coordinate in zip(molecule.elements, molecule.coordinates):
+                r = np.linalg.norm(coordinate - point)
+                z = periodictable.to_atomic_number(element)
+                v = v + z/r
+            nuclear_ep[0, 0, i] = v
+    if num_ep_comp == 1 and num_deriv == 1:
+        return nuclear_ep.reshape((num_points))
+    elif num_ep_comp == 1:
+        return nuclear_ep.reshape((num_ep_comp, num_points))
+    elif num_deriv == 1:
+        return nuclear_ep.reshape((num_deriv, num_points))
+    else:
+        return nuclear_ep
+
+
+def nuclear_energy(molecule: Molecule) -> float:
+    """Calculate the nuclear-repulsion energy
+
+    Args:
+        molecule: Molecule object.
+
+    Return:
+        Nuclear-repulsion energy
+    """
+    energy: float = 0.0
+    num_atoms = molecule.num_atoms
+    for iatom in range(num_atoms):
+        icoord = molecule.coordinates[iatom]
+        iz = periodictable.to_atomic_number(molecule.elements[iatom])
+        for jatom in range(iatom + 1, num_atoms):
+            jcoord = molecule.coordinates[jatom]
+            jz = periodictable.to_atomic_number(molecule.elements[jatom])
+            energy = energy + iz * jz / np.linalg.norm(jcoord - icoord)
+    return energy * constants.bohr2angstroms
+
+
+def multipole_interaction_matrix(moments: np.ndarray,
+                                 points: np.ndarray,
+                                 molecule: Molecule,
+                                 basis: Basis,
+                                 qc_method: QCMethod,
+                                 multipole_orders: Tuple[int, int] = (0, 0),
+                                 geometric_derivative_order: int = 0,
+                                 magnetic_derivative_order: int = 0) -> np.ndarray:
+    """Calculate the electron-multipole electrostatic interaction matrix in atomic-orbital (AO) basis.
+
+    Minimum and maximum orders of the multipole moments are provided by the
+    multipole_orders argument, e.g., multipole_orders = (0, 1) includes
+    charges (order 0) and dipoles (order 1) while multipole_orders = (1, 1)
+    includes only dipoles.
+
+    Args:
+        moments: Multipole moments.
+        points: Positions of the multipole moments.
+        molecule: Molecule object.
+        basis: Basis object.
+        qc_method: QCMethod object.
+        multipole_orders: Minimum and maximum orders of the multipole moments, where 0 = charge, 1 = dipole, etc.
+        geometric_derivative_order: Order of the derivative with respect to nuclear displacements.
+        magnetic_derivative_order: Order of the derivative with respect to magnetic field.
+
+    Returns:
+        Electron-multipole electrostatic interaction matrix
+    """
+    if not pylsdalton:
+        raise Exception('PyLSDalton is not available.')
+    _set_lsdalton_state(molecule, basis, qc_method)
+    if multipole_orders[0] < 0:
+        raise ValueError('Minimum multipole order must be larger than or equal to zero.')
+    if multipole_orders[0] > multipole_orders[1]:
+        raise Exception('Maximum multipole order must be larger than or equal to minimum multipole order.')
+    return pylsdalton.electrostatic_potential_matrix(moments,
+                                                     points,
+                                                     epOrder=multipole_orders,
+                                                     geoOrder=geometric_derivative_order,
+                                                     magOrder=magnetic_derivative_order)
+
+
+def electrostatic_potential_integrals(points: np.ndarray,
+                                      molecule: Molecule,
+                                      basis: Basis,
+                                      qc_method: QCMethod,
+                                      ep_derivative_order: Tuple[int, int] = (0, 0),
+                                      geometric_derivative_order: int = 0,
+                                      magnetic_derivative_order: int = 0) -> np.ndarray:
+    r"""Calculate electrostatic-potential integrals.
+
+    Derivatives of the electrostatic potential can be calculated using
+    the ep_derivative_order argument, e.g., ep_derivative_order = (0, 1)
+    will calculate both the zeroth- and first-order derivatives while
+    ep_derivative_order = (1, 1) will calculate first-order derivatives only.
+
+
+    Let a and b be AO basis functions, C a point, and :math:`\xi` and :math:`\zeta` Cartesian components, then
+    order 0: :math:`(ab|C) = \int a(r) b(r) V(r,C) dr`, with the potential: :math:`V(r,C) = 1/|r-C|`
+    order 1: :math:`\int a(r) b(r) V_\xi(r,C) dr`, with first-order potential derivative:
+    :math:`V_\xi(r,C) = \partial{V(r,C)}{\partial{C_\xi}}= C_\xi/|r-C|^3`
+    order 2: :math:`\int a(r) b(r) V_{\xi,\zeta}(r,C) dr`, with second-order potential derivative:
+    :math:`V_{\xi,\zeta}(r,C) = \partial^2{V(r,C)}{\partial{C_\xi}\partial{C_\zeta}}`
+
+    Args:
+        points: Set of points where the electrostatic-potential integrals will be evaluated.
+        molecule: Molecule object.
+        basis: Basis object.
+        qc_method: QCMethod object.
+        ep_derivative_order: Range of orders of the derivative of the electrostatic potential.
+        geometric_derivative_order: Order of the derivative with respect to nuclear displacements.
+        magnetic_derivative_order: Order of the derivative with respect to magnetic field.
+
+    Returns:
+        Electrostatic-potential integrals
+    """
+    if not pylsdalton:
+        raise Exception('PyLSDalton is not available.')
+    _set_lsdalton_state(molecule, basis, qc_method)
+    return pylsdalton.electrostatic_potential_integrals(points,
+                                                        epOrder=ep_derivative_order,
+                                                        geoOrder=geometric_derivative_order,
+                                                        magOrder=magnetic_derivative_order)
+
+
+def eri(specs: str,
+        molecule: Molecule,
+        basis: Basis,
+        qc_method: QCMethod,
+        geometric_derivative_order: int = 0,
+        magnetic_derivative_order: int = 0) -> np.ndarray:
     r"""Calculate electron-repulsion integrals for different operator choices.
 
     .. math::
@@ -284,6 +592,8 @@ def eri(specs: str, molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np
         molecule: Molecule object.
         basis: Basis object.
         qc_method: QCMethod object.
+        geometric_derivative_order: Order of the derivative with respect to nuclear displacements.
+        magnetic_derivative_order: Order of the derivative with respect to magnetic field.
 
     Returns:
         Electron-repulsion integral tensor.
@@ -292,10 +602,14 @@ def eri(specs: str, molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
     specs_fortran = specs[::-1]
-    return pylsdalton.eri(specs_fortran)
+    return pylsdalton.eri(specs_fortran, geoOrder=geometric_derivative_order, magOrder=magnetic_derivative_order)
 
 
-def eri4(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:
+def eri4(molecule: Molecule,
+         basis: Basis,
+         qc_method: QCMethod,
+         geometric_derivative_order: int = 0,
+         magnetic_derivative_order: int = 0) -> np.ndarray:
     r"""Calculate four-center electron-repulsion integrals.
 
     .. math::
@@ -310,13 +624,20 @@ def eri4(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:
         molecule: Molecule object.
         basis: Basis object.
         qc_method: QCMethod object.
+        geometric_derivative_order: Order of the derivative with respect to nuclear displacements.
+        magnetic_derivative_order: Order of the derivative with respect to magnetic field.
 
     Returns:
         Four-center electron-repulsion integral tensor.
     """
     if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
-    return eri('CRRRR', molecule, basis, qc_method)
+    return eri('CRRRR',
+               molecule,
+               basis,
+               qc_method,
+               geometric_derivative_order=geometric_derivative_order,
+               magnetic_derivative_order=magnetic_derivative_order)
 
 
 def ri3(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> np.ndarray:

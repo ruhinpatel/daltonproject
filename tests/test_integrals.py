@@ -180,7 +180,7 @@ def test_pylsdalton_nuclear_electrostatic_potential(datafiles):
         water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
         points = np.load(f'{datafiles}/ep_points.npy')
         ep_ref = np.load(f'{datafiles}/nuclear_ep.npy')
-        ep = dp.lsdalton.nuclear_electrostatic_potential(points, water, ep_derivative_order=(0, 0))
+        ep = dp.lsdalton.nuclear_electrostatic_potential(points, water, ep_derivative_order=(0, 1))
     np.testing.assert_allclose(ep, ep_ref, atol=1e-12)
 
 
@@ -198,7 +198,7 @@ def test_pylsdalton_electrostatic_potential(datafiles):
         points = np.load(f'{datafiles}/ep_points.npy')
         density = np.load(f'{datafiles}/lspy_h1density.npy')
         ep_ref = np.load(f'{datafiles}/ep.npy')
-        ep = dp.lsdalton.electrostatic_potential(density, points, water, basis, b3lyp, ep_derivative_order=(0, 0))
+        ep = dp.lsdalton.electrostatic_potential(density, points, water, basis, b3lyp, ep_derivative_order=(0, 1))
     np.testing.assert_allclose(ep, ep_ref, atol=1e-12)
 
 
@@ -243,3 +243,136 @@ def test_pylsdalton_electrostatic_potential_integrals(datafiles):
                                                                b3lyp,
                                                                ep_derivative_order=(0, 1))
     np.testing.assert_allclose(ep_int, ep_int_ref, atol=1e-12)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water.xyz',
+    pytest.DATADIR / 'ep_points.npy',
+    pytest.DATADIR / 'electronic_ep.npy',
+    pytest.DATADIR / 'lspy_h1density.npy',
+)
+def test_pylsdalton_exceptions(datafiles):
+    with chdir(datafiles):
+        b3lyp = dp.QCMethod('DFT', 'B3LYP')
+        basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
+        water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
+        points = np.load(f'{datafiles}/ep_points.npy')
+        moments = np.load(f'{datafiles}/electronic_ep.npy')
+        density = np.load(f'{datafiles}/lspy_h1density.npy')
+
+        # nuclear_electrostatic_potential
+        with pytest.raises(NotImplementedError,
+                           match='Geometric derivatives are not implemented for nuclear electrostatic potentials.'):
+            dp.lsdalton.nuclear_electrostatic_potential(points, water, geometric_derivative_order=1)
+        with pytest.raises(NotImplementedError,
+                           match='Magnetic derivatives are not implemented for nuclear electrostatic potentials.'):
+            dp.lsdalton.nuclear_electrostatic_potential(points, water, magnetic_derivative_order=1)
+        with pytest.raises(ValueError, match='Minimum EP-derivative order must be larger than or equal to zero'):
+            dp.lsdalton.nuclear_electrostatic_potential(points, water, ep_derivative_order=(-1, 0))
+        with pytest.raises(ValueError, match='Maximum EP-derivative order is limited to 1.'):
+            dp.lsdalton.nuclear_electrostatic_potential(points, water, ep_derivative_order=(0, 2))
+        with pytest.raises(
+                ValueError,
+                match='Maximum EP-derivative order must be larger than or equal to minimum EP-derivative order.'):
+            dp.lsdalton.nuclear_electrostatic_potential(points, water, ep_derivative_order=(1, 0))
+
+        # electrostatic_potential
+        with pytest.raises(NotImplementedError,
+                           match='Geometric derivatives are not implemented for electrostatic potentials.'):
+            dp.lsdalton.electrostatic_potential(density, points, water, basis, b3lyp, geometric_derivative_order=1)
+        with pytest.raises(NotImplementedError,
+                           match='Magnetic derivatives are not implemented for electrostatic potentials.'):
+            dp.lsdalton.electrostatic_potential(density, points, water, basis, b3lyp, magnetic_derivative_order=1)
+        with pytest.raises(ValueError, match='Minimum EP-derivative order must be larger than or equal to zero'):
+            dp.lsdalton.electrostatic_potential(density, points, water, basis, b3lyp, ep_derivative_order=(-1, 0))
+        with pytest.raises(ValueError, match='Maximum EP-derivative order is limited to 1.'):
+            dp.lsdalton.electrostatic_potential(density, points, water, basis, b3lyp, ep_derivative_order=(0, 2))
+        with pytest.raises(
+                ValueError,
+                match='Maximum EP-derivative order must be larger than or equal to minimum EP-derivative order.'):
+            dp.lsdalton.electrostatic_potential(density, points, water, basis, b3lyp, ep_derivative_order=(1, 0))
+
+        # multipole_interaction_matrix
+        with pytest.raises(
+                NotImplementedError,
+                match='Geometric derivatives higher than order 4 are not allowed for multipole interaction matrix.'):
+            dp.lsdalton.multipole_interaction_matrix(moments,
+                                                     points,
+                                                     water,
+                                                     basis,
+                                                     b3lyp,
+                                                     geometric_derivative_order=5)
+        with pytest.raises(NotImplementedError,
+                           match='Magnetic derivatives are not implemented for multipole interaction matrix.'):
+            dp.lsdalton.multipole_interaction_matrix(moments,
+                                                     points,
+                                                     water,
+                                                     basis,
+                                                     b3lyp,
+                                                     magnetic_derivative_order=1)
+        with pytest.raises(ValueError, match='Minimum multipole order must be larger than or equal to zero.'):
+            dp.lsdalton.multipole_interaction_matrix(moments,
+                                                     points,
+                                                     water,
+                                                     basis,
+                                                     b3lyp,
+                                                     multipole_orders=(-1, 0))
+        with pytest.raises(ValueError,
+                           match='Maximum multipole order must be larger than or equal to minimum multipole order.'):
+            dp.lsdalton.multipole_interaction_matrix(moments, points, water, basis, b3lyp, multipole_orders=(1, 0))
+
+        # electrostatic_potential_integrals
+        with pytest.raises(
+                NotImplementedError,
+                match='Geometric derivatives higher than order 4 are not allowed for electrostatic potential '
+                'integrals.'):
+            dp.lsdalton.electrostatic_potential_integrals(points,
+                                                          water,
+                                                          basis,
+                                                          b3lyp,
+                                                          geometric_derivative_order=5)
+        with pytest.raises(NotImplementedError,
+                           match='Magnetic derivatives are not implemented for electrostatic potential integrals.'):
+            dp.lsdalton.electrostatic_potential_integrals(points, water, basis, b3lyp, magnetic_derivative_order=1)
+        with pytest.raises(ValueError, match='Minimum EP-derivative order must be larger than or equal to zero.'):
+            dp.lsdalton.electrostatic_potential_integrals(points, water, basis, b3lyp, ep_derivative_order=(-1, 0))
+        with pytest.raises(
+                ValueError,
+                match='Maximum EP-derivative order must be larger than or equal to minimum EP-derivative order.'):
+            dp.lsdalton.electrostatic_potential_integrals(points, water, basis, b3lyp, ep_derivative_order=(1, 0))
+
+        # electronic_electrostatic_potential
+        with pytest.raises(
+                NotImplementedError,
+                match='Geometric derivatives higher than order 4 are not allowed for electronic electrostatic '
+                'potential.'):
+            dp.lsdalton.electronic_electrostatic_potential(density,
+                                                           points,
+                                                           water,
+                                                           basis,
+                                                           b3lyp,
+                                                           geometric_derivative_order=5)
+        with pytest.raises(NotImplementedError,
+                           match='Magnetic derivatives are not implemented for electronic electrostatic potential.'):
+            dp.lsdalton.electronic_electrostatic_potential(density,
+                                                           points,
+                                                           water,
+                                                           basis,
+                                                           b3lyp,
+                                                           magnetic_derivative_order=1)
+        with pytest.raises(ValueError, match='Minimum EP-derivative order must be larger than or equal to zero.'):
+            dp.lsdalton.electronic_electrostatic_potential(density,
+                                                           points,
+                                                           water,
+                                                           basis,
+                                                           b3lyp,
+                                                           ep_derivative_order=(-1, 0))
+        with pytest.raises(
+                ValueError,
+                match='Maximum EP-derivative order must be larger than or equal to minimum EP-derivative order.'):
+            dp.lsdalton.electronic_electrostatic_potential(density,
+                                                           points,
+                                                           water,
+                                                           basis,
+                                                           b3lyp,
+                                                           ep_derivative_order=(1, 0))

@@ -345,6 +345,16 @@ def electrostatic_potential(density_matrix: np.ndarray,
     """
     if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
+    if geometric_derivative_order > 0:
+        raise NotImplementedError('Geometric derivatives are not implemented for ' 'electrostatic potentials.')
+    if magnetic_derivative_order > 0:
+        raise NotImplementedError('Magnetic derivatives are not implemented for ' 'electrostatic potentials.')
+    if ep_derivative_order[0] < 0:
+        raise ValueError('Minimum EP-derivative order must be larger than or equal to zero')
+    if ep_derivative_order[1] > 1:
+        raise ValueError('Maximum EP-derivative order is limited to 1.')
+    if ep_derivative_order[0] > ep_derivative_order[1]:
+        raise ValueError('Maximum EP-derivative order must be larger than or equal to minimum EP-derivative order.')
     _set_lsdalton_state(molecule, basis, qc_method)
     electronic_ep = electronic_electrostatic_potential(density_matrix, points, molecule, basis, qc_method,
                                                        ep_derivative_order, geometric_derivative_order,
@@ -384,6 +394,16 @@ def electronic_electrostatic_potential(density_matrix: np.ndarray,
     """
     if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
+    if geometric_derivative_order > 4:
+        raise NotImplementedError('Geometric derivatives higher than order 4 are not allowed for '
+                                  'electronic electrostatic potential.')
+    if magnetic_derivative_order > 0:
+        raise NotImplementedError('Magnetic derivatives are not implemented for '
+                                  'electronic electrostatic potential.')
+    if ep_derivative_order[0] < 0:
+        raise ValueError('Minimum EP-derivative order must be larger than or equal to zero.')
+    if ep_derivative_order[0] > ep_derivative_order[1]:
+        raise ValueError('Maximum EP-derivative order must be larger than or equal to minimum EP-derivative order.')
     _set_lsdalton_state(molecule, basis, qc_method)
     return pylsdalton.electrostatic_potential_vector(density_matrix,
                                                      points,
@@ -417,10 +437,15 @@ def nuclear_electrostatic_potential(points: np.ndarray,
     if geometric_derivative_order > 0:
         raise NotImplementedError('Geometric derivatives are not implemented for '
                                   'nuclear electrostatic potentials.')
+    if magnetic_derivative_order > 0:
+        raise NotImplementedError('Magnetic derivatives are not implemented for '
+                                  'nuclear electrostatic potentials.')
     if ep_derivative_order[0] < 0:
-        raise ValueError('Lower limit of ep_derivative_order cannot be negative.')
-    if ep_derivative_order[1] > 0:
-        raise ValueError('Upper limit of ep_derivative_order is currently limited to 0.')
+        raise ValueError('Minimum EP-derivative order must be larger than or equal to zero')
+    if ep_derivative_order[1] > 1:
+        raise ValueError('Maximum EP-derivative order is limited to 1.')
+    if ep_derivative_order[0] > ep_derivative_order[1]:
+        raise ValueError('Maximum EP-derivative order must be larger than or equal to minimum EP-derivative order.')
     ep0 = ep_derivative_order[0]
     ep1 = ep_derivative_order[1]
     num_ep_comp = int(scipy.special.binom(3 + ep1, ep1) - scipy.special.binom(3 + ep0, ep0 - 1))
@@ -431,19 +456,29 @@ def nuclear_electrostatic_potential(points: np.ndarray,
     num_points = points.shape[0]
     nuclear_ep = np.zeros(shape=(num_ep_comp, num_deriv, num_points), dtype=np.float64)
     if magnetic_derivative_order == 0:
-        for i, point in enumerate(points):
-            v: float = 0.0
-            for element, coordinate in zip(molecule.elements, molecule.coordinates):
-                r = np.linalg.norm(coordinate - point)
-                z = periodictable.to_atomic_number(element)
-                v = v + z/r
-            nuclear_ep[0, 0, i] = v
+        j: int = 0
+        for ep in range(ep0, ep1):
+            for k in range(0, 2*ep + 1):
+                for i, point in enumerate(points):
+                    v: float = 0.0
+                    if ep == 0:
+                        for element, coordinate in zip(molecule.elements, molecule.coordinates):
+                            r = np.linalg.norm(coordinate - point)
+                            z = periodictable.to_atomic_number(element)
+                            v = v + z/r
+                    elif ep == 1:
+                        for element, coordinate in zip(molecule.elements, molecule.coordinates):
+                            r = np.linalg.norm(coordinate - point)
+                            z = periodictable.to_atomic_number(element)
+                            v = v - z * coordinate[k] / r / r / r
+                    nuclear_ep[j, 0, i] = v
+                j = j + 1
     if num_ep_comp == 1 and num_deriv == 1:
         return nuclear_ep.reshape((num_points))
     elif num_ep_comp == 1:
-        return nuclear_ep.reshape((num_ep_comp, num_points))
-    elif num_deriv == 1:
         return nuclear_ep.reshape((num_deriv, num_points))
+    elif num_deriv == 1:
+        return nuclear_ep.reshape((num_ep_comp, num_points))
     else:
         return nuclear_ep
 
@@ -500,10 +535,15 @@ def multipole_interaction_matrix(moments: np.ndarray,
     if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     _set_lsdalton_state(molecule, basis, qc_method)
+    if geometric_derivative_order > 4:
+        raise NotImplementedError('Geometric derivatives higher than order 4 are not allowed for '
+                                  'multipole interaction matrix.')
+    if magnetic_derivative_order > 0:
+        raise NotImplementedError('Magnetic derivatives are not implemented for ' 'multipole interaction matrix.')
     if multipole_orders[0] < 0:
         raise ValueError('Minimum multipole order must be larger than or equal to zero.')
     if multipole_orders[0] > multipole_orders[1]:
-        raise Exception('Maximum multipole order must be larger than or equal to minimum multipole order.')
+        raise ValueError('Maximum multipole order must be larger than or equal to minimum multipole order.')
     return pylsdalton.electrostatic_potential_matrix(moments,
                                                      points,
                                                      epOrder=multipole_orders,
@@ -547,6 +587,16 @@ def electrostatic_potential_integrals(points: np.ndarray,
     """
     if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
+    if geometric_derivative_order > 4:
+        raise NotImplementedError('Geometric derivatives higher than order 4 are not allowed for '
+                                  'electrostatic potential integrals.')
+    if magnetic_derivative_order > 0:
+        raise NotImplementedError('Magnetic derivatives are not implemented for '
+                                  'electrostatic potential integrals.')
+    if ep_derivative_order[0] < 0:
+        raise ValueError('Minimum EP-derivative order must be larger than or equal to zero.')
+    if ep_derivative_order[0] > ep_derivative_order[1]:
+        raise ValueError('Maximum EP-derivative order must be larger than or equal to minimum EP-derivative order.')
     _set_lsdalton_state(molecule, basis, qc_method)
     return pylsdalton.electrostatic_potential_integrals(points,
                                                         epOrder=ep_derivative_order,

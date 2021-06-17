@@ -19,52 +19,64 @@ variables:
   SAST_EXCLUDED_PATHS: "tests"
   SAST_BANDIT_EXCLUDED_PATHS: "tests"
 
-precommit:
+linting:
   stage: lint
-  image: python:3.8
+  image: python:3.9
   interruptible: true
   script:
-    - pip install --upgrade pip
-    - pip install -r requirements.txt
-    - pip install .
+    - python -m venv gitlab-ci
+    - source gitlab-ci/bin/activate
+    - python -m pip install --upgrade pip setuptools wheel
+    - python -m pip install -r requirements.txt
+    - python -m pip install .
     - pre-commit run --all-files
+    - deactivate
+
+python-3.9:
+  stage: test
+  image: python:3.9
+  interruptible: true
+  script:
+    - python -m venv gitlab-ci
+    - source gitlab-ci/bin/activate
+    - python -m pip install --upgrade pip setuptools wheel
+    - python -m pip install -r requirements.txt
+    - python -m pip install .
+    - pytest -k 'not (test_integration or test_tutorial or test_integrals or test_job_farm)'
+      --cov-report=term
+      --cov-report=xml
+      --cov=daltonproject
+    - mv coverage.xml unittests.xml
+    - deactivate
+  artifacts:
+    paths:
+      - unittests.xml
 
 python-3.8:
   stage: test
   image: python:3.8
   interruptible: true
   script:
-    - export PYTHONPATH=/builds/daltonproject:$PYTHONPATH
-    - pip install --upgrade pip
-    - pip install -r requirements.txt
+    - python -m venv gitlab-ci
+    - source gitlab-ci/bin/activate
+    - python -m pip install --upgrade pip setuptools wheel
+    - python -m pip install -r requirements.txt
+    - python -m pip install .
     - pytest -k 'not (test_integration or test_tutorial or test_integrals or test_job_farm)'
-      --cov-report=term
-      --cov-report=xml
-      --cov=daltonproject
-    - mv coverage.xml unittests.xml
-  artifacts:
-    paths:
-      - unittests.xml
+    - deactivate
 
 python-3.7:
   stage: test
   image: python:3.7
   interruptible: true
   script:
-    - pip install --upgrade pip
-    - pip install -r requirements.txt
-    - pip install .
+    - python -m venv gitlab-ci
+    - source gitlab-ci/bin/activate
+    - python -m pip install --upgrade pip setuptools wheel
+    - python -m pip install -r requirements.txt
+    - python -m pip install .
     - pytest -k 'not (test_integration or test_tutorial or test_integrals or test_job_farm)'
-
-python-3.6:
-  stage: test
-  image: python:3.6
-  interruptible: true
-  script:
-    - pip install --upgrade pip
-    - pip install -r requirements.txt
-    - pip install .
-    - pytest -k 'not (test_integration or test_tutorial or test_integrals or test_job_farm)'
+    - deactivate
 
 windows:
   extends:
@@ -72,7 +84,7 @@ windows:
   stage: test
   interruptible: true
   script:
-    - choco install -y python --version=3.8.6
+    - choco install -y python --version=3.9.5
     - curl -o get-pip.py https://bootstrap.pypa.io/get-pip.py
     - py get-pip.py
     - py -m pip install --upgrade pip
@@ -87,14 +99,17 @@ integration:
     DP_MPI_COMMAND: "mpirun --allow-run-as-root -np"
   interruptible: true
   script:
-    - pip install --upgrade pip
-    - pip install -r requirements.txt
-    - pip install .
+    - python -m venv gitlab-ci
+    - source gitlab-ci/bin/activate
+    - python -m pip install --upgrade pip setuptools wheel
+    - python -m pip install -r requirements.txt
+    - python -m pip install .
     - pytest -k 'test_integration and not compute_farm'
       --cov-report=term
       --cov-report=xml
       --cov=daltonproject
     - mv coverage.xml integration.xml
+    - deactivate
   artifacts:
     paths:
       - integration.xml
@@ -104,24 +119,18 @@ integrals:
   image: registry.gitlab.com/daltonproject/docker:stable
   interruptible: true
   script:
-    - pip install --upgrade pip
-    - pip install -r requirements.txt
-    - pip install .
-    - pytest -k 'test_integrals and not test_pylsdalton_ri and not test_pylsdalton_electrostatic_potential_integrals'
+    - python -m venv gitlab-ci
+    - source gitlab-ci/bin/activate
+    - export PYTHONPATH=/pylsdalton/lib/python:${PYTHONPATH}
+    - python -m pip install --upgrade pip setuptools wheel
+    - python -m pip install -r requirements.txt
+    - python -m pip install .
+    - pytest -k 'test_integrals'
       --cov-report=term
       --cov-report=xml
-      --cov=daltonproject
-    - pytest -k 'test_pylsdalton_ri'
-      --cov-report=term
-      --cov-report=xml
-      --cov-append
-      --cov=daltonproject
-    - pytest -k 'test_pylsdalton_electrostatic_potential_integrals'
-      --cov-report=term
-      --cov-report=xml
-      --cov-append
       --cov=daltonproject
     - mv coverage.xml integrals.xml
+    - deactivate
   artifacts:
     paths:
       - integrals.xml
@@ -133,20 +142,28 @@ documentation:
     DP_MPI_COMMAND: "mpirun --allow-run-as-root -np"
   interruptible: true
   script:
-    - pip install --upgrade pip
-    - pip install -r requirements.txt
-    - pip install .
+    - python -m venv gitlab-ci
+    - source gitlab-ci/bin/activate
+    - python -m pip install --upgrade pip setuptools wheel
+    - python -m pip install -r requirements.txt
+    - python -m pip install .
     - sphinx-build -W docs test_docs
     - pytest -k 'test_tutorial'
       --doctest-glob='*.md'
       --doctest-glob='*.rst'
+    - deactivate
 
 codecov:
   stage: coverage
-  image: python:3.8
+  image: python:3.9
   retry: 2
+  needs: [python-3.9, integration, integrals]
   script:
-    - pip install coverage
+    - python -m venv gitlab-ci
+    - source gitlab-ci/bin/activate
+    - python -m pip install --upgrade pip setuptools wheel
+    - python -m pip install coverage
     - bash <(curl -s https://codecov.io/bash) -t e47aa15c-e57f-46ce-93a1-c39c49119261 -Z -f unittests.xml -F unittests
     - bash <(curl -s https://codecov.io/bash) -t e47aa15c-e57f-46ce-93a1-c39c49119261 -Z -f integration.xml -F integration
     - bash <(curl -s https://codecov.io/bash) -t e47aa15c-e57f-46ce-93a1-c39c49119261 -Z -f integrals.xml -F integration
+    - deactivate

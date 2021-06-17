@@ -726,5 +726,5 @@ def punch_orbitals(orbitals: Union[np.ndarray, Dict[int, np.ndarray]]) -> Tuple[
         orbitals_string += '\n'
     # Remove last newline.
     orbitals_string = orbitals_string[:-1]
-    output = namedtuple('Orbitals', ['str_of_orbitals', 'num_deleted_orbitals'])
-    return output(orbitals_string, deleted_orbitals)
+    Orbitals = namedtuple('Orbitals', ['str_of_orbitals', 'num_deleted_orbitals'])
+    return Orbitals(orbitals_string, deleted_orbitals)

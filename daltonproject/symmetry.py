@@ -156,8 +156,8 @@ class SymmetryAnalysis:
         self._assign_reflections_symmetry_elements()
         # Assign point group.
         self._assign_point_group()
-        output = namedtuple('Symmetry', ['coordinates', 'point_group'])
-        return output(self._xyz, self.point_group)
+        Symmetry = namedtuple('Symmetry', ['coordinates', 'point_group'])
+        return Symmetry(self._xyz, self.point_group)
 
     def _assign_point_group(self) -> None:
         """Assigns the point group of the molecule."""
@@ -1113,8 +1113,9 @@ class SymmetryAnalysis:
         # follows the right hand rule.
         if not np.allclose(np.cross(principal_axes[:, 0], principal_axes[:, 1]) - principal_axes[:, 2], 0):
             principal_axes[:, 2] = -principal_axes[:, 2]
-        output = namedtuple('PrincipalMomentsInertia', ['principal_moments_of_inertia', 'principal_axis'])
-        return output(principal_moments, principal_axes)
+        PrincipalMomentsInertia = namedtuple('PrincipalMomentsInertia',
+                                             ['principal_moments_of_inertia', 'principal_axis'])
+        return PrincipalMomentsInertia(principal_moments, principal_axes)
 
     def _check_inversion(self) -> bool:
         """Checks for inversion symmetry.

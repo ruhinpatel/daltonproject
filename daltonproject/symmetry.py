@@ -1038,7 +1038,8 @@ class SymmetryAnalysis:
         elif self.point_group in ['K']:
             to_x_axis = np.array([1, 0, 0])
         # Doing the rotation to the x-axis.
-        theta = np.arccos(np.dot(to_x_axis, [1, 0, 0]))
+        # arccos is only defined in -1 to 1, numerical noise outside this interval will give nan
+        theta = np.arccos(np.clip(np.dot(to_x_axis, [1, 0, 0]), -1, 1))
         transformation_mat = np.array([[np.cos(theta), -np.sin(theta), 0], [np.sin(theta),
                                                                             np.cos(theta), 0], [0, 0, 1]])
         self._xyz = np.dot(transformation_mat, self._xyz.T).T

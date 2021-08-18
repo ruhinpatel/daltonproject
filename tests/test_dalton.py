@@ -806,15 +806,6 @@ def test_molecular_gradients_exceptions(datafiles):
         output.gradients
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'empty_file.out', )
-def test_final_geometry_exceptions(datafiles):
-    filename = (datafiles / 'empty_file')
-    output = dp.dalton.OutputParser(filename)
-    with pytest.raises(NotImplementedError, match='final geometry is not implemented for Dalton'):
-        output.final_geometry
-
-
 @pytest.mark.parametrize(
     'method, properties, expected',
     [
@@ -904,8 +895,24 @@ def test_final_geometry_exceptions(datafiles):
                 **END OF DALTON INPUT
                 """),
         ),
+        (
+            {'qc_method': 'HF'},
+            {'geometry_optimization': True, 'transition_state': True},
+            textwrap.dedent("""\
+                **DALTON INPUT
+                .DIRECT
+                .OPTIMIZE
+                *OPTIMIZE
+                .SADDLE
+                **WAVE FUNCTIONS
+                .HF
+                *ORBITAL INPUT
+                .PUNCHOUTORBITALS
+                **END OF DALTON INPUT
+                """),
+        ),
     ],
-    ids=['hf-energy', 'dft-energy', 'dft-hyperfine_couplings', 'mp2-energy', 'hf-geoopt'],
+    ids=['hf-energy', 'dft-energy', 'dft-hyperfine_couplings', 'mp2-energy', 'hf-geoopt', 'hf-geoopt_ts'],
 )
 def test_dalton_input(method, properties, expected):
     generated = dp.dalton.program.dalton_input(dp.qcmethod.QCMethod(**method), dp.property.Property(**properties))
@@ -945,6 +952,18 @@ def test_nmr_shielding_parsing(datafiles):
 
 
 @pytest.mark.datafiles(
+    pytest.DATADIR / 'water_geo_dalton.tar.gz',
+    pytest.DATADIR / 'water_geo_dalton.out',
+)
+def test_dalton_final_geometry(datafiles):
+    output = dp.dalton.OutputParser(datafiles / 'water_geo_dalton')
+    reference = np.array([[-0.0000000000, 0.0033413177, -0.2208028527],
+                          [0.0000000000, -0.3047340260, 0.6975353933], [0.0000000000, 0.5130637083, 1.2166334594]])
+    geom = output.final_geometry
+    np.testing.assert_allclose(reference, geom, atol=1e-7)
+
+
+@pytest.mark.datafiles(
     pytest.DATADIR / 'empty_file.out', )
 def test_notimplementederror(datafiles):
     filename = (datafiles / 'empty_file')
@@ -955,5 +974,3 @@ def test_notimplementederror(datafiles):
         output.dipole_gradients
     with pytest.raises(NotImplementedError):
         output.polarizability_gradients
-    with pytest.raises(NotImplementedError):
-        output.final_geometry

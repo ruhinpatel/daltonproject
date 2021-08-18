@@ -29,6 +29,7 @@ class Property:
                  gradients: Union[bool, dict] = False,
                  hessian: Union[bool, dict] = False,
                  geometry_optimization: Union[bool, dict] = False,
+                 transition_state: Union[bool, dict] = False,
                  excitation_energies: Union[bool, dict] = False,
                  two_photon_absorption: Union[bool, dict] = False,
                  hyperfine_couplings: Optional[dict] = None,
@@ -42,6 +43,7 @@ class Property:
             gradients: Calculate molecular gradients.
             hessian: Activate molecular Hessian.
             geometry_optimization: Perform geometry optimization.
+            transition_state: Perform geometry optimization for saddle points.
             excitation_energies: Calculate excitation energies.
             two_photon_absorption: Calculate two-photon absorption.
             hyperfine_couplings: Calculate hyperfine couplings.
@@ -76,6 +78,12 @@ class Property:
             self.geometry_optimization()
         elif geometry_optimization is not False:
             raise TypeError(f'Wrong type: geometry_optimization={type(geometry_optimization).__name__}.')
+        if isinstance(transition_state, dict):
+            self.transition_state()
+        elif transition_state is True:
+            self.transition_state()
+        elif transition_state is not False:
+            raise TypeError(f'Wrong type: transition_state={type(transition_state).__name__}.')
         if isinstance(excitation_energies, dict):
             self.excitation_energies(**excitation_energies)
         elif excitation_energies is True:
@@ -171,6 +179,10 @@ class Property:
         if not isinstance(method, str):
             raise TypeError('Optimization method must be given as a string')
         self.settings.update({'geometry_optimization': method.upper()})
+
+    def transition_state(self) -> None:
+        """ Geometry optimization for transition states."""
+        self.settings.update({'transition_state': True})
 
     def excitation_energies(self,
                             states: Union[int, List[int]] = 5,

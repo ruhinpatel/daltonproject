@@ -607,6 +607,8 @@ def dalton_input(qc_method: QCMethod, properties: Property, environment: Optiona
         sections['**PROPERTIES']['.MOLGRA']
     if 'geometry_optimization' in properties.settings:
         sections['**DALTON INPUT']['.OPTIMIZE']
+    if 'transition_state' in properties.settings:
+        sections['**DALTON INPUT']['*OPTIMIZE']['.SADDLE']
     if 'excitation_energies' in properties.settings and 'excitation_energies_tpa' not in properties.settings:
         if 'CC' in qc_method.settings['qc_method']:
             sections['**DALTON INPUT']['.RUN WAVE FUNCTION']

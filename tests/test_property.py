@@ -9,10 +9,13 @@ def test_property_init():
         gradients=True,
         hessian=True,
         geometry_optimization=True,
+        transition_state=True,
         excitation_energies=True,
     )
     assert 'energy' in properties.settings
     assert properties.settings['energy']
+    assert 'transition_state' in properties.settings
+    assert properties.settings['transition_state']
     assert 'gradients' in properties.settings
     assert properties.settings['gradients'] == 'analytic'
     assert 'hessian' in properties.settings
@@ -71,6 +74,13 @@ def test_property_geometry_optimization():
     properties.geometry_optimization(method='DFP')
     assert 'geometry_optimization' in properties.settings
     assert properties.settings['geometry_optimization'] == 'DFP'
+
+
+def test_transition_state():
+    properties = dp.Property()
+    properties.transition_state()
+    assert 'transition_state' in properties.settings
+    assert properties.settings['transition_state']
 
 
 def test_property_excitation_energies():
@@ -181,12 +191,14 @@ def test_property_repr():
         gradients=True,
         hessian=True,
         geometry_optimization=True,
+        transition_state=True,
         excitation_energies=True,
     )
     ref_repr = """Property(energy: True,
          gradients: analytic,
          hessian: analytic,
          geometry_optimization: BFGS,
+         transition_state: True,
          excitation_energies: [5])"""
     assert repr(properties) == ref_repr
     properties = dp.Property(energy=True)

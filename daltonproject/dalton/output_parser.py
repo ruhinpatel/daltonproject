@@ -614,8 +614,30 @@ class OutputParser(program.OutputParser):
 
     @property
     def final_geometry(self) -> np.ndarray:
-        """Extract final geometry from Dalton output file (not implemented)."""
-        raise NotImplementedError('final geometry is not implemented for Dalton')
+        """Extract final geometry from Dalton output archive (.tar.gz).
+        """
+        with tarfile.open(f'{self.filename}.tar.gz', 'r:gz') as tar_file:
+            names = tar_file.getnames()
+            if 'final_geometry.xyz' not in names:
+                raise Exception(f'Could not find final geometry file, final_geometry.xyz, in {self.filename}.tar.gz.')
+            with tar_file.extractfile(tar_file.getmember('final_geometry.xyz')) as xyz_file:  # type: ignore
+                if xyz_file is None:
+                    raise Exception(f'Geometry file (final_geometry.xyz) in {self.filename}.tar.gz is empty.')
+                xyz_output = xyz_file.read().decode('utf-8')
+        lines = xyz_output.split('\n')
+        num_atoms = int(lines[0])
+        coordinates = []
+        for line in lines[2:num_atoms + 2]:
+            split_line = line.split()
+            coordinates.append([float(value) for value in split_line[1:4]])
+        with open(f'{self.filename}.out', 'r') as output_file:
+            lines = output_file.readlines()
+            for line in lines:
+                if '@ Geometry converged' in line:
+                    is_converged = True
+        if not is_converged:
+            raise RuntimeError('Geometry optimization failed to converge to a minimum.')
+        return np.array(coordinates)
 
 
 def extract_symmetry_species(filename: str) -> List[str]:

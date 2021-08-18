@@ -385,6 +385,8 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
         geometry_optimize = '**OPTIMIZE\n'
         # Turns off HOBIT back-transformation, which fails for linear molecules.
         geometry_optimize += '.NOHOPE\n'
+        if 'transition_state' in properties.settings:
+            geometry_optimize += '.SADDLE\n'
     dal_input += geometry_optimize
 
     # **OPENRSP

@@ -27,10 +27,9 @@ Contact information can be found on our website: https://www.daltonproject.org/
 
 ## Installation
 
-The Dalton Project package can be conveniently downloaded and installed using
-**pip**:
+Dalton Project can be conveniently downloaded and installed using **pip**:
 
-    $ pip install [--user] daltonproject
+    $ python -m pip install [--user] git+https://gitlab.com/daltonproject/daltonproject
 
 
 ## Usage
@@ -85,13 +84,13 @@ Project:
 Then install the Dalton Project package in development mode which allows you to
 try out your changes immediately using the installed package:
 
-    $ pip install [--user] --editable .
+    $ python -m pip install [--user] --editable .
 
 Note that this will interfere with/overwrite any **pip** installed version of
 the Dalton Project. The requirements needed for development can be installed
 as:
 
-    $ pip install [--user] -r requirements.txt
+    $ python -m pip install [--user] -r requirements.txt
 
 Before making any changes, make sure that all tests pass by running the test
 suite (integration tests require that path to external libraries are in the
@@ -103,7 +102,7 @@ The code linting and formatting tools can be setup to work automatically via
 pre-commit hooks. To setup the pre-commit hooks run the following from the
 root of the Dalton Project directory:
 
-    $ pip install [--user] pre-commit
+    $ python -m pip install [--user] pre-commit
     $ pre-commit install
 
 During a **git commit**, if any pre-commit hook fails, mostly you will simply

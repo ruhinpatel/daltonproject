@@ -92,6 +92,15 @@ as:
 
     $ python -m pip install [--user] -r requirements.txt
 
+Or if **conda** is preferred the requirements can be installed as:
+
+    $ conda env update -f environment.yml
+
+This will update the conda base environment. Dalton Project can be installed
+in another conda environment by changing the line `name: base` to
+`name: <name-of-environment>` in the *environment.yml* file. Note that some
+of the packages will still be installed by **pip**.
+
 Before making any changes, make sure that all tests pass by running the test
 suite (integration tests require that path to external libraries are in the
 PATH environment variable):

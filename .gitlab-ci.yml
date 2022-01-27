@@ -7,6 +7,8 @@
 stages:
   - lint
   - test
+  - integration
+  - coverage
 
 include:
   - template: Code-Quality.gitlab-ci.yml
@@ -20,15 +22,31 @@ variables:
 
 linting:
   stage: lint
-  image: python:3.9
+  image: python:3.10
   interruptible: true
   script:
     - python -m venv gitlab-ci
-    - source gitlab-ci/bin/activate
-    - python -m pip install --upgrade pip setuptools wheel
-    - python -m pip install -r requirements.txt
-    - python -m pip install .
+    - . gitlab-ci/bin/activate
+    - pip install --upgrade pip setuptools wheel
+    - pip install -r requirements.txt
+    - pip install -r tests/requirements.txt
+    - pip install .
     - pre-commit run --all-files
+    - deactivate
+
+python-3.10:
+  stage: test
+  image: python:3.10
+  needs: [linting]
+  interruptible: true
+  script:
+    - python -m venv gitlab-ci
+    - . gitlab-ci/bin/activate
+    - pip install --upgrade pip setuptools wheel
+    - pip install -r requirements.txt
+    - pip install -r tests/requirements.txt
+    - pip install .
+    - pytest -k 'not (test_integration or test_tutorial or test_pylsdalton or test_job_farm)'
     - deactivate
 
 python-3.9:
@@ -38,11 +56,12 @@ python-3.9:
   interruptible: true
   script:
     - python -m venv gitlab-ci
-    - source gitlab-ci/bin/activate
-    - python -m pip install --upgrade pip setuptools wheel
-    - python -m pip install -r requirements.txt
-    - python -m pip install .
-    - pytest -k 'not (test_integration or test_tutorial or test_integrals or test_job_farm)'
+    - . gitlab-ci/bin/activate
+    - pip install --upgrade pip setuptools wheel
+    - pip install -r requirements.txt
+    - pip install -r tests/requirements.txt
+    - pip install .
+    - pytest -k 'not (test_integration or test_tutorial or test_pylsdalton or test_job_farm)'
     - deactivate
 
 python-3.8:
@@ -52,11 +71,12 @@ python-3.8:
   interruptible: true
   script:
     - python -m venv gitlab-ci
-    - source gitlab-ci/bin/activate
-    - python -m pip install --upgrade pip setuptools wheel
-    - python -m pip install -r requirements.txt
-    - python -m pip install .
-    - pytest -k 'not (test_integration or test_tutorial or test_integrals or test_job_farm)'
+    - . gitlab-ci/bin/activate
+    - pip install --upgrade pip setuptools wheel
+    - pip install -r requirements.txt
+    - pip install -r tests/requirements.txt
+    - pip install .
+    - pytest -k 'not (test_integration or test_tutorial or test_pylsdalton or test_job_farm)'
     - deactivate
 
 python-3.7:
@@ -66,11 +86,12 @@ python-3.7:
   interruptible: true
   script:
     - python -m venv gitlab-ci
-    - source gitlab-ci/bin/activate
-    - python -m pip install --upgrade pip setuptools wheel
-    - python -m pip install -r requirements.txt
-    - python -m pip install .
-    - pytest -k 'not (test_integration or test_tutorial or test_integrals or test_job_farm)'
+    - . gitlab-ci/bin/activate
+    - pip install --upgrade pip setuptools wheel
+    - pip install -r requirements.txt
+    - pip install -r tests/requirements.txt
+    - pip install .
+    - pytest -k 'not (test_integration or test_tutorial or test_pylsdalton or test_job_farm)'
     - deactivate
 
 windows:
@@ -85,11 +106,12 @@ windows:
     - py get-pip.py
     - py -m pip install --upgrade pip
     - py -m pip install -r requirements.txt
+    - py -m pip install -r tests/requirements.txt
     - py -m pip install .
-    - py -m pytest -k 'not (test_integration or test_tutorial or test_integrals or test_job_farm)'
+    - py -m pytest -k 'not (test_integration or test_tutorial or test_pylsdalton or test_job_farm)'
 
-integration:
-  stage: test
+integration-dalton:
+  stage: integration
   image: registry.gitlab.com/daltonproject/docker:stable
   variables:
     DP_MPI_COMMAND: "mpirun --allow-run-as-root -np"
@@ -97,26 +119,45 @@ integration:
   interruptible: true
   script:
     - python -m venv gitlab-ci
-    - source gitlab-ci/bin/activate
-    - python -m pip install --upgrade pip setuptools wheel
-    - python -m pip install -r requirements.txt
-    - python -m pip install .
-    - pytest -k 'test_integration and not compute_farm'
+    - . gitlab-ci/bin/activate
+    - pip install --upgrade pip setuptools wheel
+    - pip install -r requirements.txt
+    - pip install -r tests/requirements.txt
+    - pip install .
+    - pytest -k 'not compute_farm' tests/test_integration_dalton.py
     - deactivate
 
-integrals:
-  stage: test
+integration-lsdalton:
+  stage: integration
+  image: registry.gitlab.com/daltonproject/docker:stable
+  variables:
+    DP_MPI_COMMAND: "mpirun --allow-run-as-root -np"
+  needs: [ linting ]
+  interruptible: true
+  script:
+    - python -m venv gitlab-ci
+    - . gitlab-ci/bin/activate
+    - pip install --upgrade pip setuptools wheel
+    - pip install -r requirements.txt
+    - pip install -r tests/requirements.txt
+    - pip install .
+    - pytest -k 'not compute_farm' tests/test_integration_lsdalton.py
+    - deactivate
+
+integration-pylsdalton:
+  stage: integration
   image: registry.gitlab.com/daltonproject/docker:stable
   needs: [linting]
   interruptible: true
   script:
     - python -m venv gitlab-ci
-    - source gitlab-ci/bin/activate
+    - . gitlab-ci/bin/activate
     - export PYTHONPATH=/pylsdalton/lib/python:${PYTHONPATH}
-    - python -m pip install --upgrade pip setuptools wheel
-    - python -m pip install -r requirements.txt
-    - python -m pip install .
-    - pytest -k 'test_integrals'
+    - pip install --upgrade pip setuptools wheel
+    - pip install -r requirements.txt
+    - pip install -r tests/requirements.txt
+    - pip install .
+    - pytest tests/test_integration_pylsdalton.py
     - deactivate
 
 documentation:
@@ -128,18 +169,21 @@ documentation:
   interruptible: true
   script:
     - python -m venv gitlab-ci
-    - source gitlab-ci/bin/activate
-    - python -m pip install --upgrade pip setuptools wheel
-    - python -m pip install -r requirements.txt
-    - python -m pip install .
+    - . gitlab-ci/bin/activate
+    - pip install --upgrade pip setuptools wheel
+    - pip install -r requirements.txt
+    - pip install -r tests/requirements.txt
+    - pip install -r docs/requirements.txt
+    - pip install .
     - sphinx-build -W docs test_docs
-    - pytest -k 'test_tutorial'
+    - pytest
       --doctest-glob='*.md'
       --doctest-glob='*.rst'
+      tests/test_tutorial.py
     - deactivate
 
 coverage:
-  stage: test
+  stage: coverage
   image: registry.gitlab.com/daltonproject/docker:stable
   variables:
     DP_MPI_COMMAND: "mpirun --allow-run-as-root -np"
@@ -148,9 +192,10 @@ coverage:
   coverage: '/^TOTAL.+?(\d+\%)$/'
   script:
     - python -m venv gitlab-ci
-    - source gitlab-ci/bin/activate
-    - python -m pip install --upgrade pip setuptools wheel
-    - python -m pip install -r requirements.txt
-    - python -m pip install .
-    - pytest -k 'not (test_tutorial or test_job_farm or compute_farm)' --cov-report term-missing --cov=daltonproject
+    - . gitlab-ci/bin/activate
+    - pip install --upgrade pip setuptools wheel
+    - pip install -r requirements.txt
+    - pip install -r tests/requirements.txt
+    - pip install .
+    - pytest -k 'not (test_tutorial or job_farm or compute_farm)' --cov-report term-missing --cov=daltonproject
     - deactivate

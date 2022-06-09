@@ -73,7 +73,7 @@ class SymmetryAnalysis:
         if labels is not None:
             self.labels = labels
         else:
-            self.labels = np.copy(self.mass, dtype=str).tolist()
+            self.labels = self.mass.astype(str)
         self.symmetry_elements: Dict[str, np.ndarray] = {}
         # Move molecule to center of mass.
         self._xyz = xyz

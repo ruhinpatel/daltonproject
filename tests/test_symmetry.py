@@ -244,3 +244,13 @@ def test_d6d_point_group(datafiles):
     assert check_if_molecule_is_same(molecule.coordinates, ref_molecule.coordinates, molecule.labels,
                                      ref_molecule.labels) or check_if_molecule_is_same(
                                          molecule.coordinates, ref2_coordinates, molecule.labels, ref_molecule.labels)
+
+
+@pytest.mark.datafiles(pytest.DATADIR / 'Hypochloric_Acid.xyz')
+def test_nolabel(datafiles):
+    """Check that the symmetry module works when no labels are specified."""
+    with chdir(datafiles):
+        mol = dp.Molecule(input_file=(datafiles / 'Hypochloric_Acid.xyz'), symmetry=False)
+        sym = dp.symmetry.SymmetryAnalysis(mol.elements, mol.coordinates)
+        sym.find_symmetry()
+    assert sym.point_group == 'Cs'

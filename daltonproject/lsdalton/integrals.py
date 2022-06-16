@@ -346,9 +346,11 @@ def electrostatic_potential(density_matrix: np.ndarray,
     if not pylsdalton:
         raise Exception('PyLSDalton is not available.')
     if geometric_derivative_order > 0:
-        raise NotImplementedError('Geometric derivatives are not implemented for ' 'electrostatic potentials.')
+        raise NotImplementedError('Geometric derivatives are not implemented for '
+                                  'electrostatic potentials.')
     if magnetic_derivative_order > 0:
-        raise NotImplementedError('Magnetic derivatives are not implemented for ' 'electrostatic potentials.')
+        raise NotImplementedError('Magnetic derivatives are not implemented for '
+                                  'electrostatic potentials.')
     if ep_derivative_order[0] < 0:
         raise ValueError('Minimum EP-derivative order must be larger than or equal to zero')
     if ep_derivative_order[1] > 1:
@@ -539,7 +541,8 @@ def multipole_interaction_matrix(moments: np.ndarray,
         raise NotImplementedError('Geometric derivatives higher than order 4 are not allowed for '
                                   'multipole interaction matrix.')
     if magnetic_derivative_order > 0:
-        raise NotImplementedError('Magnetic derivatives are not implemented for ' 'multipole interaction matrix.')
+        raise NotImplementedError('Magnetic derivatives are not implemented for '
+                                  'multipole interaction matrix.')
     if multipole_orders[0] < 0:
         raise ValueError('Minimum multipole order must be larger than or equal to zero.')
     if multipole_orders[0] > multipole_orders[1]:

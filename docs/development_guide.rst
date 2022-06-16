@@ -52,6 +52,13 @@ Continuous Integration and Code Coverage
 The Dalton Project uses continuous integration through GitLab CI and code
 coverage through `codecov.io <https://codecov.io/gl/daltonproject/daltonproject>`_.
 
+The test suite for Dalton Project can be run locally using::
+
+    $ pytest tests/*
+
+The requirements for the testing suite can be installed by::
+
+    $ pip install [--user] -r tests/requirements.txt
 
 Documentation
 -------------
@@ -64,11 +71,6 @@ The documentation can be generated locally by running the following command::
 
     $ sphinx-build docs local_docs
 
-This requires `sphinx rtd theme <https://github.com/readthedocs/sphinx_rtd_theme>`_.
-The theme is available through **pip**::
+Requirements for the documentation can be installed as::
 
-    $ pip install sphinx_rtd_theme
-
-or **conda**::
-
-    $ conda install -c anaconda sphinx_rtd_theme
+    $ pip install [--user] -r docs/requirements.txt

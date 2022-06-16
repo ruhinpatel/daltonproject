@@ -111,15 +111,6 @@ Many both newer and older versions are likely to work as well. Using
 environment but can safely be omitted if you are working within a virtual
 environment.
 
-Alternatively, if **conda** is preferred the requirements can be installed as:
-
-    $ conda env update -f environment.yml
-
-This will update the conda base environment. Dalton Project can be installed
-in another conda environment by changing the line `name: base` to
-`name: <name-of-environment>` in the *environment.yml* file. Note that some
-packages will still be installed by **pip**.
-
 Before making any changes, make sure that all tests pass by running the test
 suite (integration tests require that the path to external libraries are in the
 *PATH* environment variable):

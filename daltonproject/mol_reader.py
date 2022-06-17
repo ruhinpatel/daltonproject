@@ -15,7 +15,7 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
-from typing import Dict, Tuple
+from typing import Any, List, Tuple
 
 import numpy as np
 from qcelemental import PhysicalConstantsContext, periodictable
@@ -36,162 +36,139 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
         Molecule and Basis objects.
     """
     with open(f'{filename}', 'r') as mol_file:
-        lines = mol_file.read().split('\n')
+        filelines = mol_file.read().split('\n')
     with_generator = False
     with_atombasis = False
-    if 'atombasis' in lines[0].lower():
+    lines = iter(filelines)
+    line = next(lines)
+    basis_set = {}
+    if line.lower() == 'atombasis':
         with_atombasis = True
-        basis_set: Dict[str, str] = {}
-    else:
-        basis_set = {'without_atombasis': lines[1]}
-    if with_atombasis:
-        line_list = lines[3].lower().replace('=', ' ').split()
-    else:
-        line_list = lines[4].lower().replace('=', ' ').split()
-    # Finding the charge of the molecule.
-    if 'charge' in line_list:
-        charge = int(float(line_list[line_list.index('charge') + 1]))
-    else:
-        charge = 0
-    # Finding the unit of the coordinates
-    if 'angstrom' in line_list:
-        coordinate_unit = 'angstrom'
-    else:
-        coordinate_unit = 'bohr'
-    if 'generators' in line_list:
-        with_generator = True
-        num_generators = int(float(line_list[line_list.index('generators') + 1]))
-        x1, y1, z1, x2, y2, z2, x3, y3, z3 = 1, 1, 1, 1, 1, 1, 1, 1, 1
-        if num_generators >= 1:
-            generator_1 = line_list[line_list.index('generators') + 2]
-            if 'x' in generator_1:
-                x1 = -1
-            if 'y' in generator_1:
-                y1 = -1
-            if 'z' in generator_1:
-                z1 = -1
-        if num_generators >= 2:
-            generator_2 = line_list[line_list.index('generators') + 3]
-            if 'x' in generator_2:
-                x2 = -1
-            if 'y' in generator_2:
-                y2 = -1
-            if 'z' in generator_2:
-                z2 = -1
-        if num_generators >= 3:
-            generator_3 = line_list[line_list.index('generators') + 4]
-            if 'x' in generator_3:
-                x3 = -1
-            if 'y' in generator_3:
-                y3 = -1
-            if 'z' in generator_3:
-                z3 = -1
-    # Read coordinates and labels (and basis set if ATOMBASIS).
-    atom_counter = 0
-    num_atoms = 0
-    current_basis = ''
-    atom_lines = ''
-    if with_atombasis:
-        start_idx = 3
-    else:
-        start_idx = 4
-    if not with_generator:
-        for line in lines[start_idx:]:
-            if 'atoms' in line.lower():
-                line_list_original = line.replace('=', ' ').split()
-                line_list = line.lower().replace('=', ' ').split()
-                # Find which element it is.
-                current_element = periodictable.to_symbol(int(float(line_list[line_list.index('charge') + 1])))
-                if with_atombasis:
-                    # Determine basis set for coming labels.
-                    # Basis set needs to be case sensitive.
-                    # Therefore 'line_list_original' is used here.
-                    current_basis = line_list_original[line_list.index('basis') + 1]
-                # Reset atom_counter.
-                atom_counter = 0
-                num_atoms = int(float(line_list[line_list.index('atoms') + 1]))
-            elif atom_counter < num_atoms:
-                atom_counter += 1
-                coordinate = np.array([float(line.split()[1]),
-                                       float(line.split()[2]),
-                                       float(line.split()[3])]) * constants.conversion_factor(
-                                           coordinate_unit, 'angstrom')
-                label = line.split()[0]
-                atom_lines += f'{current_element} {coordinate[0]} {coordinate[1]} {coordinate[2]} {label};'
-                if with_atombasis:
-                    basis_set[label] = current_basis
-    else:
-        # Handle reading coordinates from generator.
-        for line in lines[start_idx:]:
-            if 'atoms' in line.lower():
-                line_list_original = line.replace('=', ' ').split()
-                line_list = line.lower().replace('=', ' ').split()
-                # Find which element it is.
-                current_element = periodictable.to_symbol(int(float(line_list[line_list.index('charge') + 1])))
-                if with_atombasis:
-                    # Determine basis set for coming labels.
-                    # Basis set needs to be case sensitive.
-                    # Therefore 'line_list_original' is used here.
-                    current_basis = line_list_original[line_list.index('basis') + 1]
-                # Reset atom_counter.
-                atom_counter = 0
-                num_atoms = int(float(line_list[line_list.index('atoms') + 1]))
-            elif atom_counter < num_atoms:
-                atom_counter += 1
-                coordinate = np.array([float(line.split()[1]),
-                                       float(line.split()[2]),
-                                       float(line.split()[3])]) * constants.conversion_factor(
-                                           coordinate_unit, 'angstrom')
-                label = line.split()[0]
-                atom_lines += f'{current_element} {coordinate[0]} {coordinate[1]} {coordinate[2]} {label};'
-                if with_atombasis:
-                    basis_set[label] = current_basis
-                found_coordinates = [coordinate.tolist()]
-                next_coordinate = np.array([x1 * coordinate[0], y1 * coordinate[1], z1 * coordinate[2]])
-                # The if statement is to ensure that the generator wont place an atom on top of another atom.
-                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
-                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]}' \
-                                  f' {next_coordinate[2]} {label};'
-                    found_coordinates.append(next_coordinate.tolist())
-                next_coordinate = np.array([x2 * coordinate[0], y2 * coordinate[1], z2 * coordinate[2]])
-                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
-                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]}' \
-                                  f' {next_coordinate[2]} {label};'
-                    found_coordinates.append(next_coordinate.tolist())
-                next_coordinate = np.array([x3 * coordinate[0], y3 * coordinate[1], z3 * coordinate[2]])
-                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
-                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]}' \
-                                  f' {next_coordinate[2]} {label};'
-                    found_coordinates.append(next_coordinate.tolist())
-                next_coordinate = np.array(
-                    [x1 * x2 * coordinate[0], y1 * y2 * coordinate[1], z1 * z2 * coordinate[2]])
-                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
-                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]}' \
-                                  f' {next_coordinate[2]} {label};'
-                    found_coordinates.append(next_coordinate.tolist())
-                next_coordinate = np.array(
-                    [x1 * x3 * coordinate[0], y1 * y3 * coordinate[1], z1 * z3 * coordinate[2]])
-                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
-                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]}' \
-                                  f' {next_coordinate[2]} {label};'
-                    found_coordinates.append(next_coordinate.tolist())
-                next_coordinate = np.array(
-                    [x2 * x3 * coordinate[0], y2 * y3 * coordinate[1], z2 * z3 * coordinate[2]])
-                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
-                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]}' \
-                                  f' {next_coordinate[2]} {label};'
-                    found_coordinates.append(next_coordinate.tolist())
+        next(lines)
+        next(lines)
+    elif line.lower() == 'basis':
+        atom_basis = next(lines)
+        basis_set['without_atombasis'] = atom_basis
+        next(lines)
+        next(lines)
+    options = next(lines).split()
+    molecule_charge = 0
+    coordinate_unit = 'bohr'
+    for idx, option in enumerate(options):
+        if 'atomtypes=' in option.lower():
+            atomtypes = int(float(option.split('=')[1]))
+        elif 'charge=' in option.lower():
+            molecule_charge = int(float(option.split('=')[1]))
+        elif 'angstrom' in option.lower():
+            coordinate_unit = 'angstrom'
+        elif 'generators=' in option.lower():
+            num_generators = int(float(option.split('=')[1]))
+            generator_symbols = options[idx + 1:idx + num_generators + 1]
+            with_generator = True
+            x1, y1, z1, x2, y2, z2, x3, y3, z3 = 1, 1, 1, 1, 1, 1, 1, 1, 1
+            if num_generators >= 1:
+                generator_1 = generator_symbols[0].lower()
+                if 'x' in generator_1:
+                    x1 = -1
+                if 'y' in generator_1:
+                    y1 = -1
+                if 'z' in generator_1:
+                    z1 = -1
+            if num_generators >= 2:
+                generator_2 = generator_symbols[1].lower()
+                if 'x' in generator_2:
+                    x2 = -1
+                if 'y' in generator_2:
+                    y2 = -1
+                if 'z' in generator_2:
+                    z2 = -1
+            if num_generators >= 3:
+                generator_3 = generator_symbols[2].lower()
+                if 'x' in generator_3:
+                    x3 = -1
+                if 'y' in generator_3:
+                    y3 = -1
+                if 'z' in generator_3:
+                    z3 = -1
+    # element_number, x, y, z, label, atom_basis
+    molecule_information: List[List[Any]] = []
+    label2basis = {}
+    for atomtype_idx in range(atomtypes):
+        atom_options = next(lines).split()
+        for atom_option in atom_options:
+            if 'atoms=' in atom_option.lower():
+                number_atoms = int(float(atom_option.split('=')[1]))
+            elif 'basis=' in atom_option.lower():
+                atom_basis = atom_option.split('=')[1]
+            elif 'charge=' in atom_option.lower():
+                atom_charge = int(float(atom_option.split('=')[1]))
+        for atom_idx in range(number_atoms):
+            atom_properties = next(lines).split()
+            label = atom_properties[0]
+            x, y, z = map(float, atom_properties[1:4])
+            if not with_generator:
+                molecule_information.append([atom_charge, x, y, z, label, atom_basis])
+                if label not in label2basis:
+                    label2basis[label] = [atom_basis]
+                else:
+                    if atom_basis not in label2basis[label]:
+                        label2basis[label].append(atom_basis)
+            else:
+                new_coordinates = [[x, y, z]]
+                next_coordinate = np.array([x1 * x, y1 * y, z1 * z])
+                if np.all(np.sum((new_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
+                    new_coordinates.append(next_coordinate)
+                next_coordinate = np.array([x2 * x, y2 * y, z2 * z])
+                if np.all(np.sum((new_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
+                    new_coordinates.append(next_coordinate)
+                next_coordinate = np.array([x3 * x, y3 * y, z3 * z])
+                if np.all(np.sum((new_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
+                    new_coordinates.append(next_coordinate)
+                next_coordinate = np.array([x1 * x2 * x, y1 * y2 * y, z1 * z2 * z])
+                if np.all(np.sum((new_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
+                    new_coordinates.append(next_coordinate)
+                next_coordinate = np.array([x2 * x3 * x, y2 * y3 * y, z2 * z3 * z])
+                if np.all(np.sum((new_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
+                    new_coordinates.append(next_coordinate)
+                next_coordinate = np.array([x1 * x3 * x, y1 * y3 * y, z1 * z3 * z])
+                if np.all(np.sum((new_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
+                    new_coordinates.append(next_coordinate)
                 next_coordinate = np.array([
-                    x1 * x2 * x3 * coordinate[0],
-                    y1 * y2 * y3 * coordinate[1],
-                    z1 * z2 * z3 * coordinate[2],
+                    x1 * x2 * x3 * x,
+                    y1 * y2 * y3 * y,
+                    z1 * z2 * z3 * z,
                 ])
-                if np.all(np.sum((found_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
-                    atom_lines += f'{current_element} {next_coordinate[0]} {next_coordinate[1]}' \
-                                  f' {next_coordinate[2]} {label};'
-                    found_coordinates.append(next_coordinate.tolist())
+                if np.all(np.sum((new_coordinates - next_coordinate)**2, axis=1)**2 > 1e-3):
+                    new_coordinates.append(next_coordinate)
+                for coordinate in new_coordinates:
+                    x, y, z = coordinate
+                    molecule_information.append([atom_charge, x, y, z, label, atom_basis])
+                    if label not in label2basis:
+                        label2basis[label] = [atom_basis]
+                    else:
+                        if atom_basis not in label2basis[label]:
+                            label2basis[label].append(atom_basis)
+    # Fix labels, https://gitlab.com/daltonproject/daltonproject/-/issues/5
+    for idx in range(len(molecule_information)):
+        label = molecule_information[idx][4]
+        atom_basis = molecule_information[idx][5]
+        if len(label2basis[label]) == 1:
+            # If the len() is 1, then all with the label has the same basis.
+            continue
+        else:
+            molecule_information[idx][4] = f'{label}{label2basis[label].index(atom_basis) + 1}'
+    # Contruct the input for Molecule and basis
+    atom_lines = ''
+    for atom_charge, x, y, z, label, atom_basis in molecule_information:
+        element = periodictable.to_symbol(atom_charge)
+        x_mod = x * constants.conversion_factor(coordinate_unit, 'angstrom')
+        y_mod = y * constants.conversion_factor(coordinate_unit, 'angstrom')
+        z_mod = z * constants.conversion_factor(coordinate_unit, 'angstrom')
+        atom_lines += f'{element} {x_mod} {y_mod} {z_mod} {label};'
+        if with_atombasis:
+            basis_set[label] = atom_basis
     # The -1 is to remove the trailing ";".
-    molecule = Molecule(atoms=atom_lines[:-1], charge=charge)
+    molecule = Molecule(atoms=atom_lines[:-1], charge=molecule_charge)
     if with_atombasis:
         basis = Basis(basis=basis_set)
     else:

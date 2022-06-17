@@ -1,0 +1,12 @@
+ATOMBASIS
+
+
+Atomtypes=4 Charge=0
+Charge=1 Atoms=1 Basis=3-21G
+H    0.7493682    0.0000000    0.4424329
+Charge=8 Atoms=1 Basis=STO-2G
+O    0.0000000    0.0000000   -0.1653507
+Charge=1 Atoms=1 Basis=STO-3G
+H   -0.7493682    0.0000000    0.4424329
+Charge=1 Atoms=1 Basis=3-21G
+H    0.7493682    0.0000000    1.4424329

@@ -154,3 +154,31 @@ def test_specifying_units_molfile(datafiles):
     molecule_bohr, basis = dp.mol_reader(datafiles / 'Formaldehyde_generator.mol')
     molecule_angstrom, basis = dp.mol_reader(datafiles / 'Formaldehyde_generator_angstrom.mol')
     np.testing.assert_allclose(molecule_bohr.coordinates, molecule_angstrom.coordinates, atol=1e-5)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'h2o_atombasis.mol', )
+def test_atombasis_different_basis_same_atom(datafiles):
+    molecule, basis = dp.mol_reader(datafiles / 'h2o_atombasis.mol')
+    ref_coordinates = np.array([[0.39654857, 0., 0.23412541], [0., 0., -0.08749982], [-0.39654857, 0.,
+                                                                                      0.23412541]])
+    ref_charge = 0
+    assert molecule.coordinates == pytest.approx(ref_coordinates)
+    assert ref_charge == molecule.charge
+    assert '3-21G' == basis.basis['H1']
+    assert 'STO-2G' == basis.basis['O']
+    assert 'STO-3G' == basis.basis['H2']
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'h3o_atombasis.mol', )
+def test_atombasis_different_basis_same_atom_2(datafiles):
+    molecule, basis = dp.mol_reader(datafiles / 'h3o_atombasis.mol')
+    ref_coordinates = np.array([[0.39654857, 0., 0.23412541], [0., 0., -0.08749982], [-0.39654857, 0., 0.23412541],
+                                [0.39654857, 0., 0.76330262]])
+    ref_charge = 0
+    assert molecule.coordinates == pytest.approx(ref_coordinates)
+    assert ref_charge == molecule.charge
+    assert '3-21G' == basis.basis['H1']
+    assert 'STO-2G' == basis.basis['O']
+    assert 'STO-3G' == basis.basis['H2']

@@ -50,7 +50,7 @@ def test_qcmethod_exception():
 def test_qcmethod_scf_threshold():
     test = dp.QCMethod('HF')
     test.scf_threshold(1e-6)
-    assert pytest.approx(test.settings['scf_threshold'], 1e-6)
+    assert test.settings['scf_threshold'] == pytest.approx(1e-6)
 
 
 def test_qcmethod_range_separation_parameter():
@@ -63,10 +63,10 @@ def test_qcmethod_range_separation_parameter():
         test.range_separation_parameter(0.4)
     test = dp.QCMethod('HFsrDFT')
     test.range_separation_parameter(0.4)
-    assert pytest.approx(test.settings['range_separation_parameter'], 0.4)
+    assert test.settings['range_separation_parameter'] == pytest.approx(0.4)
     test = dp.QCMethod('HFsrDFT')
     test.range_separation_parameter(1)
-    assert pytest.approx(test.settings['range_separation_parameter'], 1.0)
+    assert test.settings['range_separation_parameter'] == pytest.approx(1.0)
 
 
 def test_qcmethod_complete_active_space():
@@ -91,9 +91,9 @@ def test_qcmethod_complete_active_space():
         test.complete_active_space(2, 4, 3)
     test = dp.QCMethod('CASSCF')
     test.complete_active_space(2, 4, 3)
-    assert pytest.approx(test.settings['num_inactive_orbitals'], [3])
-    assert pytest.approx(test.settings['num_cas_orbitals'], [4])
-    assert pytest.approx(test.settings['num_active_electrons'], 2)
+    assert test.settings['num_inactive_orbitals'] == [3]
+    assert test.settings['num_cas_orbitals'] == [4]
+    assert test.settings['num_active_electrons'] == 2
 
 
 def test_input_orbital_coefficients_exceptions():

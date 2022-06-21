@@ -17,6 +17,7 @@ files using the following code-style checkers and formatters
 - `isort <https://timothycrosley.github.io/isort/>`_
 - `mypy <http://mypy-lang.org/>`_
 - `Doc8 <https://github.com/PyCQA/doc8>`_
+- `pydocstyle <https://github.com/PyCQA/pydocstyle>`_
 
 In addition, it will check and fix other file types for trailing whitespaces
 and more. These code-style checkers and formatters are used to make the

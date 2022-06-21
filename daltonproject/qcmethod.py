@@ -1,3 +1,4 @@
+"""Quantum chemistry methods module."""
 #  Copyright (C)  The Dalton Project Developers.
 #
 #  This program is free software: you can redistribute it and/or modify
@@ -21,7 +22,7 @@ import numpy as np
 
 
 class QCMethod:
-    """Specifies the QC method including all associated settings."""
+    """Specifies the QC method, including all associated settings."""
 
     def __init__(self,
                  qc_method: str,
@@ -41,6 +42,7 @@ class QCMethod:
             coulomb: Name of approximation to use for the Coulomb contribution.
             scf_threshold: SCF convergence threshold.
             integral_family: Specify if internal integral intermediates should be reused for family basis sets.
+            exact_exchange: Amount of exact exchange used in DFT calculations.
             environment: Name of the environment model.
         """
         self.settings: Dict[str, Any] = {}
@@ -61,6 +63,7 @@ class QCMethod:
             self.environment(environment)
 
     def __repr__(self):
+        """Return a printable representation of QCMethod instance."""
         # use list avoid doing string +=, since it scales quadratically in the number of elements
         repr_items = [f'{self.__class__.__name__}(']
         # used to work out padding
@@ -84,7 +87,7 @@ class QCMethod:
         return ''.join(repr_items)
 
     def qc_method(self, qc_method: str) -> None:
-        """Specifies quantum chemistry method.
+        """Specify quantum chemistry method.
 
         Args:
             qc_method: Name of quantum chemical method.

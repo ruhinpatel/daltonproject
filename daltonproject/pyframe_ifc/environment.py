@@ -1,3 +1,4 @@
+"""Environments through PyFraME."""
 #  Copyright (C)  The Dalton Project Developers.
 #
 #  This program is free software: you can redistribute it and/or modify
@@ -39,6 +40,7 @@ class Embedding:
     """Embedding base class."""
 
     def __init__(self, input_file: str) -> None:
+        """Initialize Embedding instance."""
         if not os.path.isfile(input_file):
             raise FileNotFoundError(f'Input file "{input_file}" was not found.')
         file_path, file_name = os.path.split(input_file)
@@ -103,6 +105,7 @@ class PolarizableEmbedding(Embedding, Environment):
     """Polarizable embedding (PE) environment model."""
 
     def __init__(self, input_file: str) -> None:
+        """Initialize PolarizableEmbedding instance."""
         Embedding.__init__(self, input_file=input_file)
         Environment.__init__(self, model='PE')
 
@@ -118,12 +121,14 @@ class PolarizableEmbedding(Embedding, Environment):
     #         self.core_fragments: Optional[FragmentDict] = None
 
     def get_input_string(self, input_format: str) -> str:
+        """Return content of PE input file as a string."""
         pot_file = Path(f'./{self._system.name}/{self._system.name}.pot')
         with open(f'{pot_file}') as f:
             input_string = f.read()
         return input_string
 
     def write_input_files(self, filename: str, input_format: str) -> None:
+        """Write PE input files."""
         pot_file = Path(f'./{self._system.name}/{self._system.name}.pot')
         shutil.copyfile(src=pot_file, dst=f'{filename}.pot')
 
@@ -174,10 +179,12 @@ class PolarizableDensityEmbedding(Embedding, Environment):
     """Polarizable density embedding (PDE) environment model."""
 
     def __init__(self, input_file: str) -> None:
+        """Initialize PolarizableDensityEmbedding instance."""
         Embedding.__init__(self, input_file=input_file)
         Environment.__init__(self, model='PDE')
 
     def get_input_string(self, input_format: str) -> str:
+        """Return the content of PE input files as a string."""
         pot_file = Path(f'./{self._system.name}/{self._system.name}.pot')
         h5_file = Path(f'./{self._system.name}/{self._system.name}.h5')
         with open(f'{pot_file}') as f:
@@ -188,6 +195,7 @@ class PolarizableDensityEmbedding(Embedding, Environment):
         return pot_string + h5_string
 
     def write_input_files(self, filename: str, input_format: str) -> None:
+        """Write PDE input files."""
         pot_file = Path(f'./{self._system.name}/{self._system.name}.pot')
         h5_file = Path(f'./{self._system.name}/{self._system.name}.h5')
         stdout, stderr, return_code = run(f'h5jam -i {h5_file} -u {pot_file} -o {filename}.pot')

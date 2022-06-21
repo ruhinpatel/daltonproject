@@ -801,7 +801,7 @@ def test_molecular_gradients_exceptions(datafiles):
         output.gradients
     output = dp.dalton.OutputParser(datafiles / 'molgrad_sym_dalton')
     with pytest.raises(Exception,
-                       match='Extraction of molecular gradients from Dalton output file is only'
+                       match='Extraction of molecular gradients from the Dalton output file is only'
                        ' supported without use of symmetry.'):
         output.gradients
 

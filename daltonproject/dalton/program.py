@@ -656,12 +656,12 @@ def dalton_input(qc_method: QCMethod, properties: Property, environment: Optiona
     # yapf: enable
 
     def parse_input_tree(section_tree: defaultdict, input_string: str = '') -> str:
-        """Parse section tree and convert to Dalton input string
+        """Parse section tree and convert to Dalton input string.
 
         Args:
             section_tree: A nested dict of dicts, which contains the activated
-                dalton sections, subsections, keywords and values
-            input_string: The string which becomes the final dalton input
+                dalton sections, subsections, keywords and values.
+            input_string: The string which becomes the final dalton input.
 
         Returns:
             String of Dalton input.

@@ -1,3 +1,4 @@
+"""LSDalton integrals."""
 #  Copyright (C)  The Dalton Project Developers.
 #
 #  This program is free software: you can redistribute it and/or modify
@@ -119,7 +120,7 @@ def num_basis_functions(molecule: Molecule, basis: Basis, qc_method: QCMethod) -
 
 
 def num_ri_basis_functions(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> int:
-    """Returns the number of auxiliary (RI) basis functions.
+    """Return the number of auxiliary (RI) basis functions.
 
     Args:
         molecule: Molecule object.
@@ -486,7 +487,7 @@ def nuclear_electrostatic_potential(points: np.ndarray,
 
 
 def nuclear_energy(molecule: Molecule) -> float:
-    """Calculate the nuclear-repulsion energy
+    """Calculate the nuclear-repulsion energy.
 
     Args:
         molecule: Molecule object.

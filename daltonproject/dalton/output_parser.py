@@ -1,4 +1,4 @@
-"""Parse Dalton output files"""
+"""Parse the Dalton output files."""
 #  Copyright (C)  The Dalton Project Developers.
 #
 #  This program is free software: you can redistribute it and/or modify
@@ -31,19 +31,20 @@ constants = PhysicalConstantsContext('CODATA2018')
 
 
 class OutputParser(program.OutputParser):
-    """Parse Dalton output files."""
+    """Parse the Dalton output files."""
 
     def __init__(self, filename: str) -> None:
+        """Initialize Dalton output parser."""
         self._filename = filename
 
     @property
     def filename(self) -> str:
-        """Name of the Dalton output files without the extension."""
+        """Name of the the Dalton output files without the extension."""
         return self._filename
 
     @property
     def energy(self) -> float:
-        """Extract the final energy from Dalton output file."""
+        """Extract the final energy from the Dalton output file."""
         scf = r'\n@.*Final.*energy: +(.*)\n'
         mp2 = r'\n@.*second.*order.*energy.*: +(.*)\n'
         cc = r'\n.*Total.*CC.*energy: +(.*)\n'
@@ -64,6 +65,7 @@ class OutputParser(program.OutputParser):
 
     @property
     def dipole(self) -> np.ndarray:
+        """Extract dipole moment from the Dalton output file."""
         with open(f'{self.filename}.out', 'r') as output_file:
             for line in output_file:
                 if 'Dipole moment components' in line:
@@ -79,6 +81,7 @@ class OutputParser(program.OutputParser):
 
     @property
     def polarizability(self) -> np.ndarray:
+        """Extract polarizability from the Dalton output file."""
         polarizability = np.zeros((3, 3))
         with open(f'{self.filename}.out', 'r') as output_file:
             for line in output_file:
@@ -104,6 +107,7 @@ class OutputParser(program.OutputParser):
 
     @property
     def nmr_shieldings(self) -> np.ndarray:
+        """Extract NMR shielding constants from the Dalton output file."""
         nmr_shieldings = []
         with open(f'{self.filename}.out', 'r') as output_file:
             for line in output_file:
@@ -119,6 +123,7 @@ class OutputParser(program.OutputParser):
 
     @property
     def first_hyperpolarizability(self) -> np.ndarray:
+        """Extract the first hyperpolarizability from the Dalton output file."""
         beta = np.zeros((3, 3, 3))
         lab2idx = {'X': 0, 'Y': 1, 'Z': 2}
         with open(f'{self.filename}.out', 'r') as output_file:
@@ -146,12 +151,12 @@ class OutputParser(program.OutputParser):
 
     @property
     def electronic_energy(self) -> float:
-        """Extract the electronic energy from Dalton output file."""
+        """Extract the electronic energy from the Dalton output file."""
         return self.energy - self.nuclear_repulsion_energy
 
     @property
     def nuclear_repulsion_energy(self) -> float:
-        """Extract the nuclear repulsion energy from Dalton output file."""
+        """Extract the nuclear repulsion energy from the Dalton output file."""
         with open(f'{self.filename}.out', 'r') as output_file:
             matches = re.findall(pattern=r'\n@.*Nuclear repulsion: +(.*)\n', string=output_file.read())
         if matches == []:
@@ -162,7 +167,7 @@ class OutputParser(program.OutputParser):
 
     @property
     def num_electrons(self) -> int:
-        """Extract number of electrons from Dalton output file."""
+        """Extract the number of electrons from the Dalton output file."""
         with open(f'{self.filename}.out', 'r') as output_file:
             match = re.search(pattern=r'\n.*Number of electrons : +(.*)\n', string=output_file.read())
         if match is None:
@@ -171,7 +176,7 @@ class OutputParser(program.OutputParser):
 
     @property
     def num_orbitals(self) -> NumOrbitals:
-        """Extract number of orbitals from Dalton output file.
+        """Extract the number of orbitals from the Dalton output file.
 
         This number can be smaller than the number of basis functions, in case of linear dependencies.
         """
@@ -189,7 +194,7 @@ class OutputParser(program.OutputParser):
 
     @property
     def num_basis_functions(self) -> NumBasisFunctions:
-        """Extract number of basis functions from Dalton output file."""
+        """Extract number of basis functions from the Dalton output file."""
         found_num_basis_functions = False
         with open(f'{self.filename}.out', 'r') as output_file:
             for line in output_file:
@@ -205,7 +210,7 @@ class OutputParser(program.OutputParser):
 
     @property
     def mo_energies(self) -> OrbitalEnergies:
-        """Extract molecular orbital energies from Dalton output file."""
+        """Extract molecular orbital energies from the Dalton output file."""
         symmetry_species = extract_symmetry_species(self.filename)
         mo_energies: Dict[str, List[float]] = {sym_name: [] for sym_name in symmetry_species}
         with open(f'{self.filename}.out', 'r') as f:
@@ -241,7 +246,7 @@ class OutputParser(program.OutputParser):
 
     @property
     def homo_energy(self) -> OrbitalEnergy:
-        """Extract the highest occupied molecular orbital energy from the Dalton output file."""
+        """Extract the highest occupied molecular orbital energy from the the Dalton output file."""
         with open(f'{self.filename}.out', 'r') as f:
             lines = [line.strip() for line in f.readlines()]
         symmetry_species = extract_symmetry_species(self.filename)
@@ -256,7 +261,7 @@ class OutputParser(program.OutputParser):
 
     @property
     def lumo_energy(self) -> OrbitalEnergy:
-        """Extract the lowest unoccupied molecular orbital energy from the Dalton output file."""
+        """Extract the lowest unoccupied molecular orbital energy from the the Dalton output file."""
         symmetry_species = extract_symmetry_species(self.filename)
         with open(f'{self.filename}.out', 'r') as f:
             lines = [line.strip() for line in f.readlines()]
@@ -271,7 +276,7 @@ class OutputParser(program.OutputParser):
 
     @property
     def excitation_energies(self) -> np.ndarray:
-        """Extract one-photon excitation energies from Dalton output file."""
+        """Extract one-photon excitation energies from the Dalton output file."""
         # TODO handle symmetry (use ExcitationEnergies)
         excitation_energies: List[float] = []
         response = False
@@ -351,7 +356,7 @@ class OutputParser(program.OutputParser):
 
     @property
     def oscillator_strengths(self) -> np.ndarray:
-        """Extract one-photon oscillator strengths from Dalton output file."""
+        """Extract one-photon oscillator strengths from the Dalton output file."""
         # TODO handle symmetry
         response = False
         excita = False
@@ -407,7 +412,7 @@ class OutputParser(program.OutputParser):
 
     @property
     def two_photon_tensors(self) -> np.ndarray:
-        """Extract two-photon transition tensors from Dalton output file."""
+        """Extract two-photon transition tensors from the Dalton output file."""
         # TODO handle symmetry
         two_photon_tensors = []
         with open(f'{self.filename}.out', 'r') as output_file:
@@ -433,7 +438,7 @@ class OutputParser(program.OutputParser):
 
     @property
     def two_photon_strengths(self) -> np.ndarray:
-        """Extract two-photon transition strengths from Dalton output file."""
+        """Extract two-photon transition strengths from the Dalton output file."""
         # TODO handle symmetry
         two_photon_strengths = []
         with open(f'{self.filename}.out', 'r') as output_file:
@@ -453,7 +458,7 @@ class OutputParser(program.OutputParser):
 
     @property
     def two_photon_cross_sections(self) -> np.ndarray:
-        """Extract two-photon cross-sections from Dalton output file."""
+        """Extract two-photon cross-sections from the Dalton output file."""
         # TODO handle symmetry
         two_photon_strengths = []
         with open(f'{self.filename}.out', 'r') as output_file:
@@ -521,7 +526,7 @@ class OutputParser(program.OutputParser):
 
     @property
     def natural_occupations(self) -> Dict[int, np.ndarray]:
-        """Extract natural orbital occupation numbers from Dalton output file."""
+        """Extract natural orbital occupation numbers from the Dalton output file."""
         with open(f'{self.filename}.out', 'r') as f:
             lines = [line.strip() for line in f.readlines()]
         # Find number of symmetry species.
@@ -561,7 +566,7 @@ class OutputParser(program.OutputParser):
 
     @property
     def hyperfine_couplings(self) -> HyperfineCouplings:
-        """Extract hyperfine couplings from Dalton output file."""
+        """Extract hyperfine couplings from the Dalton output file."""
         # TODO handle symmetry
         pattern = r'TRIPLET.* LAGRANGIAN:\s+(-?[\d.]+) AVERAGE:\s+(-?[\d.]+) TOTAL:\s+(-?[\d.]+)'
         with open(f'{self.filename}.out') as f:
@@ -576,12 +581,12 @@ class OutputParser(program.OutputParser):
 
     @property
     def gradients(self) -> np.ndarray:
-        """Extract molecular gradients from Dalton output file."""
+        """Extract molecular gradients from the Dalton output file."""
         # TODO handle symmetry
         with open(f'{self.filename}.out', 'r') as f:
             lines = [line.strip() for line in f.readlines()]
         if '@    Point group: C1' not in lines:
-            raise Exception('Extraction of molecular gradients from Dalton output file is only supported without '
+            raise Exception('Extraction of molecular gradients from the Dalton output file is only supported without '
                             'use of symmetry.')
         for line in lines:
             if 'Total number of atoms:' in line:
@@ -602,20 +607,22 @@ class OutputParser(program.OutputParser):
 
     @property
     def hessian(self) -> np.ndarray:
+        """Not implemented."""
         raise NotImplementedError
 
     @property
     def dipole_gradients(self) -> np.ndarray:
+        """Not implemented."""
         raise NotImplementedError
 
     @property
     def polarizability_gradients(self) -> PolarizabilityGradients:
+        """Not implemented."""
         raise NotImplementedError
 
     @property
     def final_geometry(self) -> np.ndarray:
-        """Extract final geometry from Dalton output archive (.tar.gz).
-        """
+        """Extract final geometry from Dalton output archive (.tar.gz)."""
         with tarfile.open(f'{self.filename}.tar.gz', 'r:gz') as tar_file:
             names = tar_file.getnames()
             if 'final_geometry.xyz' not in names:
@@ -641,10 +648,10 @@ class OutputParser(program.OutputParser):
 
 
 def extract_symmetry_species(filename: str) -> List[str]:
-    """Extract symmetry species from Dalton output file.
+    """Extract symmetry species from the Dalton output file.
 
     Args:
-        filename: name of Dalton output file.
+        filename: name of the Dalton output file.
 
     Returns
         List of symmetry species.

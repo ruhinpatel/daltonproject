@@ -1,3 +1,4 @@
+"""Natural orbital occupation module."""
 #  Copyright (C)  The Dalton Project Developers.
 #
 #  This program is free software: you can redistribute it and/or modify
@@ -21,6 +22,8 @@ import numpy as np
 
 
 class NatOrbOcc(NamedTuple):
+    """Data structure for natural orbital occupations."""
+
     num_irreps: int
     strong_nat_occ: Dict[int, np.ndarray]
     weak_nat_occ: Dict[int, np.ndarray]
@@ -31,6 +34,8 @@ class NatOrbOcc(NamedTuple):
 
 
 class CAS(NamedTuple):
+    """Data structure for complete active space specification."""
+
     active_electrons: int
     active_orbitals: Union[int, List[int]]
     inactive_orbitals: Union[int, List[int]]

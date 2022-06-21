@@ -1,3 +1,4 @@
+"""Spectrum module."""
 #  Copyright (C)  The Dalton Project Developers.
 #
 #  This program is free software: you can redistribute it and/or modify
@@ -40,7 +41,7 @@ def plot_spectrum(x: np.ndarray, y: np.ndarray, xlabel: str, ylabel: str, ax: Ax
 
 
 def lorentzian(x: np.ndarray, x0: float, broadening_factor: float) -> np.ndarray:
-    """Normalized Lorentzian broadening function.
+    """Calculate normalized Lorentzian broadening function.
 
     Args:
         x: Where to evaluate the Lorentzian.
@@ -54,7 +55,7 @@ def lorentzian(x: np.ndarray, x0: float, broadening_factor: float) -> np.ndarray
 
 
 def gaussian(x: np.ndarray, x0: float, broadening_factor: float) -> np.ndarray:
-    """Normalized Gaussian broadening function.
+    """Calculate normalized Gaussian broadening function.
 
     Args:
         x: Where to evaluate the Gaussian.

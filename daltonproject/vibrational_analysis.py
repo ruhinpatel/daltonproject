@@ -1,3 +1,24 @@
+"""Vibrational analysis."""
+#  Dalton Project: A Python platform for molecular- and electronic-structure
+#  simulations of complex systems
+#
+#  Copyright (C)  The Dalton Project Developers.
+#
+#  This program is free software: you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation, either version 3 of the License, or
+#  (at your option) any later version.
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+#  Contact information can be found on our website: https://www.daltonproject.org/
+
 from typing import NamedTuple, Optional
 
 import numpy as np
@@ -13,6 +34,8 @@ constants = PhysicalConstantsContext('CODATA2018')
 
 
 class VibrationalAnalysis(NamedTuple):
+    """Data structure for vibrational properties."""
+
     frequencies: np.ndarray
     ir_intensities: Optional[np.ndarray] = None
     raman_intensities: Optional[np.ndarray] = None
@@ -76,7 +99,7 @@ def compute_ir_intensities(dipole_gradients: np.ndarray,
             nuclear displacements in Cartesian coordinates.
         transformation_matrix: Transformation matrix to convert from Cartesian
             to normal coordinates.
-        is_linear: Indicate if molecule is linear.
+        is_linear: Indicate if the molecule is linear.
 
     Returns:
         IR intensities in m^2 / (s * mol).
@@ -108,7 +131,7 @@ def compute_raman_intensities(polarizability_gradients: np.ndarray,
         vibrational_frequencies: Vibrational frequencies in cm^-1.
         transformation_matrix: Transformation matrix to convert from Cartesian
             to normal coordinates.
-        is_linear: Indicate if molecule is linear.
+        is_linear: Indicate if the molecule is linear.
 
     Returns:
         Raman intensities in C^4 * s^2 / (J * m^2 * kg).

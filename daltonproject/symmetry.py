@@ -1,3 +1,4 @@
+"""Symmetry analysis."""
 #  Copyright (C)  The Dalton Project Developers.
 #
 #  This program is free software: you can redistribute it and/or modify
@@ -65,6 +66,7 @@ class SymmetryAnalysis:
             elements: Elements.
             xyz: Cartesian coordinates of the atoms.
             symmetry_threshold: Geometrical threshold for detection of symmetry.
+            labels: Atom labels. Default is the nuclear mass.
         """
         self.symmetry_threshold = symmetry_threshold
         self.max_rotation_order = 20
@@ -160,7 +162,7 @@ class SymmetryAnalysis:
         return Symmetry(self._xyz, self.point_group)
 
     def _assign_point_group(self) -> None:
-        """Assigns the point group of the molecule."""
+        """Assign the point group of the molecule."""
         # If special symmetry group.
         if len(self._xyz) == 1:
             self.point_group = 'K'
@@ -347,7 +349,7 @@ class SymmetryAnalysis:
                     break
 
     def _find_proper_rotations(self) -> None:
-        """Find all proper rotation axes in molecule."""
+        """Find all proper rotation axes in the molecule."""
         proper_rotation_list = np.zeros((self.allocation_size, 3))
         proper_rotation_orders = np.zeros(self.allocation_size, dtype=np.int64)
         proper_rotation_idx = 0
@@ -533,7 +535,7 @@ class SymmetryAnalysis:
         self.proper_rotation_orders = proper_rotation_orders[:proper_rotation_idx]
 
     def _find_improper_rotations(self) -> None:
-        """Find all improper rotation axes in molecule."""
+        """Find all improper rotation axes in the molecule."""
         improper_rotation_list = np.zeros((self.allocation_size, 3))
         improper_rotation_orders = np.zeros(self.allocation_size, dtype=np.int64)
         improper_rotation_idx = 0
@@ -549,7 +551,7 @@ class SymmetryAnalysis:
         self.improper_rotation_orders = improper_rotation_orders[:improper_rotation_idx]
 
     def _find_reflections(self) -> None:
-        """Find all reflection planes in molecule."""
+        """Find all reflection planes in the molecule."""
         unique_normal_vectors = np.zeros((self.allocation_size, 3))
         unique_normal_vectors_idx = 0
         if self.special_group_type == 2:
@@ -1064,7 +1066,7 @@ class SymmetryAnalysis:
         return self._xyz
 
     def _calculate_center_of_mass(self) -> np.ndarray:
-        """Calculates the center of mass.
+        """Calculate the center of mass.
 
         Returns:
             Center of mass.
@@ -1119,7 +1121,7 @@ class SymmetryAnalysis:
         return PrincipalMomentsInertia(principal_moments, principal_axes)
 
     def _check_inversion(self) -> bool:
-        """Checks for inversion symmetry.
+        """Check for inversion symmetry.
 
         Returns:
             True if the molecule has inversion symmetry.
@@ -1127,7 +1129,7 @@ class SymmetryAnalysis:
         return self._check_if_molecule_is_same(np.diag([-1, -1, -1]))
 
     def _check_proper_rotation(self, axis: np.ndarray, rotation_orders: List[int]) -> int:
-        """Checks if axis is symmetry axis.
+        """Check if axis is symmetry axis.
 
         Args:
             axis: Axis of rotation.
@@ -1143,7 +1145,7 @@ class SymmetryAnalysis:
         return 0
 
     def _check_improper_rotation(self, axis: np.ndarray, rotation_order: int) -> int:
-        """Checks if axis is symmetry axis.
+        """Check if axis is symmetry axis.
 
         Args:
             axis: Axis of rotation.
@@ -1171,7 +1173,7 @@ class SymmetryAnalysis:
         return 0
 
     def _check_reflection(self, norm_vector: np.ndarray) -> bool:
-        """Checks if axis is symmetry axis.
+        """Check if axis is a symmetry axis.
 
         Args:
             norm_vector: Normal vector to plane of reflection.
@@ -1182,7 +1184,7 @@ class SymmetryAnalysis:
         return self._check_if_molecule_is_same(self.get_reflection_matrix(norm_vector))
 
     def _check_if_group_is_same(self, group_original: np.ndarray, group_new: np.ndarray) -> bool:
-        """Checks if two groups are identical within a threshold.
+        """Check if two groups are identical within a threshold.
 
         Args:
             group_original: Molecule coordinates.
@@ -1202,7 +1204,7 @@ class SymmetryAnalysis:
         return same_check
 
     def _check_if_molecule_is_same(self, transformation_mat: np.ndarray) -> bool:
-        """Checks if two molecules are identical by iteration the groups.
+        """Check if two molecules are identical by iteration the groups.
 
         Args:
             transformation_mat: matrix that transform the molecule.
@@ -1219,7 +1221,7 @@ class SymmetryAnalysis:
         return same_check
 
     def _check_if_axis_exist(self, axis: np.ndarray, operation_list: np.ndarray) -> bool:
-        """Checks if a rotation axis, is already in the list of found rotation axes.
+        """Check if a rotation axis, is already in the list of found rotation axes.
 
         Args:
             axis: New rotation axis.

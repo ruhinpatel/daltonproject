@@ -1,7 +1,8 @@
 """Classes and functions related to interfaces to executable programs.
 
 Defines methods that are required for interfaces to external programs that will
-run as executables and produce output that will be parsed."""
+run as executables and produce output that will be parsed.
+"""
 #  Copyright (C)  The Dalton Project Developers.
 #
 #  This program is free software: you can redistribute it and/or modify
@@ -38,47 +39,65 @@ from .utilities import num_cpu_cores, num_numa_nodes, run
 
 
 class NumOrbitals(NamedTuple):
+    """Data structure for the number of orbitals."""
+
     tot_num_orbitals: int
     num_orbitals_per_sym: List[int]
 
 
 class NumBasisFunctions(NamedTuple):
+    """Data structure for the number of basis functions."""
+
     tot_num_basis_functions: int
     num_basis_functions_per_sym: List[int]
 
 
 class OrbitalEnergies(NamedTuple):
+    """Data structure for molecular orbital energies."""
+
     orbital_energies: np.ndarray
     orbital_energies_per_sym: Dict[str, np.ndarray]
 
 
 class OrbitalEnergy(NamedTuple):
+    """Data structure for a single molecular orbital energy."""
+
     orbital_energy: float
     symmetry: str
 
 
 class OrbitalCoefficients(NamedTuple):
+    """Data structure for molecular orbital coefficients."""
+
     orbital_coefficients: np.ndarray
     orbital_coefficients_per_sym: Dict[str, np.ndarray]
 
 
 class ExcitationEnergies(NamedTuple):
+    """Data structure for excitation energies."""
+
     excitation_energies: np.ndarray
     excitation_energies_per_sym: Dict[str, np.ndarray]
 
 
 class OscillatorStrengths(NamedTuple):
+    """Data structure for oscillator strengths."""
+
     oscillator_strengths: np.ndarray
     oscillator_strengths_per_sym: Dict[str, np.ndarray]
 
 
 class HyperfineCouplings(NamedTuple):
+    """Data structure for hyperfine couplings."""
+
     polarization: np.ndarray
     direct: np.ndarray
     total: np.ndarray
 
 
 class PolarizabilityGradients(NamedTuple):
+    """Data structure for polarizability gradients."""
+
     frequencies: np.ndarray
     values: np.ndarray
 
@@ -86,147 +105,170 @@ class PolarizabilityGradients(NamedTuple):
 class OutputParser(ABC):
     """Abstract OutputParser class.
 
-     The implementation of this class defines methods for parsing output files
-     produced by a program.
-     """
+    The implementation of this class defines methods for parsing output files
+    produced by a program.
+    """
 
     @property
     @abstractmethod
     def filename(self) -> str:
+        """Retrieve filename."""
         pass
 
     @property
     @abstractmethod
     def energy(self) -> float:
+        """Retrieve energy."""
         pass
 
     @property
     @abstractmethod
     def dipole(self) -> np.ndarray:
+        """Retrieve dipole."""
         pass
 
     @property
     @abstractmethod
     def polarizability(self) -> np.ndarray:
+        """Retrieve polarizability."""
         pass
 
     @property
     @abstractmethod
     def first_hyperpolarizability(self) -> np.ndarray:
+        """Retrieve the first hyperpolarizability."""
         pass
 
     @property
     @abstractmethod
     def electronic_energy(self) -> float:
+        """Retrieve electronic energy."""
         pass
 
     @property
     @abstractmethod
     def nuclear_repulsion_energy(self) -> float:
+        """Retrieve nuclear-repulsion energy."""
         pass
 
     @property
     @abstractmethod
     def num_electrons(self) -> int:
+        """Retrieve the number of electrons."""
         pass
 
     @property
     @abstractmethod
     def num_orbitals(self) -> Union[int, NumOrbitals]:
+        """Retrieve the number of orbitals."""
         pass
 
     @property
     @abstractmethod
     def num_basis_functions(self) -> Union[int, NumBasisFunctions]:
+        """Retrieve the number of basis functions."""
         pass
 
     @property
     @abstractmethod
     def mo_energies(self) -> OrbitalEnergies:
+        """Retrieve molecular orbital energies."""
         pass
 
     @property
     @abstractmethod
     def homo_energy(self) -> OrbitalEnergy:
+        """Retrieve the highest occupied molecular orbital energy."""
         pass
 
     @property
     @abstractmethod
     def lumo_energy(self) -> OrbitalEnergy:
+        """Retrieve the lowest unoccupied molecular orbital energy."""
         pass
 
     @property
     @abstractmethod
     def orbital_coefficients(self) -> Union[np.ndarray, Dict[int, np.ndarray]]:
+        """Retrieve molecular orbital coefficients."""
         pass
 
     @property
     @abstractmethod
     def natural_occupations(self) -> Union[np.ndarray, Dict[int, np.ndarray]]:
+        """Retrieve natural orbital occupations."""
         pass
 
     @property
     @abstractmethod
     def gradients(self) -> np.ndarray:
-        """Gradients with respect to nuclear displacements in Cartesian coordinates."""
+        """Retrieve gradients with respect to nuclear displacements in Cartesian coordinates."""
         pass
 
     @property
     @abstractmethod
     def hessian(self) -> np.ndarray:
-        """Second derivatives with respect to nuclear displacements in Cartesian coordinates."""
+        """Retrieve second derivatives with respect to nuclear displacements in Cartesian coordinates."""
         pass
 
     @property
     @abstractmethod
     def dipole_gradients(self) -> np.ndarray:
-        """Gradients of dipole moment with respect to nuclear displacements in Cartesian coordinates."""
+        """Retrieve gradients of dipole moment with respect to nuclear displacements in Cartesian coordinates."""
         pass
 
     @property
     @abstractmethod
     def polarizability_gradients(self) -> PolarizabilityGradients:
-        """Gradients of the polarizability with respect to nuclear displacements in Cartesian coordinates."""
+        """Retrieve gradients of the polarizability with respect to nuclear displacements in Cartesian coordinates."""
         pass
 
     @property
     @abstractmethod
     def final_geometry(self) -> np.ndarray:
+        """Retrieve final geometry."""
         pass
 
     @property
     @abstractmethod
     def excitation_energies(self) -> np.ndarray:
+        """Retrieve excitation energies."""
         pass
 
     @property
     @abstractmethod
     def oscillator_strengths(self) -> np.ndarray:
+        """Retrieve oscillator strengths."""
         pass
 
     @property
     @abstractmethod
     def two_photon_tensors(self) -> np.ndarray:
+        """Retrieve two-photon tensors."""
         pass
 
     @property
     @abstractmethod
     def two_photon_strengths(self) -> np.ndarray:
+        """Retrieve two-photon strengths."""
         pass
 
     @property
     @abstractmethod
     def two_photon_cross_sections(self) -> np.ndarray:
+        """Retrieve two-photon cross-sections."""
         pass
 
     @property
     @abstractmethod
     def hyperfine_couplings(self) -> HyperfineCouplings:
+        """Retrieve hyperfine couplings."""
         pass
 
     @property
     @abstractmethod
     def nmr_shieldings(self) -> np.ndarray:
+        """Retrieve NMR shieldings."""
         pass
 
 
@@ -355,6 +397,7 @@ class ComputeSettings:
         self.launcher = launcher
 
     def __repr__(self):
+        """Return a printable representation of ComputeSettings instance."""
         repr_str = (f'ComputeSettings(work_dir={self.work_dir},'
                     f' scratch_dir={self.scratch_dir},'
                     f' mpi_command={self.mpi_command},'
@@ -369,7 +412,7 @@ class ComputeSettings:
 
     @property
     def work_dir(self) -> str:
-        """Work directory."""
+        """Return work directory."""
         return self._work_dir
 
     @work_dir.setter
@@ -378,7 +421,7 @@ class ComputeSettings:
 
     @property
     def scratch_dir(self) -> str:
-        """Scratch directory."""
+        """Return scratch directory."""
         return self._scratch_dir
 
     @scratch_dir.setter
@@ -387,7 +430,7 @@ class ComputeSettings:
 
     @property
     def node_list(self) -> List[str]:
-        """List of nodes."""
+        """Return the list of nodes."""
         return self._nodelist
 
     @node_list.setter
@@ -396,12 +439,12 @@ class ComputeSettings:
 
     @property
     def num_nodes(self):
-        """Number of nodes."""
+        """Return the number of nodes."""
         return len(self.node_list)
 
     @property
     def jobs_per_node(self) -> int:
-        """Jobs per node."""
+        """Return the number of jobs per node."""
         return self._jobs_per_node
 
     @jobs_per_node.setter
@@ -410,7 +453,7 @@ class ComputeSettings:
 
     @property
     def mpi_command(self) -> str:
-        """MPI command."""
+        """Return MPI command."""
         return self._mpi_command
 
     @mpi_command.setter
@@ -419,7 +462,7 @@ class ComputeSettings:
 
     @property
     def mpi_num_procs(self) -> int:
-        """Number of MPI processes."""
+        """Return the number of MPI processes."""
         return self._mpi_num_procs
 
     @mpi_num_procs.setter
@@ -428,7 +471,7 @@ class ComputeSettings:
 
     @property
     def omp_num_threads(self) -> int:
-        """Number of OpenMP threads (per MPI process)."""
+        """Return the number of OpenMP threads (per MPI process)."""
         return self._omp_num_threads
 
     @omp_num_threads.setter
@@ -437,7 +480,7 @@ class ComputeSettings:
 
     @property
     def memory(self) -> int:
-        """Total amount of memory in MB per node."""
+        """Return the total amount of memory in MB per node."""
         return self._memory
 
     @memory.setter
@@ -446,7 +489,7 @@ class ComputeSettings:
 
     @property
     def comm_port(self):
-        """Communication port."""
+        """Return communication port."""
         return self._comm_port
 
     @comm_port.setter
@@ -455,7 +498,7 @@ class ComputeSettings:
 
     @property
     def launcher(self) -> Optional[str]:
-        """Launcher command."""
+        """Return launcher command."""
         return self._launcher
 
     @launcher.setter
@@ -481,7 +524,8 @@ class Program(ABC):
                 compute_settings: Optional[ComputeSettings] = None,
                 filename: Optional[str] = None,
                 force_recompute: bool = False) -> OutputParser:
-        """
+        """Run a calculation.
+
         Args:
             molecule: Molecule on which a calculations is performed. This can
                 also be an atom, a fragment, or any collection of atoms.
@@ -513,7 +557,7 @@ class Program(ABC):
                                compute_settings: Optional[ComputeSettings] = None,
                                filename: Optional[str] = None,
                                force_recompute: Optional[bool] = None) -> None:
-        """Check that arguments to Program.compute.__init__ are correct type."""
+        """Check that arguments to Program.compute.__init__ are the correct types."""
         if not isinstance(molecule, Molecule):
             raise TypeError('Argument "molecule" must be an instance of the Molecule class.')
         if not isinstance(basis, Basis):

@@ -1,3 +1,4 @@
+"""Molecule module."""
 #  Copyright (C)  The Dalton Project Developers.
 #
 #  This program is free software: you can redistribute it and/or modify
@@ -78,6 +79,7 @@ class Molecule:
             self.analyze_symmetry()
 
     def __repr__(self):
+        """Return a printable representation of the Molecule instance."""
         repr_str = (f'Molecule(num_atoms={self.num_atoms},'
                     f' charge={self.charge},'
                     f' point_group={self.point_group},'
@@ -92,6 +94,7 @@ class Molecule:
     # and then:
     # def __add__(self, other: Molecule) -> Molecule:
     def __add__(self, other: object) -> object:
+        """Add two Molecule instances."""
         if not isinstance(other, Molecule):
             raise TypeError(f'Cannot add "{type(self).__name__}" and "{type(other).__name__}" types.')
         new_charge = self.charge + other.charge
@@ -202,11 +205,11 @@ class Molecule:
 
     @property
     def num_atoms(self) -> int:
-        """Number of atoms in molecule."""
+        """Return the number of atoms in the molecule."""
         return len(self.elements)
 
     def analyze_symmetry(self) -> None:
-        """Analyze the molecular symmetry. Note that this translates the molecules center of mass to the origin."""
+        """Analyze the molecular symmetry. Note that this translates the molecule's center of mass to the origin."""
         self.symmetry = SymmetryAnalysis(self.elements,
                                          self.coordinates,
                                          symmetry_threshold=self.symmetry_threshold,

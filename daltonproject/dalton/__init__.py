@@ -1,3 +1,4 @@
+"""Initialize Dalton interface module."""
 #  Copyright (C)  The Dalton Project Developers.
 #
 #  This program is free software: you can redistribute it and/or modify

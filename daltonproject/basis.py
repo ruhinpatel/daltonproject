@@ -1,3 +1,4 @@
+"""Basis module."""
 #  Copyright (C)  The Dalton Project Developers.
 #
 #  This program is free software: you can redistribute it and/or modify
@@ -31,12 +32,12 @@ class Basis:
         """Initialize Basis instance.
 
         Args:
-            basis: Basis set for molecule. Can be a string, if same basis set
-                should be applied to all atoms. Can be a dict of the type
+            basis: Basis set for molecule. Basis can be a string, if the same basis set
+                should be applied to all atoms. Basis can be a dict of the type
                 {atom_name: basis} if different basis sets are to be used for
                 different atoms.
-            ri: Auxiliary basis set for RI (optional). Follows same format as basis.
-            admm: Auxiliary basis set for ADMM (optional). Follows same format as basis.
+            ri: Auxiliary basis set for RI (optional). Follows the same format as basis.
+            admm: Auxiliary basis set for ADMM (optional). Follows the same format as basis.
         """
         validate_basis(basis)
         self.basis = basis

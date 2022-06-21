@@ -1,4 +1,4 @@
-"""Parse LSDalton output files"""
+"""Parse LSDalton output files."""
 #  Copyright (C)  The Dalton Project Developers.
 #
 #  This program is free software: you can redistribute it and/or modify
@@ -33,6 +33,7 @@ class OutputParser(program.OutputParser):
     """Parse LSDalton output files."""
 
     def __init__(self, filename: str) -> None:
+        """Initialize LSDalton output parser."""
         self._filename = filename
 
     @property
@@ -51,18 +52,22 @@ class OutputParser(program.OutputParser):
 
     @property
     def dipole(self) -> np.ndarray:
+        """Not implemented."""
         raise NotImplementedError
 
     @property
     def polarizability(self) -> np.ndarray:
+        """Not implemented."""
         raise NotImplementedError
 
     @property
     def nmr_shieldings(self) -> np.ndarray:
+        """Not implemented."""
         raise NotImplementedError
 
     @property
     def first_hyperpolarizability(self) -> np.ndarray:
+        """Not implemented."""
         raise NotImplementedError
 
     @property
@@ -85,34 +90,42 @@ class OutputParser(program.OutputParser):
 
     @property
     def num_electrons(self) -> int:
+        """Not implemented."""
         raise NotImplementedError
 
     @property
     def num_orbitals(self) -> Union[NumOrbitals, int]:
+        """Not implemented."""
         raise NotImplementedError
 
     @property
     def num_basis_functions(self) -> Union[NumBasisFunctions, int]:
+        """Not implemented."""
         raise NotImplementedError
 
     @property
     def mo_energies(self) -> OrbitalEnergies:
+        """Not implemented."""
         raise NotImplementedError
 
     @property
     def homo_energy(self) -> OrbitalEnergy:
+        """Not implemented."""
         raise NotImplementedError
 
     @property
     def lumo_energy(self) -> OrbitalEnergy:
+        """Not implemented."""
         raise NotImplementedError
 
     @property
     def orbital_coefficients(self) -> Union[np.ndarray, Dict[int, np.ndarray]]:
+        """Not implemented."""
         raise NotImplementedError
 
     @property
     def natural_occupations(self) -> Dict[int, List[float]]:
+        """Not implemented."""
         raise NotImplementedError
 
     @property
@@ -225,18 +238,22 @@ class OutputParser(program.OutputParser):
 
     @property
     def two_photon_tensors(self) -> np.ndarray:
+        """Not implemented."""
         raise NotImplementedError
 
     @property
     def two_photon_strengths(self) -> np.ndarray:
+        """Not implemented."""
         raise NotImplementedError
 
     @property
     def two_photon_cross_sections(self) -> np.ndarray:
+        """Not implemented."""
         raise NotImplementedError
 
     @property
     def hyperfine_couplings(self) -> HyperfineCouplings:
+        """Not implemented."""
         raise NotImplementedError
 
 

@@ -1,3 +1,4 @@
+"""Utilities."""
 #  Dalton Project: A Python platform for molecular- and electronic-structure
 #  simulations of complex systems
 #
@@ -66,7 +67,7 @@ def unique_filename(input_strings: List[str]) -> str:
 
 
 def num_numa_nodes() -> int:
-    """Number of NUMA nodes.
+    """Retrieve number of NUMA nodes.
 
     Works on most Linux distributions but may give wrong
     value on Windows. For MacOS numa nodes are currently not supported,
@@ -96,7 +97,7 @@ def num_numa_nodes() -> int:
 
 
 def num_cpu_cores() -> int:
-    """Number of CPU cores.
+    """Retrieve number of CPU cores.
 
     Works on most Linux distributions but may fail on MacOS and give wrong core
     count on Windows.
@@ -192,6 +193,7 @@ def create_server_manager(comm_port: int, auth_key: bytes):
 
     class QueueManager(BaseManager):
         """Queue manager."""
+
         pass
 
     job_queue: queue.Queue = queue.Queue()

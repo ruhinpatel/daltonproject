@@ -1,3 +1,4 @@
+"""Property module."""
 #  Copyright (C)  The Dalton Project Developers.
 #
 #  This program is free software: you can redistribute it and/or modify
@@ -40,6 +41,9 @@ class Property:
 
         Args:
             energy: Calculate energy.
+            dipole: Calculate dipole moment.
+            polarizability: Calculate polarizability.
+            first_hyperpolarizability: Calculate first hyperpolarizability.
             gradients: Calculate molecular gradients.
             hessian: Activate molecular Hessian.
             geometry_optimization: Perform geometry optimization.
@@ -112,6 +116,7 @@ class Property:
             raise TypeError(f'Wrong type: polarizability_gradients={type(polarizability_gradients).__name__}.')
 
     def __repr__(self):
+        """Return a printable representation of Property instance."""
         # use list avoid doing string +=, since it scales quadratically in the number of elements
         repr_items = [f'{self.__class__.__name__}(']
         # used to work out padding
@@ -181,7 +186,7 @@ class Property:
         self.settings.update({'geometry_optimization': method.upper()})
 
     def transition_state(self) -> None:
-        """ Geometry optimization for transition states."""
+        """Geometry optimization for transition states."""
         self.settings.update({'transition_state': True})
 
     def excitation_energies(self,
@@ -252,7 +257,7 @@ class Property:
         self.settings.update({'hyperfine_couplings': atoms})
 
     def nmr_shieldings(self) -> None:
-        """Compute nuclear magentic shielding constants."""
+        """Compute nuclear magnetic shielding constants."""
         self.settings.update({'nmr_shieldings': True})
 
     def dipole_gradients(self) -> None:

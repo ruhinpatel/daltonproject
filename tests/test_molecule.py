@@ -294,3 +294,17 @@ def test_broken_xyz_files(datafiles):
     with pytest.raises(TypeError, match='Cannot read coordinates from line:\nBe a 0 0'):
         molecule_file = datafiles / 'Be_brokenfile8.xyz'
         dp.Molecule(input_file=molecule_file)
+
+
+@pytest.mark.datafiles(pytest.DATADIR / 'water_orientation1.mol')
+def test_read_mol(datafiles):
+    ref_coordinates = np.array('''0.  1.63803684  1.13655923
+                                  0. -1.63803684  1.13655923
+                                  0.  0.         -0.14321541'''.split(),
+                               dtype=np.float64).reshape(3, 3)
+    ref_elements = ['H', 'H', 'O']
+    ref_charge = 0
+    molecule = dp.Molecule(input_file=datafiles / 'water_orientation1.mol')
+    assert np.allclose(molecule.coordinates, ref_coordinates)
+    assert molecule.charge == ref_charge
+    assert np.all(molecule.elements == ref_elements)

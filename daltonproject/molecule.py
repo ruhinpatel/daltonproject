@@ -29,7 +29,7 @@ from .symmetry import SymmetryAnalysis
 class Molecule:
     """Molecule class."""
 
-    supported_filetypes = ('.xyz', )
+    supported_filetypes = ('.xyz', '.mol')
 
     def __init__(self,
                  atoms: Optional[str] = None,
@@ -188,6 +188,20 @@ class Molecule:
             atom_lines += ' '.join(coordinate_line[0:5]) + '\n'
         # The slice is to remove the last new-line character.
         self.atoms(atom_lines[:-1])
+
+    def mol(self, filename: str) -> None:
+        """Read dalton mol file.
+
+        Args:
+            filename: Name of mol file containing charge, atoms, and coordinates.
+        """
+        from .mol_reader import mol_reader
+        molecule, basis = mol_reader(filename)
+        self.elements = molecule.elements
+        self.masses = molecule.masses
+        self.labels = molecule.labels
+        self.coordinates = molecule.coordinates
+        self.charge = molecule.charge
 
     @property
     def coordinates(self) -> np.ndarray:

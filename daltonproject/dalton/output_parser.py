@@ -85,24 +85,32 @@ class OutputParser(program.OutputParser):
         polarizability = np.zeros((3, 3))
         with open(f'{self.filename}.out', 'r') as output_file:
             for line in output_file:
-                if '@ FREQUENCY INDEPENDENT SECOND ORDER PROPERTIES' in line:
+                if '<< XDIPLEN  ; XDIPLEN  >>' in line:
+                    polarizability[0, 0] = float(line.split()[-1].replace('D', 'E'))
+                elif '<< XDIPLEN  ; YDIPLEN  >>' in line:
+                    polarizability[0, 1] = float(line.split()[-1].replace('D', 'E'))
+                    polarizability[1, 0] = float(line.split()[-1].replace('D', 'E'))
+                elif '<< XDIPLEN  ; ZDIPLEN  >>' in line:
+                    polarizability[0, 2] = float(line.split()[-1].replace('D', 'E'))
+                    polarizability[2, 0] = float(line.split()[-1].replace('D', 'E'))
+                elif '<< YDIPLEN  ; YDIPLEN  >>' in line:
+                    polarizability[1, 1] = float(line.split()[-1].replace('D', 'E'))
+                elif '<< YDIPLEN  ; XDIPLEN  >>' in line:
+                    polarizability[1, 0] = float(line.split()[-1].replace('D', 'E'))
+                    polarizability[0, 1] = float(line.split()[-1].replace('D', 'E'))
+                elif '<< YDIPLEN  ; ZDIPLEN  >>' in line:
+                    polarizability[1, 2] = float(line.split()[-1].replace('D', 'E'))
+                    polarizability[2, 1] = float(line.split()[-1].replace('D', 'E'))
+                elif '<< ZDIPLEN  ; ZDIPLEN  >>' in line:
+                    polarizability[2, 2] = float(line.split()[-1].replace('D', 'E'))
+                elif '<< ZDIPLEN  ; XDIPLEN  >>' in line:
+                    polarizability[2, 0] = float(line.split()[-1].replace('D', 'E'))
+                    polarizability[0, 2] = float(line.split()[-1].replace('D', 'E'))
+                elif '<< ZDIPLEN  ; YDIPLEN  >>' in line:
+                    polarizability[2, 1] = float(line.split()[-1].replace('D', 'E'))
+                    polarizability[1, 2] = float(line.split()[-1].replace('D', 'E'))
+                elif 'Total CPU  time used in RESPONSE' in line:
                     break
-            output_file.readline()
-            # @ -<< XDIPLEN  ; YDIPLEN  >> =  2.417027806004D+01
-            # @ -<< XDIPLEN  ; YDIPLEN  >> = -2.558653214742D+00
-            # @ -<< XDIPLEN  ; ZDIPLEN  >> = -5.754013493496D-01
-            # @ -<< YDIPLEN  ; YDIPLEN  >> =  2.665939251496D+01
-            # @ -<< YDIPLEN  ; ZDIPLEN  >> = -7.790305489343D-01
-            # @ -<< ZDIPLEN  ; ZDIPLEN  >> =  2.240505334596D+01
-            polarizability[0, 0] = float(output_file.readline().split()[-1].replace('D', 'E'))
-            polarizability[0, 1] = float(output_file.readline().split()[-1].replace('D', 'E'))
-            polarizability[0, 2] = float(output_file.readline().split()[-1].replace('D', 'E'))
-            polarizability[1, 1] = float(output_file.readline().split()[-1].replace('D', 'E'))
-            polarizability[1, 2] = float(output_file.readline().split()[-1].replace('D', 'E'))
-            polarizability[2, 2] = float(output_file.readline().split()[-1].replace('D', 'E'))
-            polarizability[1, 0] = polarizability[0, 1]
-            polarizability[2, 0] = polarizability[0, 2]
-            polarizability[2, 1] = polarizability[1, 2]
         return polarizability
 
     @property

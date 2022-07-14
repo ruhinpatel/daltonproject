@@ -22,8 +22,10 @@ import warnings
 from collections import defaultdict, namedtuple
 from typing import Dict, List, Optional, Tuple, Union
 
+import basis_set_exchange
 import numpy as np
 import parse
+from basis_set_exchange import printing
 from qcelemental import periodictable
 
 from ..basis import Basis, get_atom_basis
@@ -113,6 +115,7 @@ class Dalton(Program):
             with open(f'{filename}.dal', 'w') as dal_file:
                 dal_file.write(dal_input)
             basis.write()
+            write_dalton_ecp_data(basis)
             if environment:
                 environment.write_input_files(filename=filename, input_format='dalton')
             mpi_procs_per_node = compute_settings.mpi_num_procs // len(compute_settings.node_list)
@@ -276,8 +279,10 @@ def molecule_input_nosym(molecule: Molecule, atom_bases: List[str]) -> str:
     mol_input += '\n'
     mol_input += f'Atomtypes={atom_types} Charge={molecule.charge} Nosymmetry Angstrom\n'
     for basis, element, coordinate_group in zip(basis_group, element_group, coordinate_groups):
+        bse_basis = basis_set_exchange.get_basis(basis, elements=element)
+        ecp = f' ECP={basis}' if 'scalar_ecp' in bse_basis['function_types'] else ''
         mol_input += f'Charge={periodictable.to_atomic_number(element):.1f} Atoms={len(coordinate_group)}' \
-                     f' Basis={basis}\n'
+                     f' Basis={basis}{ecp}\n'
         for coordinate in coordinate_group:
             mol_input += f'{element:2} {coordinate[0]:12.6f} {coordinate[1]:12.6f} {coordinate[2]:12.6f}\n'
     return mol_input
@@ -401,8 +406,10 @@ def molecule_input_sym(molecule: Molecule, atom_bases: List[str]) -> str:
     mol_input += '\n'
     mol_input += f'Atomtypes={atom_types} Charge={molecule.charge} Generators={generator} Angstrom\n'
     for basis, element, coordinate_group in zip(basis_group, element_group, coordinate_groups):
+        bse_basis = basis_set_exchange.get_basis(basis, elements=element)
+        ecp = f' ECP={basis}' if 'scalar_ecp' in bse_basis['function_types'] else ''
         mol_input += f'Charge={periodictable.to_atomic_number(element):.1f} Atoms={len(coordinate_group)}' \
-                     f' Basis={basis}\n'
+                     f' Basis={basis}{ecp}\n'
         for coordinate in coordinate_group:
             mol_input += f'{element:2} {coordinate[0]:12.6f} {coordinate[1]:12.6f} {coordinate[2]:12.6f}\n'
     return mol_input
@@ -730,3 +737,48 @@ def punch_orbitals(orbitals: Union[np.ndarray, Dict[int, np.ndarray]]) -> Tuple[
     orbitals_string = orbitals_string[:-1]
     Orbitals = namedtuple('Orbitals', ['str_of_orbitals', 'num_deleted_orbitals'])
     return Orbitals(orbitals_string, deleted_orbitals)
+
+
+def write_dalton_ecp_data(basis):
+    """Write Dalton-compatible ECP data files.
+
+    Adapted from https://github.com/MolSSI-BSE/basis_set_exchange/blob/master/basis_set_exchange/writers/dalton.py
+
+    Args:
+        basis: A daltonproject.Basis object
+
+    Returns:
+        Nothing
+    """
+    if isinstance(basis.basis, str):
+        basis_dict = {'dummy': basis.basis}
+    else:
+        basis_dict = basis.basis
+    for basis in basis_dict.values():
+        bse_basis = basis_set_exchange.get_basis(basis)
+        ecp_elements = [k for k, v in bse_basis['elements'].items() if 'ecp_potentials' in v]
+        if ecp_elements:
+            s = '$ ECP\n'
+            for z in ecp_elements:
+                data = bse_basis['elements'][z]
+                max_ecp_am = max([x['angular_momentum'][0] for x in data['ecp_potentials']])
+                # Sort lowest->highest, then put the highest at the beginning
+                ecp_list = sorted(data['ecp_potentials'], key=lambda x: x['angular_momentum'])
+                ecp_list.insert(0, ecp_list.pop())
+                s += 'a {:3d}\n$\n'.format(int(z))
+                s += '{:4d}{:4d}\n'.format(max_ecp_am, data['ecp_electrons'])
+                for pot in ecp_list:
+                    rexponents = pot['r_exponents']
+                    gexponents = pot['gaussian_exponents']
+                    coefficients = pot['coefficients']
+                    s += '{:12d}\n'.format(len(rexponents))
+                    point_places = [0, 9, 32]
+                    s += printing.write_matrix([rexponents, gexponents, *coefficients],
+                                               point_places,
+                                               convert_exp=False)
+                s += '$\n'
+            s += '$ END OF ECP\n'
+            if not os.path.exists('ecp_data'):
+                os.mkdir('ecp_data')
+            with open(f'ecp_data/{basis}', 'w') as f:
+                f.write(s)

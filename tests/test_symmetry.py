@@ -203,7 +203,34 @@ def test_point_group(molname, group, dump_mol, tmpdir):
         mol = dp.Molecule(input_file=(pytest.DATADIR / f'{molname}.xyz'), symmetry=True)
         assert mol.point_group == group
         if dump_mol:
-            dp.dalton.program.write_molecule_input(mol, dp.Basis('3-21G'), 'tmp')
+            dp.dalton.program.write_molecule_input(mol, dp.Basis('HGBS-5'), 'tmp')
+            molecule, basis = dp.mol_reader('tmp.mol')
+            ref_molecule, ref_basis = dp.mol_reader(pytest.DATADIR / f'{molname}.mol')
+            assert check_if_molecule_is_same(molecule.coordinates, ref_molecule.coordinates, molecule.labels,
+                                             ref_molecule.labels)
+
+
+args = [
+    ('Hypochloric_Acid', 'Cs', False),
+    ('staggered-1,2-Dibromo-1,2-dichloroethane', 'Ci', True),
+    ('hydrogenperoxide', 'C2', False),
+    ('eclipsed-Uranocene', 'D8h', True),
+]
+
+
+@pytest.mark.parametrize(
+    'molname,group,dump_mol',
+    [
+        pytest.param(molname, group, dump_mol, id=label_test(molname, group, dump_mol))
+        for molname, group, dump_mol in args
+    ],
+)
+def test_ecp_sym_group(molname, group, dump_mol, tmpdir):
+    with chdir(tmpdir):
+        mol = dp.Molecule(input_file=(pytest.DATADIR / f'{molname}.xyz'), symmetry=True)
+        assert mol.point_group == group
+        if dump_mol:
+            dp.dalton.program.write_molecule_input(mol, dp.Basis('LANL2DZ'), 'tmp')
             molecule, basis = dp.mol_reader('tmp.mol')
             ref_molecule, ref_basis = dp.mol_reader(pytest.DATADIR / f'{molname}.mol')
             assert check_if_molecule_is_same(molecule.coordinates, ref_molecule.coordinates, molecule.labels,

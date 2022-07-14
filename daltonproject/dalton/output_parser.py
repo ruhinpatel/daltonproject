@@ -177,7 +177,7 @@ class OutputParser(program.OutputParser):
     def num_electrons(self) -> int:
         """Extract the number of electrons from the Dalton output file."""
         with open(f'{self.filename}.out', 'r') as output_file:
-            match = re.search(pattern=r'\n.*Number of electrons : +(.*)\n', string=output_file.read())
+            match = re.search(pattern=r'\n.*Number of electrons[ ]+: +(.*)\n', string=output_file.read())
         if match is None:
             raise Exception(f'Number of electrons not found in {self.filename}.')
         return int(match.group(1))

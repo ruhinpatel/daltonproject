@@ -170,3 +170,21 @@ def test_dalton_compute_farm(datafiles):
     ref_energies = [-75.702096519278, -56.014788641629, -76.616128280751, -153.616385456613]
     for result, ref_energy in zip(results, ref_energies):
         assert result.energy == pytest.approx(ref_energy)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'Xenontetrafluoride.xyz', )
+def test_ecp_works(datafiles, tmpdir):
+    hf = dp.QCMethod('HF')
+    basis = dp.Basis(basis='def2-SVP')
+    prop = dp.Property(energy=True)
+    mol = dp.Molecule(input_file=(datafiles / 'Xenontetrafluoride.xyz'))
+    with chdir(tmpdir):
+        settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
+        result = dp.dalton.compute(molecule=mol,
+                                   basis=basis,
+                                   qc_method=hf,
+                                   properties=prop,
+                                   compute_settings=settings)
+    np.testing.assert_allclose(result.energy, -725.320295554799)
+    np.testing.assert_allclose(result.num_electrons, 62)

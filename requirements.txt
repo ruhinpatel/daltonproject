@@ -4,6 +4,7 @@ matplotlib==3.5.2
 numpy==1.21.6; python_version=='3.7'
 numpy==1.22.4; python_version>='3.8'
 parse==1.19.0
+pint<=0.19; python_version>='3.8'
 psutil==5.9.1
 pyframe==0.4.0
 qcelemental==0.25.0

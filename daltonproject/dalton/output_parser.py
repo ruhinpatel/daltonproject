@@ -45,18 +45,22 @@ class OutputParser(program.OutputParser):
     @property
     def energy(self) -> float:
         """Extract the final energy from the Dalton output file."""
+        mc = r'\n@.*Final MC.*energy: +(.*)\n'
         scf = r'\n@.*Final.*energy: +(.*)\n'
         mp2 = r'\n@.*second.*order.*energy.*: +(.*)\n'
         cc = r'\n.*Total.*CC.*energy: +(.*)\n'
         with open(f'{self.filename}.out', 'r') as output_file:
-            matches = re.findall(pattern=f'{scf}|{mp2}|{cc}', string=output_file.read())
+            matches = re.findall(pattern=f'{mc}|{scf}|{mp2}|{cc}', string=output_file.read())
         if not matches:
             raise Exception(f'Energy not found in {self.filename}.')
-        scf_energies = [match[0] for match in matches]
-        mp2_energies = [match[1] for match in matches]
-        cc_energies = [match[2] for match in matches]
+        mc_energies = [match[0] for match in matches]
+        scf_energies = [match[1] for match in matches]
+        mp2_energies = [match[2] for match in matches]
+        cc_energies = [match[3] for match in matches]
         if any(cc_energies):
             energy = float([energy for energy in cc_energies if energy][-1])
+        elif any(mc_energies):
+            energy = float([energy for energy in mc_energies if energy][-1])
         elif any(mp2_energies):
             energy = float([energy for energy in mp2_energies if energy][-1])
         elif any(scf_energies):

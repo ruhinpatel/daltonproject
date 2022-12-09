@@ -146,8 +146,8 @@ class Dalton(Program):
                      basis: Basis,
                      qc_method: QCMethod,
                      properties: Property,
-                     compute_settings: ComputeSettings = None,
-                     filenames: List[str] = None,
+                     compute_settings: Optional[ComputeSettings] = None,
+                     filenames: Optional[List[str]] = None,
                      force_recompute: bool = False) -> List[OutputParser]:
         """Run a series of calculations using the Dalton program.
 

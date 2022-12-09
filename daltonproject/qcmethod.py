@@ -27,10 +27,9 @@ class QCMethod:
     def __init__(self,
                  qc_method: str,
                  xc_functional: Optional[str] = None,
-                 exchange: Optional[str] = None,
                  coulomb: Optional[str] = None,
+                 exchange: Optional[str] = None,
                  scf_threshold: Optional[float] = None,
-                 integral_family: Optional[bool] = None,
                  exact_exchange: Optional[float] = None,
                  environment: Optional[str] = None) -> None:
         """Initialize QCMethod instance.
@@ -41,7 +40,6 @@ class QCMethod:
             exchange: Name of approximation to use for the exchange contribution.
             coulomb: Name of approximation to use for the Coulomb contribution.
             scf_threshold: SCF convergence threshold.
-            integral_family: Specify if internal integral intermediates should be reused for family basis sets.
             exact_exchange: Amount of exact exchange used in DFT calculations.
             environment: Name of the environment model.
         """
@@ -57,8 +55,6 @@ class QCMethod:
             self.scf_threshold(scf_threshold)
         if exact_exchange is not None:
             self.exact_exchange(exact_exchange)
-        if integral_family is not None:
-            self.integral_family(integral_family)
         if environment is not None:
             self.environment(environment)
 

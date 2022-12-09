@@ -131,8 +131,8 @@ class LSDalton(Program):
                      basis: Basis,
                      qc_method: QCMethod,
                      properties: Property,
-                     compute_settings: ComputeSettings = None,
-                     filenames: List[str] = None,
+                     compute_settings: Optional[ComputeSettings] = None,
+                     filenames: Optional[List[str]] = None,
                      force_recompute: bool = False) -> List[OutputParser]:
         """Run a series of calculations using the LSDalton program.
 
@@ -353,7 +353,15 @@ def lsdalton_input(qc_method: QCMethod, properties: Property) -> str:
         use_openrsp = True
     if 'polarizability_gradients' in properties.settings:
         use_openrsp = True
-    if qc_method.integral_family or use_openrsp:
+    integral_family = False
+    if 'integral_family' in qc_method.settings:
+        integral_family = qc_method.settings['integral_family']
+    if use_openrsp:
+        if integral_family is True:
+            logger.warning('Integral intermediate reuse ("integral_family") is not compatible with OpenRSP.'
+                           ' Turning it off...')
+        integral_family = False
+    if integral_family is False:
         if integrals == '':
             integrals += '**INTEGRALS\n'
         integrals += '.NOFAMILY\n'

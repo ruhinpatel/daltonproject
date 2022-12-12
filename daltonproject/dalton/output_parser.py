@@ -619,8 +619,18 @@ class OutputParser(program.OutputParser):
 
     @property
     def hessian(self) -> np.ndarray:
-        """Not implemented."""
-        raise NotImplementedError
+        """Extract Hessian matrix from DALTON.HES file in the Dalton output archive (.tar.gz)."""
+        with tarfile.open(f'{self.filename}.tar.gz', 'r:gz') as tar_file:
+            names = tar_file.getnames()
+            if 'DALTON.HES' not in names:
+                raise Exception(f'Could not find hessian file (DALTON.HES) in {self.filename}.tar.gz.')
+            with tar_file.extractfile(tar_file.getmember('DALTON.HES')) as hes_file:  # type: ignore
+                if hes_file is None:
+                    raise Exception(f'Hessian file (DALTON.HES) in {self.filename}.tar.gz is empty.')
+                hes_content = hes_file.read().decode('utf-8')
+        hess_dim = int(hes_content.split()[0])
+        hessian = np.array([hes_content.split()[1:(hess_dim)**2 + 1]]).astype(np.float64).reshape((-1, hess_dim))
+        return hessian
 
     @property
     def dipole_gradients(self) -> np.ndarray:

@@ -785,6 +785,40 @@ def test_molecular_gradients(datafiles):
     np.testing.assert_allclose(output.gradients, reference)
 
 
+@pytest.mark.datafiles(pytest.DATADIR / 'water_hessian.tar.gz')
+def test_hessian(datafiles):
+    ref_hessian = np.array('''
+ 6.34838271e-01  2.59086501e-15 -7.58641966e-07
+-3.17418817e-01 -1.29543250e-15 -2.16303767e-01
+-3.17419453e-01 -1.29543250e-15  2.16304526e-01
+ 2.59086501e-15 -2.04992129e-05  3.45572813e-31
+-8.70741648e-16  1.02496064e-05 -2.29432204e-31
+-8.70741648e-16  1.02496064e-05 -1.16140609e-31
+-7.58641966e-07  3.45572813e-31  8.04022619e-01
+-3.37126255e-01 -1.08632184e-15 -4.02011310e-01
+ 3.37127014e-01  1.08632184e-15 -4.02011310e-01
+-3.17418817e-01 -8.70741648e-16 -3.37126255e-01
+ 3.00069859e-01  8.60061680e-16  2.76715201e-01
+ 1.73489581e-02  8.60061680e-16  6.04110545e-02
+-1.29543250e-15  1.02496064e-05 -1.08632184e-15
+ 8.60061680e-16  1.91147188e-06  7.21229230e-16
+ 4.35370824e-16 -1.21610783e-05  3.65092611e-16
+-2.16303767e-01 -2.29432204e-31 -4.02011310e-01
+ 2.76715201e-01  7.21229230e-16  4.38926568e-01
+-6.04114338e-02 -7.21229230e-16 -3.69152587e-02
+-3.17419453e-01 -8.70741648e-16  3.37127014e-01
+ 1.73489581e-02  4.35370824e-16 -6.04114338e-02
+ 3.00070495e-01  4.35370824e-16 -2.76715580e-01
+-1.29543250e-15  1.02496064e-05  1.08632184e-15
+ 8.60061680e-16 -1.21610783e-05 -7.21229230e-16
+ 4.35370824e-16  1.91147188e-06 -3.65092611e-16
+ 2.16304526e-01 -1.16140609e-31 -4.02011310e-01
+ 6.04110545e-02  3.65092611e-16 -3.69152587e-02
+-2.76715580e-01 -3.65092611e-16  4.38926568e-01'''.split()).astype(np.float64).reshape(9, 9)
+    output = dp.dalton.OutputParser(datafiles / 'water_hessian')
+    np.testing.assert_allclose(output.hessian, np.array(ref_hessian))
+
+
 @pytest.mark.datafiles(
     pytest.DATADIR / 'molgrad_trigger_no_num_atoms_dalton.out',
     pytest.DATADIR / 'molgrad_trigger_no_molgrad_dalton.out',
@@ -968,8 +1002,6 @@ def test_dalton_final_geometry(datafiles):
 def test_notimplementederror(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.dalton.OutputParser(filename)
-    with pytest.raises(NotImplementedError):
-        output.hessian
     with pytest.raises(NotImplementedError):
         output.dipole_gradients
     with pytest.raises(NotImplementedError):

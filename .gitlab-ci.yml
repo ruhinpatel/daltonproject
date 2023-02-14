@@ -37,8 +37,6 @@ linting:
 python-3.11:
   stage: test
   image: python:3.11
-  # Python 3.11 image not quite stable so we allow failure for now
-  allow_failure: true
   needs: [linting]
   interruptible: true
   script:

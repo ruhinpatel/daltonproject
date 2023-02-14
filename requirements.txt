@@ -2,7 +2,7 @@ basis-set-exchange==0.9
 cffi==1.15.0
 matplotlib==3.5.2
 numpy==1.21.6; python_version=='3.7'
-numpy==1.22.4; python_version>='3.8'
+numpy==1.23.0; python_version>='3.8'
 parse==1.19.0
 pint<=0.19; python_version>='3.8'
 psutil==5.9.1

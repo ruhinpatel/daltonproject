@@ -149,14 +149,14 @@ def test_mp2srdft_input(datafiles):
 def test_no_rerun(datafiles):
     """Testing that a calculation will not rerun if the output file exist."""
     with chdir(datafiles):
-        filename = '0923278479ed976b987e04ed96fc83bef456f1ad'
+        filename = 'aecbd89ea41d777cec36476fb8d6a97e76830056'
         with open(f'{filename}.out', 'w') as file:
-            file.write('\n@    Final HF energy:              -2.855160477243\n')
+            file.write('\n@    Final HF energy:              -2.835679873641\n')
         with open(f'{filename}.tar.gz', 'w') as file:
             file.write('\n\n')
         output = dp.dalton.compute(dp.Molecule(input_file=(datafiles / 'He.xyz')), dp.Basis(basis='3-21G'),
                                    dp.QCMethod('HF'), dp.Property(energy=True))
-    assert output.energy == pytest.approx(-2.855160477243)
+    assert output.energy == pytest.approx(-2.835679873641)
 
 
 @pytest.mark.datafiles(
@@ -978,11 +978,20 @@ def test_cvs_cc_parsing(datafiles):
 
 
 @pytest.mark.datafiles(
-    pytest.DATADIR / 'nmr_shieldings.out', )
+    pytest.DATADIR / 'water_nmr_shieldings.tar.gz', )
 def test_nmr_shielding_parsing(datafiles):
-    filename = (datafiles / 'nmr_shieldings')
+    filename = (datafiles / 'water_nmr_shieldings')
     result = dp.dalton.OutputParser(filename)
-    np.testing.assert_allclose(np.array([401.1008, 37.0742, 37.0742]), result.nmr_shieldings)
+    np.testing.assert_allclose(np.array([365.39965571, 33.6425133, 33.64251347]), result.nmr_shieldings)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'spin_spin_couplings.out', )
+def test_nmr_spin_spin_couplings_parsing(datafiles):
+    filename = (datafiles / 'spin_spin_couplings')
+    result = dp.dalton.OutputParser(filename)
+    np.testing.assert_allclose(np.array([[-6.385673], [3.754528], [1.023694], [-18.980543]]),
+                               result.spin_spin_couplings)
 
 
 @pytest.mark.datafiles(

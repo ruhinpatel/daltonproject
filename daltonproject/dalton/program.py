@@ -284,7 +284,7 @@ def molecule_input_nosym(molecule: Molecule, atom_bases: List[str]) -> str:
         mol_input += f'Charge={periodictable.to_atomic_number(element):.1f} Atoms={len(coordinate_group)}' \
                      f' Basis={basis}{ecp}\n'
         for coordinate in coordinate_group:
-            mol_input += f'{element:2} {coordinate[0]:12.6f} {coordinate[1]:12.6f} {coordinate[2]:12.6f}\n'
+            mol_input += f'{element:2} {coordinate[0]:12.10f} {coordinate[1]:12.10f} {coordinate[2]:12.10f}\n'
     return mol_input
 
 
@@ -411,7 +411,7 @@ def molecule_input_sym(molecule: Molecule, atom_bases: List[str]) -> str:
         mol_input += f'Charge={periodictable.to_atomic_number(element):.1f} Atoms={len(coordinate_group)}' \
                      f' Basis={basis}{ecp}\n'
         for coordinate in coordinate_group:
-            mol_input += f'{element:2} {coordinate[0]:12.6f} {coordinate[1]:12.6f} {coordinate[2]:12.6f}\n'
+            mol_input += f'{element:2} {coordinate[0]:12.10f} {coordinate[1]:12.10f} {coordinate[2]:12.10f}\n'
     return mol_input
 
 
@@ -660,6 +660,9 @@ def dalton_input(qc_method: QCMethod, properties: Property, environment: Optiona
     if 'nmr_shieldings' in properties.settings:
         sections['**DALTON INPUT']['.RUN PROPERTIES']
         sections['**PROPERTIES']['.SHIELD']
+    if 'spin_spin_couplings' in properties.settings:
+        sections['**DALTON INPUT']['.RUN PROPERTIES']
+        sections['**PROPERTIES']['.SPIN-SPIN']
 
     # Makes sure the orbital coefficients gets printed to the tar.gz
     sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.PUNCHOUTORBITALS']

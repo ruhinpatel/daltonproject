@@ -35,6 +35,7 @@ class Property:
                  two_photon_absorption: Union[bool, dict] = False,
                  hyperfine_couplings: Optional[dict] = None,
                  nmr_shieldings: bool = False,
+                 spin_spin_couplings: bool = False,
                  dipole_gradients: bool = False,
                  polarizability_gradients: Union[bool, dict] = False) -> None:
         """Initialize Property instance.
@@ -52,6 +53,7 @@ class Property:
             two_photon_absorption: Calculate two-photon absorption.
             hyperfine_couplings: Calculate hyperfine couplings.
             nmr_shieldings: Calculate nuclear magnetic shielding constants.
+            spin_spin_couplings: Calculate spin-spin couplings.
             dipole_gradients: Calculate dipole gradients.
             polarizability_gradients: Calculate polarizability gradients.
         """
@@ -106,6 +108,8 @@ class Property:
             raise TypeError(f'Wrong type: hyperfine_couplings={type(hyperfine_couplings).__name__}.')
         if nmr_shieldings:
             self.nmr_shieldings()
+        if spin_spin_couplings:
+            self.spin_spin_couplings()
         if dipole_gradients:
             self.dipole_gradients()
         if isinstance(polarizability_gradients, dict):
@@ -259,6 +263,10 @@ class Property:
     def nmr_shieldings(self) -> None:
         """Compute nuclear magnetic shielding constants."""
         self.settings.update({'nmr_shieldings': True})
+
+    def spin_spin_couplings(self) -> None:
+        """Compute spin-spin coupling constants."""
+        self.settings.update({'spin_spin_couplings': True})
 
     def dipole_gradients(self) -> None:
         """Compute gradients of the dipole with respect to nuclear displacements in Cartesian coordinates."""

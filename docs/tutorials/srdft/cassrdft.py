@@ -5,7 +5,7 @@ molecule.analyze_symmetry()
 cassrdft = dp.QCMethod('CASsrDFT', 'SRPBEGWS')
 cassrdft.range_separation_parameter(0.4)
 prop = dp.Property(energy=True)
-mp2srdft_output = dp.dalton.OutputParser('ec4b3dbee5faa68aa0361c5107c0a9102b7cfff8')
+mp2srdft_output = dp.dalton.OutputParser('282603d082ffdea3ff8ef1432f5dfe1f69c12db7')
 nat_occs = mp2srdft_output.natural_occupations
 electrons, cas, inactive = dp.natural_occupation.pick_cas_by_thresholds(nat_occs, 1.99, 0.01)
 cassrdft.complete_active_space(electrons, cas, inactive)

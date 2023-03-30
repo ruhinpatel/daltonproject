@@ -256,6 +256,11 @@ class OutputParser(program.OutputParser):
         """Not implemented."""
         raise NotImplementedError
 
+    @property
+    def spin_spin_couplings(self) -> np.ndarray:
+        """Not implemented."""
+        raise NotImplementedError
+
 
 # TODO type hints
 def read_openrsp_tensor(filename):

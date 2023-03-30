@@ -1,6 +1,6 @@
 import daltonproject as dp
 
-mps2srdft_output = dp.dalton.OutputParser('ec4b3dbee5faa68aa0361c5107c0a9102b7cfff8')
+mps2srdft_output = dp.dalton.OutputParser('282603d082ffdea3ff8ef1432f5dfe1f69c12db7')
 nat_occs = mps2srdft_output.natural_occupations
 print(dp.natural_occupation.scan_occupations(nat_occs))
 

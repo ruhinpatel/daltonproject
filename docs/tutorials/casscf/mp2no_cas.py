@@ -2,7 +2,7 @@ import daltonproject as dp
 
 molecule, basis = dp.mol_reader('pyridine.mol')
 molecule.analyze_symmetry()
-mp2_output = dp.dalton.OutputParser('52c2525a4e1901f5a77a81991e7cf92e2aeaf79e')
+mp2_output = dp.dalton.OutputParser('b2773ec9e68d368d0c4b6889a5ec6299edc94101')
 
 casscf = dp.QCMethod('CASSCF')
 prop = dp.Property(energy=True)

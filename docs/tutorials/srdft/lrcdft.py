@@ -12,5 +12,5 @@ import pathlib  # noqa
 
 import numpy as np  # noqa
 
-assert pathlib.Path(hfsrdft_result.filename).name == '4e751b8eb5c2cee96c7a5f7fd08ce818412925af'
+assert pathlib.Path(hfsrdft_result.filename).name == '3ec3c2c544cbd3523cbbc603dc028c5b4c48be2c'
 np.testing.assert_allclose(hfsrdft_result.energy, -73.527807924557)

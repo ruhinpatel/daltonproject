@@ -122,8 +122,26 @@ def test_dalton_nmr_shieldings(datafiles):
                                    qc_method=hf,
                                    properties=prop,
                                    compute_settings=settings)
-    ref_nmr_shieldings = [401.1008, 37.0742, 37.0742]
+    ref_nmr_shieldings = [401.10078, 37.074151, 37.074151]
     np.testing.assert_allclose(result.nmr_shieldings, ref_nmr_shieldings)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water.xyz', )
+def test_dalton_nmr_spin_spin_couplings(datafiles):
+    hf = dp.QCMethod('HF')
+    basis = dp.Basis(basis='pcseg-0')
+    prop = dp.Property(spin_spin_couplings=True)
+    water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
+    with chdir(datafiles):
+        settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
+        result = dp.dalton.compute(molecule=water,
+                                   basis=basis,
+                                   qc_method=hf,
+                                   properties=prop,
+                                   compute_settings=settings)
+    ref_spin_spin_couplings = [[4.8974], [-1.8712], [1.8942], [-10.9994]]
+    np.testing.assert_allclose(result.spin_spin_couplings, ref_spin_spin_couplings)
 
 
 def test_dalton_hfc(tmpdir):

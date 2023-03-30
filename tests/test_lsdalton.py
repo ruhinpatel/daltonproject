@@ -115,6 +115,8 @@ def test_notimplementederror(datafiles):
         output.two_photon_cross_sections
     with pytest.raises(NotImplementedError):
         output.hyperfine_couplings
+    with pytest.raises(NotImplementedError):
+        output.spin_spin_couplings
 
 
 @pytest.mark.datafiles(

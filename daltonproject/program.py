@@ -271,6 +271,12 @@ class OutputParser(ABC):
         """Retrieve NMR shieldings."""
         pass
 
+    @property
+    @abstractmethod
+    def spin_spin_couplings(self) -> np.ndarray:
+        """Retrieve spin-spin couplings."""
+        pass
+
 
 class ComputeSettings:
     """Compute settings to be used by Program.compute() implementations.

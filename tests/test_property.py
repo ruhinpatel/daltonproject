@@ -108,6 +108,12 @@ def test_hyperfine_couplings():
     assert 'hyperfine_couplings' in properties.settings
 
 
+def test_spin_spin_couplings():
+    properties = dp.Property()
+    properties.spin_spin_couplings()
+    assert 'spin_spin_couplings' in properties.settings
+
+
 def test_dipole_gradients():
     properties = dp.Property()
     properties.dipole_gradients()

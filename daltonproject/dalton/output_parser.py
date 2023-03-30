@@ -18,6 +18,7 @@
 
 import re
 import tarfile
+import warnings
 from typing import Dict, List, Union
 
 import numpy as np
@@ -119,19 +120,51 @@ class OutputParser(program.OutputParser):
 
     @property
     def nmr_shieldings(self) -> np.ndarray:
-        """Extract NMR shielding constants from the Dalton output file."""
+        """Extract NMR shielding constants from the DALTON.CM in the DALTON output archive (.tar.gz)."""
+        with tarfile.open(f'{self.filename}.tar.gz', 'r:gz') as tar_file:
+            names = tar_file.getnames()
+            if 'DALTON.CM' not in names:
+                raise Exception(f'Could not find file (DALTON.CM) in {self.filename}.tar.gz.')
+            with tar_file.extractfile(tar_file.getmember('DALTON.CM')) as cm_file:  # type: ignore
+                if cm_file is None:
+                    raise Exception(f'File (DALTON.CM) in {self.filename}.tar.gz is empty.')
+                cm_content = cm_file.read().decode('utf-8')
         nmr_shieldings = []
+        for idx, line in enumerate(cm_content.splitlines()):
+            if 'Total shielding tensor (ppm):' in line:
+                start_lines = idx
+                num = 0.0
+                for j in range(1, 4):
+                    line = cm_content.splitlines()[start_lines + j].replace('D', 'E')
+                    num += float(line.split()[j + 1])
+                nmr_shieldings.append(num / 3)
+        return np.array(nmr_shieldings)
+
+    @property
+    def spin_spin_couplings(self) -> np.ndarray:
+        """Extract contributions to spin-spin coupling constants from output file."""
+        sscc = []
+        dia_spin_orbit: List[float] = []
+        para_spin_orbit: List[float] = []
+        spin_dipole: List[float] = []
+        fermi_contact: List[float] = []
+        search_terms = [
+            ('Isotropic DSO contribution', dia_spin_orbit),
+            ('Isotropic PSO contribution', para_spin_orbit),
+            ('Isotropic SD contribution', spin_dipole),
+            ('Isotropic FC contribution', fermi_contact),
+        ]
         with open(f'{self.filename}.out', 'r') as output_file:
             for line in output_file:
-                if '@2 atom   shielding' in line:
-                    break
-            output_file.readline()
-            line = output_file.readline()
-            while '@' in line:
-                split = line.split()
-                nmr_shieldings.append(float(split[2]))
-                line = output_file.readline()
-        return np.array(nmr_shieldings)
+                for term, lst in search_terms:
+                    if term in line:
+                        lst.append(float(line.split()[-2]))
+        for term, lst in search_terms:
+            if len(lst) == 0:
+                warnings.warn(f'Could not find {term}.')
+            else:
+                sscc.append(lst)
+        return np.array(sscc).reshape(len(sscc), len(sscc[0]))
 
     @property
     def first_hyperpolarizability(self) -> np.ndarray:

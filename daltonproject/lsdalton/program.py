@@ -17,10 +17,12 @@
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
 import logging
+import multiprocessing as mp
 import os
 import shutil
+import tempfile
 import warnings
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 from qcelemental import periodictable
 
@@ -30,7 +32,7 @@ from ..molecule import Molecule
 from ..program import ComputeSettings, Program
 from ..property import Property
 from ..qcmethod import QCMethod
-from ..utilities import chdir, job_farm, run, unique_filename
+from ..utilities import chdir, create_sbatch_command, job_farm, run, unique_filename, worker
 from .output_parser import OutputParser
 
 logger = logging.getLogger('daltonproject')
@@ -119,6 +121,26 @@ class LSDalton(Program):
                        f' -o {filename}.out')
             if get_files:
                 command += f' -get "{" ".join(get_files)}"'
+            if compute_settings.slurm:
+                result_queue: mp.Queue[Tuple[str, str, int]] = mp.Queue()
+                sbatch_command = create_sbatch_command(compute_settings.slurm_partition,
+                                                       compute_settings.slurm_walltime,
+                                                       compute_settings.slurm_account,
+                                                       compute_settings.mpi_num_procs,
+                                                       compute_settings.omp_num_threads, compute_settings.memory)
+                sbatch_command += f' --job-name=slurm_{filename} -o slurm_{filename}.out -e slurm_{filename}.err'
+                with tempfile.NamedTemporaryFile(mode='x+t', delete=False) as temp_file:
+                    temp_file.write('#!/bin/bash\n')
+                    temp_file.write(command)
+                    process = mp.Process(target=worker, args=(f'{sbatch_command} {temp_file.name}', result_queue))
+                    process.start()
+                while True:
+                    if result_queue.qsize() == 1:
+                        break
+                result = result_queue.get()
+                stdout, stderr, return_code = result
+            else:
+                stdout, stderr, return_code = run(command)
             stdout, stderr, return_code = run(command)
             if return_code != 0:
                 # TODO perform error checking
@@ -177,7 +199,9 @@ class LSDalton(Program):
         os.environ['DP_VARIABLES'] = f'LSDALTON_LAUNCHER="{lsdalton_launcher}"'
         with chdir(compute_settings.work_dir):
             commands = []
+            run_files = []
             output_parsers = []
+            sbatch_command = None
             for filename, mol_input in zip(filenames, mol_inputs):
                 output_parsers.append(OutputParser(os.path.join(compute_settings.work_dir, filename)))
                 if os.path.isfile(f'{filename}.out') and os.path.isfile(f'{filename}.tar.gz') and not force_recompute:
@@ -203,8 +227,15 @@ class LSDalton(Program):
                 if get_files:
                     command += f' -get "{" ".join(get_files)}"'
                 commands.append(command)
+                run_files.append(filename)
+            if compute_settings.slurm:
+                sbatch_command = create_sbatch_command(compute_settings.slurm_partition,
+                                                       compute_settings.slurm_walltime,
+                                                       compute_settings.slurm_account,
+                                                       compute_settings.mpi_num_procs,
+                                                       compute_settings.omp_num_threads, compute_settings.memory)
             results = job_farm(commands, compute_settings.node_list, compute_settings.jobs_per_node,
-                               compute_settings.comm_port)
+                               compute_settings.comm_port, sbatch_command, run_files)
             for stdout, stderr, return_code in results:
                 if return_code != 0:
                     warnings.warn(f'LSDalton exited with non-zero return code. Error message:\n{stderr}')

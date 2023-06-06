@@ -22,15 +22,16 @@
 import contextlib
 import hashlib
 import logging
+import multiprocessing as mp
 import os
 import platform
-import queue
 import socket
 import string
 import subprocess as sp
 import sys
+import tempfile
 from multiprocessing.managers import BaseManager
-from typing import Generator, List, Tuple
+from typing import Generator, List, Optional, Tuple
 
 import parse
 import psutil
@@ -145,23 +146,35 @@ def run(command: str) -> Tuple[str, str, int]:
     return result.stdout, result.stderr, result.returncode
 
 
-def job_farm(commands: List[str], node_list: List[str], jobs_per_node: int,
-             comm_port: int) -> List[Tuple[str, str, int]]:
+def worker(command: str, done_queue: mp.Queue) -> None:
+    """Run a command with a queue.
+
+    Args:
+        command: Commands with arguments given as a list of strings.
+        done_queue: Queue to which the result is added.
+    """
+    if not isinstance(command, str):
+        raise TypeError(f'Expected str, {type(command).__name__} found.')
+    result = sp.run(command, stdout=sp.PIPE, stderr=sp.PIPE, encoding='utf-8', shell=True)
+    unpack_result = (result.stdout, result.stderr, result.returncode)
+    done_queue.put(unpack_result)
+
+
+def job_farm(commands: List[str], node_list: List[str], jobs_per_node: int, comm_port: int,
+             sbatch_command: Optional[str], run_files: List[str]) -> List[Tuple[str, str, int]]:
     """Run a series of jobs in parallel.
 
     Args:
         commands: List of commands to run.
-        node_list: List of nodes on which the commands are run.
-        jobs_per_node: Number of jobs per node.
-        comm_port: Port used for server-client communication.
+        node_list: List of nodes to run on.
+        jobs_per_node: Number of jobs to run on each node.
+        comm_port: Communication port.
+        sbatch_command: Command to run sbatch.
+        run_files: List of run files.
+
+    Returns:
+        Standard output, standard error, and return code.
     """
-    auth_key = os.urandom(8)
-    manager = create_server_manager(comm_port, auth_key)
-    manager.start()
-    job_queue = manager.get_job_queue()
-    result_queue = manager.get_result_queue()
-    script_name = 'dalton_project_client.py'
-    start_clients(script_name, node_list, jobs_per_node, comm_port, auth_key)
     environment_variables = []
     if 'PATH' in os.environ:
         environment_variables.append(f'PATH={os.environ["PATH"]}')
@@ -169,23 +182,82 @@ def job_farm(commands: List[str], node_list: List[str], jobs_per_node: int,
         environment_variables.append(f'LD_LIBRARY_PATH={os.environ["LD_LIBRARY_PATH"]}')
     if 'DP_VARIABLES' in os.environ:
         environment_variables.append(f'{os.environ["DP_VARIABLES"]}')
-    for command in commands:
-        full_command = f'env {" ".join(environment_variables)} bash -l -c "cd {os.getcwd()}; {command}"'
-        job_queue.put(full_command)
-    job_queue.join()
-    num_jobs = len(commands)
-    num_nodes = len(node_list)
-    for _ in range(jobs_per_node * num_nodes):
-        job_queue.put(None)
-    results = []
-    while num_jobs > 0:
-        result = result_queue.get()
-        results.append(result)
-        result_queue.task_done()
-        num_jobs -= 1
-    manager.shutdown()
-    destroy_clients(script_name)
+    if sbatch_command is not None:
+        jobs = []
+        results = []
+        result_queue: mp.Queue[Tuple[str, str, int]] = mp.Queue()
+        if len(commands) != 0:
+            for file, command in zip(run_files, commands):
+                full_command = f'env {" ".join(environment_variables)} bash -l -c "cd {os.getcwd()}; {command}"'
+                sbatch_command += f' --job-name=slurm_{file} -o slurm_{file}.out -e slurm_{file}.err'
+                with tempfile.NamedTemporaryFile(mode='x+t', delete=False) as temp_file:
+                    temp_file.write('#!/bin/bash\n')
+                    temp_file.write(f'{command}')
+                    jobs.append(
+                        mp.Process(target=worker, args=(f'{sbatch_command} {temp_file.name}', result_queue)))
+            for i in jobs:
+                i.start()
+            while True:
+                if result_queue.qsize() == len(jobs):
+                    break
+                continue
+            results = [result_queue.get() for i in jobs]
+    else:
+        auth_key = os.urandom(8)
+        manager = create_server_manager(comm_port, auth_key)
+        manager.start()
+        job_queue = manager.get_job_queue()
+        result_queue = manager.get_result_queue()
+        script_name = 'dalton_project_client.py'
+        start_clients(script_name, node_list, jobs_per_node, comm_port, auth_key)
+        for command in commands:
+            full_command = f'env {" ".join(environment_variables)} bash -l -c "cd {os.getcwd()}; {command}"'
+            job_queue.put(full_command)
+        job_queue.join()
+        num_jobs = len(commands)
+        num_nodes = len(node_list)
+        for _ in range(jobs_per_node * num_nodes):
+            job_queue.put(None)
+        results = []
+        while num_jobs > 0:
+            result = result_queue.get()
+            results.append(result)
+            result_queue.task_done()
+            num_jobs -= 1
+        manager.shutdown()
+        destroy_clients(script_name)
     return results
+
+
+def create_sbatch_command(slurm_partition: str, slurm_walltime: str, slurm_account: str, mpi_num_procs: int,
+                          omp_num_threads: int, memory: int) -> str:
+    """Create the slurm command.
+
+    Args:
+        slurm_partition: Slurm partition.
+        slurm_walltime: Slurm walltime.
+        slurm_account: Slurm account.
+        mpi_num_procs: Number of MPI processes.
+        omp_num_threads: Number of OpenMP threads.
+        memory: Memory in MB.
+
+    returns:
+        sbatch command.
+    """
+    memory += 500  # add 500 MB to memory to account for overhead
+    sbatch_command = (f'sbatch'
+                      f' --wait'
+                      f' --cpus-per-task={omp_num_threads}'
+                      f' --mem={memory}"mb"'
+                      f' --ntasks={mpi_num_procs}')
+    if slurm_walltime:
+        sbatch_command += f' -t {slurm_walltime}'
+
+    if slurm_partition:
+        sbatch_command += f' -p {slurm_partition}'
+    if slurm_account:
+        sbatch_command += f' --account {slurm_account}'
+    return sbatch_command
 
 
 def create_server_manager(comm_port: int, auth_key: bytes):
@@ -196,8 +268,8 @@ def create_server_manager(comm_port: int, auth_key: bytes):
 
         pass
 
-    job_queue: queue.Queue = queue.Queue()
-    result_queue: queue.Queue = queue.Queue()
+    job_queue: mp.Queue = mp.JoinableQueue()
+    result_queue: mp.Queue = mp.JoinableQueue()
     QueueManager.register('get_job_queue', callable=lambda: job_queue)
     QueueManager.register('get_result_queue', callable=lambda: result_queue)
     manager = QueueManager(address=('', comm_port), authkey=auth_key)
@@ -244,7 +316,6 @@ def create_client_script(script_name: str, jobs_per_node: int, comm_port: int, a
     """
     client_script = string.Template("""import multiprocessing as mp
 from multiprocessing.managers import BaseManager
-import queue
 import subprocess as sp
 
 

@@ -16,8 +16,10 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 import logging
+import multiprocessing as mp
 import os
 import shutil
+import tempfile
 import warnings
 from collections import defaultdict, namedtuple
 from typing import Dict, List, Optional, Tuple, Union
@@ -35,7 +37,7 @@ from ..program import ComputeSettings, Program
 from ..property import Property
 from ..qcmethod import QCMethod
 from ..symmetry import SUPERGROUPS
-from ..utilities import chdir, job_farm, num_cpu_cores, run, unique_filename
+from ..utilities import chdir, create_sbatch_command, job_farm, num_cpu_cores, run, unique_filename, worker
 from .output_parser import OutputParser
 
 logger = logging.getLogger('daltonproject')
@@ -130,7 +132,26 @@ class Dalton(Program):
             if environment:
                 if environment.model in ('PE', 'PDE'):
                     command += f' -pot {filename}.pot'
-            stdout, stderr, return_code = run(command)
+            if compute_settings.slurm:
+                result_queue: mp.Queue[Tuple[str, str, int]] = mp.Queue()
+                sbatch_command = create_sbatch_command(compute_settings.slurm_partition,
+                                                       compute_settings.slurm_walltime,
+                                                       compute_settings.slurm_account,
+                                                       compute_settings.mpi_num_procs,
+                                                       compute_settings.omp_num_threads, compute_settings.memory)
+                sbatch_command += f' --job-name=slurm_{filename} -o slurm_{filename}.out -e slurm_{filename}.err'
+                with tempfile.NamedTemporaryFile(mode='x+t', delete=False) as temp_file:
+                    temp_file.write('#!/bin/bash\n')
+                    temp_file.write(command)
+                    process = mp.Process(target=worker, args=(f'{sbatch_command} {temp_file.name}', result_queue))
+                    process.start()
+                while True:
+                    if result_queue.qsize() == 1:
+                        break
+                result = result_queue.get()
+                stdout, stderr, return_code = result
+            else:
+                stdout, stderr, return_code = run(command)
         if return_code != 0:
             result = parse.search('Reason: {}\n', stderr)
             if result is None:
@@ -197,6 +218,8 @@ class Dalton(Program):
         with chdir(compute_settings.work_dir):
             commands = []
             output_parsers = []
+            run_files = []
+            sbatch_command = None
             for filename, mol_input in zip(filenames, mol_inputs):
                 output_parsers.append(OutputParser(os.path.join(compute_settings.work_dir, filename)))
                 if os.path.isfile(f'{filename}.out') and os.path.isfile(f'{filename}.tar.gz') and not force_recompute:
@@ -217,8 +240,15 @@ class Dalton(Program):
                            f' -dal {filename}.dal'
                            f' -o {filename}.out')
                 commands.append(command)
+                run_files.append(filename)
+            if compute_settings.slurm:
+                sbatch_command = create_sbatch_command(compute_settings.slurm_partition,
+                                                       compute_settings.slurm_walltime,
+                                                       compute_settings.slurm_account,
+                                                       compute_settings.mpi_num_procs,
+                                                       compute_settings.omp_num_threads, compute_settings.memory)
             results = job_farm(commands, compute_settings.node_list, compute_settings.jobs_per_node,
-                               compute_settings.comm_port)
+                               compute_settings.comm_port, sbatch_command, run_files)
             for stdout, stderr, return_code in results:
                 if return_code != 0:
                     result = parse.search('Reason: {}\n', stderr)

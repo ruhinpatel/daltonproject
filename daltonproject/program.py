@@ -295,7 +295,11 @@ class ComputeSettings:
                  omp_num_threads: Optional[int] = None,
                  memory: Optional[int] = None,
                  comm_port: Optional[int] = None,
-                 launcher: Optional[str] = None) -> None:
+                 launcher: Optional[str] = None,
+                 slurm: Optional[bool] = None,
+                 slurm_partition: Optional[str] = None,
+                 slurm_walltime: Optional[str] = None,
+                 slurm_account: Optional[str] = None) -> None:
         """Initialize ComputeSettings.
 
         Args:
@@ -329,6 +333,10 @@ class ComputeSettings:
                 omp_num_threads. However, it will not override any launcher
                 environment variables that are specific to a program, e.g.,
                 DALTON_LAUNCHER for Dalton and LSDALTON_LAUNCHER for LSDalton.
+            slurm: Submit jobs to SLURM scheduler.
+            slurm_partition: Partition for running calculations on SLURM
+            slurm_walltime: Walltime for running calculations on SLURM
+            slurm_account: Account for running calculations on SLURM
         """
         self._work_dir: str
         self._scratch_dir: str
@@ -341,6 +349,10 @@ class ComputeSettings:
         self._memory: int
         self._comm_port: int
         self._launcher: Optional[str]
+        self._slurm: bool
+        self._slurm_partition: str
+        self._slurm_walltime: str
+        self._slurm_account: str
         if work_dir is None:
             work_dir = os.getcwd()
         self.work_dir = work_dir
@@ -401,6 +413,22 @@ class ComputeSettings:
                 warnings.warn('Unable to find open port.')
         self.comm_port = comm_port
         self.launcher = launcher
+        if slurm is None:
+            self.slurm = False
+        else:
+            self.slurm = slurm
+        if slurm_partition is None:
+            self.slurm_partition = ''
+        else:
+            self.slurm_partition = slurm_partition
+        if slurm_walltime is None:
+            self.slurm_walltime = ''
+        else:
+            self.slurm_walltime = slurm_walltime
+        if slurm_account is None:
+            self.slurm_account = ''
+        else:
+            self.slurm_account = slurm_account
 
     def __repr__(self):
         """Return a printable representation of ComputeSettings instance."""
@@ -413,7 +441,11 @@ class ComputeSettings:
                     f' node_list={self.node_list},'
                     f' jobs_per_node={self.jobs_per_node},'
                     f' comm_port={self.comm_port},'
-                    f' launcher={self.launcher})')
+                    f' launcher={self.launcher}),'
+                    f' slurm={self.slurm},'
+                    f' slurm_partition={self.slurm_partition},'
+                    f' slurm_walltime={self.slurm_walltime},'
+                    f' slurm_account={self.slurm_account}')
         return repr_str
 
     @property
@@ -510,6 +542,42 @@ class ComputeSettings:
     @launcher.setter
     def launcher(self, launcher: Optional[str]) -> None:
         self._launcher = launcher
+
+    @property
+    def slurm(self) -> bool:
+        """Return slurm bool."""
+        return self._slurm
+
+    @slurm.setter
+    def slurm(self, slurm: bool) -> None:
+        self._slurm = slurm
+
+    @property
+    def slurm_partition(self) -> str:
+        """Return partition."""
+        return self._slurm_partition
+
+    @slurm_partition.setter
+    def slurm_partition(self, slurm_partition: str) -> None:
+        self._slurm_partition = slurm_partition
+
+    @property
+    def slurm_walltime(self) -> str:
+        """Return SLURM walltime."""
+        return self._slurm_walltime
+
+    @slurm_walltime.setter
+    def slurm_walltime(self, slurm_walltime: str) -> None:
+        self._slurm_walltime = slurm_walltime
+
+    @property
+    def slurm_account(self) -> str:
+        """Return account."""
+        return self._slurm_account
+
+    @slurm_account.setter
+    def slurm_account(self, slurm_account: str) -> None:
+        self._slurm_account = slurm_account
 
 
 class Program(ABC):

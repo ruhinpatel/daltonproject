@@ -16,7 +16,10 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
-from typing import Any, Dict, List, Optional, Union
+from __future__ import annotations  # Delete when Python 3.10 is oldest supported version
+
+from collections.abc import Sequence
+from typing import Any
 
 
 class Property:
@@ -27,17 +30,17 @@ class Property:
                  dipole: bool = False,
                  polarizability: bool = False,
                  first_hyperpolarizability: bool = False,
-                 gradients: Union[bool, dict] = False,
-                 hessian: Union[bool, dict] = False,
-                 geometry_optimization: Union[bool, dict] = False,
-                 transition_state: Union[bool, dict] = False,
-                 excitation_energies: Union[bool, dict] = False,
-                 two_photon_absorption: Union[bool, dict] = False,
-                 hyperfine_couplings: Optional[dict] = None,
+                 gradients: bool | dict = False,
+                 hessian: bool | dict = False,
+                 geometry_optimization: bool | dict = False,
+                 transition_state: bool | dict = False,
+                 excitation_energies: bool | dict = False,
+                 two_photon_absorption: bool | dict = False,
+                 hyperfine_couplings: dict | None = None,
                  nmr_shieldings: bool = False,
                  spin_spin_couplings: bool = False,
                  dipole_gradients: bool = False,
-                 polarizability_gradients: Union[bool, dict] = False) -> None:
+                 polarizability_gradients: bool | dict = False) -> None:
         """Initialize Property instance.
 
         Args:
@@ -57,7 +60,7 @@ class Property:
             dipole_gradients: Calculate dipole gradients.
             polarizability_gradients: Calculate polarizability gradients.
         """
-        self.settings: Dict[str, Any] = {}
+        self.settings: dict[str, Any] = {}
         if energy:
             self.energy()
         if dipole:
@@ -119,7 +122,7 @@ class Property:
         elif polarizability_gradients is not False:
             raise TypeError(f'Wrong type: polarizability_gradients={type(polarizability_gradients).__name__}.')
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         """Return a printable representation of Property instance."""
         # use list avoid doing string +=, since it scales quadratically in the number of elements
         repr_items = [f'{self.__class__.__name__}(']
@@ -194,9 +197,9 @@ class Property:
         self.settings.update({'transition_state': True})
 
     def excitation_energies(self,
-                            states: Union[int, List[int]] = 5,
+                            states: int | Sequence[int] = 5,
                             triplet: bool = False,
-                            cvseparation: Optional[Union[List[int], List[List[int]]]] = None) -> None:
+                            cvseparation: Sequence[int] | Sequence[Sequence[int]] | None = None) -> None:
         """Compute excitation energies.
 
         Args:
@@ -212,13 +215,13 @@ class Property:
         """
         if isinstance(states, int):
             states = [states]
-        if not isinstance(states, list):
+        if not isinstance(states, Sequence) or isinstance(states, str):
             raise TypeError('Number of states must be given as an integer '
                             'or list of integers if molecular symmetry is used.')
         if not isinstance(triplet, bool):
             raise TypeError('Triplet can be either True or False.')
         if cvseparation:
-            if not isinstance(cvseparation, list):
+            if not isinstance(cvseparation, Sequence):
                 raise TypeError('Core-valence separation (cvseparation) must be given as a list of integers or a '
                                 'list with lists of integers if molecular symmetry is used.')
             cvseparation_has_ints = [isinstance(element, int) for element in cvseparation]
@@ -236,7 +239,7 @@ class Property:
                 raise TypeError('Triplet excitations cannot be combined with two-photon absorption.')
             self.settings.update({'excitation_energies_triplet': triplet})
 
-    def two_photon_absorption(self, states: Union[int, List[int]] = 5) -> None:
+    def two_photon_absorption(self, states: int | Sequence[int] = 5) -> None:
         """Compute two-photon absorption strengths.
 
         Args:
@@ -244,7 +247,7 @@ class Property:
         """
         if isinstance(states, int):
             states = [states]
-        if not isinstance(states, list):
+        if not isinstance(states, Sequence) or isinstance(states, str):
             raise TypeError('Number of states must be given as an integer '
                             'or list of integers if molecular symmetry is used.')
         if 'excitation_energies_triplet' in self.settings:
@@ -252,7 +255,7 @@ class Property:
                 raise TypeError('Triplet excitations cannot be combined with two-photon absorption.')
         self.settings.update({'two_photon_absorption': states})
 
-    def hyperfine_couplings(self, atoms: List[int]) -> None:
+    def hyperfine_couplings(self, atoms: Sequence[int]) -> None:
         """Compute hyperfine coupling constants.
 
         Args:
@@ -272,7 +275,7 @@ class Property:
         """Compute gradients of the dipole with respect to nuclear displacements in Cartesian coordinates."""
         self.settings.update({'dipole_gradients': True})
 
-    def polarizability_gradients(self, frequencies: Union[float, List[float]] = 0.0) -> None:
+    def polarizability_gradients(self, frequencies: float | Sequence[float] = 0.0) -> None:
         """Compute gradients of the polarizability with respect to nuclear displacements in Cartesian coordinates.
 
         Args:
@@ -281,6 +284,6 @@ class Property:
         self.settings.update({'polarizability_gradients': True})
         if isinstance(frequencies, float):
             frequencies = [frequencies]
-        if not isinstance(frequencies, list):
+        if not isinstance(frequencies, Sequence):
             raise TypeError('Frequencies must be given as a float or a list of floats.')
         self.settings.update({'polarizability_gradients_frequencies': frequencies})

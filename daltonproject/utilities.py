@@ -19,6 +19,8 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
+from __future__ import annotations  # Delete when Python 3.10 is oldest supported version
+
 import contextlib
 import hashlib
 import logging
@@ -30,8 +32,8 @@ import string
 import subprocess as sp
 import sys
 import tempfile
+from collections.abc import Generator, Sequence
 from multiprocessing.managers import BaseManager
-from typing import Generator, List, Optional, Tuple
 
 import parse
 import psutil
@@ -50,7 +52,7 @@ def chdir(path: str) -> Generator:
         os.chdir(old_cwd)
 
 
-def unique_filename(input_strings: List[str]) -> str:
+def unique_filename(input_strings: Sequence[str]) -> str:
     """Create a unique filename based on a list of input strings.
 
     Args:
@@ -59,11 +61,11 @@ def unique_filename(input_strings: List[str]) -> str:
     Returns:
         Unique filename.
     """
-    if not isinstance(input_strings, list):
-        raise TypeError(f'Expected list, {type(input_strings).__name__} found.')
+    if not isinstance(input_strings, Sequence) or isinstance(input_strings, str):
+        raise TypeError(f'Expected Sequence, {type(input_strings).__name__} found.')
     for i, input_string in enumerate(input_strings):
         if not isinstance(input_string, str):
-            raise TypeError(f'List item {i}: expected str instance, {type(input_string).__name__} found.')
+            raise TypeError(f'Sequence item {i}: expected str instance, {type(input_string).__name__} found.')
     return hashlib.sha1(''.join(input_strings).encode('utf-8')).hexdigest()
 
 
@@ -131,7 +133,7 @@ def num_cpu_cores() -> int:
     return num_cores
 
 
-def run(command: str) -> Tuple[str, str, int]:
+def run(command: str) -> tuple[str, str, int]:
     """Run a command.
 
     Args:
@@ -160,8 +162,8 @@ def worker(command: str, done_queue: mp.Queue) -> None:
     done_queue.put(unpack_result)
 
 
-def job_farm(commands: List[str], node_list: List[str], jobs_per_node: int, comm_port: int,
-             sbatch_command: Optional[str], run_files: List[str]) -> List[Tuple[str, str, int]]:
+def job_farm(commands: Sequence[str], node_list: Sequence[str], jobs_per_node: int, comm_port: int,
+             sbatch_command: str | None, run_files: Sequence[str]) -> list[tuple[str, str, int]]:
     """Run a series of jobs in parallel.
 
     Args:
@@ -185,7 +187,7 @@ def job_farm(commands: List[str], node_list: List[str], jobs_per_node: int, comm
     if sbatch_command is not None:
         jobs = []
         results = []
-        result_queue: mp.Queue[Tuple[str, str, int]] = mp.Queue()
+        result_queue: mp.Queue[tuple[str, str, int]] = mp.Queue()
         if len(commands) != 0:
             for file, command in zip(run_files, commands):
                 full_command = f'env {" ".join(environment_variables)} bash -l -c "cd {os.getcwd()}; {command}"'
@@ -241,7 +243,7 @@ def create_sbatch_command(slurm_partition: str, slurm_walltime: str, slurm_accou
         omp_num_threads: Number of OpenMP threads.
         memory: Memory in MB.
 
-    returns:
+    Returns:
         sbatch command.
     """
     memory += 500  # add 500 MB to memory to account for overhead
@@ -252,7 +254,6 @@ def create_sbatch_command(slurm_partition: str, slurm_walltime: str, slurm_accou
                       f' --ntasks={mpi_num_procs}')
     if slurm_walltime:
         sbatch_command += f' -t {slurm_walltime}'
-
     if slurm_partition:
         sbatch_command += f' -p {slurm_partition}'
     if slurm_account:
@@ -276,7 +277,7 @@ def create_server_manager(comm_port: int, auth_key: bytes):
     return manager
 
 
-def start_clients(script_name: str, node_list: List[str], jobs_per_node: int, comm_port: int,
+def start_clients(script_name: str, node_list: Sequence[str], jobs_per_node: int, comm_port: int,
                   auth_key: bytes) -> None:
     """Start a client on each node.
 

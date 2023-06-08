@@ -16,8 +16,10 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
+from __future__ import annotations  # Delete when Python 3.10 is oldest supported version
+
 import os
-from typing import Dict, List, Optional, Union
+from collections.abc import Mapping, Sequence
 
 import basis_set_exchange as bse
 
@@ -26,9 +28,9 @@ class Basis:
     """Specify the AO basis."""
 
     def __init__(self,
-                 basis: Union[Dict[str, str], str],
-                 ri: Optional[Union[Dict[str, str], str]] = None,
-                 admm: Optional[Union[Dict[str, str], str]] = None) -> None:
+                 basis: dict[str, str] | str,
+                 ri: dict[str, str] | str | None = None,
+                 admm: dict[str, str] | str | None = None) -> None:
         """Initialize Basis instance.
 
         Args:
@@ -71,7 +73,7 @@ class Basis:
                 bse.write_formatted_basis_file(basis_dict=bse_basis, outfile_path=basis, basis_fmt=basis_format)
 
 
-def validate_basis(basis: Union[Dict[str, str], str]) -> None:
+def validate_basis(basis: Mapping[str, str] | str) -> None:
     """Validate basis set input.
 
     Args:
@@ -87,7 +89,7 @@ def validate_basis(basis: Union[Dict[str, str], str]) -> None:
                 raise TypeError(f'Unknown basis type: {type(basis_type)}.')
 
 
-def get_atom_basis(basis: Union[str, Dict[str, str]], num_atoms: int, labels: List[str]) -> List[str]:
+def get_atom_basis(basis: Mapping[str, str] | str, num_atoms: int, labels: Sequence[str]) -> list[str]:
     """Process basis set input.
 
     Args:
@@ -100,7 +102,7 @@ def get_atom_basis(basis: Union[str, Dict[str, str]], num_atoms: int, labels: Li
     """
     if isinstance(basis, str):
         atom_basis = [basis] * num_atoms
-    elif isinstance(basis, dict):
+    elif isinstance(basis, Mapping):
         atom_basis = []
         for label in labels:
             try:

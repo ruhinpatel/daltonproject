@@ -19,7 +19,9 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
-from typing import NamedTuple, Optional
+from __future__ import annotations  # Delete when Python 3.10 is oldest supported version
+
+from typing import NamedTuple
 
 import numpy as np
 from qcelemental import PhysicalConstantsContext, periodictable
@@ -37,17 +39,15 @@ class VibrationalAnalysis(NamedTuple):
     """Data structure for vibrational properties."""
 
     frequencies: np.ndarray
-    ir_intensities: Optional[np.ndarray] = None
-    raman_intensities: Optional[np.ndarray] = None
-    # TODO check exactly which one it is
-    cartesian_displacements: Optional[np.ndarray] = None
+    ir_intensities: np.ndarray | None = None
+    raman_intensities: np.ndarray | None = None
+    cartesian_displacements: np.ndarray | None = None
 
 
 def vibrational_analysis(molecule: Molecule,
                          hessian: np.ndarray,
-                         dipole_gradients: Optional[np.ndarray] = None,
-                         polarizability_gradients: Optional[PolarizabilityGradients] = None
-                         ) -> VibrationalAnalysis:
+                         dipole_gradients: np.ndarray | None = None,
+                         polarizability_gradients: PolarizabilityGradients | None = None) -> VibrationalAnalysis:
     """Perform vibrational analysis.
 
     Args:

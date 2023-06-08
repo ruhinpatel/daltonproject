@@ -20,12 +20,15 @@ run as executables and produce output that will be parsed.
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
+from __future__ import annotations  # Delete when Python 3.10 is oldest supported version
+
 import os
 import socket
 import tempfile
 import warnings
 from abc import ABC, abstractmethod
-from typing import Dict, List, NamedTuple, Optional, Union
+from collections.abc import Sequence
+from typing import NamedTuple
 
 import numpy as np
 import psutil
@@ -42,21 +45,21 @@ class NumOrbitals(NamedTuple):
     """Data structure for the number of orbitals."""
 
     tot_num_orbitals: int
-    num_orbitals_per_sym: List[int]
+    num_orbitals_per_sym: list[int]
 
 
 class NumBasisFunctions(NamedTuple):
     """Data structure for the number of basis functions."""
 
     tot_num_basis_functions: int
-    num_basis_functions_per_sym: List[int]
+    num_basis_functions_per_sym: list[int]
 
 
 class OrbitalEnergies(NamedTuple):
     """Data structure for molecular orbital energies."""
 
     orbital_energies: np.ndarray
-    orbital_energies_per_sym: Dict[str, np.ndarray]
+    orbital_energies_per_sym: dict[str, np.ndarray]
 
 
 class OrbitalEnergy(NamedTuple):
@@ -70,21 +73,21 @@ class OrbitalCoefficients(NamedTuple):
     """Data structure for molecular orbital coefficients."""
 
     orbital_coefficients: np.ndarray
-    orbital_coefficients_per_sym: Dict[str, np.ndarray]
+    orbital_coefficients_per_sym: dict[str, np.ndarray]
 
 
 class ExcitationEnergies(NamedTuple):
     """Data structure for excitation energies."""
 
     excitation_energies: np.ndarray
-    excitation_energies_per_sym: Dict[str, np.ndarray]
+    excitation_energies_per_sym: dict[str, np.ndarray]
 
 
 class OscillatorStrengths(NamedTuple):
     """Data structure for oscillator strengths."""
 
     oscillator_strengths: np.ndarray
-    oscillator_strengths_per_sym: Dict[str, np.ndarray]
+    oscillator_strengths_per_sym: dict[str, np.ndarray]
 
 
 class HyperfineCouplings(NamedTuple):
@@ -159,13 +162,13 @@ class OutputParser(ABC):
 
     @property
     @abstractmethod
-    def num_orbitals(self) -> Union[int, NumOrbitals]:
+    def num_orbitals(self) -> int | NumOrbitals:
         """Retrieve the number of orbitals."""
         pass
 
     @property
     @abstractmethod
-    def num_basis_functions(self) -> Union[int, NumBasisFunctions]:
+    def num_basis_functions(self) -> int | NumBasisFunctions:
         """Retrieve the number of basis functions."""
         pass
 
@@ -189,13 +192,13 @@ class OutputParser(ABC):
 
     @property
     @abstractmethod
-    def orbital_coefficients(self) -> Union[np.ndarray, Dict[int, np.ndarray]]:
+    def orbital_coefficients(self) -> np.ndarray | dict[int, np.ndarray]:
         """Retrieve molecular orbital coefficients."""
         pass
 
     @property
     @abstractmethod
-    def natural_occupations(self) -> Union[np.ndarray, Dict[int, np.ndarray]]:
+    def natural_occupations(self) -> np.ndarray | dict[int, np.ndarray]:
         """Retrieve natural orbital occupations."""
         pass
 
@@ -286,20 +289,20 @@ class ComputeSettings:
     """
 
     def __init__(self,
-                 work_dir: Optional[str] = None,
-                 scratch_dir: Optional[str] = None,
-                 node_list: Optional[List[str]] = None,
-                 jobs_per_node: Optional[int] = None,
-                 mpi_command: Optional[str] = None,
-                 mpi_num_procs: Optional[int] = None,
-                 omp_num_threads: Optional[int] = None,
-                 memory: Optional[int] = None,
-                 comm_port: Optional[int] = None,
-                 launcher: Optional[str] = None,
-                 slurm: Optional[bool] = None,
-                 slurm_partition: Optional[str] = None,
-                 slurm_walltime: Optional[str] = None,
-                 slurm_account: Optional[str] = None) -> None:
+                 work_dir: str | None = None,
+                 scratch_dir: str | None = None,
+                 node_list: list[str] | None = None,
+                 jobs_per_node: int = 1,
+                 mpi_command: str | None = None,
+                 mpi_num_procs: int | None = None,
+                 omp_num_threads: int | None = None,
+                 memory: int | None = None,
+                 comm_port: int | None = None,
+                 launcher: str | None = None,
+                 slurm: bool = False,
+                 slurm_partition: str = '',
+                 slurm_walltime: str = '',
+                 slurm_account: str = '') -> None:
         """Initialize ComputeSettings.
 
         Args:
@@ -340,7 +343,7 @@ class ComputeSettings:
         """
         self._work_dir: str
         self._scratch_dir: str
-        self._nodelist: List[str]
+        self._nodelist: list[str]
         self._num_nodes: int
         self._jobs_per_node: int
         self._mpi_command: str
@@ -348,7 +351,7 @@ class ComputeSettings:
         self._omp_num_threads: int
         self._memory: int
         self._comm_port: int
-        self._launcher: Optional[str]
+        self._launcher: str | None
         self._slurm: bool
         self._slurm_partition: str
         self._slurm_walltime: str
@@ -377,8 +380,6 @@ class ComputeSettings:
             else:
                 node_list = [socket.gethostname()]
         self.node_list = node_list
-        if jobs_per_node is None:
-            jobs_per_node = 1
         self.jobs_per_node = jobs_per_node
         if mpi_command is None:
             if 'DP_MPI_COMMAND' in os.environ:
@@ -413,24 +414,12 @@ class ComputeSettings:
                 warnings.warn('Unable to find open port.')
         self.comm_port = comm_port
         self.launcher = launcher
-        if slurm is None:
-            self.slurm = False
-        else:
-            self.slurm = slurm
-        if slurm_partition is None:
-            self.slurm_partition = ''
-        else:
-            self.slurm_partition = slurm_partition
-        if slurm_walltime is None:
-            self.slurm_walltime = ''
-        else:
-            self.slurm_walltime = slurm_walltime
-        if slurm_account is None:
-            self.slurm_account = ''
-        else:
-            self.slurm_account = slurm_account
+        self.slurm = slurm
+        self.slurm_partition = slurm_partition
+        self.slurm_walltime = slurm_walltime
+        self.slurm_account = slurm_account
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         """Return a printable representation of ComputeSettings instance."""
         repr_str = (f'ComputeSettings(work_dir={self.work_dir},'
                     f' scratch_dir={self.scratch_dir},'
@@ -467,16 +456,16 @@ class ComputeSettings:
         self._scratch_dir = scratch_dir
 
     @property
-    def node_list(self) -> List[str]:
+    def node_list(self) -> list[str]:
         """Return the list of nodes."""
         return self._nodelist
 
     @node_list.setter
-    def node_list(self, nodelist: List[str]) -> None:
+    def node_list(self, nodelist: Sequence[str]) -> None:
         self._nodelist = list(set(nodelist))
 
     @property
-    def num_nodes(self):
+    def num_nodes(self) -> int:
         """Return the number of nodes."""
         return len(self.node_list)
 
@@ -535,12 +524,12 @@ class ComputeSettings:
         self._comm_port = comm_port
 
     @property
-    def launcher(self) -> Optional[str]:
+    def launcher(self) -> str | None:
         """Return launcher command."""
         return self._launcher
 
     @launcher.setter
-    def launcher(self, launcher: Optional[str]) -> None:
+    def launcher(self, launcher: str | None) -> None:
         self._launcher = launcher
 
     @property
@@ -594,9 +583,9 @@ class Program(ABC):
                 basis: Basis,
                 qc_method: QCMethod,
                 properties: Property,
-                environment: Optional[Environment] = None,
-                compute_settings: Optional[ComputeSettings] = None,
-                filename: Optional[str] = None,
+                environment: Environment | None = None,
+                compute_settings: ComputeSettings | None = None,
+                filename: str | None = None,
                 force_recompute: bool = False) -> OutputParser:
         """Run a calculation.
 
@@ -608,7 +597,7 @@ class Program(ABC):
                 associated settings.
             properties: Properties of molecule to be calculated, geometry
                 optimization, excitation energies, etc.
-            environment: TODO....
+            environment: Environment description is missing.
             compute_settings: Settings for the calculation, e.g., number of MPI
                 processes and OpenMP threads, work and scratch directory, etc.
             filename: Optional user-specified filename that will be used for
@@ -627,10 +616,10 @@ class Program(ABC):
                                basis: Basis,
                                qc_method: QCMethod,
                                properties: Property,
-                               environment: Optional[Environment] = None,
-                               compute_settings: Optional[ComputeSettings] = None,
-                               filename: Optional[str] = None,
-                               force_recompute: Optional[bool] = None) -> None:
+                               environment: Environment | None = None,
+                               compute_settings: ComputeSettings | None = None,
+                               filename: str | None = None,
+                               force_recompute: bool = False) -> None:
         """Check that arguments to Program.compute.__init__ are the correct types."""
         if not isinstance(molecule, Molecule):
             raise TypeError('Argument "molecule" must be an instance of the Molecule class.')
@@ -649,6 +638,5 @@ class Program(ABC):
         if filename:
             if not isinstance(filename, str):
                 raise TypeError('Argument "filename" must be of type str.')
-        if force_recompute:
-            if not isinstance(force_recompute, bool):
-                raise TypeError('Argument "force_recompute" must be of type bool.')
+        if not isinstance(force_recompute, bool):
+            raise TypeError('Argument "force_recompute" must be of type bool.')

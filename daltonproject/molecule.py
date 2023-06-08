@@ -16,9 +16,11 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
+from __future__ import annotations  # Delete when Python 3.10 is oldest supported version
+
 import os
 import warnings
-from typing import List, Optional, Union
+from collections.abc import Sequence
 
 import numpy as np
 from qcelemental import periodictable
@@ -32,8 +34,8 @@ class Molecule:
     supported_filetypes = ('.xyz', '.mol')
 
     def __init__(self,
-                 atoms: Optional[str] = None,
-                 input_file: Optional[str] = None,
+                 atoms: str | None = None,
+                 input_file: str | None = None,
                  charge: int = 0,
                  symmetry: bool = False) -> None:
         """Initialize Molecule instance.
@@ -47,9 +49,9 @@ class Molecule:
         if not isinstance(charge, int):
             raise TypeError('Charge must be an integer.')
         self.charge: int = charge
-        self.elements: List[str] = []
+        self.elements: list[str] = []
         self.masses: np.ndarray = np.array([])
-        self.labels: List[str] = []
+        self.labels: list[str] = []
         self.symmetry_threshold: float = 1e-3
         self.point_group: str = 'C1'
         self._coordinates: np.ndarray = np.array([])
@@ -78,7 +80,7 @@ class Molecule:
         if symmetry:
             self.analyze_symmetry()
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         """Return a printable representation of the Molecule instance."""
         repr_str = (f'Molecule(num_atoms={self.num_atoms},'
                     f' charge={self.charge},'
@@ -89,11 +91,7 @@ class Molecule:
                     f' masses={self.masses.tolist()})')
         return repr_str
 
-    # In Python >=3.7 one can import:
-    # from __future__ import annotations
-    # and then:
-    # def __add__(self, other: Molecule) -> Molecule:
-    def __add__(self, other: object) -> object:
+    def __add__(self, other: Molecule) -> Molecule:
         """Add two Molecule instances."""
         if not isinstance(other, Molecule):
             raise TypeError(f'Cannot add "{type(self).__name__}" and "{type(other).__name__}" types.')
@@ -209,12 +207,12 @@ class Molecule:
         return self._coordinates
 
     @coordinates.setter
-    def coordinates(self, coordinates: Union[List[List[float]], np.ndarray]) -> None:
+    def coordinates(self, coordinates: Sequence[Sequence[float]] | np.ndarray) -> None:
         if not len(coordinates) == self.num_atoms:
             raise Exception('Number of coordinates does not correspond to number of atoms in molecule.')
         if isinstance(coordinates, np.ndarray):
             self._coordinates = coordinates
-        elif isinstance(coordinates, list):
+        elif isinstance(coordinates, Sequence):
             self._coordinates = np.array(coordinates)
 
     @property

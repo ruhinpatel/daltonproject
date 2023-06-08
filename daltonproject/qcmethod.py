@@ -16,7 +16,10 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
-from typing import Any, Dict, List, Optional, Union
+from __future__ import annotations  # Delete when Python 3.10 is oldest supported version
+
+from collections.abc import Mapping
+from typing import Any
 
 import numpy as np
 
@@ -26,12 +29,12 @@ class QCMethod:
 
     def __init__(self,
                  qc_method: str,
-                 xc_functional: Optional[str] = None,
-                 coulomb: Optional[str] = None,
-                 exchange: Optional[str] = None,
-                 scf_threshold: Optional[float] = None,
-                 exact_exchange: Optional[float] = None,
-                 environment: Optional[str] = None) -> None:
+                 xc_functional: str | None = None,
+                 coulomb: str | None = None,
+                 exchange: str | None = None,
+                 scf_threshold: float | None = None,
+                 exact_exchange: float | None = None,
+                 environment: str | None = None) -> None:
         """Initialize QCMethod instance.
 
         Args:
@@ -43,7 +46,7 @@ class QCMethod:
             exact_exchange: Amount of exact exchange used in DFT calculations.
             environment: Name of the environment model.
         """
-        self.settings: Dict[str, Any] = {}
+        self.settings: dict[str, Any] = {}
         self.qc_method(qc_method=qc_method)
         if xc_functional is not None:
             self.xc_functional(xc_functional)
@@ -58,7 +61,7 @@ class QCMethod:
         if environment is not None:
             self.environment(environment)
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         """Return a printable representation of QCMethod instance."""
         # use list avoid doing string +=, since it scales quadratically in the number of elements
         repr_items = [f'{self.__class__.__name__}(']
@@ -138,7 +141,7 @@ class QCMethod:
         """
         self.settings.update({'integral_family': integral_family})
 
-    def environment(self, environment):
+    def environment(self, environment: str) -> None:
         """Specify the environment model.
 
         Args:
@@ -149,8 +152,8 @@ class QCMethod:
     def complete_active_space(
         self,
         num_active_electrons: int,
-        num_cas_orbitals: Union[List[int], int],
-        num_inactive_orbitals: Union[List[int], int],
+        num_cas_orbitals: list[int] | int,
+        num_inactive_orbitals: list[int] | int,
     ) -> None:
         """Specify complete active space.
 
@@ -206,7 +209,7 @@ class QCMethod:
             raise TypeError('Specifying range separation parameter is only valid for range separated methods.')
         self.settings.update({'range_separation_parameter': mu})
 
-    def input_orbital_coefficients(self, orbitals: Union[np.ndarray, Dict[int, np.ndarray]]) -> None:
+    def input_orbital_coefficients(self, orbitals: np.ndarray | Mapping[int, np.ndarray]) -> None:
         """Specify starting guess for orbitals.
 
         Args:

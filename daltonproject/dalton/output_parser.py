@@ -16,10 +16,11 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
+from __future__ import annotations  # Delete when Python 3.10 is oldest supported version
+
 import re
 import tarfile
 import warnings
-from typing import Dict, List, Union
 
 import numpy as np
 from qcelemental import PhysicalConstantsContext
@@ -144,10 +145,10 @@ class OutputParser(program.OutputParser):
     def spin_spin_couplings(self) -> np.ndarray:
         """Extract contributions to spin-spin coupling constants from output file."""
         sscc = []
-        dia_spin_orbit: List[float] = []
-        para_spin_orbit: List[float] = []
-        spin_dipole: List[float] = []
-        fermi_contact: List[float] = []
+        dia_spin_orbit: list[float] = []
+        para_spin_orbit: list[float] = []
+        spin_dipole: list[float] = []
+        fermi_contact: list[float] = []
         search_terms = [
             ('Isotropic DSO contribution', dia_spin_orbit),
             ('Isotropic PSO contribution', para_spin_orbit),
@@ -257,7 +258,7 @@ class OutputParser(program.OutputParser):
     def mo_energies(self) -> OrbitalEnergies:
         """Extract molecular orbital energies from the Dalton output file."""
         symmetry_species = extract_symmetry_species(self.filename)
-        mo_energies: Dict[str, List[float]] = {sym_name: [] for sym_name in symmetry_species}
+        mo_energies: dict[str, list[float]] = {sym_name: [] for sym_name in symmetry_species}
         with open(f'{self.filename}.out', 'r') as f:
             lines = f.readlines()
         found_energies = False
@@ -276,14 +277,13 @@ class OutputParser(program.OutputParser):
                 current_symmetry = line.split()[1]
             if found_energies:
                 for energy in line[6:].split():
-                    # TODO fix "might be referenced before assignment"
                     mo_energies[current_symmetry].append(float(energy))
         if not found_energies:
             raise Exception(f'Could not find molecular orbital energies in {self.filename}.')
         mo_energies_per_sym = {}
         for key, value in mo_energies.items():
             mo_energies_per_sym[key] = np.array(value)
-        all_orbital_energies: List[float] = []
+        all_orbital_energies: list[float] = []
         for mo_energies_sym in mo_energies_per_sym.values():
             all_orbital_energies += mo_energies_sym.tolist()
         return OrbitalEnergies(orbital_energies=np.array(sorted(all_orbital_energies)),
@@ -322,8 +322,7 @@ class OutputParser(program.OutputParser):
     @property
     def excitation_energies(self) -> np.ndarray:
         """Extract one-photon excitation energies from the Dalton output file."""
-        # TODO handle symmetry (use ExcitationEnergies)
-        excitation_energies: List[float] = []
+        excitation_energies: list[float] = []
         response = False
         excita = False
         tpa = False
@@ -393,7 +392,6 @@ class OutputParser(program.OutputParser):
                                 excitation_energies.append(float(line.split()[4]))
                             line = output_file.readline()
         else:
-            # TODO add message to exception
             raise NotImplementedError
         if not excitation_energies:
             raise Exception(f'Could not find excitation energies in {self.filename}.')
@@ -402,7 +400,6 @@ class OutputParser(program.OutputParser):
     @property
     def oscillator_strengths(self) -> np.ndarray:
         """Extract one-photon oscillator strengths from the Dalton output file."""
-        # TODO handle symmetry
         response = False
         excita = False
         ccrsp = False
@@ -458,7 +455,6 @@ class OutputParser(program.OutputParser):
     @property
     def two_photon_tensors(self) -> np.ndarray:
         """Extract two-photon transition tensors from the Dalton output file."""
-        # TODO handle symmetry
         two_photon_tensors = []
         with open(f'{self.filename}.out', 'r') as output_file:
             for line in output_file:
@@ -484,7 +480,6 @@ class OutputParser(program.OutputParser):
     @property
     def two_photon_strengths(self) -> np.ndarray:
         """Extract two-photon transition strengths from the Dalton output file."""
-        # TODO handle symmetry
         two_photon_strengths = []
         with open(f'{self.filename}.out', 'r') as output_file:
             for line in output_file:
@@ -504,7 +499,6 @@ class OutputParser(program.OutputParser):
     @property
     def two_photon_cross_sections(self) -> np.ndarray:
         """Extract two-photon cross-sections from the Dalton output file."""
-        # TODO handle symmetry
         two_photon_strengths = []
         with open(f'{self.filename}.out', 'r') as output_file:
             for line in output_file:
@@ -522,12 +516,11 @@ class OutputParser(program.OutputParser):
         return np.array(two_photon_strengths).astype(np.float64)
 
     @property
-    def orbital_coefficients(self) -> Union[Dict[int, np.ndarray], np.ndarray]:
+    def orbital_coefficients(self) -> dict[int, np.ndarray] | np.ndarray:
         """Extract orbital coefficients from Dalton output archive (.tar.gz).
 
         This assumes that .PUNCHOUTORBITALS is used in the Dalton input file.
         """
-        # TODO use NamedTuple?
         with tarfile.open(f'{self.filename}.tar.gz', 'r:gz') as tar_file:
             names = tar_file.getnames()
             if 'DALTON.MOPUN' not in names:
@@ -570,7 +563,7 @@ class OutputParser(program.OutputParser):
         return mo_coefficients
 
     @property
-    def natural_occupations(self) -> Dict[int, np.ndarray]:
+    def natural_occupations(self) -> dict[int, np.ndarray]:
         """Extract natural orbital occupation numbers from the Dalton output file."""
         with open(f'{self.filename}.out', 'r') as f:
             lines = [line.strip() for line in f.readlines()]
@@ -581,7 +574,7 @@ class OutputParser(program.OutputParser):
                 break
         else:
             raise Exception(f'Could not find number of symmetry elements in {self.filename}.')
-        nat_occ_dict: Dict[int, List[float]] = {}
+        nat_occ_dict: dict[int, list[float]] = {}
         for i in range(1, num_symmetries + 1):
             nat_occ_dict[i] = []
         # Find natural occupations.
@@ -612,7 +605,6 @@ class OutputParser(program.OutputParser):
     @property
     def hyperfine_couplings(self) -> HyperfineCouplings:
         """Extract hyperfine couplings from the Dalton output file."""
-        # TODO handle symmetry
         pattern = r'TRIPLET.* LAGRANGIAN:\s+(-?[\d.]+) AVERAGE:\s+(-?[\d.]+) TOTAL:\s+(-?[\d.]+)'
         with open(f'{self.filename}.out') as f:
             content = f.read()
@@ -627,7 +619,6 @@ class OutputParser(program.OutputParser):
     @property
     def gradients(self) -> np.ndarray:
         """Extract molecular gradients from the Dalton output file."""
-        # TODO handle symmetry
         with open(f'{self.filename}.out', 'r') as f:
             lines = [line.strip() for line in f.readlines()]
         if '@    Point group: C1' not in lines:
@@ -702,7 +693,7 @@ class OutputParser(program.OutputParser):
         return np.array(coordinates)
 
 
-def extract_symmetry_species(filename: str) -> List[str]:
+def extract_symmetry_species(filename: str) -> list[str]:
     """Extract symmetry species from the Dalton output file.
 
     Args:

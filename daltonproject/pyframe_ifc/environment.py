@@ -16,11 +16,12 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
+from __future__ import annotations  # Delete when Python 3.10 is oldest supported version
+
 import logging
 import os
 import shutil
 from pathlib import Path
-from typing import Optional
 
 from pyframe import MolecularSystem, Project
 from pyframe.atoms import Atom, AtomList
@@ -54,8 +55,8 @@ class Embedding:
     def extract_core_region(self,
                             fragment_name: str,
                             fragment_id: int,
-                            chain_id: Optional[str] = None,
-                            distance: Optional[float] = None,
+                            chain_id: str | None = None,
+                            distance: float | None = None,
                             use_center_of_mass: bool = False,
                             protect_molecules: bool = False) -> Molecule:
         """Extract molecule or fragment.
@@ -109,17 +110,6 @@ class PolarizableEmbedding(Embedding, Environment):
         Embedding.__init__(self, input_file=input_file)
         Environment.__init__(self, model='PE')
 
-    #         file_path, file_name = os.path.split(input_file)
-    #         file_name, file_ext = os.path.splitext(file_name)
-    #         self.system: Optional[MolecularSystem] = None
-    #         if file_ext.lower() in ['pdb', 'pqr']:
-    #             self.system = MolecularSystem(input_file=input_file)
-    #         elif file_ext.lower() in ['.pot']:
-    #             self.system = pyframe.readers.read_pelib_potential(input_file)
-    #         else:
-    #             raise ValueError(f'File type "{file_ext}" is not supported.')
-    #         self.core_fragments: Optional[FragmentDict] = None
-
     def get_input_string(self, input_format: str) -> str:
         """Return content of PE input file as a string."""
         pot_file = Path(f'./{self._system.name}/{self._system.name}.pot')
@@ -133,9 +123,9 @@ class PolarizableEmbedding(Embedding, Environment):
         shutil.copyfile(src=pot_file, dst=f'{filename}.pot')
 
     def compute_potential_parameters(self,
-                                     qc_method: Optional[QCMethod] = None,
-                                     basis: Optional[Basis] = None,
-                                     compute_settings: Optional[ComputeSettings] = None) -> None:
+                                     qc_method: QCMethod | None = None,
+                                     basis: Basis | None = None,
+                                     compute_settings: ComputeSettings | None = None) -> None:
         """Compute embedding potential parameters."""
         if qc_method is None:
             qc_method = QCMethod('DFT', 'CAM-B3LYP')
@@ -201,15 +191,13 @@ class PolarizableDensityEmbedding(Embedding, Environment):
         stdout, stderr, return_code = run(f'h5jam -i {h5_file} -u {pot_file} -o {filename}.pot')
         if return_code != 0:
             raise Exception(f'Failed to create input files. Error message:\n{stderr}')
-        # shutil.copyfile(src=pot_file, dst=f'{filename}.pot')
-        # shutil.copyfile(src=h5_file, dst=f'{filename}.h5')
 
     def compute_potential_parameters(self,
                                      core_region: Molecule,
                                      core_basis: Basis,
-                                     qc_method: Optional[QCMethod] = None,
-                                     basis: Optional[Basis] = None,
-                                     compute_settings: Optional[ComputeSettings] = None) -> None:
+                                     qc_method: QCMethod | None = None,
+                                     basis: Basis | None = None,
+                                     compute_settings: ComputeSettings | None = None) -> None:
         """Compute embedding potential parameters."""
         if qc_method is None:
             qc_method = QCMethod('DFT', 'CAM-B3LYP')

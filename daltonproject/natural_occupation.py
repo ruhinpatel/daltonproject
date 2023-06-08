@@ -16,7 +16,10 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
-from typing import Dict, List, NamedTuple, Union
+from __future__ import annotations  # Delete when Python 3.10 is oldest supported version
+
+from collections.abc import Mapping
+from typing import NamedTuple
 
 import numpy as np
 
@@ -25,8 +28,8 @@ class NatOrbOcc(NamedTuple):
     """Data structure for natural orbital occupations."""
 
     num_irreps: int
-    strong_nat_occ: Dict[int, np.ndarray]
-    weak_nat_occ: Dict[int, np.ndarray]
+    strong_nat_occ: dict[int, np.ndarray]
+    weak_nat_occ: dict[int, np.ndarray]
     strong_nat_occ_nosym: np.ndarray
     strong_nat_occ_nosym2sym_idx: np.ndarray
     weak_nat_occ_nosym: np.ndarray
@@ -37,11 +40,11 @@ class CAS(NamedTuple):
     """Data structure for complete active space specification."""
 
     active_electrons: int
-    active_orbitals: Union[int, List[int]]
-    inactive_orbitals: Union[int, List[int]]
+    active_orbitals: int | list[int]
+    inactive_orbitals: int | list[int]
 
 
-def trim_natural_occupations(natural_occupations: Dict[int, np.ndarray],
+def trim_natural_occupations(natural_occupations: Mapping[int, np.ndarray],
                              strong_threshold: float = 1.995,
                              weak_threshold: float = 0.002) -> str:
     """Print relevant natural occupations in a nice format.
@@ -80,7 +83,7 @@ def trim_natural_occupations(natural_occupations: Dict[int, np.ndarray],
     return out_string
 
 
-def scan_occupations(natural_occupations: Dict[int, np.ndarray],
+def scan_occupations(natural_occupations: Mapping[int, np.ndarray],
                      strong_threshold: float = 1.995,
                      weak_threshold: float = 0.002,
                      max_orbitals: int = 14) -> str:
@@ -159,7 +162,7 @@ def scan_occupations(natural_occupations: Dict[int, np.ndarray],
     return out_string
 
 
-def pick_cas_by_thresholds(natural_occupations: Dict[int, np.ndarray], max_strong_occupation: float,
+def pick_cas_by_thresholds(natural_occupations: Mapping[int, np.ndarray], max_strong_occupation: float,
                            min_weak_occupation: float) -> CAS:
     """Get parameters needed for a CAS calculation based on simple thresholds.
 
@@ -195,7 +198,7 @@ def pick_cas_by_thresholds(natural_occupations: Dict[int, np.ndarray], max_stron
     return CAS(electrons, cas, inactive)
 
 
-def sort_natural_occupations(natural_occupations: Union[np.ndarray, Dict[int, np.ndarray]]) -> NatOrbOcc:
+def sort_natural_occupations(natural_occupations: np.ndarray | Mapping[int, np.ndarray]) -> NatOrbOcc:
     """Sort natural orbital occupation numbers.
 
     Args:
@@ -219,13 +222,13 @@ def sort_natural_occupations(natural_occupations: Union[np.ndarray, Dict[int, np
         # Weak occupations have largest numbers first.
         weak_nat_occ[sym_num] = np.sort(nat_occs[nat_occs < 1.0])[::-1]
     # Make np.ndarray of the natural occupations without symmetry, and an array keeping track of their symmetry.
-    strong_nat_occ_nosym: Union[List[float], np.ndarray] = []
-    strong_nat_occ_nosym2sym_idx: Union[List[int], np.ndarray] = []
+    strong_nat_occ_nosym: list[float] | np.ndarray = []
+    strong_nat_occ_nosym2sym_idx: list[int] | np.ndarray = []
     for sym_num, nat_occs in strong_nat_occ.items():
         strong_nat_occ_nosym = strong_nat_occ_nosym + nat_occs.tolist()
         strong_nat_occ_nosym2sym_idx = strong_nat_occ_nosym2sym_idx + [sym_num] * len(nat_occs)
-    weak_nat_occ_nosym: Union[List[float], np.ndarray] = []
-    weak_nat_occ_nosym2sym_idx: Union[List[float], np.ndarray] = []
+    weak_nat_occ_nosym: list[float] | np.ndarray = []
+    weak_nat_occ_nosym2sym_idx: list[float] | np.ndarray = []
     for sym_num, nat_occs in weak_nat_occ.items():
         weak_nat_occ_nosym = weak_nat_occ_nosym + nat_occs.tolist()
         weak_nat_occ_nosym2sym_idx = weak_nat_occ_nosym2sym_idx + [sym_num] * len(nat_occs)

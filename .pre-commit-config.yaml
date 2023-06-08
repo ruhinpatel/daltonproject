@@ -19,6 +19,8 @@ repos:
   - id: double-quote-string-fixer
   - id: end-of-file-fixer
     files: \.(py|txt|md|rst|yml|cfg|flake8|yapf|gitignore)$
+  - id: file-contents-sorter
+    files: ".gitignore"
   - id: forbid-new-submodules
   - id: mixed-line-ending
   - id: requirements-txt-fixer

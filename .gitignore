@@ -1,11 +1,11 @@
+*.egg-info/
 *.pyc
 *venv*
+.direnv/
 .idea
+.mypy_cache/
 .pytest_cache
 __pycache__/
-local_docs
-.direnv/
-.mypy_cache/
-*.egg-info/
 build
 dist
+local_docs

@@ -16,13 +16,15 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
+from __future__ import annotations  # Delete when Python 3.10 is oldest supported version
+
 import logging
 import multiprocessing as mp
 import os
 import shutil
 import tempfile
 import warnings
-from typing import List, Optional, Tuple
+from collections.abc import Sequence
 
 from qcelemental import periodictable
 
@@ -49,10 +51,10 @@ class LSDalton(Program):
                 basis: Basis,
                 qc_method: QCMethod,
                 properties: Property,
-                environment: Optional[Environment] = None,
-                compute_settings: Optional[ComputeSettings] = None,
-                filename: Optional[str] = None,
-                force_recompute: Optional[bool] = False) -> OutputParser:
+                environment: Environment | None = None,
+                compute_settings: ComputeSettings | None = None,
+                filename: str | None = None,
+                force_recompute: bool = False) -> OutputParser:
         """Run a calculation using the LSDalton program.
 
         Args:
@@ -63,7 +65,7 @@ class LSDalton(Program):
                 associated settings.
             properties: Properties of molecule to be calculated, geometry
                 optimization, excitation energies, etc.
-            environment: TODO Environment...
+            environment: Environment description missing.
             compute_settings: Settings for the calculation, e.g., number of MPI
                 processes and OpenMP threads, work and scratch directory, etc.
             filename: Optional user-specified filename that will be used for
@@ -85,7 +87,7 @@ class LSDalton(Program):
         if environment:
             raise NotImplementedError('No environments implemented for LSDalton.')
         if not filename:
-            input_list: List[str] = [dal_input, mol_input]
+            input_list: list[str] = [dal_input, mol_input]
             filename = unique_filename(input_list)
         filepath = os.path.join(compute_settings.work_dir, filename)
         if os.path.isfile(f'{filepath}.out') and os.path.isfile(f'{filepath}.tar.gz') and not force_recompute:
@@ -107,7 +109,7 @@ class LSDalton(Program):
             with open(f'{filename}.dal', 'w') as dal_file:
                 dal_file.write(dal_input)
             basis.write()
-            get_files: List[str] = []
+            get_files: list[str] = []
             if '**OPTIMIZE' in dal_input:
                 get_files.append('molecule_out.xyz')
             if '**OPENRSP' in dal_input:
@@ -122,7 +124,7 @@ class LSDalton(Program):
             if get_files:
                 command += f' -get "{" ".join(get_files)}"'
             if compute_settings.slurm:
-                result_queue: mp.Queue[Tuple[str, str, int]] = mp.Queue()
+                result_queue: mp.Queue[tuple[str, str, int]] = mp.Queue()
                 sbatch_command = create_sbatch_command(compute_settings.slurm_partition,
                                                        compute_settings.slurm_walltime,
                                                        compute_settings.slurm_account,
@@ -143,19 +145,18 @@ class LSDalton(Program):
                 stdout, stderr, return_code = run(command)
             stdout, stderr, return_code = run(command)
             if return_code != 0:
-                # TODO perform error checking
                 raise Exception(f'LSDalton exited with non-zero return code. Error message:\n{stderr}')
         return OutputParser(filepath)
 
     @classmethod
     def compute_farm(cls,
-                     molecules: List[Molecule],
+                     molecules: Sequence[Molecule],
                      basis: Basis,
                      qc_method: QCMethod,
                      properties: Property,
-                     compute_settings: Optional[ComputeSettings] = None,
-                     filenames: Optional[List[str]] = None,
-                     force_recompute: bool = False) -> List[OutputParser]:
+                     compute_settings: ComputeSettings | None = None,
+                     filenames: Sequence[str] | None = None,
+                     force_recompute: bool = False) -> list[OutputParser]:
         """Run a series of calculations using the LSDalton program.
 
         Args:
@@ -213,7 +214,7 @@ class LSDalton(Program):
                 with open(f'{filename}.dal', 'w') as dal_file:
                     dal_file.write(dal_input)
                 basis.write()
-                get_files: List[str] = []
+                get_files: list[str] = []
                 if '**OPTIMIZE' in dal_input:
                     get_files.append('molecule_out.xyz')
                 if '**OPENRSP' in dal_input:

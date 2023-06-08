@@ -37,16 +37,16 @@ def test_unique_filename():
 
 def test_unique_filename_exceptions():
     str_1 = 'dal string'
-    with pytest.raises(TypeError, match='Expected list, str found'):
+    with pytest.raises(TypeError, match='Expected Sequence, str found'):
         utilities.unique_filename(str_1)
     str_1 = 'dal string'
     list_2 = ['mol string']
-    with pytest.raises(TypeError, match='List item 1: expected str instance, list found'):
+    with pytest.raises(TypeError, match='Sequence item 1: expected str instance, list found'):
         utilities.unique_filename([str_1, list_2])
     str_1 = 'dal string'
     str_2 = 'mol string'
     int_3 = 666
-    with pytest.raises(TypeError, match='List item 2: expected str instance, int found'):
+    with pytest.raises(TypeError, match='Sequence item 2: expected str instance, int found'):
         utilities.unique_filename([str_1, str_2, int_3])
 
 

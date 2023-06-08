@@ -16,7 +16,9 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
-from typing import Callable, Optional
+from __future__ import annotations  # Delete when Python 3.10 is oldest supported version
+
+from collections.abc import Callable, Sequence
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -109,8 +111,8 @@ def convolute_one_photon_absorption(excitation_energies: np.ndarray,
 
 
 def plot_one_photon_spectrum(output: OutputParser,
-                             ax: Optional[Axes] = None,
-                             energy_range: Optional[np.ndarray] = None,
+                             ax: Axes | None = None,
+                             energy_range: Sequence | None = None,
                              broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = gaussian,
                              broadening_factor: float = 0.4,
                              **plot_kwargs) -> Axes:  # pragma: no cover
@@ -184,8 +186,8 @@ def convolute_two_photon_absorption(excitation_energies: np.ndarray,
 
 
 def plot_two_photon_spectrum(output: OutputParser,
-                             ax: Optional[Axes] = None,
-                             energy_range: Optional[np.ndarray] = None,
+                             ax: Axes | None = None,
+                             energy_range: Sequence | None = None,
                              broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = gaussian,
                              broadening_factor: float = 0.4,
                              **plot_kwargs) -> Axes:  # pragma: no cover
@@ -256,8 +258,8 @@ def convolute_vibrational_spectrum(vibrational_frequencies: np.ndarray,
 
 
 def plot_ir_spectrum(vibrational_analysis: VibrationalAnalysis,
-                     ax: Optional[Axes] = None,
-                     energy_range: Optional[np.ndarray] = None,
+                     ax: Axes | None = None,
+                     energy_range: Sequence | None = None,
                      broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = lorentzian,
                      broadening_factor: float = 3.0,
                      **plot_kwargs) -> Axes:  # pragma: no cover
@@ -303,8 +305,8 @@ def plot_ir_spectrum(vibrational_analysis: VibrationalAnalysis,
 
 
 def plot_raman_spectrum(vibrational_analysis: VibrationalAnalysis,
-                        ax: Optional[Axes] = None,
-                        energy_range: Optional[np.ndarray] = None,
+                        ax: Axes | None = None,
+                        energy_range: Sequence | None = None,
                         broadening_function: Callable[[np.ndarray, float, float], np.ndarray] = lorentzian,
                         broadening_factor: float = 3.0,
                         **plot_kwargs) -> Axes:  # pragma: no cover

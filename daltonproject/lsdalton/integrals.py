@@ -16,8 +16,9 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
+from __future__ import annotations  # Delete when Python 3.10 is oldest supported version
+
 import os
-from typing import Optional, Tuple
 
 import numpy as np
 import scipy.special
@@ -36,9 +37,6 @@ try:
     import pylsdalton
 except ImportError:
     pylsdalton = None
-else:
-    # TODO perform some sanity checks, like test version compatibility?
-    pass
 
 __all__ = (
     'num_atoms',
@@ -65,7 +63,7 @@ __all__ = (
     'diagonal_density',
 )
 
-_STATE: Optional[str] = None
+_STATE: str | None = None
 
 
 def num_atoms(molecule: Molecule, basis: Basis, qc_method: QCMethod) -> int:
@@ -265,7 +263,7 @@ def exchange_correlation(density_matrix: np.ndarray,
                          basis: Basis,
                          qc_method: QCMethod,
                          geometric_derivative_order: int = 0,
-                         magnetic_derivative_order: int = 0) -> Tuple[float, np.ndarray]:
+                         magnetic_derivative_order: int = 0) -> tuple[float, np.ndarray]:
     """Calculate the exchange-correlation energy and matrix.
 
     Args:
@@ -321,7 +319,7 @@ def electrostatic_potential(density_matrix: np.ndarray,
                             molecule: Molecule,
                             basis: Basis,
                             qc_method: QCMethod,
-                            ep_derivative_order: Tuple[int, int] = (0, 0),
+                            ep_derivative_order: tuple[int, int] = (0, 0),
                             geometric_derivative_order: int = 0,
                             magnetic_derivative_order: int = 0) -> np.ndarray:
     """Calculate the molecular electrostatic potential at a set of points.
@@ -372,7 +370,7 @@ def electronic_electrostatic_potential(density_matrix: np.ndarray,
                                        molecule: Molecule,
                                        basis: Basis,
                                        qc_method: QCMethod,
-                                       ep_derivative_order: Tuple[int, int] = (0, 0),
+                                       ep_derivative_order: tuple[int, int] = (0, 0),
                                        geometric_derivative_order: int = 0,
                                        magnetic_derivative_order: int = 0) -> np.ndarray:
     """Calculate the electronic electrostatic potential at a set of points.
@@ -417,7 +415,7 @@ def electronic_electrostatic_potential(density_matrix: np.ndarray,
 
 def nuclear_electrostatic_potential(points: np.ndarray,
                                     molecule: Molecule,
-                                    ep_derivative_order: Tuple[int, int] = (0, 0),
+                                    ep_derivative_order: tuple[int, int] = (0, 0),
                                     geometric_derivative_order: int = 0,
                                     magnetic_derivative_order: int = 0) -> np.ndarray:
     """Calculate the nuclear electrostatic potential at a set of points.
@@ -512,7 +510,7 @@ def multipole_interaction_matrix(moments: np.ndarray,
                                  molecule: Molecule,
                                  basis: Basis,
                                  qc_method: QCMethod,
-                                 multipole_orders: Tuple[int, int] = (0, 0),
+                                 multipole_orders: tuple[int, int] = (0, 0),
                                  geometric_derivative_order: int = 0,
                                  magnetic_derivative_order: int = 0) -> np.ndarray:
     """Calculate the electron-multipole electrostatic interaction matrix in atomic-orbital (AO) basis.
@@ -559,7 +557,7 @@ def electrostatic_potential_integrals(points: np.ndarray,
                                       molecule: Molecule,
                                       basis: Basis,
                                       qc_method: QCMethod,
-                                      ep_derivative_order: Tuple[int, int] = (0, 0),
+                                      ep_derivative_order: tuple[int, int] = (0, 0),
                                       geometric_derivative_order: int = 0,
                                       magnetic_derivative_order: int = 0) -> np.ndarray:
     r"""Calculate electrostatic-potential integrals.
@@ -787,7 +785,6 @@ def _set_lsdalton_state(molecule: Molecule, basis: Basis, qc_method: QCMethod) -
     properties = Property()
     dal_input = lsdalton_input(qc_method, properties)
     mol_input = molecule_input(molecule, basis)
-    # TODO temporary fix until PyLSDalton uses CWD to find basis sets
     os.environ['BASDIR'] = os.getcwd()
     basis.write()
     filename = unique_filename([dal_input, mol_input])

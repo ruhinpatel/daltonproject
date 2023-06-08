@@ -1,4 +1,6 @@
-from typing import List
+from __future__ import annotations  # Delete when Python 3.10 is oldest supported version
+
+from collections.abc import Sequence
 
 import numpy as np
 import pytest
@@ -11,8 +13,8 @@ constants = PhysicalConstantsContext('CODATA2018')
 
 def check_if_molecule_is_same(xyz_original: np.ndarray,
                               xyz_new: np.ndarray,
-                              labels_original: List[str],
-                              labels_new: List[str],
+                              labels_original: Sequence[str],
+                              labels_new: Sequence[str],
                               threshold: float = 1e-3) -> bool:
     """Checks if two molecules are identical within a threshold.
 

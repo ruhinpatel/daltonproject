@@ -16,8 +16,10 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
+from __future__ import annotations  # Delete when Python 3.10 is oldest supported version
+
 import re
-from typing import Dict, List, Union
+from typing import Any
 
 import numpy as np
 from qcelemental import PhysicalConstantsContext
@@ -94,12 +96,12 @@ class OutputParser(program.OutputParser):
         raise NotImplementedError
 
     @property
-    def num_orbitals(self) -> Union[NumOrbitals, int]:
+    def num_orbitals(self) -> NumOrbitals | int:
         """Not implemented."""
         raise NotImplementedError
 
     @property
-    def num_basis_functions(self) -> Union[NumBasisFunctions, int]:
+    def num_basis_functions(self) -> NumBasisFunctions | int:
         """Not implemented."""
         raise NotImplementedError
 
@@ -119,12 +121,12 @@ class OutputParser(program.OutputParser):
         raise NotImplementedError
 
     @property
-    def orbital_coefficients(self) -> Union[np.ndarray, Dict[int, np.ndarray]]:
+    def orbital_coefficients(self) -> np.ndarray | dict[int, np.ndarray]:
         """Not implemented."""
         raise NotImplementedError
 
     @property
-    def natural_occupations(self) -> Dict[int, List[float]]:
+    def natural_occupations(self) -> dict[int, list[float]]:
         """Not implemented."""
         raise NotImplementedError
 
@@ -262,8 +264,7 @@ class OutputParser(program.OutputParser):
         raise NotImplementedError
 
 
-# TODO type hints
-def read_openrsp_tensor(filename):
+def read_openrsp_tensor(filename: str) -> dict[str, Any]:
     """Read OpenRSP tensor file."""
     rsp_tensor = {}
     with open(f'{filename}.rsp_tensor') as f:
@@ -274,50 +275,51 @@ def read_openrsp_tensor(filename):
             raise Exception('LSDalton / OpenRSP file is incomplete.')
         num_properties = int(f.readline())
         rsp_tensor['num_properties'] = num_properties
-        rsp_tensor['properties'] = []
+        rsp_tensor['properties'] = []  # type: ignore
         for i in range(num_properties):
-            rsp_tensor['properties'].append({})
+            rsp_tensor['properties'].append({})  # type: ignore
             if f.readline().strip() != 'NEW_PROPERTY':
                 raise Exception('LSDalton / OpenRSP file is incomplete.')
             if f.readline().strip() != 'ORDER':
                 raise Exception('LSDalton / OpenRSP file is incomplete.')
             order = int(f.readline())
-            rsp_tensor['properties'][i].update({'order': order})
+            rsp_tensor['properties'][i].update({'order': order})  # type: ignore
             if f.readline().strip() != 'NUM_FREQ_CFGS':
                 raise Exception('LSDalton / OpenRSP file is incomplete.')
             num_freq_cfgs = int(f.readline())
-            rsp_tensor['properties'][i].update({'num_freq_cfgs': num_freq_cfgs})
+            rsp_tensor['properties'][i].update({'num_freq_cfgs': num_freq_cfgs})  # type: ignore
             if f.readline().strip() != 'OPERATORS':
                 raise Exception('LSDalton / OpenRSP file is incomplete.')
-            rsp_tensor['properties'][i].update({'operators': []})
+            rsp_tensor['properties'][i].update({'operators': []})  # type: ignore
             for j in range(order):
-                rsp_tensor['properties'][i]['operators'].append(f.readline().strip())
+                rsp_tensor['properties'][i]['operators'].append(f.readline().strip())  # type: ignore
             if f.readline().strip() != 'NUM_COMPONENTS':
                 raise Exception('LSDalton / OpenRSP file is incomplete.')
-            rsp_tensor['properties'][i].update({'num_components': []})
+            rsp_tensor['properties'][i].update({'num_components': []})  # type: ignore
             for j in range(order):
-                rsp_tensor['properties'][i]['num_components'].append(int(f.readline()))
+                rsp_tensor['properties'][i]['num_components'].append(int(f.readline()))  # type: ignore
             if f.readline().strip() != 'FREQUENCIES':
                 raise Exception('LSDalton / OpenRSP file is incomplete.')
-            rsp_tensor['properties'][i].update({'frequencies': []})
+            rsp_tensor['properties'][i].update({'frequencies': []})  # type: ignore
             for j in range(num_freq_cfgs):
                 if f.readline().strip() != 'CONFIGURATION':
                     raise Exception('LSDalton / OpenRSP file is incomplete.')
-                rsp_tensor['properties'][i]['frequencies'].append([])
+                rsp_tensor['properties'][i]['frequencies'].append([])  # type: ignore
                 for _ in range(order):
-                    rsp_tensor['properties'][i]['frequencies'][j].append(float(f.readline()))
+                    rsp_tensor['properties'][i]['frequencies'][j].append(float(f.readline()))  # type: ignore
             if f.readline().strip() != 'VALUES':
                 raise Exception('LSDalton / OpenRSP file is incomplete.')
-            shape = rsp_tensor['properties'][i]['num_components']
-            rsp_tensor['properties'][i].update({'values': []})
-            max_loop = int(np.prod(rsp_tensor['properties'][i]['num_components']))
+            shape = rsp_tensor['properties'][i]['num_components']  # type: ignore
+            rsp_tensor['properties'][i].update({'values': []})  # type: ignore
+            max_loop = int(np.prod(rsp_tensor['properties'][i]['num_components']))  # type: ignore
             for j in range(num_freq_cfgs):
                 if f.readline().strip() != 'CONFIGURATION':
                     raise Exception('LSDalton / OpenRSP file is incomplete.')
-                rsp_tensor['properties'][i]['values'].append(np.zeros(shape=shape, dtype=np.float64))
+                rsp_tensor['properties'][i]['values'].append(  # type: ignore
+                    np.zeros(shape=shape, dtype=np.float64))
                 for _ in range(max_loop):
                     indexes = tuple([int(index) - 1 for index in f.readline().split()])
-                    rsp_tensor['properties'][i]['values'][j][indexes] = float(f.readline())
+                    rsp_tensor['properties'][i]['values'][j][indexes] = float(f.readline())  # type: ignore
                     if np.prod([index + 1 for index in indexes]) == max_loop:
                         break
     return rsp_tensor

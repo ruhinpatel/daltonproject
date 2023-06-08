@@ -15,6 +15,9 @@
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
+
+from __future__ import annotations  # Delete when Python 3.10 is oldest supported version
+
 import logging
 import multiprocessing as mp
 import os
@@ -22,7 +25,7 @@ import shutil
 import tempfile
 import warnings
 from collections import defaultdict, namedtuple
-from typing import Dict, List, Optional, Tuple, Union
+from collections.abc import Mapping, Sequence
 
 import basis_set_exchange
 import numpy as np
@@ -54,10 +57,10 @@ class Dalton(Program):
                 basis: Basis,
                 qc_method: QCMethod,
                 properties: Property,
-                environment: Optional[Environment] = None,
-                compute_settings: Optional[ComputeSettings] = None,
-                filename: Optional[str] = None,
-                force_recompute: Optional[bool] = False) -> OutputParser:
+                environment: Environment | None = None,
+                compute_settings: ComputeSettings | None = None,
+                filename: str | None = None,
+                force_recompute: bool = False) -> OutputParser:
         """Run a calculation using the Dalton program.
 
         Args:
@@ -68,7 +71,7 @@ class Dalton(Program):
                 associated settings.
             properties: Properties of molecule to be calculated, geometry
                 optimization, excitation energies, etc.
-            environment: TODO: Environment ...
+            environment: Environment description missing
             compute_settings: Settings for the calculation, e.g., number of MPI
                 processes and OpenMP threads, work and scratch directory, etc.
             filename: Optional user-specified filename that will be used for
@@ -133,7 +136,7 @@ class Dalton(Program):
                 if environment.model in ('PE', 'PDE'):
                     command += f' -pot {filename}.pot'
             if compute_settings.slurm:
-                result_queue: mp.Queue[Tuple[str, str, int]] = mp.Queue()
+                result_queue: mp.Queue[tuple[str, str, int]] = mp.Queue()
                 sbatch_command = create_sbatch_command(compute_settings.slurm_partition,
                                                        compute_settings.slurm_walltime,
                                                        compute_settings.slurm_account,
@@ -163,13 +166,13 @@ class Dalton(Program):
 
     @classmethod
     def compute_farm(cls,
-                     molecules: List[Molecule],
+                     molecules: Sequence[Molecule],
                      basis: Basis,
                      qc_method: QCMethod,
                      properties: Property,
-                     compute_settings: Optional[ComputeSettings] = None,
-                     filenames: Optional[List[str]] = None,
-                     force_recompute: bool = False) -> List[OutputParser]:
+                     compute_settings: ComputeSettings | None = None,
+                     filenames: Sequence[str] | None = None,
+                     force_recompute: bool = False) -> list[OutputParser]:
         """Run a series of calculations using the Dalton program.
 
         Args:
@@ -276,7 +279,7 @@ def molecule_input(molecule: Molecule, basis: Basis) -> str:
     return mol_input
 
 
-def molecule_input_nosym(molecule: Molecule, atom_bases: List[str]) -> str:
+def molecule_input_nosym(molecule: Molecule, atom_bases: Sequence[str]) -> str:
     """Generate Dalton molecule input without using molecular symmetry.
 
     Args:
@@ -318,7 +321,7 @@ def molecule_input_nosym(molecule: Molecule, atom_bases: List[str]) -> str:
     return mol_input
 
 
-def molecule_input_sym(molecule: Molecule, atom_bases: List[str]) -> str:
+def molecule_input_sym(molecule: Molecule, atom_bases: list[str]) -> str:
     """Generate Dalton molecule input using molecular symmetry.
 
     Args:
@@ -460,7 +463,7 @@ def write_molecule_input(molecule: Molecule, basis: Basis, filename: str) -> Non
         mol_file.write(molecule_input(molecule, basis))
 
 
-def dalton_input(qc_method: QCMethod, properties: Property, environment: Optional[Environment] = None) -> str:
+def dalton_input(qc_method: QCMethod, properties: Property, environment: Environment | None = None) -> str:
     """Generate Dalton input as a string.
 
     Args:
@@ -472,7 +475,7 @@ def dalton_input(qc_method: QCMethod, properties: Property, environment: Optiona
         String of Dalton input.
     """
 
-    def input_tree():
+    def input_tree() -> defaultdict:
         """Create a recursive defaultdict structure.
 
         When accessing an unbound value, a nested dictionary is created,
@@ -484,7 +487,7 @@ def dalton_input(qc_method: QCMethod, properties: Property, environment: Optiona
         return defaultdict(input_tree)
 
     # yapf: disable
-    def scf_input(qc_method, sections):
+    def scf_input(qc_method: QCMethod, sections: defaultdict) -> defaultdict:
         """Add standard SCF settings.
 
         Args:
@@ -497,7 +500,7 @@ def dalton_input(qc_method: QCMethod, properties: Property, environment: Optiona
             sections['**WAVE FUNCTIONS']['*SCF INPUT']['.THRESH'] = qc_method.settings['scf_threshold']
         return sections
 
-    def mcscf_input(qc_method, sections):
+    def mcscf_input(qc_method: QCMethod, sections: defaultdict) -> defaultdict:
         """Add standard MCSCF settings.
 
         Args:
@@ -525,7 +528,7 @@ def dalton_input(qc_method: QCMethod, properties: Property, environment: Optiona
             sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.THRESH'] = qc_method.settings['scf_threshold']
         return sections
 
-    def ci_input(qc_method, sections):
+    def ci_input(qc_method: QCMethod, sections: defaultdict) -> defaultdict:
         """Add standard CI settings.
 
         Args:
@@ -549,7 +552,7 @@ def dalton_input(qc_method: QCMethod, properties: Property, environment: Optiona
             sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = '1'
         return sections
 
-    def srdft_input(qc_method, sections):
+    def srdft_input(qc_method: QCMethod, sections: defaultdict) -> defaultdict:
         """Add standard srDFT settings.
 
         Args:
@@ -728,7 +731,7 @@ def dalton_input(qc_method: QCMethod, properties: Property, environment: Optiona
     return dal_input
 
 
-def punch_orbitals(orbitals: Union[np.ndarray, Dict[int, np.ndarray]]) -> Tuple[str, List[int]]:
+def punch_orbitals(orbitals: np.ndarray | Mapping[int, np.ndarray]) -> tuple[str, list[int]]:
     """Write orbitals to the Dalton input file.
 
     Args:
@@ -738,7 +741,7 @@ def punch_orbitals(orbitals: Union[np.ndarray, Dict[int, np.ndarray]]) -> Tuple[
         Orbital coefficients formatted for the dal file, and string that tells
             if any orbitals are deleted.
     """
-    if not isinstance(orbitals, dict):
+    if not isinstance(orbitals, Mapping):
         orbitals = {1: orbitals}
     orbitals_string = ''
     # delete_string has one element per symmetry.
@@ -776,21 +779,18 @@ def punch_orbitals(orbitals: Union[np.ndarray, Dict[int, np.ndarray]]) -> Tuple[
     return Orbitals(orbitals_string, deleted_orbitals)
 
 
-def write_dalton_ecp_data(basis):
+def write_dalton_ecp_data(basis_set: Basis) -> None:
     """Write Dalton-compatible ECP data files.
 
     Adapted from https://github.com/MolSSI-BSE/basis_set_exchange/blob/master/basis_set_exchange/writers/dalton.py
 
     Args:
         basis: A daltonproject.Basis object
-
-    Returns:
-        Nothing
     """
-    if isinstance(basis.basis, str):
-        basis_dict = {'dummy': basis.basis}
+    if isinstance(basis_set.basis, str):
+        basis_dict = {'dummy': basis_set.basis}
     else:
-        basis_dict = basis.basis
+        basis_dict = basis_set.basis
     for basis in basis_dict.values():
         bse_basis = basis_set_exchange.get_basis(basis)
         ecp_elements = [k for k, v in bse_basis['elements'].items() if 'ecp_potentials' in v]

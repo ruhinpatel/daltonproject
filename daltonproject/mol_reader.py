@@ -16,7 +16,9 @@
 #
 #  Contact information can be found on our website: https://www.daltonproject.org/
 
-from typing import Any, List, Tuple
+from __future__ import annotations  # Delete when Python 3.10 is oldest supported version
+
+from typing import Any
 
 import numpy as np
 from qcelemental import PhysicalConstantsContext, periodictable
@@ -27,7 +29,7 @@ from .molecule import Molecule
 constants = PhysicalConstantsContext('CODATA2018')
 
 
-def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
+def mol_reader(filename: str) -> tuple[Molecule, Basis]:
     """Read Dalton molecule input file.
 
     Args:
@@ -92,7 +94,7 @@ def mol_reader(filename: str) -> Tuple[Molecule, Basis]:
                 if 'z' in generator_3:
                     z3 = -1
     # element_number, x, y, z, label, atom_basis
-    molecule_information: List[List[Any]] = []
+    molecule_information: list[list[Any]] = []
     label2basis = {}
     for atomtype_idx in range(atomtypes):
         atom_options = next(lines).split()

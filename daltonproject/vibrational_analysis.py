@@ -21,6 +21,7 @@
 
 from __future__ import annotations  # Delete when Python 3.10 is oldest supported version
 
+from collections.abc import Sequence
 from typing import NamedTuple
 
 import numpy as np
@@ -30,7 +31,8 @@ from spectroscpy import get_raman_intensities, get_vib_harm_freqs_and_eigvecs
 from .molecule import Molecule
 from .program import PolarizabilityGradients
 
-__all__ = ('VibrationalAnalysis', 'vibrational_analysis', 'compute_ir_intensities', 'compute_raman_intensities')
+__all__ = ('VibrationalAnalysis', 'vibrational_analysis', 'compute_ir_intensities', 'compute_raman_intensities',
+           'normal_coords', 'normal_mode_eigensolver', 'number_modes')
 
 constants = PhysicalConstantsContext('CODATA2018')
 
@@ -42,6 +44,14 @@ class VibrationalAnalysis(NamedTuple):
     ir_intensities: np.ndarray | None = None
     raman_intensities: np.ndarray | None = None
     cartesian_displacements: np.ndarray | None = None
+
+
+class NormalModeEigenSolution(NamedTuple):
+    """Data structure for Hessian Eigen results."""
+
+    eigenvalues: np.ndarray
+    transformation_matrix: np.ndarray
+    frequencies: np.ndarray
 
 
 def vibrational_analysis(molecule: Molecule,
@@ -151,3 +161,92 @@ def compute_raman_intensities(polarizability_gradients: np.ndarray,
                                               print_level=0,
                                               temperature=298.15)
     return np.array(raman_intensities)
+
+
+def normal_coords(molecule: Molecule,
+                  hessian: np.ndarray,
+                  is_linear: bool = False,
+                  isotopes: Sequence[float] | None = None) -> np.ndarray:
+    """Compute normal coordinates.
+
+    Args:
+        molecule: Molecule object.
+        hessian: Second derivatives of energy with respect to nuclear displacements.
+        is_linear: Indicate if the molecule is linear.
+        isotopes: List of isotopes for each atom in the molecule.
+
+    Returns:
+        q_mat = normal mode coordinates.
+    """
+    _, eign_vects, _ = normal_mode_eigensolver(molecule, hessian, is_linear, isotopes)
+    m_mat = diagonal_mass_matrix(molecule, isotopes)
+    q_mat = eign_vects.T @ m_mat
+    return q_mat
+
+
+def normal_mode_eigensolver(molecule: Molecule,
+                            hessian: np.ndarray,
+                            is_linear: bool = False,
+                            isotopes: Sequence[float] | None = None) -> NormalModeEigenSolution:
+    """Calculate eigenvalues and eigenvectors of the Hessian matrix.
+
+    Args:
+        molecule: Molecule object.
+        hessian: Second derivatives of energy with respect to nuclear displacements in Cartesian coordinates.
+        is_linear: Indicate if the molecule is linear.
+        isotopes: List of isotopes for each atom in the molecule.
+
+    Returns:
+        eigen_vals: Eigenvalues of the mass-weighted Hessian matrix.
+        transformation_matrix: Eigenvectors of the mass-weighted Hessian matrix.
+        frequencies: Vibrational frequencies in cm^-1.
+    """
+    num_modes = number_modes(molecule, is_linear)
+    m_mat = diagonal_mass_matrix(molecule, isotopes)
+    mass_weighted_hessian = m_mat @ hessian @ m_mat
+    eigen_vals, transformation_matrix = np.linalg.eigh(mass_weighted_hessian)
+    sort_list = list(eigen_vals)
+    sort_list.sort()
+    for e in range(len(eigen_vals) - 1, -1, -1):
+        if np.abs(eigen_vals[e]) not in sort_list[-num_modes:]:
+            eigen_vals = np.delete(eigen_vals, e)
+            transformation_matrix = np.delete(transformation_matrix, e, 1)
+    frequencies = (eigen_vals * constants.na * constants.hartree2J * 1000)**0.5
+    frequencies *= (1 / constants.bohr2cm**2)**0.5 / (2 * np.pi * constants.c)
+    return NormalModeEigenSolution(eigen_vals, transformation_matrix, frequencies)
+
+
+def number_modes(molecule: Molecule, is_linear: bool) -> int:
+    """Return number of normal modes.
+
+    Args:
+        molecule: Molecule object.
+        is_linear: Indicate if the molecule is linear.
+
+    Returns:
+        num_modes: Number of normal modes.
+    """
+    if is_linear:
+        num_modes = 3 * len(molecule.labels) - 5
+    else:
+        num_modes = 3 * len(molecule.labels) - 6
+    return num_modes
+
+
+def diagonal_mass_matrix(molecule: Molecule, isotopes: Sequence[float] | None = None) -> np.ndarray:
+    """Return diagonal mass matrix given as 1/sqrt(mass)
+
+    Args:
+        molecule: Molecule object.
+        isotopes: Sequence of isotopes for each atom in the molecule.
+
+    Returns:
+        m_mat: Diagonal mass matrix.
+    """
+    if isotopes is not None:
+        atomic_masses = isotopes
+    else:
+        atomic_masses = [periodictable.to_mass(element) for element in molecule.elements]
+    m_vec = np.repeat(np.array([(1 / atomic_mass)**0.5 for atomic_mass in atomic_masses]), 3)
+    m_mat = np.diagflat(m_vec)
+    return m_mat

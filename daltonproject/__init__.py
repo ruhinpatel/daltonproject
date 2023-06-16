@@ -26,7 +26,8 @@ from .molecule import Molecule
 from .program import ComputeSettings
 from .property import Property
 from .qcmethod import QCMethod
-from .vibrational_analysis import compute_ir_intensities, compute_raman_intensities, vibrational_analysis
+from .vibrational_analysis import (compute_ir_intensities, compute_raman_intensities, normal_coords,
+                                   normal_mode_eigensolver, vibrational_analysis)
 
 logger = logging.getLogger(__name__)
 logger.setLevel(level=logging.INFO)
@@ -51,6 +52,8 @@ __all__ = (
     'vibrational_analysis',
     'compute_ir_intensities',
     'compute_raman_intensities',
+    'normal_mode_eigensolver',
+    'normal_coords',
 )
 
 __version__ = '0.1a0'

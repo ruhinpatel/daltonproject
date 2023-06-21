@@ -23,6 +23,7 @@ from . import dalton, lsdalton, natural_occupation, pyframe_ifc, spectrum
 from .basis import Basis
 from .mol_reader import mol_reader
 from .molecule import Molecule
+from .numerical_derivatives import linear_cfcs, linear_property, polynomial_cfcs, polynomial_property
 from .program import ComputeSettings
 from .property import Property
 from .qcmethod import QCMethod
@@ -54,6 +55,10 @@ __all__ = (
     'compute_raman_intensities',
     'normal_mode_eigensolver',
     'normal_coords',
+    'linear_cfcs',
+    'polynomial_cfcs',
+    'linear_property',
+    'polynomial_property',
 )
 
 __version__ = '0.1a0'

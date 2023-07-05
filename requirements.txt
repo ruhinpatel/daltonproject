@@ -5,6 +5,7 @@ numpy==1.23.0
 parse==1.19.0
 pint<=0.19
 psutil==5.9.1
+pydantic<2.0 # Can be removed when qcelemental fixes their requirements
 pyframe==0.4.0
 qcelemental==0.25.0
 scipy==1.9.3

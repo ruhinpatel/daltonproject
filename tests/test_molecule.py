@@ -156,6 +156,9 @@ def test_molecule_init_exceptions(datafiles):
         dp.Molecule()
     with pytest.raises(NotImplementedError, match='is not supported. Available file'):
         dp.Molecule(input_file=f'{datafiles}/test.extension')
+    with pytest.raises(TypeError, match='Labels must be an atom followed by an isotope number e.g. O17'):
+        atoms = 'N 0 0 0'
+        dp.Molecule(atoms, isotopes=['14N'])
 
 
 @pytest.mark.datafiles(pytest.DATADIR / 'water.xyz')
@@ -308,3 +311,19 @@ def test_read_mol(datafiles):
     assert np.allclose(molecule.coordinates, ref_coordinates)
     assert molecule.charge == ref_charge
     assert np.all(molecule.elements == ref_elements)
+
+
+@pytest.mark.datafiles(pytest.DATADIR / 'water.xyz')
+def test_isotope_assignments(datafiles):
+    properties = dp.Molecule(input_file=datafiles / 'water.xyz', isotopes=['O17', 'H1', 'H2'])
+    assert properties.mass_numbers == [17, 1, 2]
+    assert properties.isotopes == ['O17', 'H1', 'H2']
+    assert properties.isotope_order == [3, 1, 2]
+
+
+@pytest.mark.datafiles(pytest.DATADIR / 'water.xyz')
+def test_isotope_assignments_raises(datafiles):
+    with pytest.raises(TypeError, match='1 not an isotope of O.'):
+        dp.Molecule(input_file=datafiles / 'water.xyz', isotopes=['O1', 'H1', 'H2'])
+    with pytest.warns(Warning, match='NMR inactive isotope selected O16.'):
+        dp.Molecule(input_file=datafiles / 'water.xyz', isotopes=['O16', 'H1', 'H2'])

@@ -263,6 +263,11 @@ class OutputParser(program.OutputParser):
         """Not implemented."""
         raise NotImplementedError
 
+    @property
+    def spin_spin_labels(self) -> list[str]:
+        """Not implemented."""
+        raise NotImplementedError
+
 
 def read_openrsp_tensor(filename: str) -> dict[str, Any]:
     """Read OpenRSP tensor file."""

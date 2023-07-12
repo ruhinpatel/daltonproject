@@ -22,7 +22,9 @@ import os
 import warnings
 from collections.abc import Sequence
 
+import mendeleev
 import numpy as np
+import regex as re
 from qcelemental import periodictable
 
 from .symmetry import SymmetryAnalysis
@@ -37,7 +39,8 @@ class Molecule:
                  atoms: str | None = None,
                  input_file: str | None = None,
                  charge: int = 0,
-                 symmetry: bool = False) -> None:
+                 symmetry: bool = False,
+                 isotopes: Sequence[str] | None = None) -> None:
         """Initialize Molecule instance.
 
         Args:
@@ -45,13 +48,19 @@ class Molecule:
             charge: Total charge of molecule.
             input_file: Input file containing atoms and coordinates (and optionally labels).
             symmetry: Use symmetry detection.
+            isotopes: Seqeunce of isotopes.
         """
         if not isinstance(charge, int):
             raise TypeError('Charge must be an integer.')
+        if isotopes is not None and not isinstance(isotopes, Sequence):
+            raise TypeError('Isotopes must be a sequence of strings.')
         self.charge: int = charge
         self.elements: list[str] = []
         self.masses: np.ndarray = np.array([])
         self.labels: list[str] = []
+        self.isotopes: list[str] = []
+        self.isotope_order: list[int] = []
+        self.mass_numbers: list[int] = []
         self.symmetry_threshold: float = 1e-3
         self.point_group: str = 'C1'
         self._coordinates: np.ndarray = np.array([])
@@ -79,6 +88,15 @@ class Molecule:
                                                            labels=self.labels)
         if symmetry:
             self.analyze_symmetry()
+        if isotopes:
+            for isotope in isotopes:
+                if not re.match(r'^[a-zA-Z]+[0-9]+$', isotope):
+                    raise TypeError(
+                        f'Labels must be an atom followed by an isotope number e.g. O17.\nInstead found: {isotope}.')
+        else:
+            isotope_masses = [periodictable.to_mass(element) for element in self.elements]
+            isotopes = [str(round(mass)) + label for mass, label in zip(isotope_masses, self.elements)]
+        self.isotopes_assign(isotopes)
 
     def __repr__(self) -> str:
         """Return a printable representation of the Molecule instance."""
@@ -227,3 +245,34 @@ class Molecule:
                                          symmetry_threshold=self.symmetry_threshold,
                                          labels=self.labels)
         self.coordinates, self.point_group = self.symmetry.find_symmetry()
+
+    def isotopes_assign(self, isotopes: Sequence[str]) -> None:
+        """Assign isotope order according to abundance.
+
+        Args:
+            isotopes: Isotopes of the nuclei.
+        """
+        isotope_order = []
+        mass_numbers = []
+        for isotope in isotopes:
+            atom = ''.join(filter(lambda x: x.isalpha(), isotope))
+            isotope_num = isotope.strip(atom)
+            isotope_properties = []
+            isotope_present = False
+            for iso in mendeleev.element(atom).isotopes:
+                if round(iso.mass) == int(isotope_num):
+                    isotope_present = True
+                if isinstance(iso.abundance, float):
+                    isotope_properties.append(iso.abundance)
+            if not isotope_present:
+                raise TypeError(f'{isotope_num} not an isotope of {atom}.')
+            ordered_isotope_properties = sorted(isotope_properties, reverse=True)
+            if mendeleev.isotope(atom, mass_number=isotope_num).abundance in ordered_isotope_properties:
+                isotope_parameters = mendeleev.isotope(atom, mass_number=isotope_num)
+                mass_numbers.append(isotope_parameters.mass_number)
+                if isotope_parameters.spin == '0':
+                    warnings.warn(f'NMR inactive isotope selected {atom}{isotope_num}.')
+                isotope_order.append(ordered_isotope_properties.index(isotope_parameters.abundance) + 1)
+        self.mass_numbers = mass_numbers
+        self.isotope_order = isotope_order
+        self.isotopes = list(isotopes)

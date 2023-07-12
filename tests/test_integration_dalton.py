@@ -141,7 +141,9 @@ def test_dalton_nmr_spin_spin_couplings(datafiles):
                                    properties=prop,
                                    compute_settings=settings)
     ref_spin_spin_couplings = [[4.8974], [-1.8712], [1.8942], [-10.9994]]
+    ref_spin_spin_labels = ['H1 H1']
     np.testing.assert_allclose(result.spin_spin_couplings, ref_spin_spin_couplings)
+    assert result.spin_spin_labels == ref_spin_spin_labels
 
 
 def test_dalton_hfc(tmpdir):

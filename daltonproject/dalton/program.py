@@ -87,7 +87,7 @@ class Dalton(Program):
         Program._validate_compute_args(molecule, basis, qc_method, properties, environment, compute_settings,
                                        filename, force_recompute)
         mol_input = molecule_input(molecule, basis)
-        dal_input = dalton_input(qc_method, properties, environment)
+        dal_input = dalton_input(qc_method, properties, molecule, environment)
         env_input = ''
         if environment:
             env_input = environment.get_input_string(input_format='dalton')
@@ -197,7 +197,7 @@ class Dalton(Program):
             extract results from the output.
         """
         mol_inputs = [molecule_input(molecule, basis) for molecule in molecules]
-        dal_input = dalton_input(qc_method, properties)
+        dal_input = dalton_input(qc_method, properties, molecules[0])
         if compute_settings is None:
             if '.CC' in dal_input:
                 mpi_num_procs = 1
@@ -463,12 +463,16 @@ def write_molecule_input(molecule: Molecule, basis: Basis, filename: str) -> Non
         mol_file.write(molecule_input(molecule, basis))
 
 
-def dalton_input(qc_method: QCMethod, properties: Property, environment: Environment | None = None) -> str:
+def dalton_input(qc_method: QCMethod,
+                 properties: Property,
+                 molecule: Molecule | None = None,
+                 environment: Environment | None = None) -> str:
     """Generate Dalton input as a string.
 
     Args:
         qc_method: QCMethod object.
         properties: Property object.
+        molecule: Molecule object.
         environment: Environment object.
 
     Returns:
@@ -572,7 +576,10 @@ def dalton_input(qc_method: QCMethod, properties: Property, environment: Environ
     sections = input_tree()
 
     # yapf: disable
-    sections['**DALTON INPUT']['.DIRECT']
+    if qc_method.settings['qc_method'] == 'SOPPA(CCSD)':
+        sections['**DALTON INPUT']
+    else:
+        sections['**DALTON INPUT']['.DIRECT']
     if environment is not None:
         if environment.model in ('PE', 'PDE'):
             sections['**DALTON INPUT']['.PELIB']
@@ -625,6 +632,13 @@ def dalton_input(qc_method: QCMethod, properties: Property, environment: Environ
         sections['**WAVE FUNCTIONS']['.CISRDFT']
         sections = srdft_input(qc_method, sections)
         sections = ci_input(qc_method, sections)
+    elif qc_method.settings['qc_method'] == 'SOPPA':
+        sections['**WAVE FUNCTIONS']['.HF']['.MP2']
+        sections['**PROPERTIES']['.SOPPA']
+    elif qc_method.settings['qc_method'] == 'SOPPA(CCSD)':
+        sections['**WAVE FUNCTIONS']['.HF']['.CC']
+        sections['**WAVE FUNCTIONS']['*CC INPUT']['.SOPPA(CCSD)']
+        sections['**PROPERTIES']['.SOPPA(CCSD)']
     if 'orbitals' in qc_method.settings:
         punched_orbitals, deleted_orbitals = punch_orbitals(qc_method.settings['orbitals'])
         sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.MOSTART'] = 'FORM18'
@@ -696,6 +710,9 @@ def dalton_input(qc_method: QCMethod, properties: Property, environment: Environ
     if 'spin_spin_couplings' in properties.settings:
         sections['**DALTON INPUT']['.RUN PROPERTIES']
         sections['**PROPERTIES']['.SPIN-SPIN']
+        if molecule is not None:
+            if molecule.isotope_order:
+                sections['**PROPERTIES']['*SPIN-SPIN']['.ISOTOP'] = molecule.isotope_order
 
     # Makes sure the orbital coefficients gets printed to the tar.gz
     sections['**WAVE FUNCTIONS']['*ORBITAL INPUT']['.PUNCHOUTORBITALS']

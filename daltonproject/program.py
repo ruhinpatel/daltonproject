@@ -280,6 +280,12 @@ class OutputParser(ABC):
         """Retrieve spin-spin couplings."""
         pass
 
+    @property
+    @abstractmethod
+    def spin_spin_labels(self) -> list[str]:
+        """Retrieve spin-spin labels."""
+        pass
+
 
 class ComputeSettings:
     """Compute settings to be used by Program.compute() implementations.

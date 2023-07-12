@@ -159,13 +159,32 @@ class OutputParser(program.OutputParser):
             for line in output_file:
                 for term, lst in search_terms:
                     if term in line:
-                        lst.append(float(line.split()[-2]))
+                        split_line = line.split(':')
+                        num = str(split_line[-1]).replace('Hz', '')
+                        lst.append(float(num))
         for term, lst in search_terms:
             if len(lst) == 0:
                 warnings.warn(f'Could not find {term}.')
             else:
                 sscc.append(lst)
         return np.array(sscc).reshape(len(sscc), len(sscc[0]))
+
+    @property
+    def spin_spin_labels(self) -> list[str]:
+        """Extract spin-spin coupling labels from output file."""
+        property_labels: list[str] = []
+        with open(f'{self.filename}.out', 'r') as output_file:
+            for line in output_file.readlines():
+                if 'Indirect spin-spin coupling between' in line:
+                    atom_one = line.split()[4]
+                    atom_two = line.split()[6]
+                if 'Mass number atom 1' in line:
+                    atom_one += line.split()[4].replace(';', '')
+                if 'Mass number atom 2' in line:
+                    atom_two += line.split()[4].replace(';', '')
+                    string = f'{atom_one} {atom_two}'
+                    property_labels.append(string)
+        return property_labels
 
     @property
     def first_hyperpolarizability(self) -> np.ndarray:

@@ -2,10 +2,6 @@ basis-set-exchange==0.9
 cffi==1.15.0
 matplotlib==3.5.2
 mendeleev==0.13.1
-
-
-
-mendeleev==0.13.1
 numpy==1.23.0
 parse==1.19.0
 pint<=0.19

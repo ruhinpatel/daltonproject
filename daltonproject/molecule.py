@@ -89,13 +89,16 @@ class Molecule:
         if symmetry:
             self.analyze_symmetry()
         if isotopes:
+            if len(isotopes) != len(self.elements):
+                raise TypeError(f'Number of isotopes {len(isotopes)} does not match number of '
+                                f'atoms {len(self.elements)}.')
             for isotope in isotopes:
                 if not re.match(r'^[a-zA-Z]+[0-9]+$', isotope):
                     raise TypeError(
                         f'Labels must be an atom followed by an isotope number e.g. O17.\nInstead found: {isotope}.')
         else:
             isotope_masses = [periodictable.to_mass(element) for element in self.elements]
-            isotopes = [str(round(mass)) + label for mass, label in zip(isotope_masses, self.elements)]
+            isotopes = [f'{label}{round(mass)}' for label, mass in zip(self.elements, isotope_masses)]
         self.isotopes_assign(isotopes)
 
     def __repr__(self) -> str:
@@ -270,8 +273,6 @@ class Molecule:
             if mendeleev.isotope(atom, mass_number=isotope_num).abundance in ordered_isotope_properties:
                 isotope_parameters = mendeleev.isotope(atom, mass_number=isotope_num)
                 mass_numbers.append(isotope_parameters.mass_number)
-                if isotope_parameters.spin == '0':
-                    warnings.warn(f'NMR inactive isotope selected {atom}{isotope_num}.')
                 isotope_order.append(ordered_isotope_properties.index(isotope_parameters.abundance) + 1)
         self.mass_numbers = mass_numbers
         self.isotope_order = isotope_order

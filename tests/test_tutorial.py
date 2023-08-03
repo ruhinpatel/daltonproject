@@ -36,3 +36,15 @@ def test_srdft_tutorial(tmpdir):
         runpy.run_path(os.path.join(os.path.dirname(__file__),
                                     '../docs/tutorials/srdft/mp2srdft_no_inspection.py'))
         runpy.run_path(os.path.join(os.path.dirname(__file__), '../docs/tutorials/srdft/cassrdft.py'))
+
+
+def test_vib_averaging_tutorial(tmpdir):
+    with chdir(tmpdir):
+        copyfile(os.path.join(os.path.dirname(__file__), '../docs/tutorials/vibrational_corrections/water.xyz'),
+                 'water.xyz')
+        runpy.run_path(
+            os.path.join(os.path.dirname(__file__),
+                         '../docs/tutorials/vibrational_corrections/shieldings_linear.py'))
+        runpy.run_path(
+            os.path.join(os.path.dirname(__file__),
+                         '../docs/tutorials/vibrational_corrections/sscc_polynomial.py'))

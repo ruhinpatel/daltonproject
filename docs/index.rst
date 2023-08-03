@@ -13,6 +13,7 @@ Dalton Project
 
    tutorials/spectrum/spectrum_tutorial.rst
    tutorials/nmr/nmr_tutorial.rst
+   tutorials/vibrational_corrections/vibav_tutorial.rst
    tutorials/casscf/cas_tutorial.rst
    tutorials/srdft/srdft_tutorial.rst
 
@@ -31,4 +32,5 @@ Dalton Project
    autodoc/symmetry.rst
    autodoc/natural_occupation.rst
    autodoc/vibrational_analysis.rst
+   autodoc/vibrational_averaging.rst
    autodoc/spectrum.rst

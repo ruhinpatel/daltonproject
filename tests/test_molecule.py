@@ -156,6 +156,9 @@ def test_molecule_init_exceptions(datafiles):
         dp.Molecule()
     with pytest.raises(NotImplementedError, match='is not supported. Available file'):
         dp.Molecule(input_file=f'{datafiles}/test.extension')
+    with pytest.raises(TypeError, match='Number of isotopes 2 does not match number of atoms 3.'):
+        atoms = 'O 1.0 2.0 0.5 O1; H 0.0 1.0 1.0 H1; H -1.0 0.5 4.0 H2'
+        dp.Molecule(atoms=atoms, isotopes=['O17', 'H1'])
     with pytest.raises(TypeError, match='Labels must be an atom followed by an isotope number e.g. O17'):
         atoms = 'N 0 0 0'
         dp.Molecule(atoms, isotopes=['14N'])
@@ -325,5 +328,3 @@ def test_isotope_assignments(datafiles):
 def test_isotope_assignments_raises(datafiles):
     with pytest.raises(TypeError, match='1 not an isotope of O.'):
         dp.Molecule(input_file=datafiles / 'water.xyz', isotopes=['O1', 'H1', 'H2'])
-    with pytest.warns(Warning, match='NMR inactive isotope selected O16.'):
-        dp.Molecule(input_file=datafiles / 'water.xyz', isotopes=['O16', 'H1', 'H2'])

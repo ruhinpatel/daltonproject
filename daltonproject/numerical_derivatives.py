@@ -188,7 +188,7 @@ def polynomial_property(displaced_prop_vals: np.ndarray,
                         order: int,
                         max_deg_derivative: int,
                         plot: bool,
-                        labels: Sequence[str] | None = None) -> np.ndarray:
+                        labels: Sequence[str | Sequence[str]] | None = None) -> np.ndarray:
     """Numerical derivative of a property using a polynomial fit.
 
     Args:
@@ -203,6 +203,7 @@ def polynomial_property(displaced_prop_vals: np.ndarray,
     Returns:
         dcoefs_mat: Derivative(s) of the coefficients in matrix form.
     """
+
     dim1 = displaced_prop_vals.shape[0]
     dim2 = eq_vals.shape[0]
     dcoefs_mat = np.zeros((dim1 * dim2, order, max_deg_derivative))
@@ -230,8 +231,8 @@ def polynomial_property(displaced_prop_vals: np.ndarray,
     return dcoefs_mat
 
 
-def manipulate_data(x: np.ndarray, y: np.ndarray, coefs: np.ndarray, labels: Sequence[str], outer_loop_idx: int,
-                    inner_loop_idx: int) -> StoreData:
+def manipulate_data(x: np.ndarray, y: np.ndarray, coefs: np.ndarray, labels: Sequence[str | Sequence[str]],
+                    outer_loop_idx: int, inner_loop_idx: int) -> StoreData:
     """Determine appropriate labels and store data for plotting graphs.
 
     Args:
@@ -245,16 +246,15 @@ def manipulate_data(x: np.ndarray, y: np.ndarray, coefs: np.ndarray, labels: Seq
     Returns:
         plot_data: Instance containing data to be plotted.
     """
-    if labels[0] in ('DSO Corrections', 'PSO Corrections', 'SD Corrections', 'FC Corrections'):
-        property_label = labels[0].split('Corrections')[0]
+    property_label = labels[0]
+    if property_label in ['DSO Corr.', 'PSO Corr.', 'SD Corr.', 'FC Corr.']:
         plot_data = StoreData(x=x,
                               y=y,
                               coefs=coefs,
                               label_x_axis='Displacement',
                               label_y_axis=f'{property_label}',
                               title_plot=f'{property_label} mode{outer_loop_idx+1} {labels[1][inner_loop_idx]}')
-    elif labels[0] in ['Iso. Shieldings', 'Polarizability', 'Hyperfine Couplings']:
-        property_label = labels[0]
+    elif property_label in ['Iso. Shieldings', 'Polarizability', 'Hyperfine Couplings']:
         plot_data = StoreData(x=x,
                               y=y,
                               coefs=coefs,
@@ -281,7 +281,8 @@ def call_plotfig(plot_data: Sequence[StoreData]) -> None:
                                 axis, plot_idx)
             axis = plotfig(plotting)
         figure.tight_layout()
-        figure.savefig(f'{data.label_y_axis}_plot_{num+1}.png')
+        save_fig_label = data.label_y_axis.replace('.', '')
+        figure.savefig(f'{save_fig_label}_plot_{num+1}.png')
         figure.clf()
 
 

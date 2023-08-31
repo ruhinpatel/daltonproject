@@ -57,8 +57,7 @@ def test_get_atom_basis_exceptions():
         dp.basis.get_atom_basis(basis=['STO-3G'], num_atoms=3, labels=['O1', 'H1', 'H2'])
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / '5-21G.ref', )
+@pytest.mark.datafiles(pytest.DATADIR / '5-21G.ref', )
 def test_basis_write(datafiles):
     with chdir(datafiles):
         basis = dp.Basis(basis='5-21G')

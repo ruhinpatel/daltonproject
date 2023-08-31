@@ -5,8 +5,7 @@ import daltonproject as dp
 from daltonproject.utilities import chdir
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'water.xyz', )
+@pytest.mark.datafiles(pytest.DATADIR / 'water.xyz', )
 def test_lsdalton_program(datafiles):
     b3lyp = dp.QCMethod(qc_method='DFT', xc_functional='B3LYP', coulomb='DF', exchange='ADMM')
     basis = dp.Basis(basis='pcseg-0', ri='def2-universal-JKFIT', admm='admm-1')
@@ -55,8 +54,7 @@ def test_lsdalton_compute_farm(datafiles):
         assert result.energy == pytest.approx(ref_energy)
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'water_opt.xyz', )
+@pytest.mark.datafiles(pytest.DATADIR / 'water_opt.xyz', )
 def test_lsdalton_openrsp(datafiles):
     """LSDalton/OpenRSP Hessian and dipole & polarizability gradients."""
     # yapf: disable

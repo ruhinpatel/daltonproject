@@ -5,8 +5,7 @@ import daltonproject as dp
 from daltonproject.program import PolarizabilityGradients
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'water_opt.xyz', )
+@pytest.mark.datafiles(pytest.DATADIR / 'water_opt.xyz', )
 def test_vibrational_analysis(datafiles):
     ref_frequencies = np.array([3874.8520809525658, 3768.055097973146, 1726.7614804061748])
     ref_ir_intensities = np.array([7352283806676.761, 696570793605.3253, 13147899185368.465])

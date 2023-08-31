@@ -9,8 +9,7 @@ import daltonproject as dp
 from daltonproject.utilities import chdir
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'water.xyz', )
+@pytest.mark.datafiles(pytest.DATADIR / 'water.xyz', )
 def test_compute_exceptions(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='3-21G')
@@ -29,16 +28,14 @@ def test_compute_exceptions(datafiles):
             dp.lsdalton.compute(water, basis, hf, energy)
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'lsdalton_energy.out', )
+@pytest.mark.datafiles(pytest.DATADIR / 'lsdalton_energy.out', )
 def test_energy(datafiles):
     output = dp.lsdalton.OutputParser(datafiles / 'lsdalton_energy')
     reference = -76.072266941265
     assert abs(output.energy - reference) < 1e-11
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.datafiles(pytest.DATADIR / 'empty_file.out', )
 def test_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.lsdalton.OutputParser(filename)
@@ -46,16 +43,14 @@ def test_energy_exceptions(datafiles):
         output.energy
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'lsdalton_energy.out', )
+@pytest.mark.datafiles(pytest.DATADIR / 'lsdalton_energy.out', )
 def test_electronic_energy(datafiles):
     output = dp.lsdalton.OutputParser(datafiles / 'lsdalton_energy')
     reference = -85.891743402431
     assert abs(output.electronic_energy - reference) < 1e-11
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.datafiles(pytest.DATADIR / 'empty_file.out', )
 def test_electronic_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.lsdalton.OutputParser(filename)
@@ -63,16 +58,14 @@ def test_electronic_energy_exceptions(datafiles):
         output.electronic_energy
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'lsdalton_energy.out', )
+@pytest.mark.datafiles(pytest.DATADIR / 'lsdalton_energy.out', )
 def test_nuclear_repulsion_energy(datafiles):
     output = dp.lsdalton.OutputParser(datafiles / 'lsdalton_energy')
     reference = 9.819476461165
     assert abs(output.nuclear_repulsion_energy - reference) < 1e-11
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.datafiles(pytest.DATADIR / 'empty_file.out', )
 def test_nuclear_repulsion_energy_exceptions(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.lsdalton.OutputParser(filename)
@@ -80,8 +73,7 @@ def test_nuclear_repulsion_energy_exceptions(datafiles):
         output.nuclear_repulsion_energy
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'empty_file.out', )
+@pytest.mark.datafiles(pytest.DATADIR / 'empty_file.out', )
 def test_notimplementederror(datafiles):
     filename = (datafiles / 'empty_file')
     output = dp.lsdalton.OutputParser(filename)
@@ -119,8 +111,7 @@ def test_notimplementederror(datafiles):
         output.spin_spin_couplings
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'He.xyz', )
+@pytest.mark.datafiles(pytest.DATADIR / 'He.xyz', )
 def test_no_rerun(datafiles):
     """Testing that a calculation will not rerun if the output file exist."""
     with chdir(datafiles):
@@ -134,8 +125,7 @@ def test_no_rerun(datafiles):
     assert output.energy == pytest.approx(-2.855160477243)
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'molgrad_lsdalton.dal', )
+@pytest.mark.datafiles(pytest.DATADIR / 'molgrad_lsdalton.dal', )
 def test_molecular_gradients_input(datafiles):
     with open((datafiles / 'molgrad_lsdalton.dal'), 'r') as file:
         reference = file.read()
@@ -143,8 +133,7 @@ def test_molecular_gradients_input(datafiles):
     assert input_file == reference
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'molgrad_lsdalton.out', )
+@pytest.mark.datafiles(pytest.DATADIR / 'molgrad_lsdalton.out', )
 def test_molecular_gradients(datafiles):
     reference = np.array([[0.0000003277, 0.0, 0.0], [-0.0000137883, 0.0, -0.0000054546],
                           [-0.0000137883, 0.0, 0.0000054546]])
@@ -167,8 +156,7 @@ def test_molecular_gradients_exceptions(datafiles):
         output.gradients
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'water_ir.rsp_tensor', )
+@pytest.mark.datafiles(pytest.DATADIR / 'water_ir.rsp_tensor', )
 def test_hessian(datafiles):
     # yapf: disable
     ref_hessian = np.array(
@@ -206,8 +194,7 @@ def test_hessian(datafiles):
     np.testing.assert_allclose(output.hessian, np.array(ref_hessian))
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'water_ir.rsp_tensor', )
+@pytest.mark.datafiles(pytest.DATADIR / 'water_ir.rsp_tensor', )
 def test_dipole_gradients(datafiles):
     # yapf: disable
     ref_dipole_gradients = np.array(
@@ -227,8 +214,7 @@ def test_dipole_gradients(datafiles):
     np.testing.assert_allclose(dipole_gradients, ref_dipole_gradients)
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'water_raman.rsp_tensor', )
+@pytest.mark.datafiles(pytest.DATADIR / 'water_raman.rsp_tensor', )
 def test_polarizability_gradients(datafiles):
     # yapf: disable
     ref_polarizability_gradients = np.array(

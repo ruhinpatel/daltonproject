@@ -26,8 +26,7 @@ import numpy as np
 from qcelemental import PhysicalConstantsContext
 
 from .. import program
-from ..program import (HyperfineCouplings, NumBasisFunctions, NumOrbitals, OrbitalEnergies, OrbitalEnergy,
-                       PolarizabilityGradients)
+from ..program import HyperfineCouplings, NumBasisFunctions, NumOrbitals, OrbitalEnergies, OrbitalEnergy
 
 constants = PhysicalConstantsContext('CODATA2018')
 
@@ -674,16 +673,6 @@ class OutputParser(program.OutputParser):
         hess_dim = int(hes_content.split()[0])
         hessian = np.array([hes_content.split()[1:(hess_dim)**2 + 1]]).astype(np.float64).reshape((-1, hess_dim))
         return hessian
-
-    @property
-    def dipole_gradients(self) -> np.ndarray:
-        """Not implemented."""
-        raise NotImplementedError
-
-    @property
-    def polarizability_gradients(self) -> PolarizabilityGradients:
-        """Not implemented."""
-        raise NotImplementedError
 
     @property
     def final_geometry(self) -> np.ndarray:

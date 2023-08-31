@@ -5,8 +5,7 @@ import daltonproject as dp
 from daltonproject.utilities import chdir
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'water.xyz', )
+@pytest.mark.datafiles(pytest.DATADIR / 'water.xyz', )
 def test_pylsdalton_dimensions(datafiles):
     """Dimensions."""
     with chdir(datafiles):
@@ -138,8 +137,7 @@ def test_pylsdalton_ri(datafiles):
     np.testing.assert_allclose(ri2, ref_ri2, atol=1e-12)
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'water.xyz', )
+@pytest.mark.datafiles(pytest.DATADIR / 'water.xyz', )
 def test_pylsdalton_nuclear_energy(datafiles):
     with chdir(datafiles):
         water = dp.Molecule(input_file=(datafiles / 'water.xyz'))

@@ -158,8 +158,7 @@ def test_specifying_units_molfile(datafiles):
     np.testing.assert_allclose(molecule_bohr.coordinates, molecule_angstrom.coordinates, atol=1e-5)
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'h2o_atombasis.mol', )
+@pytest.mark.datafiles(pytest.DATADIR / 'h2o_atombasis.mol', )
 def test_atombasis_different_basis_same_atom(datafiles):
     molecule, basis = dp.mol_reader(datafiles / 'h2o_atombasis.mol')
     ref_coordinates = np.array([[0.39654857, 0., 0.23412541], [0., 0., -0.08749982], [-0.39654857, 0.,
@@ -172,8 +171,7 @@ def test_atombasis_different_basis_same_atom(datafiles):
     assert 'STO-3G' == basis.basis['H2']
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'h3o_atombasis.mol', )
+@pytest.mark.datafiles(pytest.DATADIR / 'h3o_atombasis.mol', )
 def test_atombasis_different_basis_same_atom_2(datafiles):
     molecule, basis = dp.mol_reader(datafiles / 'h3o_atombasis.mol')
     ref_coordinates = np.array([[0.39654857, 0., 0.23412541], [0., 0., -0.08749982], [-0.39654857, 0., 0.23412541],

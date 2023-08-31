@@ -25,8 +25,7 @@ import numpy as np
 from qcelemental import PhysicalConstantsContext
 
 from .. import program
-from ..program import (HyperfineCouplings, NumBasisFunctions, NumOrbitals, OrbitalEnergies, OrbitalEnergy,
-                       PolarizabilityGradients)
+from ..program import PolarizabilityGradients
 
 constants = PhysicalConstantsContext('CODATA2018')
 
@@ -53,26 +52,6 @@ class OutputParser(program.OutputParser):
         return float(match[-1])
 
     @property
-    def dipole(self) -> np.ndarray:
-        """Not implemented."""
-        raise NotImplementedError
-
-    @property
-    def polarizability(self) -> np.ndarray:
-        """Not implemented."""
-        raise NotImplementedError
-
-    @property
-    def nmr_shieldings(self) -> np.ndarray:
-        """Not implemented."""
-        raise NotImplementedError
-
-    @property
-    def first_hyperpolarizability(self) -> np.ndarray:
-        """Not implemented."""
-        raise NotImplementedError
-
-    @property
     def electronic_energy(self) -> float:
         """Extract the electronic energy from LSDalton output file."""
         with open(f'{self.filename}.out', 'r') as output_file:
@@ -89,46 +68,6 @@ class OutputParser(program.OutputParser):
         if not match:
             raise Exception(f'Nuclear repulsion energy not found in {self.filename}.')
         return float(match[-1])
-
-    @property
-    def num_electrons(self) -> int:
-        """Not implemented."""
-        raise NotImplementedError
-
-    @property
-    def num_orbitals(self) -> NumOrbitals | int:
-        """Not implemented."""
-        raise NotImplementedError
-
-    @property
-    def num_basis_functions(self) -> NumBasisFunctions | int:
-        """Not implemented."""
-        raise NotImplementedError
-
-    @property
-    def mo_energies(self) -> OrbitalEnergies:
-        """Not implemented."""
-        raise NotImplementedError
-
-    @property
-    def homo_energy(self) -> OrbitalEnergy:
-        """Not implemented."""
-        raise NotImplementedError
-
-    @property
-    def lumo_energy(self) -> OrbitalEnergy:
-        """Not implemented."""
-        raise NotImplementedError
-
-    @property
-    def orbital_coefficients(self) -> np.ndarray | dict[int, np.ndarray]:
-        """Not implemented."""
-        raise NotImplementedError
-
-    @property
-    def natural_occupations(self) -> dict[int, list[float]]:
-        """Not implemented."""
-        raise NotImplementedError
 
     @property
     def gradients(self) -> np.ndarray:
@@ -237,36 +176,6 @@ class OutputParser(program.OutputParser):
                         oscillator_strengths.append(excitation[4])
                         excitation = output_file.readline().split()
         return np.array(oscillator_strengths).astype(np.float64)
-
-    @property
-    def two_photon_tensors(self) -> np.ndarray:
-        """Not implemented."""
-        raise NotImplementedError
-
-    @property
-    def two_photon_strengths(self) -> np.ndarray:
-        """Not implemented."""
-        raise NotImplementedError
-
-    @property
-    def two_photon_cross_sections(self) -> np.ndarray:
-        """Not implemented."""
-        raise NotImplementedError
-
-    @property
-    def hyperfine_couplings(self) -> HyperfineCouplings:
-        """Not implemented."""
-        raise NotImplementedError
-
-    @property
-    def spin_spin_couplings(self) -> np.ndarray:
-        """Not implemented."""
-        raise NotImplementedError
-
-    @property
-    def spin_spin_labels(self) -> list[str]:
-        """Not implemented."""
-        raise NotImplementedError
 
 
 def read_openrsp_tensor(filename: str) -> dict[str, Any]:

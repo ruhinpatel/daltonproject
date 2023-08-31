@@ -4,8 +4,7 @@ import pytest
 import daltonproject as dp
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'water.xyz', )
+@pytest.mark.datafiles(pytest.DATADIR / 'water.xyz', )
 def test_set_lsdalton_state(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='3-21G')
@@ -20,8 +19,7 @@ def test_set_lsdalton_state(datafiles):
     dp.lsdalton.integrals.pylsdalton = None
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'water.xyz', )
+@pytest.mark.datafiles(pytest.DATADIR / 'water.xyz', )
 def test_pylsdalton_exceptions(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='3-21G')

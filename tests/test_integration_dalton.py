@@ -7,8 +7,7 @@ import daltonproject as dp
 from daltonproject.utilities import chdir
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'water.xyz', )
+@pytest.mark.datafiles(pytest.DATADIR / 'water.xyz', )
 def test_dalton_tpa(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='pcseg-0')
@@ -53,8 +52,7 @@ def test_dalton_tpa(datafiles):
     np.testing.assert_allclose(result_1.excitation_energies, result_2.excitation_energies, atol=1e-5)
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'water.xyz', )
+@pytest.mark.datafiles(pytest.DATADIR / 'water.xyz', )
 def test_dalton_dipole(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='pcseg-0')
@@ -70,8 +68,7 @@ def test_dalton_dipole(datafiles):
     np.testing.assert_allclose(result.dipole, [1.17001531, 0., 0.])
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'water.xyz', )
+@pytest.mark.datafiles(pytest.DATADIR / 'water.xyz', )
 def test_dalton_polarizability(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='pcseg-0')
@@ -88,8 +85,7 @@ def test_dalton_polarizability(datafiles):
     np.testing.assert_allclose(result.polarizability, ref_alpha, atol=1e-8)
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'water.xyz', )
+@pytest.mark.datafiles(pytest.DATADIR / 'water.xyz', )
 def test_dalton_first_hyperpolarizability(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='pcseg-0')
@@ -108,8 +104,7 @@ def test_dalton_first_hyperpolarizability(datafiles):
     np.testing.assert_allclose(result.first_hyperpolarizability, ref_beta)
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'water.xyz', )
+@pytest.mark.datafiles(pytest.DATADIR / 'water.xyz', )
 def test_dalton_nmr_shieldings(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='pcseg-0')
@@ -126,8 +121,7 @@ def test_dalton_nmr_shieldings(datafiles):
     np.testing.assert_allclose(result.nmr_shieldings, ref_nmr_shieldings)
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'water.xyz', )
+@pytest.mark.datafiles(pytest.DATADIR / 'water.xyz', )
 def test_dalton_nmr_spin_spin_couplings(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='pcseg-0')
@@ -192,8 +186,7 @@ def test_dalton_compute_farm(datafiles):
         assert result.energy == pytest.approx(ref_energy)
 
 
-@pytest.mark.datafiles(
-    pytest.DATADIR / 'Xenontetrafluoride.xyz', )
+@pytest.mark.datafiles(pytest.DATADIR / 'Xenontetrafluoride.xyz', )
 def test_ecp_works(datafiles, tmpdir):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='def2-SVP')

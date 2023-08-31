@@ -187,7 +187,7 @@ def job_farm(commands: Sequence[str], node_list: Sequence[str], jobs_per_node: i
     if sbatch_command is not None:
         jobs = []
         results = []
-        result_queue: mp.Queue[tuple[str, str, int]] = mp.Queue()
+        queue: mp.Queue[tuple[str, str, int]] = mp.Queue()
         if len(commands) != 0:
             for file, command in zip(run_files, commands):
                 full_command = f'env {" ".join(environment_variables)} bash -l -c "cd {os.getcwd()}; {command}"'
@@ -195,15 +195,14 @@ def job_farm(commands: Sequence[str], node_list: Sequence[str], jobs_per_node: i
                 with tempfile.NamedTemporaryFile(mode='x+t', delete=False) as temp_file:
                     temp_file.write('#!/bin/bash\n')
                     temp_file.write(f'{command}')
-                    jobs.append(
-                        mp.Process(target=worker, args=(f'{sbatch_command} {temp_file.name}', result_queue)))
+                    jobs.append(mp.Process(target=worker, args=(f'{sbatch_command} {temp_file.name}', queue)))
             for i in jobs:
                 i.start()
             while True:
-                if result_queue.qsize() == len(jobs):
+                if queue.qsize() == len(jobs):
                     break
                 continue
-            results = [result_queue.get() for i in jobs]
+            results = [queue.get() for _ in jobs]
     else:
         auth_key = os.urandom(8)
         manager = create_server_manager(comm_port, auth_key)

@@ -113,178 +113,149 @@ class OutputParser(ABC):
     """
 
     @property
-    @abstractmethod
     def filename(self) -> str:
         """Retrieve filename."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def energy(self) -> float:
         """Retrieve energy."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def dipole(self) -> np.ndarray:
         """Retrieve dipole."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def polarizability(self) -> np.ndarray:
         """Retrieve polarizability."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def first_hyperpolarizability(self) -> np.ndarray:
         """Retrieve the first hyperpolarizability."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def electronic_energy(self) -> float:
         """Retrieve electronic energy."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def nuclear_repulsion_energy(self) -> float:
         """Retrieve nuclear-repulsion energy."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def num_electrons(self) -> int:
         """Retrieve the number of electrons."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def num_orbitals(self) -> int | NumOrbitals:
         """Retrieve the number of orbitals."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def num_basis_functions(self) -> int | NumBasisFunctions:
         """Retrieve the number of basis functions."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def mo_energies(self) -> OrbitalEnergies:
         """Retrieve molecular orbital energies."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def homo_energy(self) -> OrbitalEnergy:
         """Retrieve the highest occupied molecular orbital energy."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def lumo_energy(self) -> OrbitalEnergy:
         """Retrieve the lowest unoccupied molecular orbital energy."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def orbital_coefficients(self) -> np.ndarray | dict[int, np.ndarray]:
         """Retrieve molecular orbital coefficients."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def natural_occupations(self) -> np.ndarray | dict[int, np.ndarray]:
         """Retrieve natural orbital occupations."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def gradients(self) -> np.ndarray:
         """Retrieve gradients with respect to nuclear displacements in Cartesian coordinates."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def hessian(self) -> np.ndarray:
         """Retrieve second derivatives with respect to nuclear displacements in Cartesian coordinates."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def dipole_gradients(self) -> np.ndarray:
         """Retrieve gradients of dipole moment with respect to nuclear displacements in Cartesian coordinates."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def polarizability_gradients(self) -> PolarizabilityGradients:
         """Retrieve gradients of the polarizability with respect to nuclear displacements in Cartesian coordinates."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def final_geometry(self) -> np.ndarray:
         """Retrieve final geometry."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def excitation_energies(self) -> np.ndarray:
         """Retrieve excitation energies."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def oscillator_strengths(self) -> np.ndarray:
         """Retrieve oscillator strengths."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def two_photon_tensors(self) -> np.ndarray:
         """Retrieve two-photon tensors."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def two_photon_strengths(self) -> np.ndarray:
         """Retrieve two-photon strengths."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def two_photon_cross_sections(self) -> np.ndarray:
         """Retrieve two-photon cross-sections."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def hyperfine_couplings(self) -> HyperfineCouplings:
         """Retrieve hyperfine couplings."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def nmr_shieldings(self) -> np.ndarray:
         """Retrieve NMR shieldings."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def spin_spin_couplings(self) -> np.ndarray:
         """Retrieve spin-spin couplings."""
-        pass
+        raise NotImplementedError
 
     @property
-    @abstractmethod
     def spin_spin_labels(self) -> list[str]:
         """Retrieve spin-spin labels."""
-        pass
+        raise NotImplementedError
 
 
 class ComputeSettings:

@@ -33,13 +33,14 @@ from .symmetry import SymmetryAnalysis
 class Molecule:
     """Molecule class."""
 
-    supported_filetypes = ('.xyz', '.mol')
+    supported_filetypes = ('.xyz', '.mol', '.gau')
 
     def __init__(self,
                  atoms: str | None = None,
                  input_file: str | None = None,
                  charge: int = 0,
                  symmetry: bool = False,
+                 multiplicity: int = 1,
                  isotopes: Sequence[str] | None = None) -> None:
         """Initialize Molecule instance.
 
@@ -48,6 +49,7 @@ class Molecule:
             charge: Total charge of molecule.
             input_file: Input file containing atoms and coordinates (and optionally labels).
             symmetry: Use symmetry detection.
+            multiplicity: Multiplicity of molecule.
             isotopes: Seqeunce of isotopes.
         """
         if not isinstance(charge, int):
@@ -64,6 +66,7 @@ class Molecule:
         self.symmetry_threshold: float = 1e-3
         self.point_group: str = 'C1'
         self._coordinates: np.ndarray = np.array([])
+        self.multiplicity: int = multiplicity
         if atoms is not None and input_file is not None:
             raise SyntaxError('Specify either atoms or input_file.')
         if atoms is None and input_file is None:
@@ -109,7 +112,8 @@ class Molecule:
                     f' elements={self.elements},'
                     f' coordinates={self.coordinates.tolist()},'
                     f' labels={self.labels},'
-                    f' masses={self.masses.tolist()})')
+                    f' masses={self.masses.tolist()}),'
+                    f' multiplicity={self.multiplicity}')
         return repr_str
 
     def __add__(self, other: Molecule) -> Molecule:
@@ -221,6 +225,47 @@ class Molecule:
         self.labels = molecule.labels
         self.coordinates = molecule.coordinates
         self.charge = molecule.charge
+
+    def gau(self, filename: str) -> None:
+        """Read Gaussian input file.
+
+        Args:
+            filename: Name of Gaussian input file containing charge, atoms, and coordinates.
+
+        """
+        with open(f'{filename}', 'r') as gaus_file:
+            lines = gaus_file.read().split('\n')
+        try:
+            num_atoms = int(lines[0])
+        except ValueError:
+            raise TypeError('First line in gaus file cannot be converted to an integer.')
+        while lines[-1].strip() == '':
+            del lines[-1]
+        if len(lines[3:]) > num_atoms:
+            warnings.warn(f'Only {num_atoms} atoms were declared but gaus file apparently contains {len(lines[3:])}'
+                          f' lines. Only {num_atoms} will be read.')
+        if len(lines[3:]) < num_atoms:
+            raise ValueError(f'{num_atoms} atoms were declared, but file only contains {len(lines[3:])} lines.')
+        atom_lines = ''
+        if lines[2] == '':
+            raise ValueError('Charge and multiplicity has not been given correctly. Charge and multiplicity must be \
+                             given on the third row, directly above the atomic coordinates')
+        charge = int(lines[2].split(' ')[0])
+        multiplicity = int(lines[2].split(' ')[1])
+        for line in lines[3:num_atoms + 3]:
+            coordinate_line = line.split()
+            if len(coordinate_line) < 4:
+                raise ValueError(f'Wrong number of values in line:\n{line}')
+            if coordinate_line[0].strip().title() not in periodictable.E:
+                raise ValueError(f'Unknown element in line:\n{line}.')
+            try:
+                [float(value) for value in coordinate_line[1:4]]
+            except ValueError:
+                raise TypeError(f'Cannot read coordinates from line:\n{line}')
+            atom_lines += ' '.join(coordinate_line[0:5]) + '\n'
+        self.atoms(atom_lines[:-1])
+        self.charge = charge
+        self.multiplicity = multiplicity
 
     @property
     def coordinates(self) -> np.ndarray:

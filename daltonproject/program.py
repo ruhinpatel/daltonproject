@@ -105,6 +105,20 @@ class PolarizabilityGradients(NamedTuple):
     values: np.ndarray
 
 
+class Polarizabilities(NamedTuple):
+    """Data structure for polarizabilities."""
+
+    frequencies: np.ndarray
+    values: np.ndarray
+
+
+class OpticalRotations(NamedTuple):
+    """Data structure for optical rotations."""
+
+    frequencies: np.ndarray
+    values: np.ndarray
+
+
 class OutputParser(ABC):
     """Abstract OutputParser class.
 
@@ -128,8 +142,8 @@ class OutputParser(ABC):
         raise NotImplementedError
 
     @property
-    def polarizability(self) -> np.ndarray:
-        """Retrieve polarizability."""
+    def polarizabilities(self) -> np.ndarray:
+        """Retrieve polarizabilities."""
         raise NotImplementedError
 
     @property
@@ -255,6 +269,11 @@ class OutputParser(ABC):
     @property
     def spin_spin_labels(self) -> list[str]:
         """Retrieve spin-spin labels."""
+        raise NotImplementedError
+
+    @property
+    def optical_rotations(self) -> np.ndarray:
+        """Retrieve optical rotations."""
         raise NotImplementedError
 
 

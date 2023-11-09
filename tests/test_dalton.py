@@ -990,7 +990,7 @@ def test_dalton_polarizability_symmetry(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'polarizability_sym')
     ref_alpha = np.array([[1.471775756056E+00, 0., 0.], [0., 4.402738006102E+00, 0.], [0., 0.,
                                                                                        5.486842037069E+00]])
-    np.testing.assert_allclose(output.polarizability, ref_alpha, atol=1e-8)
+    np.testing.assert_allclose(output.polarizabilities, ref_alpha, atol=1e-8)
 
 
 @pytest.mark.datafiles(pytest.DATADIR / 'energies.out', )

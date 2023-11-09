@@ -27,6 +27,7 @@ Dalton Project
    autodoc/property.rst
    autodoc/program.rst
    autodoc/dalton.rst
+   autodoc/gaussian.rst
    autodoc/lsdalton.rst
    autodoc/mol_reader.rst
    autodoc/symmetry.rst

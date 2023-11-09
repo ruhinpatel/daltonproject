@@ -191,6 +191,40 @@ def test_molecule_xyz_file(datafiles):
         assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
 
 
+@pytest.mark.datafiles(pytest.DATADIR / 'water.gau')
+def test_molecule_gau_file(datafiles):
+    ref_elements = ['O', 'H', 'H']
+    ref_labels = ['O', 'H', 'H']
+    ref_coordinates = [
+        [0.000000, 0.000000, 0.000000],
+        [0.758602, 0.000000, 0.504284],
+        [0.758602, 0.000000, -0.504284],
+    ]
+    ref_multiplicity = 1
+    molecule = dp.Molecule(input_file=f'{datafiles}/water.gau')
+    assert isinstance(molecule.charge, int)
+    assert molecule.charge == 0
+    molecule.gau(datafiles / 'water.gau')
+    assert isinstance(molecule.elements, list)
+    for element in molecule.elements:
+        assert isinstance(element, str)
+    assert molecule.elements == ref_elements
+    assert molecule.labels == ref_labels
+    assert molecule.multiplicity == ref_multiplicity
+    assert isinstance(molecule.coordinates, np.ndarray)
+    for coordinate in molecule.coordinates:
+        assert isinstance(coordinate, np.ndarray)
+        for value in coordinate:
+            assert isinstance(value, float)
+    for test_coordinate, ref_coordinate in zip(molecule.coordinates, ref_coordinates):
+        assert pytest.approx(test_coordinate.tolist()) == ref_coordinate
+
+
+def test_molecule_gau_exception():
+    with pytest.raises(FileNotFoundError):
+        dp.Molecule(input_file='test.gau')
+
+
 def test_molecule_xyz_exception():
     with pytest.raises(FileNotFoundError):
         dp.Molecule(input_file='test.xyz')

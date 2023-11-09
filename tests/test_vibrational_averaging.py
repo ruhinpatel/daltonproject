@@ -48,7 +48,7 @@ def test_vibav_settings_init(datafiles):
     assert isinstance(va_settings.plot_polyfittings, bool)
     assert va_settings.plot_polyfittings is True
     assert 'nmr_shieldings' in nmr_prop.settings
-    nmr_prop = dp.Property(polarizability=True)
+    nmr_prop = dp.Property(polarizabilities=True)
     with chdir(datafiles):
         va_settings = dp.VibAvSettings(molecule=mol,
                                        property_program='dalton',
@@ -67,7 +67,7 @@ def test_vibav_settings_init(datafiles):
     assert va_settings.temperature == 10.5
     assert isinstance(va_settings.linear_point_stencil, int)
     assert va_settings.linear_point_stencil == 3
-    assert 'polarizability' in nmr_prop.settings
+    assert 'polarizabilities' in nmr_prop.settings
     nmr_prop = dp.Property(spin_spin_couplings=True)
     with chdir(datafiles):
         va_settings = dp.VibAvSettings(molecule=mol,

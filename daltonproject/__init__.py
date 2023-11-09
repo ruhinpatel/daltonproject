@@ -19,7 +19,7 @@
 import logging
 import pydoc
 
-from . import dalton, lsdalton, natural_occupation, pyframe_ifc, spectrum
+from . import dalton, gaussian, lsdalton, natural_occupation, pyframe_ifc, spectrum
 from .basis import Basis
 from .mol_reader import mol_reader
 from .molecule import Molecule
@@ -46,6 +46,7 @@ __all__ = (
     'Property',
     'ComputeSettings',
     'dalton',
+    'gaussian',
     'lsdalton',
     'pyframe_ifc',
     'mol_reader',

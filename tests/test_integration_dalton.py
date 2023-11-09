@@ -72,7 +72,7 @@ def test_dalton_dipole(datafiles):
 def test_dalton_polarizability(datafiles):
     hf = dp.QCMethod('HF')
     basis = dp.Basis(basis='pcseg-0')
-    prop = dp.Property(polarizability=True)
+    prop = dp.Property(polarizabilities=True)
     water = dp.Molecule(input_file=(datafiles / 'water.xyz'))
     with chdir(datafiles):
         settings = dp.ComputeSettings(mpi_num_procs=1, omp_num_threads=1)
@@ -82,7 +82,7 @@ def test_dalton_polarizability(datafiles):
                                    properties=prop,
                                    compute_settings=settings)
     ref_alpha = np.array([[5.48684006e+00, 0., 0.], [0., 1.47177553e+00, 0.], [0., 0., 4.40273540e+00]])
-    np.testing.assert_allclose(result.polarizability, ref_alpha, atol=1e-8)
+    np.testing.assert_allclose(result.polarizabilities, ref_alpha, atol=1e-8)
 
 
 @pytest.mark.datafiles(pytest.DATADIR / 'water.xyz', )

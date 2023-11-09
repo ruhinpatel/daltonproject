@@ -476,7 +476,7 @@ class ComputeVibAvCorrection:
             property_mat = np.array([results.hyperfine_couplings for results in self.prop_objects])
         elif self.vibav_settings.property_str == 'Polarizability' and program in ('dalton', 'cfour'):
             self.property_labels = [''.join(i for i in self.vibav_settings.molecule.labels)]
-            property_values = np.array([results.polarizability for results in self.prop_objects])
+            property_values = np.array([results.polarizabilities for results in self.prop_objects])
             property_mat = np.zeros((property_values.shape[0], 1))
             for i in range(len(property_values)):
                 property_mat[i] = np.trace(property_values[i]) / 3

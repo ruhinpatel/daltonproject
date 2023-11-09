@@ -80,7 +80,7 @@ def test_notimplementederror(datafiles):
     with pytest.raises(NotImplementedError):
         output.dipole
     with pytest.raises(NotImplementedError):
-        output.polarizability
+        output.polarizabilities
     with pytest.raises(NotImplementedError):
         output.first_hyperpolarizability
     with pytest.raises(NotImplementedError):
@@ -190,7 +190,6 @@ def test_hessian(datafiles):
     )
     # yapf: enable
     output = dp.lsdalton.OutputParser(datafiles / 'water_ir')
-    print(output.hessian)
     np.testing.assert_allclose(output.hessian, np.array(ref_hessian))
 
 

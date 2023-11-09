@@ -85,7 +85,7 @@ class OutputParser(program.OutputParser):
         return np.array([x, y, z]).astype(np.float64)
 
     @property
-    def polarizability(self) -> np.ndarray:
+    def polarizabilities(self) -> np.ndarray:
         """Extract polarizability from the Dalton output file."""
         polarizability = np.zeros((3, 3))
         with open(f'{self.filename}.out', 'r') as output_file:

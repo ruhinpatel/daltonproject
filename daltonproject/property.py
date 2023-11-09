@@ -28,7 +28,7 @@ class Property:
     def __init__(self,
                  energy: bool = False,
                  dipole: bool = False,
-                 polarizability: bool = False,
+                 polarizabilities: bool | dict = False,
                  first_hyperpolarizability: bool = False,
                  gradients: bool | dict = False,
                  hessian: bool | dict = False,
@@ -36,17 +36,19 @@ class Property:
                  transition_state: bool | dict = False,
                  excitation_energies: bool | dict = False,
                  two_photon_absorption: bool | dict = False,
-                 hyperfine_couplings: dict | None = None,
+                 hyperfine_couplings: bool | dict = False,
                  nmr_shieldings: bool = False,
                  spin_spin_couplings: bool = False,
                  dipole_gradients: bool = False,
-                 polarizability_gradients: bool | dict = False) -> None:
+                 polarizability_gradients: bool | dict = False,
+                 optical_rotations: bool | dict = False,
+                 symmetry: bool = False) -> None:
         """Initialize Property instance.
 
         Args:
             energy: Calculate energy.
             dipole: Calculate dipole moment.
-            polarizability: Calculate polarizability.
+            polarizabilities: Calculate polarizability.
             first_hyperpolarizability: Calculate first hyperpolarizability.
             gradients: Calculate molecular gradients.
             hessian: Activate molecular Hessian.
@@ -59,14 +61,20 @@ class Property:
             spin_spin_couplings: Calculate spin-spin couplings.
             dipole_gradients: Calculate dipole gradients.
             polarizability_gradients: Calculate polarizability gradients.
+            optical_rotations: Calculate optical rotation(s).
+            symmetry: Use molecular symmetry in program calculation.
         """
         self.settings: dict[str, Any] = {}
         if energy:
             self.energy()
         if dipole:
             self.dipole()
-        if polarizability:
-            self.polarizability()
+        if isinstance(polarizabilities, dict):
+            self.polarizabilities(**polarizabilities)
+        elif polarizabilities is True:
+            self.polarizabilities()
+        elif polarizabilities is not False:
+            raise TypeError(f'Wrong type: polarizabilities={type(polarizabilities).__name__}.')
         if first_hyperpolarizability:
             self.first_hyperpolarizability()
         if isinstance(gradients, dict):
@@ -107,7 +115,7 @@ class Property:
             raise TypeError(f'Wrong type: two_photon_absorption={type(two_photon_absorption).__name__}.')
         if isinstance(hyperfine_couplings, dict):
             self.hyperfine_couplings(**hyperfine_couplings)
-        elif hyperfine_couplings is not None:
+        elif hyperfine_couplings is not False:
             raise TypeError(f'Wrong type: hyperfine_couplings={type(hyperfine_couplings).__name__}.')
         if nmr_shieldings:
             self.nmr_shieldings()
@@ -121,6 +129,14 @@ class Property:
             self.polarizability_gradients()
         elif polarizability_gradients is not False:
             raise TypeError(f'Wrong type: polarizability_gradients={type(polarizability_gradients).__name__}.')
+        if isinstance(optical_rotations, dict):
+            self.optical_rotations(**optical_rotations)
+        elif optical_rotations is True:
+            self.optical_rotations()
+        elif optical_rotations is not False:
+            raise TypeError(f'Wrong type: optical_rotations={type(optical_rotations).__name__}.')
+        if symmetry:
+            self.symmetry()
 
     def __repr__(self) -> str:
         """Return a printable representation of Property instance."""
@@ -154,9 +170,28 @@ class Property:
         """Dipole moment."""
         self.settings.update({'dipole': True})
 
-    def polarizability(self) -> None:
-        """Polarizability (alpha)."""
-        self.settings.update({'polarizability': True})
+    def polarizabilities(self, frequencies: Sequence[float] | None = None) -> None:
+        """Polarizabilities (alpha).
+
+        Polarizabilities will be calculated at a given list of frequencies. If no frequencies
+        are given then the static polarizability will be calculated.
+
+        Args:
+            frequencies: list of frequencies in a.u.
+        """
+        self.settings.update({'polarizabilities': True})
+        if frequencies is None:
+            pass
+        elif not isinstance(frequencies, Sequence):
+            raise TypeError('Frequencies must be given as a list')
+        else:
+            if not all(isinstance(value, float) for value in frequencies):
+                raise TypeError('Frequencies must be given as a list of floats')
+            # always calculate static polarizability
+            frequencies = list(frequencies)
+            if 0.0 not in frequencies:
+                frequencies.insert(0, 0.0)
+            self.settings.update({'polarizabilities_frequencies': frequencies})
 
     def first_hyperpolarizability(self) -> None:
         """First hyperpolarizability (beta)."""
@@ -287,3 +322,27 @@ class Property:
         if not isinstance(frequencies, Sequence):
             raise TypeError('Frequencies must be given as a float or a list of floats.')
         self.settings.update({'polarizability_gradients_frequencies': frequencies})
+
+    def optical_rotations(self, frequencies: Sequence[float] | None = None) -> None:
+        """Optical rotations.
+
+        Optical rotations will be calculated for a given list of frequencies. If no frequencies
+        are given, it will be calculated only at the static limit (0.001 a.u.).
+
+        Args:
+           frequencies: list of frequencies given in a.u.
+        """
+        self.settings.update({'optical_rotations': True})
+        if frequencies is None:
+            # static limit
+            self.settings.update({'optical_rotation_frequencies': [0.001]})
+        elif not isinstance(frequencies, Sequence):
+            raise TypeError('Frequencies must be given as a list')
+        else:
+            if not all(isinstance(value, float) for value in frequencies):
+                raise TypeError('Frequencies must be given as a list of floats')
+            self.settings.update({'optical_rotations_frequencies': frequencies})
+
+    def symmetry(self) -> None:
+        """Use molecular symmetry in program calculation."""
+        self.settings.update({'symmetry': True})

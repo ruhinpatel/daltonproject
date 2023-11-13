@@ -26,7 +26,8 @@ import numpy as np
 from qcelemental import PhysicalConstantsContext
 
 from .. import program
-from ..program import HyperfineCouplings, NumBasisFunctions, NumOrbitals, OrbitalEnergies, OrbitalEnergy
+from ..program import (HyperfineCouplings, NumBasisFunctions, NumOrbitals, OpticalRotations, OrbitalEnergies,
+                       OrbitalEnergy, Polarizabilities)
 
 constants = PhysicalConstantsContext('CODATA2018')
 
@@ -85,38 +86,63 @@ class OutputParser(program.OutputParser):
         return np.array([x, y, z]).astype(np.float64)
 
     @property
-    def polarizabilities(self) -> np.ndarray:
-        """Extract polarizability from the Dalton output file."""
-        polarizability = np.zeros((3, 3))
+    def polarizabilities(self) -> Polarizabilities:
+        """Extract polarizabilities from the Dalton output file."""
+
+        def polar_tensor(polarizability, line):
+            if '<< XDIPLEN  ; XDIPLEN  >>' in line:
+                polarizability[0, 0] = float(line.split()[-1].replace('D', 'E'))
+            elif '<< XDIPLEN  ; YDIPLEN  >>' in line:
+                polarizability[0, 1] = float(line.split()[-1].replace('D', 'E'))
+                polarizability[1, 0] = float(line.split()[-1].replace('D', 'E'))
+            elif '<< XDIPLEN  ; ZDIPLEN  >>' in line:
+                polarizability[0, 2] = float(line.split()[-1].replace('D', 'E'))
+                polarizability[2, 0] = float(line.split()[-1].replace('D', 'E'))
+            elif '<< YDIPLEN  ; YDIPLEN  >>' in line:
+                polarizability[1, 1] = float(line.split()[-1].replace('D', 'E'))
+            elif '<< YDIPLEN  ; XDIPLEN  >>' in line:
+                polarizability[1, 0] = float(line.split()[-1].replace('D', 'E'))
+                polarizability[0, 1] = float(line.split()[-1].replace('D', 'E'))
+            elif '<< YDIPLEN  ; ZDIPLEN  >>' in line:
+                polarizability[1, 2] = float(line.split()[-1].replace('D', 'E'))
+                polarizability[2, 1] = float(line.split()[-1].replace('D', 'E'))
+            elif '<< ZDIPLEN  ; ZDIPLEN  >>' in line:
+                polarizability[2, 2] = float(line.split()[-1].replace('D', 'E'))
+            elif '<< ZDIPLEN  ; XDIPLEN  >>' in line:
+                polarizability[2, 0] = float(line.split()[-1].replace('D', 'E'))
+                polarizability[0, 2] = float(line.split()[-1].replace('D', 'E'))
+            elif '<< ZDIPLEN  ; YDIPLEN  >>' in line:
+                polarizability[2, 1] = float(line.split()[-1].replace('D', 'E'))
+                polarizability[1, 2] = float(line.split()[-1].replace('D', 'E'))
+            return polarizability
+
+        frequencies = []
         with open(f'{self.filename}.out', 'r') as output_file:
             for line in output_file:
-                if '<< XDIPLEN  ; XDIPLEN  >>' in line:
-                    polarizability[0, 0] = float(line.split()[-1].replace('D', 'E'))
-                elif '<< XDIPLEN  ; YDIPLEN  >>' in line:
-                    polarizability[0, 1] = float(line.split()[-1].replace('D', 'E'))
-                    polarizability[1, 0] = float(line.split()[-1].replace('D', 'E'))
-                elif '<< XDIPLEN  ; ZDIPLEN  >>' in line:
-                    polarizability[0, 2] = float(line.split()[-1].replace('D', 'E'))
-                    polarizability[2, 0] = float(line.split()[-1].replace('D', 'E'))
-                elif '<< YDIPLEN  ; YDIPLEN  >>' in line:
-                    polarizability[1, 1] = float(line.split()[-1].replace('D', 'E'))
-                elif '<< YDIPLEN  ; XDIPLEN  >>' in line:
-                    polarizability[1, 0] = float(line.split()[-1].replace('D', 'E'))
-                    polarizability[0, 1] = float(line.split()[-1].replace('D', 'E'))
-                elif '<< YDIPLEN  ; ZDIPLEN  >>' in line:
-                    polarizability[1, 2] = float(line.split()[-1].replace('D', 'E'))
-                    polarizability[2, 1] = float(line.split()[-1].replace('D', 'E'))
-                elif '<< ZDIPLEN  ; ZDIPLEN  >>' in line:
-                    polarizability[2, 2] = float(line.split()[-1].replace('D', 'E'))
-                elif '<< ZDIPLEN  ; XDIPLEN  >>' in line:
-                    polarizability[2, 0] = float(line.split()[-1].replace('D', 'E'))
-                    polarizability[0, 2] = float(line.split()[-1].replace('D', 'E'))
-                elif '<< ZDIPLEN  ; YDIPLEN  >>' in line:
-                    polarizability[2, 1] = float(line.split()[-1].replace('D', 'E'))
-                    polarizability[1, 2] = float(line.split()[-1].replace('D', 'E'))
-                elif 'Total CPU  time used in RESPONSE' in line:
+                if 'RSPLR -- frequencies' in line:
+                    freq_strs = line.split()
+                    frequencies.extend([float(freq) for freq in freq_strs[4:]])
                     break
-        return polarizability
+            polarizability_mat = np.zeros((len(frequencies), 3, 3))
+            polarizability = np.zeros((3, 3))
+            for line in output_file:
+                polarizability = polar_tensor(polarizability, line)
+                cond1 = '@ FREQUENCY DEPENDENT SECOND ORDER PROPERTIES WITH FREQUENCY :'
+                cond2 = 'Total CPU  time used in RESPONSE'
+                if cond1 in line or cond2 in line:
+                    polarizability_mat[0] = polarizability
+                    break
+            if len(frequencies) == 1:
+                return Polarizabilities(values=polarizability_mat, frequencies=frequencies)
+            count = 1
+            for line in output_file:
+                if '@ FREQUENCY DEPENDENT SECOND ORDER PROPERTIES WITH FREQUENCY :' in line:
+                    count += 1
+                polarizability = polar_tensor(polarizability, line)
+                polarizability_mat[count] = polarizability
+                if 'Total CPU  time used in RESPONSE' in line:
+                    break
+        return Polarizabilities(values=polarizability_mat, frequencies=np.array(frequencies))
 
     @property
     def nmr_shieldings(self) -> np.ndarray:
@@ -699,6 +725,41 @@ class OutputParser(program.OutputParser):
         if not is_converged:
             raise RuntimeError('Geometry optimization failed to converge to a minimum.')
         return np.array(coordinates)
+
+    @property
+    def optical_rotations(self) -> OpticalRotations:
+        """Extract optical rotations from the Dalton output file."""
+
+        def get_tensor(idx: int, lines: list[str]) -> np.ndarray:
+            """Extract optical rotation tensor from line in Dalton output file."""
+            tensor_str = []
+            for i in range(3):
+                tensor_str += lines[idx + 4 + i].split()[1:]
+            values = list(map(float, tensor_str))
+            tensor = np.array([[values[0], values[1], values[2]], [values[3], values[4], values[5]],
+                               [values[6], values[7], values[8]]])
+            return tensor
+
+        frequencies = []
+        with open(f'{self.filename}.out', 'r') as output_file:
+            lines = output_file.readlines()
+        for idx, line in enumerate(lines):
+            if 'Changes of defaults for *ABALNR:' in line:
+                frequencies = list(map(float, lines[idx + 4].split()[2:]))
+                break
+        optical_rot_mat = np.zeros((len(frequencies), 3, 3))
+        count = 0
+        london_g_tensor = False
+        for idx, line in enumerate(lines):
+            if 'London    G tensor for frequency' in line:
+                optical_rot_mat[count] = get_tensor(idx, lines)
+                count += 1
+                london_g_tensor = True
+            if not london_g_tensor:
+                if 'Mod. Vel. G tensor for frequency' in line:
+                    optical_rot_mat[count] = get_tensor(idx, lines)
+                    count += 1
+        return OpticalRotations(frequencies=np.array(frequencies), values=optical_rot_mat)
 
 
 def extract_symmetry_species(filename: str) -> list[str]:

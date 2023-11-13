@@ -81,8 +81,10 @@ def test_dalton_polarizability(datafiles):
                                    qc_method=hf,
                                    properties=prop,
                                    compute_settings=settings)
-    ref_alpha = np.array([[5.48684006e+00, 0., 0.], [0., 1.47177553e+00, 0.], [0., 0., 4.40273540e+00]])
-    np.testing.assert_allclose(result.polarizabilities, ref_alpha, atol=1e-8)
+    ref_alpha = np.array([[[5.48684006e+00, 0., 0.], [0., 1.47177553e+00, 0.], [0., 0., 4.40273540e+00]]])
+    ref_freq = np.array([0.000])
+    np.testing.assert_allclose(result.polarizabilities.values, ref_alpha, atol=1e-8)
+    np.testing.assert_allclose(result.polarizabilities.frequencies, ref_freq, atol=1e-8)
 
 
 @pytest.mark.datafiles(pytest.DATADIR / 'water.xyz', )

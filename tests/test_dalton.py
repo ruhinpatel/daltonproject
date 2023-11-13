@@ -988,9 +988,28 @@ def test_notimplementederror(datafiles):
 @pytest.mark.datafiles(pytest.DATADIR / 'polarizability_sym.out', )
 def test_dalton_polarizability_symmetry(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'polarizability_sym')
-    ref_alpha = np.array([[1.471775756056E+00, 0., 0.], [0., 4.402738006102E+00, 0.], [0., 0.,
-                                                                                       5.486842037069E+00]])
-    np.testing.assert_allclose(output.polarizabilities, ref_alpha, atol=1e-8)
+    ref_alpha = np.array([[[1.471775756056E+00, 0., 0.], [0., 4.402738006102E+00, 0.],
+                           [0., 0., 5.486842037069E+00]]])
+    ref_freq = np.array([0.])
+    np.testing.assert_allclose(output.polarizabilities.values, ref_alpha, atol=1e-8)
+    np.testing.assert_allclose(output.polarizabilities.frequencies, ref_freq, atol=1e-8)
+
+
+@pytest.mark.datafiles(pytest.DATADIR / 'freq_dependent_polarizabilities.out', )
+def test_dalton_freq_dependent_polarizabilities(datafiles):
+    output = dp.dalton.OutputParser(datafiles / 'freq_dependent_polarizabilities')
+    ref_alpha = np.array('''3.61941154e+00 -4.05011425e-17 -6.02806210e-15
+-4.05011425e-17  1.83681797e-02 -1.51498145e-16
+-6.02806210e-15 -1.51498145e-16  2.90398740e+00
+3.65910528e+00 -4.32789418e-17 -6.05004052e-15
+-4.32789418e-17  1.91382293e-02 -1.59054852e-16
+-6.05004052e-15 -1.59054852e-16  2.94981218e+00
+ 3.78451492e+00 -5.33923854e-17 -6.13816246e-15
+-5.33923854e-17  2.18915030e-02 -1.86579750e-16
+-6.13816246e-15 -1.86579750e-16  3.09711464e+00'''.split()).astype(np.float64).reshape(3, 3, 3)
+    ref_freq = np.array([0, 0.1, 0.2])
+    np.testing.assert_allclose(output.polarizabilities.values, ref_alpha, atol=1e-8)
+    np.testing.assert_allclose(output.polarizabilities.frequencies, ref_freq, atol=1e-8)
 
 
 @pytest.mark.datafiles(pytest.DATADIR / 'energies.out', )
@@ -998,3 +1017,14 @@ def test_dalton_mc_energy(datafiles):
     output = dp.dalton.OutputParser(datafiles / 'energies')
     ref_energy = -78.438833193863630
     np.testing.assert_allclose(output.energy, ref_energy, atol=1e-8)
+
+
+@pytest.mark.datafiles(pytest.DATADIR / 'optical_rotation_dal.out')
+def test_dalton_optical_rotation(datafiles):
+    output = dp.dalton.OutputParser(datafiles / 'optical_rotation_dal')
+    ref_optical_rotation = np.array([[[-0., -0.00531, 0.], [0.00603, -0., 0.], [0., -0., 0.]],
+                                     [[-0., -0.01098, 0.], [0.0123, -0., 0.], [0., -0., 0.]],
+                                     [[-0., -0.01745, 0.], [0.01908, 0., 0.], [0., -0., 0.]]])
+    ref_freq = np.array([.05, 0.1, 0.15])
+    np.testing.assert_allclose(output.optical_rotations.values, ref_optical_rotation, atol=1e-5)
+    np.testing.assert_allclose(output.optical_rotations.frequencies, ref_freq, atol=1e-5)

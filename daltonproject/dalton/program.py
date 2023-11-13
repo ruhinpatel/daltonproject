@@ -653,6 +653,18 @@ def dalton_input(qc_method: QCMethod,
     if 'polarizabilities' in properties.settings:
         sections['**DALTON INPUT']['.RUN RESPONSE']
         sections['**RESPONSE']['*LINEAR']['.DIPLEN']
+        if 'polarizabilities_frequencies' in properties.settings:
+            po_freq_str = ' '.join(map(str, properties.settings['polarizabilities_frequencies']))
+            polar_freqs = str(len(properties.settings['polarizabilities_frequencies'])) + '\n' + po_freq_str
+            sections['**RESPONSE']['*LINEAR']['.FREQUENCIES'] = polar_freqs
+    if 'optical_rotations' in properties.settings:
+        sections['**DALTON INPUT']['.RUN PROPERTIES']
+        sections['**PROPERTIES']['.OR']
+        sections['**PROPERTIES']['*ABALNR']
+        if 'optical_rotations_frequencies' in properties.settings:
+            opt_rot_str = ' '.join(map(str, properties.settings['optical_rotations_frequencies']))
+            polar_freqs = str(len(properties.settings['optical_rotations_frequencies'])) + '\n' + opt_rot_str
+            sections['**PROPERTIES']['*ABALNR']['.FREQUENCY'] = polar_freqs
     if 'first_hyperpolarizability' in properties.settings:
         sections['**DALTON INPUT']['.RUN RESPONSE']
         sections['**RESPONSE']['*QUADRATIC']['.DIPLEN']

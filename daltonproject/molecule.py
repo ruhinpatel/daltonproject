@@ -22,9 +22,9 @@ import os
 import warnings
 from collections.abc import Sequence
 
-import mendeleev
 import numpy as np
 import regex as re
+from mendeleev.fetch import fetch_table
 from qcelemental import periodictable
 
 from .symmetry import SymmetryAnalysis
@@ -302,23 +302,21 @@ class Molecule:
         """
         isotope_order = []
         mass_numbers = []
+        isotopes_tab = fetch_table('isotopes')
         for isotope in isotopes:
             atom = ''.join(filter(lambda x: x.isalpha(), isotope))
             isotope_num = isotope.strip(atom)
-            isotope_properties = []
-            isotope_present = False
-            for iso in mendeleev.element(atom).isotopes:
-                if round(iso.mass) == int(isotope_num):
-                    isotope_present = True
-                if isinstance(iso.abundance, float):
-                    isotope_properties.append(iso.abundance)
-            if not isotope_present:
+            atomic_number = periodictable.to_atomic_number(atom)
+            all_abundances = isotopes_tab[isotopes_tab['atomic_number'] == atomic_number]['abundance'].tolist()
+            abundances = [x for x in all_abundances if not np.isnan(x)]
+            df = isotopes_tab[(isotopes_tab['atomic_number'] == atomic_number)
+                              & (isotopes_tab['mass_number'] == int(isotope_num))]
+            if not re.search(r'\d', df['abundance'].to_string(index=False)):
                 raise TypeError(f'{isotope_num} not an isotope of {atom}.')
-            ordered_isotope_properties = sorted(isotope_properties, reverse=True)
-            if mendeleev.isotope(atom, mass_number=isotope_num).abundance in ordered_isotope_properties:
-                isotope_parameters = mendeleev.isotope(atom, mass_number=isotope_num)
-                mass_numbers.append(isotope_parameters.mass_number)
-                isotope_order.append(ordered_isotope_properties.index(isotope_parameters.abundance) + 1)
+            ordered_isotope_properties = sorted(abundances, reverse=True)
+            mass_numbers.append(int(df['mass_number'].to_string(index=False)))
+            isotope_order.append(
+                ordered_isotope_properties.index(float(df['abundance'].to_string(index=False))) + 1)
         self.mass_numbers = mass_numbers
         self.isotope_order = isotope_order
         self.isotopes = list(isotopes)

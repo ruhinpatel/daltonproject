@@ -12,3 +12,4 @@ pyyaml==6.0
 qcelemental==0.25.0
 scipy==1.9.3
 spectroscpy==0.1.0
+sqlalchemy<2.0 # Can be removed when mendeleev fixes their requirements

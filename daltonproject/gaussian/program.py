@@ -270,12 +270,13 @@ def extra_gaussian_input(properties: Property) -> str:
         extra_input: String that contains Gaussian input.
     """
     extra_input = ''
-    if 'polarizability_frequency' in properties.settings:
-        for i in range(len(properties.settings['polarizability_frequency'])):
-            extra_input += str(properties.settings['polarizability_frequency'][i]) + '\n'
-    elif 'optical_rotation_frequency' in properties.settings:
-        for i in range(len(properties.settings['optical_rotation_frequency'])):
-            extra_input += str(properties.settings['optical_rotation_frequency'][i]) + '\n'
+    if 'polarizabilities_frequencies' in properties.settings:
+        for i in range(len(properties.settings['polarizabilities_frequencies'])):
+            extra_input += str(properties.settings['polarizabilities_frequencies'][i]) + '\n'
+    elif 'optical_rotations_frequencies' in properties.settings:
+        for i in range(len(properties.settings['optical_rotations_frequencies'])):
+            extra_input += str(properties.settings['optical_rotations_frequencies'][i]) + '\n'
+    extra_input += '\n'
     return extra_input
 
 
@@ -323,7 +324,7 @@ def gaussian_input(basis: Basis,
         sections['# Opt']
     if 'hessian' in properties.settings:
         sections['# Freq']
-    if 'polarizabilities' in properties.settings and 'polarizability_frequency' in properties.settings:
+    if 'polarizabilities' in properties.settings and 'polarizabilities_frequencies' in properties.settings:
         sections['# Polar CPHF=RdFreq']
     elif 'polarizabilities' in properties.settings:
         sections['# Polar']

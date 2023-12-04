@@ -48,3 +48,6 @@ def test_vib_averaging_tutorial(tmpdir):
         runpy.run_path(
             os.path.join(os.path.dirname(__file__),
                          '../docs/tutorials/vibrational_corrections/sscc_polynomial.py'))
+        runpy.run_path(
+            os.path.join(os.path.dirname(__file__),
+                         '../docs/tutorials/vibrational_corrections/freq_dependent_polar.py'))

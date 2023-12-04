@@ -252,15 +252,22 @@ def manipulate_data(x: np.ndarray, y: np.ndarray, coefs: np.ndarray, labels: Seq
                               y=y,
                               coefs=coefs,
                               label_x_axis='Displacement',
-                              label_y_axis=f'{property_label}',
-                              title_plot=f'{property_label} mode{outer_loop_idx+1} {labels[1][inner_loop_idx]}')
-    elif property_label in ['Iso. Shieldings', 'Polarizability', 'Hyperfine Couplings']:
+                              label_y_axis=f'{property_label} mode{outer_loop_idx+1} {labels[1][inner_loop_idx]}',
+                              title_plot=f'{property_label}')
+    elif property_label in ['Iso. Shieldings', 'Hyperfine Couplings']:
+        plot_data = StoreData(x=x,
+                              y=y,
+                              coefs=coefs,
+                              label_x_axis='Displacement',
+                              label_y_axis=f'{property_label} mode{outer_loop_idx+1} {labels[1][inner_loop_idx]}',
+                              title_plot=f'{property_label}')
+    elif property_label in ['Polarizability', 'Opt. Rotation']:
         plot_data = StoreData(x=x,
                               y=y,
                               coefs=coefs,
                               label_x_axis='Displacement',
                               label_y_axis=f'{property_label}',
-                              title_plot=f'{property_label} mode{outer_loop_idx+1} {labels[1][inner_loop_idx]}')
+                              title_plot=f'{property_label} at {labels[1]}')
     return plot_data
 
 
@@ -281,7 +288,7 @@ def call_plotfig(plot_data: Sequence[StoreData]) -> None:
                                 axis, plot_idx)
             axis = plotfig(plotting)
         figure.tight_layout()
-        save_fig_label = data.label_y_axis.replace('.', '')
+        save_fig_label = data.title_plot.replace('.', ' ').replace(' ', '_').lower()
         figure.savefig(f'{save_fig_label}_plot_{num+1}.png')
         figure.clf()
 

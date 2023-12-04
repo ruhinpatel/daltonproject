@@ -203,3 +203,47 @@ def test_ecp_works(datafiles, tmpdir):
                                    compute_settings=settings)
     np.testing.assert_allclose(result.energy, -725.320295554799)
     np.testing.assert_allclose(result.num_electrons, 62)
+
+
+@pytest.mark.datafiles(pytest.DATADIR / 'water.xyz', )
+def vibav_freq_dependent_polarizabilites(datafiles, tmpdir):
+    atom_isotopes = ['O17', 'H1', 'H1']
+    hf = dp.QCMethod(qc_method='HF', scf_threshold=1e-10)
+    basis = dp.Basis(basis='STO-3G')
+    molecule = dp.Molecule(datafiles / 'water.xyz', isotopes=atom_isotopes)
+    hess = dp.Property(hessian=True)
+    prop_output = dp.dalton.compute(molecule, basis, hf)
+    vib_prop = dp.Property(polarizabilities={'frequencies': [0.1, 0.2, 0.3]})
+    va_settings = dp.VibAvSettings(molecule=molecule,
+                                   property_program='dalton',
+                                   is_mol_linear=False,
+                                   hessian=prop_output.hessian,
+                                   property_obj=vib_prop,
+                                   stepsize=0.05,
+                                   differentiation_method='linear',
+                                   temperature=0,
+                                   linear_point_stencil=3,
+                                   plot_polyfittings=True)
+    with chdir(tmpdir):
+        molecules = []
+        for i in va_settings.file_list:
+            molecules.append(dp.Molecule(input_file=i, isotopes=atom_isotopes))
+        dalton_results_hess = dp.dalton.compute_farm(molecules, basis, hf, hess)
+        dalton_results_nmr = dp.dalton.compute_farm(molecules, basis, hf, vib_prop)
+        result = dp.ComputeVibAvCorrection(dalton_results_hess, dalton_results_nmr, va_settings)
+    cubic_force_constants = [[6.42299246e+01, 9.99301049e+02, 2.25089840e+02],
+                             [2.56702456e-07, 6.13284805e-10, 2.21139500e-09],
+                             [-3.51513350e+02, -1.51487376e+03, -1.66325666e+03]]
+    prop_first_derivatives = [[-0.1267473, 0., 0.31500611], [-0.13024122, 0., 0.32328528],
+                              [-0.14222028, 0., 0.35055492], [-0.16913282, 0., 0.40631479]]
+    prop_second_derivatives = [[0.01068445, 0.04119414, 0.03710042], [0.01161126, 0.04368283, 0.03943051],
+                               [0.01542182, 0.05217387, 0.04753796], [0.02751763, 0.07081065, 0.06630191]]
+    mean_displacement = [-1.34416282e-01, -1.25586352e-11, 1.59478885e-01]
+    mean_squared_displacement = [0.5, 0.5, 0.5]
+    vibav_corrections = [0.08951848, 0.09274487, 0.10380624, 0.12869038]
+    np.testing.assert_allclose(result.cubic_force_constants, cubic_force_constants)
+    np.testing.assert_allclose(result.property_first_derivatives, prop_first_derivatives)
+    np.testing.assert_allclose(result.property_second_derivatives, prop_second_derivatives)
+    np.testing.assert_allclose(result.mean_displacement_q, mean_displacement)
+    np.testing.assert_allclose(result.mean_displacement_q2, mean_squared_displacement)
+    np.testing.assert_allclose(result.vibrational_corrections, vibav_corrections)

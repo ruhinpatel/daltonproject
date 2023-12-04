@@ -21,14 +21,22 @@ where :math:`k_{ijj}` is the cubic force constant in
 frequency in :math:`\text{cm}^{-1}` with all derivatives
 evaluated at :math:`q=0`. For a zero-point vibrational
 correction (ZPVC), :math:`\nu` is set to 0. Temperature
-dependent corrections can also be computed using a
-Boltzmann averaging of states:
+dependent corrections with a rotational contribution
+can also be computed using a Boltzmann averaging of
+states:
 
 .. math::
-    \Delta^\text{VPT2}P = -\frac{1}{4}\sum_i\frac{1}{\omega_i}\frac{\partial P}{\partial q_i}\sum_j{k_{ijj}}\coth\left(\frac{{h}c\omega_i}{2kT}\right) + \frac{1}{4}\sum_{i}\frac{\partial^2 P}{\partial q_i^2}\coth\left(\frac{{h}c\omega_i}{2kT}\right)
+    \Delta^\text{VPT2}P = -\frac{1}{4}\sum_i\frac{1}{\omega_i}\frac{\partial P}{\partial q_i}\left(\sum_j{k_{ijj}}\coth\left(\frac{{h}c\omega_j}{2kT}\right) - \frac{kT}{2\pi c}\frac{1}{\sqrt{hc\omega_i}}\sum_\alpha \frac{a^{\alpha\alpha}_i}{I^e_{\alpha\alpha}}\right)
+.. math::
+    + \frac{1}{4}\sum_{i}\frac{\partial^2 P}{\partial q_i^2}\coth\left(\frac{{h}c\omega_i}{2kT}\right)
+
 
 where :math:`T` is the temperature in Kelvin, :math:`k`
-is the Boltzmann constant and :math:`h` is Planks constant.
+is the Boltzmann constant, :math:`h` is the Planck constant,
+:math:`I` is the tensor of the principle axes of inertia
+and :math:`a` is the tensor of linear expansion
+coefficients of the moment of
+inertia in the normal coordinates.
 Cubic force constants, first and second derivatives of
 properties are derived numerically from displaced geometry
 calculations using either a 3/5 point stencil or a
@@ -36,11 +44,15 @@ polynomial fitting. The stepsize used for the numerical
 analysis can be given as an argument and is
 unitless (reduced normal coordinates).
 
-The following properties are currently supported:
+The following properties are currently supported (program dependent):
 
-    * NMR shieldings
-    * Spin-spin coupling constants
-    * Polarizabilities
+    * NMR shieldings - Gaussian/Dalton
+    * Spin-spin coupling constants - Gaussian/Dalton
+    * Hyperfine coupling constants - Gaussian
+    * Static polarizability/frequency-dependent polarizabilities
+      - Dalton/Gaussian
+    * Near static optical rotation/frequency-dependent optical rotations
+      - Dalton/Gaussian
 
 Tips:
     * Performing a geometry optimisation is always
@@ -100,6 +112,28 @@ and associated mode is as shown:
 .. image:: fc_corr_water.svg
    :width: 480
 
+Correction to frequency-dependent polarizabilities using a linear fitting
+-------------------------------------------------------------------------
+
+.. literalinclude:: freq_dependent_polar.py
+   :lines: 1-58
+
+This time, we will calculate corrections to the frequency-dependent
+polarizabilities for water where frequencies are in a.u.
+Static polarizabilities are also done by default when frequency-dependent
+polarizabilities are requested.
+
+Optical rotations can be requested by changing
+
+.. code-block:: python
+
+  vib_prop = dp.Property(polarizabilities={'frequencies': [0.1, 0.2, 0.3]})
+
+to
+
+.. code-block:: python
+
+  vib_prop = dp.Property(optical_rotations={'frequencies': [0.1, 0.2, 0.3]})
 
 Ref:
 Faber, R.; Kaminsky, J.; Sauer, S. P. A. In Gas Phase NMR, Jackowski, K.,

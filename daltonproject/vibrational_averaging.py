@@ -33,6 +33,7 @@ from .molecule import Molecule
 from .numerical_derivatives import linear_cfcs, linear_property, polynomial_cfcs, polynomial_property
 from .program import OutputParser
 from .property import Property
+from .symmetry import SymmetryAnalysis
 from .vibrational_analysis import diagonal_mass_matrix, normal_coords, normal_mode_eigensolver
 
 constants = PhysicalConstantsContext('CODATA2018')
@@ -62,7 +63,7 @@ vibav_constants = VibAvConstants()
 
 class VibAvSettings:
     """VibAvSettings class for initialising user input and generating distorted
-        geometry .xyz files for property and Hessian calculations."""
+        geometry .xyz or .gau files for property and Hessian calculations."""
 
     def __init__(self,
                  molecule: Molecule,
@@ -92,7 +93,7 @@ class VibAvSettings:
             plot_polyfittings: Plot polynomial fitting curves.
         """
         self.fitting_order: int = 0
-        supported_programs = ('dalton')
+        supported_programs = ('dalton', 'gaussian')
         self.property_program = property_program.lower()
         if self.property_program not in supported_programs:
             raise TypeError(f'Property program must be one of {supported_programs}, got {self.property_program}')
@@ -150,25 +151,30 @@ class VibAvSettings:
         """
         self.property_str: list[str] | str = ''
         if 'nmr_shieldings' in self.property_obj.settings:
-            if self.property_program not in ('dalton'):
+            if self.property_program not in ('dalton', 'gaussian'):
                 raise TypeError(f'Vibrational averaging of shieldings \
                                 with {self.property_program} not supported.')
             self.property_str = 'Iso. Shieldings'
-        elif 'polarizability' in self.property_obj.settings:
-            if self.property_program not in ('dalton'):
+        elif 'polarizabilities' in self.property_obj.settings:
+            if self.property_program not in ('dalton', 'gaussian'):
                 raise TypeError(f'Vibrational averaging of polarizabilities \
                                 with {self.property_program} not supported.')
             self.property_str = 'Polarizability'
         elif 'spin_spin_couplings' in self.property_obj.settings:
-            if self.property_program not in ('dalton'):
+            if self.property_program not in ('dalton', 'gaussian'):
                 raise TypeError(
                     f'Vibrational averaging of spin spin couplings with {self.property_program} not supported.')
             self.property_str = ['DSO Corr.', 'PSO Corr.', 'SD Corr.', 'FC Corr.']
         elif 'hyperfine_couplings' in self.property_obj.settings:
-            if self.property_program not in ('dalton'):
+            if self.property_program not in ('gaussian'):
                 raise TypeError(
                     f'Vibrational averaging of hyperfine couplings with {self.property_program} not supported.')
             self.property_str = 'Hyper. Couplings'
+        elif 'optical_rotations' in self.property_obj.settings:
+            if self.property_program not in ('dalton', 'gaussian'):
+                raise TypeError(f'Vibrational averaging of optical rotations with \
+                                {self.property_program} not supported.')
+            self.property_str = 'Opt. Rotation'
 
     def generate_displaced_geometries(self) -> list[str]:
         """Write loop for displaced geometries.
@@ -196,11 +202,19 @@ class VibAvSettings:
         for nmode in range(num_modes):
             for tag, factor in displace_tag:
                 coords = self.displace_coordinates(factor, self.eq_freqs[nmode], nmode, reordered_q_mat)
-                file = f'mode_{nmode}_{tag}{abs(factor)}.xyz'
-                self.write_xyz_input(coords, file)
+                if self.property_program == 'gaussian':
+                    file = f'mode_{nmode}_{tag}{abs(factor)}.gau'
+                    self.write_gau_input(coords, file)
+                else:
+                    file = f'mode_{nmode}_{tag}{abs(factor)}.xyz'
+                    self.write_xyz_input(coords, file)
                 file_list.append(file)
-        self.write_xyz_input(self.molecule.coordinates, 'standard_property.xyz')
-        file_list.append('standard_property.xyz')
+        if self.property_program == 'gaussian':
+            self.write_gau_input(self.molecule.coordinates, 'standard_property.gau')
+            file_list.append('standard_property.gau')
+        else:
+            self.write_xyz_input(self.molecule.coordinates, 'standard_property.xyz')
+            file_list.append('standard_property.xyz')
         return file_list
 
     def displace_coordinates(self, factor: int, eq_freq: float, mode_num: int,
@@ -243,7 +257,7 @@ class VibAvSettings:
             ((2 * np.pi * vibav_constants.c_cm * eq_freq * constants.amu2kg)**0.5 * constants.bohr2angstroms)
 
     def write_xyz_input(self, coords: np.ndarray, filename: str) -> None:
-        """Write xyz file for a given displaced geometry.
+        """Write .xyz file for a given displaced geometry.
 
         Args:
             coords: Coordinates to write.
@@ -252,6 +266,19 @@ class VibAvSettings:
         with open(filename, 'w') as f:
             f.write(f'{len(self.molecule.labels)}\n')
             f.write('angstrom\n')
+            for i in range(len(self.molecule.labels)):
+                f.write(f'{self.molecule.labels[i]} {coords[i,0]} {coords[i,1]} {coords[i,2]}\n')
+
+    def write_gau_input(self, coords: np.ndarray, filename: str) -> None:
+        """Write .gau file for a given displaced geometry.
+
+        Args:
+            coords: Coordinates to write.
+            filename: Name of the file to write.
+        """
+        with open(filename, 'w') as f:
+            f.write(f'{len(self.molecule.labels)}' + '\n\n')
+            f.write(f'{self.molecule.charge} {self.molecule.multiplicity}  \n')
             for i in range(len(self.molecule.labels)):
                 f.write(f'{self.molecule.labels[i]} {coords[i,0]} {coords[i,1]} {coords[i,2]}\n')
 
@@ -306,6 +333,21 @@ class ComputeVibAvCorrection:
                 self.property_second_derivatives += correction_terms.property_second_derivatives
                 self.vibrational_corrections += correction_terms.vibrational_corrections
             self.write_output_file(total_corrections_matrix)
+        elif self.vibav_settings.property_str in ['Polarizability', 'Opt. Rotation']:
+            self.property_first_derivatives = np.zeros(
+                (self.property_mat.shape[1], len(self.vibav_settings.eq_freqs)))
+            self.property_second_derivatives = np.zeros(
+                (self.property_mat.shape[1], len(self.vibav_settings.eq_freqs)))
+            self.vibrational_corrections = np.zeros((self.property_mat.shape[1]))
+            for i in range(self.property_mat.shape[-2]):
+                updated_labels = [labels[0], labels[1][i]]
+                correction_terms = self.compute_vib_correction(self.property_mat[:, i, :], updated_labels)
+                self.property_first_derivatives[i] = correction_terms.property_first_derivatives.reshape(
+                    len(self.vibav_settings.eq_freqs))
+                self.property_second_derivatives[i] = correction_terms.property_second_derivatives.reshape(
+                    len(self.vibav_settings.eq_freqs))
+                self.vibrational_corrections[i] = correction_terms.vibrational_corrections
+            self.write_output_file(self.vibrational_corrections)
         else:
             correction_terms = self.compute_vib_correction(self.property_mat, labels)
             self.property_first_derivatives = correction_terms.property_first_derivatives
@@ -390,14 +432,51 @@ class ComputeVibAvCorrection:
             q = -0.25 * np.einsum('r,rs->r', self.vibav_settings.eq_freqs**(-1), self.cfc)
         else:
             const = constants.h * vibav_constants.c_cm / (2 * constants.kb * self.vibav_settings.temperature)
-            const2 = 0.25 * constants.kb * self.vibav_settings.temperature / (2 * np.pi * vibav_constants.c_cm) * (
-                constants.h * vibav_constants.c_cm)**(-1 / 2)
+            const2 = 0.5 * constants.kb * self.vibav_settings.temperature * (1 / constants.amu2kg) / (1e8) / (
+                2 * np.pi * vibav_constants.c_cm) * (constants.h * vibav_constants.c_cm)**(-1 / 2)
             q = -0.25 * np.einsum('r,rs,s->r', self.vibav_settings.eq_freqs**(-1), self.cfc,
                                   np.tanh(const * self.vibav_settings.eq_freqs)**(-1)) \
-                + const2 * np.einsum('r,rs,r->r', self.vibav_settings.eq_freqs**(-1),
-                                     self.cfc, self.vibav_settings.eq_freqs**(-1 / 2))
+                - np.einsum('r,r->r', const2 * self.vibav_settings.eq_freqs**(-1 / 2), self.rotational_contribution())
+            q2 = 0.5 * np.tanh(const * self.vibav_settings.eq_freqs)**(-1)
         q2 = np.repeat(0.5, len(self.vibav_settings.eq_freqs))
         return q, q2
+
+    def rotational_contribution(self) -> np.ndarray:
+        r"""Calculate rotational contribution to a temperature dependent vibrational correction.
+
+        Returns:
+            quotient: Rotational contribution to vibrational correction in ang^(-1)*amu^(-1/2).
+        """
+        sym_analysis = SymmetryAnalysis(self.vibav_settings.molecule.elements,
+                                        self.vibav_settings.molecule.coordinates)
+        eig_vals, _ = np.linalg.eigh(sym_analysis._calculate_moment_of_inertia_tensor())
+        quotient = np.zeros_like(self.vibav_settings.eq_freqs)
+        for idx in range(len(self.vibav_settings.eq_freqs)):
+            diag_coeffs = np.diag(self.coefficients_of_inertia_expansion(self.transformation_mat[:, idx]))
+            quotient[idx] = np.sum(diag_coeffs / eig_vals)
+        return quotient
+
+    def coefficients_of_inertia_expansion(self, mode_vector) -> np.ndarray:
+        """Calculate coefficients of inertia expansion.
+
+        Args:
+            mode_vector: Normal coordinate vector.
+
+        Returns:
+            coeff_expansion_tensor: Coefficients of inertia expansion in ang*amu^(1/2).
+        """
+        tensor = np.zeros((3, 3))
+        amass = self.vibav_settings.molecule.masses
+        coords = self.vibav_settings.molecule.coordinates
+        num_atoms = self.vibav_settings.molecule.num_atoms
+        vector = np.reshape(mode_vector, (num_atoms, 3))
+        tensor[0, 0] = 2 * np.sum((amass)**0.5 * ((coords[:, 1] * vector[:, 1]) + (coords[:, 2] * vector[:, 2])))
+        tensor[1, 1] = 2 * np.sum((amass)**0.5 * ((coords[:, 0] * vector[:, 0]) + (coords[:, 2] * vector[:, 2])))
+        tensor[2, 2] = 2 * np.sum((amass)**0.5 * ((coords[:, 0] * vector[:, 0]) + (coords[:, 1] * vector[:, 1])))
+        tensor[0, 1] = tensor[1, 0] = -2 * np.sum((amass)**0.5 * (coords[:, 0] * vector[:, 1]))
+        tensor[0, 2] = tensor[2, 0] = -2 * np.sum((amass)**0.5 * (coords[:, 0] * vector[:, 2]))
+        tensor[1, 2] = tensor[2, 1] = -2 * np.sum((amass)**0.5 * (coords[:, 1] * vector[:, 2]))
+        return tensor
 
     def cubic_fc(self, q_mat_displaced: np.ndarray, factor: np.ndarray) -> np.ndarray:
         r"""Calculate cubic force constants numerically.
@@ -468,22 +547,31 @@ class ComputeVibAvCorrection:
         """
         program = self.vibav_settings.property_program
         self.output_file_header = 'Vibrational Correction'
-        if self.vibav_settings.property_str == 'Iso. Shieldings' and program in ('dalton'):
+        if self.vibav_settings.property_str == 'Iso. Shieldings' and program in ('dalton', 'gaussian'):
             self.property_labels = self.vibav_settings.molecule.labels
             property_mat = np.array([results.nmr_shieldings for results in self.prop_objects])
-        elif self.vibav_settings.property_str == 'Hyperfine Couplings' and program in ('gaussian', 'dalton'):
+        elif self.vibav_settings.property_str == 'Hyperfine Couplings' and program in ('gaussian'):
             self.property_labels = self.vibav_settings.molecule.labels
             property_mat = np.array([results.hyperfine_couplings for results in self.prop_objects])
-        elif self.vibav_settings.property_str == 'Polarizability' and program in ('dalton', 'cfour'):
-            self.property_labels = [''.join(i for i in self.vibav_settings.molecule.labels)]
-            property_values = np.array([results.polarizabilities for results in self.prop_objects])
-            property_mat = np.zeros((property_values.shape[0], 1))
-            for i in range(len(property_values)):
-                property_mat[i] = np.trace(property_values[i]) / 3
-        elif self.vibav_settings.property_str[0] == 'DSO Corr.' and program in ('dalton'):
+        elif self.vibav_settings.property_str in ['Polarizability', 'Opt. Rotation'
+                                                  ] and program in ('dalton', 'gaussian'):
+            if self.vibav_settings.property_str == 'Polarizability':
+                property_values = np.array([results.polarizabilities.values for results in self.prop_objects])
+                self.property_labels = [
+                    f'{round(float(result),4)}a.u' for result in self.prop_objects[0].polarizabilities.frequencies
+                ]
+            elif self.vibav_settings.property_str == 'Opt. Rotation':
+                property_values = np.array([results.optical_rotations.values for results in self.prop_objects])
+                self.property_labels = [
+                    f'{round(float(result),4)}nm' for result in self.prop_objects[0].optical_rotations.frequencies
+                ]
+            property_mat = np.zeros((property_values.shape[0], property_values.shape[1], 1))
+            for i in range(property_values.shape[0]):
+                for j in range(property_values.shape[1]):
+                    property_mat[i, j] = np.trace(property_values[i, j]) / 3
+        elif self.vibav_settings.property_str[0] == 'DSO Corr.' and program in ('dalton', 'gaussian'):
             property_mat = np.array([results.spin_spin_couplings for results in self.prop_objects])
-            property_lst = [results.spin_spin_labels for results in self.prop_objects]
-            self.property_labels = property_lst[0]
+            self.property_labels = [results for results in self.prop_objects[0].spin_spin_labels]
         self.property_mat = property_mat
 
     def write_output_file(self, total_corrections: np.ndarray) -> None:

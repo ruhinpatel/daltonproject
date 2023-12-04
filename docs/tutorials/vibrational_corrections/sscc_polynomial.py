@@ -39,18 +39,18 @@ for i in va_settings.file_list:
     molecules.append(dp.Molecule(input_file=i, isotopes=atom_isotopes))
 
 # Essential settings - Compute Hessians + property at distorted geometries
-dalton_results_hess = []
-dalton_results_nmr = []
+dalton_result_hess = []
+dalton_result_nmr = []
 for mol in molecules:
-    dalton_results_hess.append(dp.dalton.compute(mol, basis, hf, hess, compute_settings=settings))
-    dalton_results_nmr.append(dp.dalton.compute(mol, basis, hf, vib_prop, compute_settings=settings))
+    dalton_result_hess.append(dp.dalton.compute(mol, basis, hf, hess, compute_settings=settings))
+    dalton_result_nmr.append(dp.dalton.compute(mol, basis, hf, vib_prop, compute_settings=settings))
 
 # Essential settings - Instance of ComputeVibAvCorrection class containing the correction
-result = dp.ComputeVibAvCorrection(dalton_results_hess, dalton_results_nmr, va_settings)
+result = dp.ComputeVibAvCorrection(dalton_result_hess, dalton_result_nmr, va_settings)
 
 print('\nVibrational Correction to Property:', result.vibrational_corrections)
-# result.vibrational_correction =  [4.422206,  4.422223, -5.39771]
+# result.vibrational_correction =  [4.403487,  4.403505, -5.387707]
 
 import numpy as np  # noqa
 
-np.testing.assert_allclose(result.vibrational_corrections, [4.422206, 4.422223, -5.39771], atol=1e-6)
+np.testing.assert_allclose(result.vibrational_corrections, [4.403487, 4.403505, -5.387707], atol=1e-6)

@@ -7,7 +7,6 @@ from daltonproject.utilities import chdir
 
 @pytest.mark.datafiles(pytest.DATADIR / 'co.xyz')
 def test_vibav_settings_init(datafiles):
-    """Test that the vibav settings are initialized correctly."""
     mol = dp.Molecule(input_file=datafiles / 'co.xyz')
     nmr_prop = dp.Property(nmr_shieldings=True)
     is_linear = True
@@ -223,7 +222,6 @@ def test_vibav_settings_init_exceptions(datafiles):
 
 @pytest.mark.datafiles(pytest.DATADIR / 'co.xyz')
 def test_vibav_correct_displacement(datafiles):
-    """Test that the correct displacement is made for a given mode and stepsize."""
     molecule = dp.Molecule(input_file=(datafiles / 'co.xyz'))
     vib_prop = dp.Property(nmr_shieldings=True)
     ref_hessian = np.array(
@@ -259,8 +257,7 @@ def test_vibav_correct_displacement(datafiles):
                        pytest.DATADIR / 'co_shieldings_mode_0_minus1.tar.gz',
                        pytest.DATADIR / 'co_shieldings_mode_0_plus1.tar.gz',
                        pytest.DATADIR / 'co_shieldings_standard_property.tar.gz')
-def test_vibav_correct_output_shieldings(datafiles, tmpdir):
-    """Test that the correct output for NMR shielding calculation and intermediate values."""
+def test_vibav_correct_output_shieldings(datafiles):
     atom_isotopes = ['C13', 'O17']
     molecule = dp.Molecule(input_file=(datafiles / 'co.xyz'), isotopes=atom_isotopes)
     ref_hessian = dp.dalton.OutputParser(datafiles / 'co_hess_standard_property')
@@ -302,7 +299,6 @@ def test_vibav_correct_output_shieldings(datafiles, tmpdir):
                        pytest.DATADIR / 'co_sscc_mode_0_minus1.out', pytest.DATADIR / 'co_sscc_mode_0_plus1.out',
                        pytest.DATADIR / 'co_sscc_standard_property.out')
 def test_vibav_correct_output_spin_spin(datafiles):
-    """Test that the correct output for spin spin coupling calculation and intermediate values."""
     atom_isotopes = ['C13', 'O17']
     molecule = dp.Molecule(input_file=(datafiles / 'co.xyz'), isotopes=atom_isotopes)
     ref_hessian = dp.dalton.OutputParser(datafiles / 'co_hess_standard_property')
@@ -336,3 +332,40 @@ def test_vibav_correct_output_spin_spin(datafiles):
     np.testing.assert_allclose(result.mean_displacement_q, mean_displacement_q_ref, atol=1e-6)
     np.testing.assert_allclose(result.mean_displacement_q2, mean_displacement_q2_ref, atol=1e-6)
     np.testing.assert_allclose(result.vibrational_corrections, vibrational_correction_ref, atol=1e-6)
+
+
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'water.xyz', pytest.DATADIR / 'vibav_water_hess_standard_property.fchk',
+    pytest.DATADIR / 'vibav_water_prop_standard_property.fchk',
+    pytest.DATADIR / 'vibav_water_hess_mode_0_minus1.fchk', pytest.DATADIR / 'vibav_water_hess_mode_0_plus1.fchk',
+    pytest.DATADIR / 'vibav_water_prop_mode_0_minus1.fchk', pytest.DATADIR / 'vibav_water_prop_mode_0_plus1.fchk',
+    pytest.DATADIR / 'vibav_water_hess_mode_1_minus1.fchk', pytest.DATADIR / 'vibav_water_hess_mode_1_plus1.fchk',
+    pytest.DATADIR / 'vibav_water_prop_mode_1_minus1.fchk', pytest.DATADIR / 'vibav_water_prop_mode_1_plus1.fchk',
+    pytest.DATADIR / 'vibav_water_hess_mode_2_minus1.fchk', pytest.DATADIR / 'vibav_water_hess_mode_2_plus1.fchk',
+    pytest.DATADIR / 'vibav_water_prop_mode_2_minus1.fchk', pytest.DATADIR / 'vibav_water_prop_mode_2_plus1.fchk')
+def test_rotational_contribution(datafiles):
+    atom_isotopes = ['O17', 'H1', 'H1']
+    molecule = dp.Molecule(input_file=(datafiles / 'water.xyz'), isotopes=atom_isotopes)
+    prop_output = dp.gaussian.OutputParser(datafiles / 'vibav_water_hess_standard_property')
+    vib_prop = dp.Property(optical_rotations={'frequencies': [0.1, 0.2, 0.3]})
+    with chdir(datafiles):
+        va_settings = dp.VibAvSettings(molecule=molecule,
+                                       property_program='gaussian',
+                                       is_mol_linear=False,
+                                       hessian=prop_output.hessian,
+                                       property_obj=vib_prop,
+                                       stepsize=0.05,
+                                       differentiation_method='linear',
+                                       temperature=298,
+                                       linear_point_stencil=3,
+                                       plot_polyfittings=True)
+        gaussian_results_hess = []
+        gaussian_results_nmr = []
+        for i in va_settings.file_list:
+            file = i.split('.')[0]
+            gaussian_results_hess.append(dp.gaussian.OutputParser(datafiles/'vibav_water_hess_' + file))
+            gaussian_results_nmr.append(dp.gaussian.OutputParser(datafiles/'vibav_water_prop_' + file))
+        rot_contribution = dp.ComputeVibAvCorrection(gaussian_results_hess, gaussian_results_nmr,
+                                                     va_settings).rotational_contribution()
+    ref = [2.84322133e-01, 1.65624587e-15, 5.31907319e+00]
+    np.testing.assert_allclose(rot_contribution, ref, atol=1e-6)

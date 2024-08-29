@@ -182,3 +182,28 @@ def test_atombasis_different_basis_same_atom_2(datafiles):
     assert '3-21G' == basis.basis['H1']
     assert 'STO-2G' == basis.basis['O']
     assert 'STO-3G' == basis.basis['H2']
+
+
+@pytest.mark.parametrize('mol, atom_bas, charge, ref_coordinates', [
+    ('o2-ano.mol', {'O': 'ANO-VT-TZ'}, 0, np.array([[0, 0, 0.6035265], [0, 0, -0.6035265]])),
+    ('prop_alpha_aorpa.mol', 'cc-pVDZ', 0,
+     np.array([[0, 0, 0.1241444240], [0, 1.43153, -0.985265576], [0, -1.43153, -0.985265576]], )
+     * constants.conversion_factor('bohr', 'angstrom')),
+    ('lih.mol', '4-31G', 0, np.array([[0, 0, 2.0969699107], [0, 0, -.9969699107]])),
+    ('CH2O_3-21G.mol', '3-21G', 0, np.array([[0, 0, -2.28], [0, 0, 0], [1.7868, 0., 1.14], [-1.7868, 0., 1.14]])
+     * constants.conversion_factor('bohr', 'angstrom')),
+    ('H2O_3-21G_sym.mol', '3-21G', 0, np.array([[0, 0, 1], [0, 2.3736, -0.44317], [0, -2.3736, -0.44317]])
+     * constants.conversion_factor('bohr', 'angstrom')),
+])
+@pytest.mark.datafiles(
+    pytest.DATADIR / 'o2-ano.mol',
+    pytest.DATADIR / 'prop_alpha_aorpa.mol',
+    pytest.DATADIR / 'lih.mol',
+    pytest.DATADIR / 'CH2O_3-21G.mol',
+    pytest.DATADIR / 'H2O_3-21G_sym.mol',
+)
+def test_old_format(datafiles, mol, atom_bas, charge, ref_coordinates):
+    molecule, basis = dp.mol_reader(datafiles / mol)
+    assert basis.basis == atom_bas
+    assert molecule.charge == charge
+    assert molecule.coordinates == pytest.approx(ref_coordinates)

@@ -47,64 +47,82 @@ def mol_reader(filename: str) -> tuple[Molecule, Basis]:
     basis_set = {}
     if line.lower() == 'atombasis':
         with_atombasis = True
-        next(lines)
-        next(lines)
     elif line.lower() == 'basis':
         atom_basis = next(lines)
         basis_set['without_atombasis'] = atom_basis
-        next(lines)
-        next(lines)
-    options = next(lines).split()
-    molecule_charge = 0
-    coordinate_unit = 'bohr'
-    for idx, option in enumerate(options):
-        if 'atomtypes=' in option.lower():
-            atomtypes = int(float(option.split('=')[1]))
-        elif 'charge=' in option.lower():
-            molecule_charge = int(float(option.split('=')[1]))
-        elif 'angstrom' in option.lower():
-            coordinate_unit = 'angstrom'
-        elif 'generators=' in option.lower():
-            num_generators = int(float(option.split('=')[1]))
-            generator_symbols = options[idx + 1:idx + num_generators + 1]
-            with_generator = True
-            x1, y1, z1, x2, y2, z2, x3, y3, z3 = 1, 1, 1, 1, 1, 1, 1, 1, 1
-            if num_generators >= 1:
-                generator_1 = generator_symbols[0].lower()
-                if 'x' in generator_1:
-                    x1 = -1
-                if 'y' in generator_1:
-                    y1 = -1
-                if 'z' in generator_1:
-                    z1 = -1
-            if num_generators >= 2:
-                generator_2 = generator_symbols[1].lower()
-                if 'x' in generator_2:
-                    x2 = -1
-                if 'y' in generator_2:
-                    y2 = -1
-                if 'z' in generator_2:
-                    z2 = -1
-            if num_generators >= 3:
-                generator_3 = generator_symbols[2].lower()
-                if 'x' in generator_3:
-                    x3 = -1
-                if 'y' in generator_3:
-                    y3 = -1
-                if 'z' in generator_3:
-                    z3 = -1
+    next(lines)
+    next(lines)
+    line4 = next(lines)
+    old_format = '=' not in line4
+    if old_format:
+        # old molecule format
+        # cartesian, # line4[0].lower() == 'c',
+        atomtypes = int(line4[1:5])
+        molecule_charge = int(float(line4[5:8].strip() or 0))
+        num_generators = int(line4[8:10])
+        generator_symbols = line4[10:20].split()
+        coordinate_unit = 'bohr' if line4[20:21] == ' ' else 'angstrom'
+        # threshold  = float(line4[21: 31])
+        with_generator = num_generators > 0
+    else:
+        options = line4.split()
+        molecule_charge = 0
+        coordinate_unit = 'bohr'
+        for idx, option in enumerate(options):
+            if 'atomtypes=' in option.lower():
+                atomtypes = int(float(option.split('=')[1]))
+            elif 'charge=' in option.lower():
+                molecule_charge = int(float(option.split('=')[1]))
+            elif 'angstrom' in option.lower():
+                coordinate_unit = 'angstrom'
+            elif 'generators=' in option.lower():
+                num_generators = int(float(option.split('=')[1]))
+                generator_symbols = options[idx + 1:idx + num_generators + 1]
+                with_generator = True
+    if with_generator:
+        x1, y1, z1, x2, y2, z2, x3, y3, z3 = 1, 1, 1, 1, 1, 1, 1, 1, 1
+        if num_generators >= 1:
+            generator_1 = generator_symbols[0].lower()
+            if 'x' in generator_1:
+                x1 = -1
+            if 'y' in generator_1:
+                y1 = -1
+            if 'z' in generator_1:
+                z1 = -1
+        if num_generators >= 2:
+            generator_2 = generator_symbols[1].lower()
+            if 'x' in generator_2:
+                x2 = -1
+            if 'y' in generator_2:
+                y2 = -1
+            if 'z' in generator_2:
+                z2 = -1
+        if num_generators >= 3:
+            generator_3 = generator_symbols[2].lower()
+            if 'x' in generator_3:
+                x3 = -1
+            if 'y' in generator_3:
+                y3 = -1
+            if 'z' in generator_3:
+                z3 = -1
     # element_number, x, y, z, label, atom_basis
     molecule_information: list[list[Any]] = []
     label2basis = {}
     for atomtype_idx in range(atomtypes):
         atom_options = next(lines).split()
-        for atom_option in atom_options:
-            if 'atoms=' in atom_option.lower():
-                number_atoms = int(float(atom_option.split('=')[1]))
-            elif 'basis=' in atom_option.lower():
-                atom_basis = atom_option.split('=')[1]
-            elif 'charge=' in atom_option.lower():
-                atom_charge = int(float(atom_option.split('=')[1]))
+        if old_format:
+            atom_charge = int(float(atom_options[0]))
+            number_atoms = int(atom_options[1])
+            if with_atombasis:
+                atom_basis = atom_options[2].split('=')[-1]
+        else:
+            for atom_option in atom_options:
+                if 'atoms=' in atom_option.lower():
+                    number_atoms = int(float(atom_option.split('=')[1]))
+                elif 'basis=' in atom_option.lower():
+                    atom_basis = atom_option.split('=')[1]
+                elif 'charge=' in atom_option.lower():
+                    atom_charge = int(float(atom_option.split('=')[1]))
         for atom_idx in range(number_atoms):
             atom_properties = next(lines).split()
             label = atom_properties[0]

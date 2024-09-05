@@ -119,6 +119,12 @@ def test_target_state():
         test.target_state(3)
 
 
+def test_multiplicity():
+    test = dp.QCMethod('CASSCF')
+    test.target_state(1, multiplicity=3)
+    assert test.settings['multiplicity'] == 3
+
+
 def test_exact_exchange():
     test = dp.QCMethod('HFSRDFT', 'SRXLDA SRCLDA')
     test.exact_exchange(0.2)

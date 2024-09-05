@@ -526,6 +526,8 @@ def dalton_input(qc_method: QCMethod,
             sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = f"{qc_method.settings['state_symmetry']}"  # noqa: E501
         else:
             sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SYMMETRY'] = '1'
+        if 'multiplicity' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*CONFIGURATION INPUT']['.SPIN MULTIPLICITY'] = f"{qc_method.settings['multiplicity']}"  # noqa: E501
         sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MACRO ITERATIONS'] = '100'
         sections['**WAVE FUNCTIONS']['*OPTIMIZATION']['.MAX MICRO ITERATIONS'] = '100'
         if 'scf_threshold' in qc_method.settings:

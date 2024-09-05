@@ -502,6 +502,12 @@ def dalton_input(qc_method: QCMethod,
         """
         if 'scf_threshold' in qc_method.settings:
             sections['**WAVE FUNCTIONS']['*SCF INPUT']['.THRESH'] = qc_method.settings['scf_threshold']
+        if 'doubly_occupied_orbitals' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*SCF INPUT']['.DOUBLY'] = f"{' '.join(map(str, qc_method.settings['doubly_occupied_orbitals']))}"  # noqa: E501
+
+        if 'singly_occupied_orbitals' in qc_method.settings:
+            sections['**WAVE FUNCTIONS']['*SCF INPUT']['.SINGLY'] = f"{' '.join(map(str, qc_method.settings['singly_occupied_orbitals']))}"  # noqa: E501
+
         return sections
 
     def mcscf_input(qc_method: QCMethod, sections: defaultdict) -> defaultdict:

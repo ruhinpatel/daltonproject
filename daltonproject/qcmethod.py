@@ -149,6 +149,23 @@ class QCMethod:
         """
         self.settings.update({'environment': environment})
 
+    def scf_occupation(self, closed_shells: list[int], open_shells: list[int] | None = None) -> None:
+        """
+        Specify the occupation of the orbitals in the SCF calculation,
+        optionally with singly occupied orbitals (high-spin calculations).
+        """
+        if not all(isinstance(i, int) for i in closed_shells):
+            raise TypeError('Occupation numbers must be given as a list of integers.')
+        self.settings['doubly_occupied_orbitals'] = closed_shells
+
+        if open_shells is not None:
+            if not all(isinstance(i, int) for i in open_shells):
+                raise TypeError('Occupation numbers must be given as a list of integers.')
+            if len(open_shells) != len(closed_shells):
+                raise ValueError('Number of occupation numbers must be equal .')
+
+            self.settings['singly_occupied_orbitals'] = open_shells
+
     def complete_active_space(
         self,
         num_active_electrons: int,

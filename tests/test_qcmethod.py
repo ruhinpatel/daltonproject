@@ -9,6 +9,19 @@ def test_qcmethod_hf():
     assert test.settings['qc_method'] == 'HF'
 
 
+def test_qcmethod_scf_hs():
+    test = dp.QCMethod('hf')
+    test.scf_occupation([3, 1, 1, 0])
+    assert test.settings['doubly_occupied_orbitals'] == [3, 1, 1, 0]
+    test.scf_occupation([3, 1, 1, 0], [0, 0, 0, 1])
+    assert test.settings['doubly_occupied_orbitals'] == [3, 1, 1, 0]
+    assert test.settings['singly_occupied_orbitals'] == [0, 0, 0, 1]
+    with pytest.raises(TypeError, match='Occupation numbers must be given as a list of integers.'):
+        test.scf_occupation('3, 1, 1, 0'), '0, 0, 0 ,1'
+    with pytest.raises(ValueError, match='Number of occupation numbers must be equal.'):
+        test.scf_occupation([3, 1, 1, 0], [0, 0, 0])
+
+
 def test_qcmethod_dft():
     test = dp.QCMethod(qc_method='DFT', xc_functional='b3lyp')
     assert isinstance(test.settings, dict)

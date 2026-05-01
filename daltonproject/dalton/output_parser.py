@@ -124,24 +124,50 @@ class OutputParser(program.OutputParser):
                     frequencies.extend([float(freq) for freq in freq_strs[4:]])
                     break
             polarizability_mat = np.zeros((len(frequencies), 3, 3))
-            polarizability = np.zeros((3, 3))
+
+            # Skip the per-operator RSPLR intermediate blocks and jump to the
+            # consolidated final results section.  For non-linear molecules Dalton
+            # emits one RSPLR block per dipole operator (XDIPLEN, YDIPLEN, ZDIPLEN),
+            # each repeating the full set of '@ FREQUENCY DEPENDENT' frequency
+            # markers.  The old counter-based approach counted those markers across
+            # all three blocks, making count reach 3*(N-1) while polarizability_mat
+            # only has N entries, causing IndexError on non-linear molecules.
+            # Parsing the consolidated section (which appears exactly once per output)
+            # avoids this entirely.
             for line in output_file:
-                polarizability = polar_tensor(polarizability, line)
-                cond1 = '@ FREQUENCY DEPENDENT SECOND ORDER PROPERTIES WITH FREQUENCY :'
-                cond2 = 'Total CPU  time used in RESPONSE'
-                if cond1 in line or cond2 in line:
-                    polarizability_mat[0] = polarizability
+                if '@ -<<' in line:
                     break
-            if len(frequencies) == 1:
-                return Polarizabilities(values=polarizability_mat, frequencies=frequencies)
-            count = 1
+            else:
+                raise Exception(
+                    f'Could not find consolidated polarizability results (@ -<<) '
+                    f'in {self.filename}.out. The file may be truncated or produced '
+                    f'by an unsupported Dalton version.'
+                )
+
+            # 'line' is now the first consolidated tensor line (omega=0, first component).
+            polarizability = np.zeros((3, 3))
+            polarizability = polar_tensor(polarizability, line)
+
+            freq_idx = 0
+            found_terminator = False
             for line in output_file:
                 if '@ FREQUENCY DEPENDENT SECOND ORDER PROPERTIES WITH FREQUENCY :' in line:
-                    count += 1
-                polarizability = polar_tensor(polarizability, line)
-                polarizability_mat[count] = polarizability
-                if 'Total CPU  time used in RESPONSE' in line:
+                    polarizability_mat[freq_idx] = polarizability
+                    freq_idx += 1
+                    polarizability = np.zeros((3, 3))
+                elif 'Total CPU  time used in RESPONSE' in line:
+                    polarizability_mat[freq_idx] = polarizability
+                    found_terminator = True
                     break
+                else:
+                    polarizability = polar_tensor(polarizability, line)
+
+            if not found_terminator:
+                raise Exception(
+                    f'Polarizability output in {self.filename}.out appears truncated — '
+                    f'missing "Total CPU  time used in RESPONSE" terminator.'
+                )
+
         return Polarizabilities(values=polarizability_mat, frequencies=np.array(frequencies))
 
     @property
